@@ -1,7 +1,7 @@
 import type { Env } from './env';
 import { corsHeaders, guard, HttpError, json } from './http';
 import { finishSignIn, startSignIn } from './auth';
-import { listChanges, saveSeason, undo } from './changes';
+import { overview, saveSeason, undo, unlock } from './changes';
 import { getLeague } from './league';
 import { addPicture, getPicture } from './pictures';
 import { deleteMe, me, signOut, startSession } from './session';
@@ -26,7 +26,8 @@ const ROUTES: [method: string, path: string, run: Handler][] = [
   // for admins alone: each asks `adminOf` first
   ['POST', '/admin/season', saveSeason],
   ['POST', '/admin/undo', undo],
-  ['GET', '/admin/changes', listChanges],
+  ['POST', '/admin/unlock', unlock],
+  ['GET', '/admin/overview', overview],
   ['POST', '/admin/pictures', addPicture],
 ];
 

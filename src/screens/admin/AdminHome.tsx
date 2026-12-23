@@ -4,6 +4,7 @@ import { routeHash } from '../../domain/routes';
 import { seasonsOf } from '../../domain/stats';
 import { downloadBlob, fileName } from '../../export/download';
 import { hasDraft } from '../../hooks/useDraft';
+import { useOverview } from '../../hooks/useOverview';
 import { goTo } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
 import { leagueStore, useLeague } from '../../league';
@@ -16,7 +17,9 @@ import styles from '../Admin.module.css';
 export function AdminHome(props: { token: string; code: string; onLeave: () => void }) {
   const { t } = useI18n();
   const league = useLeague();
+  const { overview, error, load } = useOverview(props.token);
   const draft = hasDraft(null, league);
+  const isOpen = (id: number) => overview?.open.some((o) => o.season === id);
   const download = () => {
     const revision = leagueStore.revision();
     const text = JSON.stringify({ revision, ...toRaw(league) }, null, 2);
@@ -48,6 +51,7 @@ export function AdminHome(props: { token: string; code: string; onLeave: () => v
                   .map((s) => (
                     <option key={s.id} value={s.id}>
                       {t.competition[c.id]} {seasonLabel(s.year, c.id)}
+                      {overview && ` · ${isOpen(s.id) ? t.admin.open : t.admin.locked}`}
                     </option>
                   ))}
               </optgroup>
@@ -55,7 +59,8 @@ export function AdminHome(props: { token: string; code: string; onLeave: () => v
           </select>
         </label>
       </section>
-      <ChangeLog token={props.token} />
+      <p className={styles.hint}>{t.admin.lockHint}</p>
+      <ChangeLog token={props.token} overview={overview} error={error} onUndone={load} />
       <section className={styles.block} aria-labelledby="copy">
         <h2 id="copy">{t.admin.copy}</h2>
         <p>{t.admin.copyText}</p>

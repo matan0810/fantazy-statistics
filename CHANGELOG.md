@@ -21,6 +21,7 @@ old `gh-pages` branch), dated by that deploy.
 - The hall of legends plays its history: the medal table from the first season to today, a season at a time, or dragged along the line.
 - The podium of a new season is revealed third, second and then first, the first time it is opened. A button beside the table shows it again for any season with three on record.
 - An admin area, for whoever updates the results: signing in with Google, adding a season or correcting one from the phone, a preview before publishing, screenshots, a record of every change with undo, and the whole league as one file. It is linked at the foot of the page.
+- Past seasons are locked. A new season can be corrected for two weeks and then locks by itself; a locked one opens for an hour, only with a reason, which stays in the record of changes.
 - A privacy page: what is kept, for how long and how it is deleted.
 - A bragging card for every player: their medal, trophies and best record in one picture, to share or save.
 

@@ -4,6 +4,7 @@ import { useI18n } from '../i18n/context';
 import { Button } from '../ui/Button';
 import { AdminHome } from './admin/AdminHome';
 import { NotAdmin } from './admin/NotAdmin';
+import { Correction } from './admin/Correction';
 import { SeasonEditor } from './admin/SeasonEditor';
 import { SignedIn } from './admin/SignedIn';
 import { SignIn } from './admin/SignIn';
@@ -37,5 +38,6 @@ function Admin({ edit }: { edit?: number | 'new' }) {
   const { token, me } = state;
   if (!me.admin) return <NotAdmin token={token} code={me.code} onLeave={leave} />;
   if (edit === undefined) return <AdminHome token={token} code={me.code} onLeave={leave} />;
-  return <SeasonEditor key={edit} token={token} id={edit === 'new' ? null : edit} />;
+  if (edit === 'new') return <SeasonEditor key={edit} token={token} id={null} />;
+  return <Correction key={edit} token={token} id={edit} />;
 }

@@ -51,6 +51,9 @@ about visitors.
   picture) and in every length and number, and checked with the whole league by `shared/parse.ts`.
   Texts with control or direction marks are refused. It is written all or nothing, only over the revision it was made on,
   logged, and can be undone.
+- **Seasons of the past are locked** in the database, not only on the screen: a change to one is
+  refused (423) until an admin opens it, for an hour, with a reason that the log keeps. So a stolen
+  session cannot rewrite history without a trace.
 - **Screenshots** must be JPEG by their first bytes. They are served as `image/jpeg`, `nosniff`,
   as an attachment and with a policy that runs nothing, so none can act as a page. The site draws
   each picture anew before sending it, which drops where and when it was taken.

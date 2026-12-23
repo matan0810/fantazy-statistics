@@ -9,13 +9,21 @@ import { useI18n } from '../../i18n/context';
 import { leagueStore, useLeague } from '../../league';
 import { Button } from '../../ui/Button';
 import { errorText } from './errorText';
+import { momentOf } from './moment';
 import { Preview } from './Preview';
 import { SeasonForm } from './SeasonForm';
 import styles from '../Admin.module.css';
 
+interface Props {
+  token: string;
+  id: number | null;
+  /** When the season locks; a new one has yet to begin its time. */
+  until?: number;
+}
+
 /** A season being added (no id yet) or corrected: typed, looked at as it will be, published. */
-export function SeasonEditor({ token, id }: { token: string; id: number | null }) {
-  const { t, name } = useI18n();
+export function SeasonEditor({ token, id, until }: Props) {
+  const { t, name, language } = useI18n();
   const league = useLeague();
   const { draft, touched, outdated, change, startOver, forget } = useDraft(league, id);
   const [previewing, setPreviewing] = useState(false);
@@ -60,6 +68,7 @@ export function SeasonEditor({ token, id }: { token: string; id: number | null }
       <h1 className={styles.title} ref={top}>
         {previewing ? t.admin.preview : id === null ? t.admin.newSeason : t.admin.correctTitle}
       </h1>
+      {until !== undefined && <p>{t.admin.openUntil(momentOf(language, until))}</p>}
       {previewing && 'season' in checked ? (
         <Preview league={checked.league} season={checked.season} />
       ) : (

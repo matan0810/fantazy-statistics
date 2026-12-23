@@ -81,6 +81,19 @@ export interface Change {
   before: SeasonDoc | null;
   after: SeasonDoc | null;
   undoes: number | null;
+  /** Why a locked season was opened; null on a line that changed the league. */
+  reason: string | null;
+}
+
+/** A season that can be changed now, and until when. */
+export interface Open {
+  season: number;
+  until: number;
+}
+
+export interface Overview {
+  open: Open[];
+  changes: Change[];
 }
 
 const docOrNull = (raw: unknown) => (raw === null ? null : parseSeasonDoc(raw));
@@ -97,11 +110,24 @@ export function parseChange(raw: unknown): Change {
     before: docOrNull(raw.before),
     after: docOrNull(raw.after),
     undoes: typeof undoes === 'number' ? undoes : null,
+    reason: typeof raw.reason === 'string' ? raw.reason : null,
   };
 }
 
-export async function listChanges(token: string): Promise<Change[]> {
-  const answer = await ask(token, 'GET', '/admin/changes');
-  if (!isObject(answer) || !Array.isArray(answer.changes)) throw new ApiError(500);
-  return answer.changes.map(parseChange);
+function parseOpen(answer: unknown): Open[] {
+  if (!isObject(answer) || !Array.isArray(answer.open)) throw new ApiError(500);
+  return answer.open.map((raw: unknown) => {
+    if (!isObject(raw) || typeof raw.season !== 'number' || typeof raw.until !== 'number')
+      throw new ApiError(500);
+    return { season: raw.season, until: raw.until };
+  });
 }
+
+export async function askOverview(token: string): Promise<Overview> {
+  const answer = await ask(token, 'GET', '/admin/overview');
+  if (!isObject(answer) || !Array.isArray(answer.changes)) throw new ApiError(500);
+  return { open: parseOpen(answer), changes: answer.changes.map(parseChange) };
+}
+
+export const unlockSeason = async (token: string, season: number, reason: string) =>
+  parseOpen(await ask(token, 'POST', '/admin/unlock', { season, reason }));

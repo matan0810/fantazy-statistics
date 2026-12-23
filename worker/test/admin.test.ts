@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { NEW_OPEN_MS, UNLOCK_MS } from '../../shared/lock';
 import { parseLeague } from '../../shared/parse';
 import { parseSeasonDoc, seasonDoc, type SeasonDoc } from '../../shared/seasonDoc';
 import { readLeague } from '../src/league';
@@ -13,6 +14,10 @@ const season = async (id: number) => {
   if (!doc) throw new Error(`No season ${id}`);
   return doc;
 };
+
+/** Opens a season with no line in the log, for the tests that are not about the lock. */
+const openNow = (id: number) =>
+  env.DB.raw.prepare('UPDATE seasons SET open_until = ? WHERE id = ?').run(Date.now() + 1e6, id);
 
 const NEW: SeasonDoc = {
   competition: 'ucl',
@@ -35,7 +40,8 @@ describe('admin addresses', () => {
   it.each([
     ['POST', '/admin/season'],
     ['POST', '/admin/undo'],
-    ['GET', '/admin/changes'],
+    ['GET', '/admin/overview'],
+    ['POST', '/admin/unlock'],
     ['POST', '/admin/pictures'],
   ])('%s %s refuses anyone but an admin, before reading anything', async (method, path) => {
     const body = method === 'POST' ? '{' : undefined;
@@ -51,9 +57,9 @@ describe('admin addresses', () => {
 
   it('are left out of reach once the account leaves ADMIN_USERS', async () => {
     const token = await admin();
-    expect((await as(token, '/admin/changes')).status).toBe(200);
+    expect((await as(token, '/admin/overview')).status).toBe(200);
     env.ADMIN_USERS = undefined;
-    expect((await as(token, '/admin/changes')).status).toBe(403);
+    expect((await as(token, '/admin/overview')).status).toBe(403);
   });
 });
 
@@ -66,7 +72,7 @@ describe('a season', () => {
     expect(await answer.json()).toEqual({ season: 24, revision: from + 1 });
     expect(await seasonNow(24)).toEqual(parseSeasonDoc(NEW));
     expect((await call('/league', { headers: { 'If-None-Match': tag } })).status).toBe(200);
-    const { changes } = await (await as(token, '/admin/changes')).json();
+    const { changes } = await (await as(token, '/admin/overview')).json();
     expect(changes).toEqual([
       expect.objectContaining({
         by: await codeOf('the owner'),
@@ -79,6 +85,7 @@ describe('a season', () => {
 
   it('is corrected in place, and every other season stays as it was', async () => {
     const token = await admin();
+    openNow(22);
     const before = await league();
     const doc = await season(22);
     const next = { ...doc, results: doc.results.map((r) => ({ ...r, team: 'חדש' })) };
@@ -92,6 +99,7 @@ describe('a season', () => {
 
   it('that did not change makes no revision and no line in the log', async () => {
     const token = await admin();
+    openNow(22);
     const at = revision();
     expect(await (await save(token, await season(22), 22)).json()).toEqual({
       season: 22,
@@ -171,6 +179,7 @@ describe('undo', () => {
 
   it('brings a season back exactly, and can itself be undone', async () => {
     const token = await admin();
+    openNow(22);
     const before = await season(22);
     const next = { ...before, name: 'אחר', results: before.results.slice(0, 3) };
     await save(token, next, 22);
@@ -178,7 +187,7 @@ describe('undo', () => {
     expect(await seasonNow(22)).toEqual(before);
     expect((await undo(token, 2)).status).toBe(200);
     expect(await seasonNow(22)).toEqual(next);
-    const { changes } = await (await as(token, '/admin/changes')).json();
+    const { changes } = await (await as(token, '/admin/overview')).json();
     expect(changes.map((c: { undoes: unknown }) => c.undoes)).toEqual([2, 1, null]);
   });
 
@@ -192,6 +201,7 @@ describe('undo', () => {
 
   it('is refused once the season changed again, or for a change that is not there', async () => {
     const token = await admin();
+    openNow(22);
     const doc = await season(22);
     await save(token, { ...doc, name: 'א' }, 22);
     await save(token, { ...doc, name: 'ב' }, 22);
@@ -202,10 +212,84 @@ describe('undo', () => {
 
   it('is refused when the season would no longer fit', async () => {
     const token = await admin();
+    openNow(23);
     const doc = await season(23);
     await save(token, { ...doc, year: 2030 }, 23);
     await save(token, { ...NEW, competition: 'world-cup', year: 2026 });
     expect((await undo(token, 1)).status).toBe(400);
+  });
+});
+
+describe('the lock', () => {
+  afterEach(() => vi.useRealTimers());
+  const later = (ms: number) => vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + ms });
+  const unlock = (token: string, id: unknown, reason: unknown = 'טעות בנקודות של נתי') =>
+    send('/admin/unlock', { season: id, reason }, token);
+  const overview = async (token: string) => (await as(token, '/admin/overview')).json();
+  const renamed = async (id: number, name: string) => ({ ...(await season(id)), name });
+
+  it('is on every season the league came with', async () => {
+    const token = await admin();
+    expect((await overview(token)).open).toEqual([]);
+    const at = revision();
+    for (const { id } of (await league()).seasons)
+      expect((await save(token, await renamed(id, 'אחר'), id)).status).toBe(423);
+    expect([revision(), count('changes')]).toEqual([at, 0]);
+  });
+
+  it('opens one season for an hour, for a reason the log keeps', async () => {
+    const token = await admin();
+    const at = revision();
+    const { open } = await (await unlock(token, 22)).json();
+    expect(open).toEqual([{ season: 22, until: expect.any(Number) }]);
+    expect(revision()).toBe(at);
+    expect((await save(token, await renamed(22, 'א'), 22)).status).toBe(200);
+    expect((await save(token, await renamed(21, 'א'), 21)).status).toBe(423);
+    const { changes } = await overview(token);
+    expect(changes[1]).toMatchObject({ season: 22, reason: 'טעות בנקודות של נתי' });
+    expect(changes[1].before).toEqual(changes[1].after);
+    expect(changes[0].reason).toBeNull();
+    later(UNLOCK_MS + 1000);
+    expect((await save(token, await renamed(22, 'ב'), 22)).status).toBe(423);
+    expect((await send('/admin/undo', { change: 2 }, token)).status).toBe(423);
+    expect((await overview(token)).open).toEqual([]);
+  });
+
+  it('leaves a new season open for two weeks, however often it is corrected', async () => {
+    const token = await admin();
+    await save(token, NEW);
+    later(NEW_OPEN_MS - 60_000);
+    expect((await save(token, { ...NEW, name: 'תיקון' }, 24)).status).toBe(200);
+    // Correcting it does not begin its time again.
+    later(61_000);
+    expect((await save(token, { ...NEW, name: 'עוד' }, 24)).status).toBe(423);
+  });
+
+  it('does not lock an open season sooner when it is opened again', async () => {
+    const token = await admin();
+    await save(token, NEW);
+    const [before] = (await overview(token)).open;
+    expect((await (await unlock(token, 24)).json()).open).toEqual([before]);
+  });
+
+  it.each<[string, unknown, unknown]>([
+    ['no reason', 22, ''],
+    ['spaces for a reason', 22, '     '],
+    ['a reason that is not text', 22, { a: 1 }],
+    ['an endless reason', 22, 'x'.repeat(121)],
+    ['a season that is not there', 99, 'סיבה טובה'],
+    ['a season by its text', '22', 'סיבה טובה'],
+  ])('stays shut with %s', async (_, id, reason) => {
+    const token = await admin();
+    expect((await unlock(token, id, reason)).status).toBe(400);
+    expect((await overview(token)).open).toEqual([]);
+    expect(count('changes')).toBe(0);
+  });
+
+  it('has nothing to undo in an opening', async () => {
+    const token = await admin();
+    await unlock(token, 22);
+    expect((await send('/admin/undo', { change: 1 }, token)).status).toBe(400);
   });
 });
 
@@ -248,6 +332,6 @@ it('leaves what a deleted admin changed, with nobody named', async () => {
 
 it('slows an admin down after sixty calls in a minute', async () => {
   const token = await admin();
-  for (let i = 0; i < 60; i++) await as(token, '/admin/changes');
-  expect((await as(token, '/admin/changes')).status).toBe(429);
+  for (let i = 0; i < 60; i++) await as(token, '/admin/overview');
+  expect((await as(token, '/admin/overview')).status).toBe(429);
 });

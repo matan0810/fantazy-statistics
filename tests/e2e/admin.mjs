@@ -99,7 +99,7 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   // ---- a correction, then undo
   const correct = page.getByLabel('תיקון עונה קיימת');
   await page.goto(`${url}#/admin`);
-  await correct.selectOption({ label: 'ליגת האלופות 26/27' });
+  await correct.selectOption({ label: 'ליגת האלופות 26/27 · פתוחה' });
   await title('תיקון עונה');
   await type('קבוצה', 'נתי', 'E2E City');
   await button('תצוגה מקדימה').click();
@@ -116,6 +116,22 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   await page.goto(`${url}#/season/24`);
   await page.getByRole('table').getByText('E2E United').waitFor();
   step('admin: a season is corrected, and the change undone from the log');
+
+  // ---- a season of the past: locked, and opened only for a reason
+  await page.goto(`${url}#/admin`);
+  await correct.selectOption({ label: 'ליגת האלופות 25/26 · נעולה' });
+  await title('העונה נעולה');
+  assert.equal(await button('פתיחה לשעה').isDisabled(), true, 'a reason comes first');
+  assert.equal(await page.getByLabel('שנת הסיום').count(), 0, 'nothing to type in');
+  await page.getByLabel('מה צריך לתקן?').fill('שם הקבוצה של נתי');
+  await fits('locked');
+  await button('פתיחה לשעה').click();
+  await title('תיקון עונה');
+  await page.getByText(/^פתוחה לתיקון עד /).waitFor();
+  await page.goto(`${url}#/admin`);
+  await log.getByText('נפתחה לתיקון: ליגת האלופות 25/26 (שם הקבוצה של נתי)').waitFor();
+  await fits('the log with an opening');
+  step('admin: a past season is locked, and opens for an hour with a reason in the log');
 
   // ---- a copy, and leaving
   await page.goto(`${url}#/admin`);

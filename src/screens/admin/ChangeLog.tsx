@@ -1,53 +1,66 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { sameSeason, seasonDoc } from '../../../shared/seasonDoc';
-import { listChanges, undoChange, type Change } from '../../admin/api';
+import { undoChange, type Change, type Overview } from '../../admin/api';
 import { seasonLabel } from '../../domain/competitions';
 import { useI18n } from '../../i18n/context';
 import { leagueStore, useLeague } from '../../league';
 import { Button } from '../../ui/Button';
 import { errorText } from './errorText';
+import { momentOf } from './moment';
 import styles from '../Admin.module.css';
 
-/** What was changed and when, each with a way back while nothing changed that season since. */
-export function ChangeLog({ token }: { token: string }) {
+interface Props {
+  token: string;
+  overview: Overview | null;
+  /** Why there is no overview. */
+  error: unknown;
+  onUndone: () => Promise<void>;
+}
+
+/**
+ * What was changed and when, each with a way back while its season is open and nothing changed
+ * it since.
+ */
+export function ChangeLog({ token, overview, error, onUndone }: Props) {
   const { t, language } = useI18n();
   const league = useLeague();
-  const [changes, setChanges] = useState<Change[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
-  const failed = useCallback((reason: unknown) => setError(errorText(t, reason)), [t]);
-
-  useEffect(() => {
-    listChanges(token).then(setChanges, failed);
-  }, [token, failed]);
+  const changes = overview?.changes;
+  const problem = failure ?? error;
 
   const undo = async (id: number) => {
     setBusy(true);
-    setError(null);
+    setFailure(null);
     try {
       const { revision } = await undoChange(token, id);
       await leagueStore.reach(revision);
-      setChanges(await listChanges(token));
+      await onUndone();
     } catch (reason) {
-      failed(reason);
+      setFailure(reason);
     }
     setBusy(false);
   };
 
-  const when = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' });
-  const what = ({ before, after, undoes }: Change) => {
+  const canUndo = ({ season, after, reason }: Change) => {
+    const now = seasonDoc(league, season);
+    const open = !now || overview?.open.some((o) => o.season === season);
+    return reason === null && open && sameSeason(now, after);
+  };
+  const what = ({ before, after, undoes, reason }: Change) => {
     const season = after ?? before;
     const label = season
       ? `${t.competition[season.competition]} ${seasonLabel(season.year, season.competition)}`
       : '';
+    if (reason !== null) return t.admin.unlocked(label, reason);
     if (undoes !== null) return t.admin.undone(label);
     return before ? t.admin.corrected(label) : t.admin.added(label);
   };
   return (
     <section className={styles.block} aria-labelledby="log">
       <h2 id="log">{t.admin.log}</h2>
-      {error && <p role="alert">{error}</p>}
-      {!changes && !error && <p role="status">{t.loading}</p>}
+      {problem !== null && <p role="alert">{errorText(t, problem)}</p>}
+      {!changes && problem === null && <p role="status">{t.loading}</p>}
       {changes?.length === 0 && <p>{t.admin.logEmpty}</p>}
       {changes && changes.length > 0 && (
         <ol className={styles.log}>
@@ -55,9 +68,11 @@ export function ChangeLog({ token }: { token: string }) {
             <li key={change.id}>
               <span>
                 {what(change)}
-                <time dateTime={new Date(change.at).toISOString()}>{when.format(change.at)}</time>
+                <time dateTime={new Date(change.at).toISOString()}>
+                  {momentOf(language, change.at)}
+                </time>
               </span>
-              {sameSeason(seasonDoc(league, change.season), change.after) && (
+              {canUndo(change) && (
                 <Button disabled={busy} onClick={() => void undo(change.id)}>
                   {t.admin.undo}
                 </Button>

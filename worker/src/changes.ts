@@ -1,4 +1,5 @@
 import { accountCode } from '../../shared/account';
+import { NEW_OPEN_MS, readReason, UNLOCK_MS } from '../../shared/lock';
 import { isObject, parseLeague } from '../../shared/parse';
 import {
   parseSeasonDoc,
@@ -11,6 +12,7 @@ import type { League } from '../../shared/types';
 import type { Env } from './env';
 import { HttpError, json, readJson } from './http';
 import { readLeague } from './league';
+import { mustBeOpen, openSeasons } from './locks';
 import { adminOf } from './session';
 import { all, first, int, intOrNull, textOrNull, type Row, type Statement } from './sql';
 
@@ -37,7 +39,7 @@ async function current(env: Env) {
 
 const stale = () => new HttpError(409, 'The league has changed since');
 
-/** The season's rows, written anew. */
+/** The season's rows, written anew. One that is there keeps the time it locks at. */
 function rows({ DB }: Env, id: number, doc: SeasonDoc | null): Statement[] {
   const clear = ['results', 'proofs'].map((table) =>
     DB.prepare(`DELETE FROM ${table} WHERE season_id = ?1`).bind(id),
@@ -46,9 +48,17 @@ function rows({ DB }: Env, id: number, doc: SeasonDoc | null): Statement[] {
   return [
     ...clear,
     DB.prepare(
-      `INSERT INTO seasons (id, competition, year, name, points_lost) VALUES (?1, ?2, ?3, ?4, ?5)
+      `INSERT INTO seasons (id, competition, year, name, points_lost, open_until)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6)
        ON CONFLICT (id) DO UPDATE SET competition = ?2, year = ?3, name = ?4, points_lost = ?5`,
-    ).bind(id, doc.competition, doc.year, doc.name, Number(doc.pointsLost)),
+    ).bind(
+      id,
+      doc.competition,
+      doc.year,
+      doc.name,
+      Number(doc.pointsLost),
+      Date.now() + NEW_OPEN_MS,
+    ),
     ...doc.results.map((r) =>
       DB.prepare(
         'INSERT INTO results (season_id, player_id, rank, points, team, coach) VALUES (?1, ?2, ?3, ?4, ?5, ?6)',
@@ -133,6 +143,7 @@ export async function saveSeason(request: Request, env: Env): Promise<Response> 
   if (body.revision !== revision) throw stale();
   const known = league.seasons.find((s) => s.id === body.id);
   if (body.id !== null && !known) throw new HttpError(400, 'Unknown season');
+  if (known) await mustBeOpen(env.DB, known.id);
   const id = known?.id ?? Math.max(lastSeason, ...league.seasons.map((s) => s.id)) + 1;
   const before = seasonDoc(league, id);
   if (sameSeason(before, after)) return json({ season: id, revision });
@@ -157,22 +168,51 @@ export async function undo(request: Request, env: Env): Promise<Response> {
     throw new HttpError(400, 'Invalid request');
   const row = await first(env.DB.prepare('SELECT * FROM changes WHERE id = ?1').bind(change));
   if (!row) throw new HttpError(404, 'Not found');
+  if (textOrNull(row, 'reason') !== null) throw new HttpError(400, 'Nothing to undo');
   const { league, revision } = await current(env);
   const id = int(row, 'season_id');
   const now = seasonDoc(league, id);
+  if (now) await mustBeOpen(env.DB, id);
   if (!sameSeason(now, kept(row, 'after'))) throw stale();
   const before = kept(row, 'before');
   fits(league, id, before);
   return write(env, user, revision, { id, before: now, after: before, undoes: change });
 }
 
-/** GET /admin/changes: the latest changes, newest first. */
-export async function listChanges(request: Request, env: Env): Promise<Response> {
+/**
+ * POST /admin/unlock {season, reason}: opens a locked season for an hour, an exception that the
+ * log keeps with its reason. It locks again by itself.
+ */
+export async function unlock(request: Request, env: Env): Promise<Response> {
+  const user = await adminOf(request, env);
+  const body = await fieldsOf(request, ['season', 'reason']);
+  const reason = readReason(body.reason);
+  if (!reason) throw new HttpError(400, 'A reason is needed');
+  const { league } = await current(env);
+  const id = league.seasons.find((s) => s.id === body.season)?.id;
+  if (id === undefined) throw new HttpError(400, 'Unknown season');
+  const doc = JSON.stringify(seasonDoc(league, id));
+  const now = Date.now();
+  await env.DB.batch([
+    // Never sooner than it would have locked anyway.
+    env.DB.prepare(
+      'UPDATE seasons SET open_until = max(coalesce(open_until, 0), ?2) WHERE id = ?1',
+    ).bind(id, now + UNLOCK_MS),
+    env.DB.prepare(
+      'INSERT INTO changes (at, by_code, season_id, before, after, reason) VALUES (?1, ?2, ?3, ?4, ?4, ?5)',
+    ).bind(now, accountCode(user), id, doc, reason),
+  ]);
+  return json({ open: await openSeasons(env.DB) });
+}
+
+/** GET /admin/overview: the seasons that are open, and the latest changes, newest first. */
+export async function overview(request: Request, env: Env): Promise<Response> {
   await adminOf(request, env);
   const found = await all(
     env.DB.prepare('SELECT * FROM changes ORDER BY id DESC LIMIT ?1').bind(LISTED),
   );
   return json({
+    open: await openSeasons(env.DB),
     changes: found.map((row) => ({
       id: int(row, 'id'),
       at: int(row, 'at'),
@@ -181,6 +221,7 @@ export async function listChanges(request: Request, env: Env): Promise<Response>
       before: kept(row, 'before'),
       after: kept(row, 'after'),
       undoes: intOrNull(row, 'undoes'),
+      reason: textOrNull(row, 'reason'),
     })),
   });
 }
