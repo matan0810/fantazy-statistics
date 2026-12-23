@@ -12,6 +12,10 @@ export const env: Env & { DB: ReturnType<typeof testDatabase> } = {
   ALLOWED_ORIGINS: `${SITE},http://localhost:5173`,
   DB: testDatabase(),
   READ_LIMITER: { limit: async () => ({ success: true }) },
+  SITE_URL: `${SITE}/pantheon/`,
+  GOOGLE_CLIENT_ID: 'client-id',
+  GOOGLE_CLIENT_SECRET: 'client-secret',
+  ACCOUNT_PEPPER: 'a pepper for the tests, long enough',
 };
 
 beforeEach(() => {

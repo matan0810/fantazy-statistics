@@ -25,7 +25,8 @@ export function corsHeaders(request: Request, env: Env): Record<string, string> 
   if (!origin || !allowed.includes(origin)) return { Vary: 'Origin' };
   return {
     'Access-Control-Allow-Origin': origin,
-    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
@@ -36,6 +37,24 @@ export function json(body: unknown, status = 200, headers: Record<string, string
     status,
     headers: { ...BASE_HEADERS, 'Content-Type': 'application/json; charset=utf-8', ...headers },
   });
+}
+
+/** Done, with nothing to say. */
+export const noContent = (): Response => new Response(null, { status: 204, headers: BASE_HEADERS });
+
+/** Reads a JSON body, refusing any other type, and anything larger than `maxBytes`. */
+export async function readJson(request: Request, maxBytes: number): Promise<unknown> {
+  if (!/^application\/json\b/.test(request.headers.get('Content-Type') ?? ''))
+    throw new HttpError(415, 'The body must be JSON');
+  const tooLarge = () => new HttpError(413, 'The body is too large');
+  if (Number(request.headers.get('Content-Length') ?? 0) > maxBytes) throw tooLarge();
+  const body = await request.arrayBuffer();
+  if (body.byteLength > maxBytes) throw tooLarge();
+  try {
+    return JSON.parse(new TextDecoder().decode(body));
+  } catch {
+    throw new HttpError(400, 'The body is not valid JSON');
+  }
 }
 
 /** The caller's copy, named by its ETag, is still the latest: no body. */

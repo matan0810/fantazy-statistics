@@ -18,11 +18,16 @@ export const isObject = (v: unknown): v is Json =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v);
 const isText = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
-const isCompetition = (v: unknown): v is CompetitionId => COMPETITION_IDS.some((id) => id === v);
+export const isCompetition = (v: unknown): v is CompetitionId =>
+  COMPETITION_IDS.some((id) => id === v);
 
-/** A screenshot in public/proofs/: an image there, by a plain path that cannot climb out. */
+/** A screenshot kept by the server, as its own address (worker/src/pictures.ts). */
+export const PICTURE_PATH = /^\/proof\/[0-9a-f]{32}\.jpg$/;
+
+/** A screenshot of a season: the server's, or an image in public/proofs/ by a plain path that cannot climb out. */
 const isProofPath = (p: unknown): p is string =>
-  typeof p === 'string' &&
+  typeof p === 'string' && (PICTURE_PATH.test(p) || isSiteProof(p));
+const isSiteProof = (p: string) =>
   /^\/proofs\/(?:[\w\- .]+\/)*[\w\- .]+\.(?:png|jpe?g|webp)$/i.test(p) &&
   !p.split('/').some((part) => part === '..' || part === '.');
 

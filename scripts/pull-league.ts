@@ -8,7 +8,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { format } from 'prettier';
-import { parseLeagueDoc } from '../shared/leagueDoc.ts';
+import { parseLeagueDoc, toRaw } from '../shared/leagueDoc.ts';
 import { serverOrigin } from '../shared/origin.ts';
 
 const { api } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
@@ -25,11 +25,7 @@ if (typeof known !== 'number' || revision < known)
   throw new Error(`The server is at revision ${revision}, behind the site's ${String(known)}`);
 
 const files: Record<string, unknown> = {
-  players: league.players,
-  // `pointsLost` is written only when true, as in the files.
-  seasons: league.seasons.map(({ pointsLost, ...s }) => (pointsLost ? { ...s, pointsLost } : s)),
-  results: league.results,
-  proofs: Object.fromEntries(league.proofs),
+  ...toRaw(league),
   revision: { revision },
 };
 const style = JSON.parse(readFileSync(new URL('../.prettierrc.json', import.meta.url), 'utf8'));

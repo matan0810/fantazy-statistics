@@ -5,6 +5,8 @@
 #   CLOUDFLARE_API_TOKEN   an API token limited to this account's Workers Scripts and D1 (Edit)
 #   CLOUDFLARE_ACCOUNT_ID  the Cloudflare account id
 # Until they are set, the deploy job is skipped and the run still passes.
+# For signing in, two more secrets, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET (the Google OAuth
+# client's), and a variable, ADMIN_USERS: the admins' account codes, comma separated.
 name: Deploy Worker
 
 on:
@@ -74,11 +76,58 @@ jobs:
           node scripts/seed-league.ts "$RUNNER_TEMP/league.sql"
           npx wrangler d1 execute DB --remote --yes --file "$RUNNER_TEMP/league.sql" --config worker/wrangler.jsonc
 
+      # The admins, by account code (shared/account.ts): not a secret, since a code opens
+      # nothing. Anything but codes and commas means no admin, rather than a wrong one.
       - name: Deploy
+        if: steps.ready.outputs.ok == 'true'
+        env:
+          ADMIN_USERS: ${{ vars.ADMIN_USERS }}
+        run: |
+          set -euo pipefail
+          if ! printf '%s' "$ADMIN_USERS" | grep -qE '^[0-9a-fA-F ,-]*$'; then
+            if [ -n "$ADMIN_USERS" ]; then
+              echo "::warning::ADMIN_USERS is not a list of account codes; no admin."
+            fi
+            ADMIN_USERS=""
+          fi
+          npx wrangler deploy --config worker/wrangler.jsonc --var "ADMIN_USERS:$ADMIN_USERS" | tee deploy.log
+
+      # After the deploy: the first time, there is no Worker to hold a secret before it.
+      - name: Hand the Google sign-in secrets to the Worker
+        if: steps.ready.outputs.ok == 'true'
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GOOGLE_CLIENT_ID" ] || [ -z "$GOOGLE_CLIENT_SECRET" ]; then
+            echo "::notice::The Google secrets are not set; signing in stays unavailable."
+            exit 0
+          fi
+          node -e 'const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
+            console.log(JSON.stringify({ GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET }));' \
+            | npx wrangler secret bulk --config worker/wrangler.jsonc
+
+      # The key of every stored hash (worker/src/pepper.ts). Made once, here, and never
+      # replaced: a new one would make every account unreachable. If the list of secrets cannot
+      # be read, the step fails rather than guess that the key is missing.
+      - name: Make the hashing key, if the Worker has none
         if: steps.ready.outputs.ok == 'true'
         run: |
           set -euo pipefail
-          npx wrangler deploy --config worker/wrangler.jsonc | tee deploy.log
+          npx wrangler secret list --format json --config worker/wrangler.jsonc > "$RUNNER_TEMP/secrets.json"
+          has=$(node -e '
+            const list = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+            if (!Array.isArray(list)) throw new Error("Unexpected list of secrets");
+            console.log(list.some((s) => s && s.name === "ACCOUNT_PEPPER") ? "yes" : "no");
+          ' "$RUNNER_TEMP/secrets.json")
+          if [ "$has" = "yes" ]; then
+            echo "ACCOUNT_PEPPER exists; left as it is."
+          else
+            openssl rand -base64 48 | tr -d '\n' \
+              | npx wrangler secret put ACCOUNT_PEPPER --config worker/wrangler.jsonc
+            echo "::notice::Made ACCOUNT_PEPPER."
+          fi
 
       # The Worker answers and has the league: a deploy that does not is a failed deploy.
       - name: Check the Worker answers

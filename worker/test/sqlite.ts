@@ -43,20 +43,27 @@ export function testDatabase(): Sql & { raw: DatabaseSync } {
     .filter((f) => f.endsWith('.sql'))
     .sort())
     db.exec(readFileSync(new URL(file, MIGRATIONS), 'utf8'));
+  let last: Promise<unknown> = Promise.resolve();
   return {
     raw: db,
     prepare: (query) => new Prepared(db, query),
-    batch: async (statements) => {
-      db.exec('BEGIN');
-      try {
-        const results = [];
-        for (const statement of statements) results.push(await statement.run());
-        db.exec('COMMIT');
-        return results;
-      } catch (error) {
-        db.exec('ROLLBACK');
-        throw error;
-      }
+    batch: (statements) => {
+      const run = async () => {
+        db.exec('BEGIN');
+        try {
+          const results = [];
+          for (const statement of statements) results.push(await statement.run());
+          db.exec('COMMIT');
+          return results;
+        } catch (error) {
+          db.exec('ROLLBACK');
+          throw error;
+        }
+      };
+      // One after the other, as D1 runs them.
+      const done = last.then(run);
+      last = done.catch(() => undefined);
+      return done;
     },
   };
 }

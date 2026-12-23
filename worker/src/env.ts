@@ -13,4 +13,13 @@ export interface Env {
   DB: Sql;
   /** Reads per address. */
   READ_LIMITER: Limiter;
+  /** The site's address, where a sign-in comes back to (its hash addresses follow). */
+  SITE_URL: string;
+  /** Google's OAuth client: sign-in is unavailable until both are set, and all else works. */
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  /** The key of every stored hash, a Worker secret the deploy makes once and never replaces. */
+  ACCOUNT_PEPPER?: string;
+  /** The admins' account codes, comma separated (shared/account.ts). No admin without it. */
+  ADMIN_USERS?: string;
 }

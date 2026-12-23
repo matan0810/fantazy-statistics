@@ -1,21 +1,41 @@
 import type { Env } from './env';
 import { corsHeaders, guard, HttpError, json } from './http';
+import { finishSignIn, startSignIn } from './auth';
+import { listChanges, saveSeason, undo } from './changes';
 import { getLeague } from './league';
+import { addPicture, getPicture } from './pictures';
+import { deleteMe, me, signOut, startSession } from './session';
 
 /** The service's name, as the health address reports it. */
 export const SERVICE = 'pantheon-api';
 
 type Handler = (request: Request, env: Env) => Promise<Response>;
 
-/** Every address the API answers, by method and path. Anything else is refused. */
+/** Every address the API answers, by method and path (`*` ends an open one). Anything else is refused. */
 const ROUTES: [method: string, path: string, run: Handler][] = [
   ['GET', '/health', async () => json({ ok: true, service: SERVICE })],
   ['GET', '/league', getLeague],
+  ['GET', '/proof/*', getPicture],
+  // signing in
+  ['GET', '/auth/google', startSignIn],
+  ['GET', '/auth/google/callback', finishSignIn],
+  ['POST', '/auth/session', startSession],
+  ['DELETE', '/auth/session', signOut],
+  ['GET', '/me', me],
+  ['DELETE', '/me', deleteMe],
+  // for admins alone: each asks `adminOf` first
+  ['POST', '/admin/season', saveSeason],
+  ['POST', '/admin/undo', undo],
+  ['GET', '/admin/changes', listChanges],
+  ['POST', '/admin/pictures', addPicture],
 ];
+
+const matches = (path: string, pathname: string) =>
+  path.endsWith('*') ? pathname.startsWith(path.slice(0, -1)) : path === pathname;
 
 async function route(request: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(request.url);
-  const here = ROUTES.filter(([, path]) => path === pathname);
+  const here = ROUTES.filter(([, path]) => matches(path, pathname));
   const found = here.find(([method]) => method === request.method);
   if (found) return found[2](request, env);
   if (here.length) throw new HttpError(405, 'Method not allowed');
@@ -34,7 +54,7 @@ export async function handle(request: Request, env: Env): Promise<Response> {
   for (const [name, value] of Object.entries(corsHeaders(request, env)))
     answer.headers.set(name, value);
   const { pathname } = new URL(request.url);
-  const known = ROUTES.some(([, path]) => path === pathname);
-  console.log(request.method, known ? pathname : '(unknown)', answer.status);
+  const known = ROUTES.find(([, path]) => matches(path, pathname));
+  console.log(request.method, known ? known[1] : '(unknown)', answer.status);
   return answer;
 }

@@ -1,4 +1,4 @@
-import { isObject, parseLeague } from './parse.ts';
+import { isObject, parseLeague, type RawLeague } from './parse.ts';
 import type { League } from './types.ts';
 
 /** The league as the server sends it and a device keeps it, with the number of its last change. */
@@ -18,4 +18,14 @@ export function parseLeagueDoc(raw: unknown): LeagueDoc {
   if (!league.players.length || !league.seasons.length)
     throw new Error('Invalid data: an empty league');
   return { revision, league };
+}
+
+/** A league in the form of the data files and the server's answer: `pointsLost` only when true. */
+export function toRaw(league: League): RawLeague & { seasons: object[]; proofs: object } {
+  return {
+    players: league.players,
+    seasons: league.seasons.map(({ pointsLost, ...s }) => (pointsLost ? { ...s, pointsLost } : s)),
+    results: league.results,
+    proofs: Object.fromEntries(league.proofs),
+  };
 }
