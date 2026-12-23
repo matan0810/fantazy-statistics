@@ -9,20 +9,12 @@
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text);
-  font-family: var(--sans);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-family: var(--label);
+  font-size: 1rem;
   white-space: nowrap;
   transition:
     border-color var(--fast),
     color var(--fast);
-}
-
-[dir='rtl'] .button {
-  font-size: 0.86rem;
-  letter-spacing: 0.04em;
 }
 
 .button:hover:not(:disabled) {
@@ -47,6 +39,7 @@
 }
 
 .icon {
+  flex-shrink: 0;
   width: var(--tap);
   padding: 0;
 }

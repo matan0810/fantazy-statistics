@@ -4,15 +4,11 @@
 }
 
 .table th {
-  padding: 16px 8px 14px;
+  padding: 0 8px 10px;
   color: var(--faint);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-family: var(--label);
+  font-weight: 400;
   text-align: center;
-  vertical-align: middle;
-  border-block-end: 1px solid var(--line-strong);
 }
 
 .table th:nth-child(2) {
@@ -20,22 +16,13 @@
 }
 
 .table td {
-  padding: 16px 8px;
+  padding: 13px 8px;
+  border-block: 1px solid var(--line);
   text-align: center;
-  border-block-end: 1px solid var(--line);
 }
 
 .table tr > :first-child {
-  padding-inline-start: 20px;
-  width: 56px;
-}
-
-.table tr > :last-child {
-  padding-inline-end: 20px;
-}
-
-.table tbody tr:last-child td {
-  border-block-end: 0;
+  width: 48px;
 }
 
 .row {
@@ -50,60 +37,61 @@
 .who {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 18px;
   text-align: start;
 }
 
-.whoText {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
+.name {
+  flex: 0 0 130px;
+  font-family: var(--label);
+  font-size: 1.6rem;
+  line-height: 1.2;
 }
 
-.name {
-  font-family: var(--sans);
-  font-size: 1.2rem;
-  font-weight: 400;
+.count {
+  width: 72px;
+  font-family: var(--label);
+  font-size: 1.55rem;
   line-height: 1;
 }
 
-.medal {
-  font-family: var(--sans);
-  font-size: 1.3rem;
-  font-weight: 300;
-}
-
-.zero {
-  color: var(--faint);
+.none {
+  color: var(--line-strong);
 }
 
 .seasons {
+  width: 88px;
   color: var(--muted);
-  font-family: var(--sans);
-  font-weight: 300;
+  font-family: var(--label);
 }
 
-@media (max-width: 560px) {
-  .hideSmall {
+@media (max-width: 800px) {
+  .hideSmall,
+  .pips {
     display: none;
   }
 
   .table th,
   .table td {
-    padding-inline: 5px;
+    padding-inline: 4px;
   }
 
   .table tr > :first-child {
-    padding-inline-start: 12px;
-    width: 40px;
+    width: 28px;
+    padding-inline: 0;
   }
 
-  .table tr > :last-child {
-    padding-inline-end: 12px;
+  .who {
+    gap: 12px;
   }
 
-  .medal {
-    font-size: 1.1rem;
+  .name {
+    flex: 0 1 auto;
+    font-size: 1.35rem;
+  }
+
+  .count {
+    width: 42px;
+    font-size: 1.4rem;
   }
 }

@@ -1,0 +1,121 @@
+.hero {
+  position: relative;
+  height: min(800px, calc(100svh - var(--header)));
+  min-height: 560px;
+  overflow: hidden;
+  animation: reveal 1200ms var(--slow) both;
+}
+
+/* The trophies stand on the far side from the text, so English mirrors the picture. */
+.picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left 40%;
+}
+
+[dir='ltr'] .picture {
+  transform: scaleX(-1);
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 20%;
+  background: linear-gradient(transparent, var(--ink));
+  pointer-events: none;
+}
+
+.text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  max-width: var(--page);
+  height: 100%;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.title {
+  font-size: clamp(3.4rem, 6.8vw, 6.5rem);
+  line-height: 0.95;
+}
+
+/* In English the name takes two lines, clear of the trophies. */
+[dir='ltr'] .title {
+  max-width: 5em;
+}
+
+.lead {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 1.25rem;
+}
+
+.holder {
+  display: flex;
+  flex-direction: column;
+  min-width: 290px;
+  margin-top: 48px;
+  padding-top: 22px;
+  border-block-start: 1px solid var(--gold);
+}
+
+.season {
+  color: var(--gold-text);
+  font-family: var(--label);
+}
+
+.name {
+  padding-bottom: 0.14em;
+  font-family: var(--label);
+  font-size: 3.1rem;
+  line-height: 1.1;
+}
+
+.team {
+  color: var(--muted);
+}
+
+@media (max-width: 800px) {
+  .hero {
+    height: auto;
+    min-height: 0;
+  }
+
+  .hero::after {
+    display: none;
+  }
+
+  .picture {
+    position: static;
+    height: auto;
+    aspect-ratio: 1000 / 960;
+  }
+
+  .text {
+    align-items: center;
+    height: auto;
+    margin-top: 6px;
+    text-align: center;
+  }
+
+  .title {
+    font-size: clamp(3rem, 16vw, 5.6rem);
+  }
+
+  .lead {
+    font-size: 1.06rem;
+  }
+
+  .holder {
+    width: 100%;
+    margin-top: 26px;
+  }
+}

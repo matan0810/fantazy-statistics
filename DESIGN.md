@@ -12,61 +12,64 @@
 
 ## 2. Look
 
-A hall of fame in the manner of a museum catalogue: warm black, ivory type, one flat
-champagne gold used sparingly, hairlines instead of boxes, sharp corners and a great deal of
-space. Precision over decoration: no gradients on type, no texture, no glow, no drawn
-ornaments. What is honoured is marked by type, position and a touch of gold, not by effects.
+A hall of fame: a dark gallery in which the trophies and the medals are the only things that
+shine. Around them everything is quiet: one black, ivory type, one champagne gold used
+sparingly, hairlines instead of boxes, sharp corners and a great deal of space.
 
-- **Type.** Two families with clear roles. Noto Serif Hebrew, light (300), only for display:
-  the wordmark, page and section titles, the Roman numerals and the names on the podium and
-  champion labels. IBM Plex Sans Hebrew for everything read at reading size: names in lists,
-  every figure (true tabular numerals), labels and running text. Labels are small spaced
-  capitals in English and lightly spaced in Hebrew (wide spacing breaks Hebrew letters
-  apart). Only the weights that exist are used (300, 400, 500), so the browser never fakes a
-  bold, and nothing is set in italic. Both families are bundled: no outside host, and they
-  work offline.
-- **Colour.** Gold `#c8a96a`, flat, for the champion, rank one, the active tab and the key
-  figures. Silver and bronze for ranks two and three. Each player has a muted jewel tone,
-  used only as a hairline ring, a line or a dot. Competitions keep a small diamond in their
-  colour.
-- **Forms.**
-  - Monogram: the player's serif initial inside a hairline ring in their colour; a champion
-    adds a second, gold ring set off by a thin gap.
-  - Rank: the numeral inside a hairline ring, in metal for the podium.
-  - Podium: the first three on stone blocks of three heights, champion in the middle, always
-    laid out II · I · III (it is a picture, so it does not mirror in Hebrew). Each block
-    carries its Roman numeral in metal and, at its foot, the figure that earned the place
-    (points for a season, medals for the legends). The champion wears a fine gold crown and
-    the gold ring, and stands in a soft beam of light. When it scrolls into view the blocks
-    rise from bronze to gold, the people appear on them, then the light. Used for each
-    season's podium only. The home page's hall of legends is the full medal table.
-  - Mark: a solid gold trophy, with a dark sheen down the cup, in a laurel wreath (the
-    emblem). It stands beside the wordmark in the header, above the title on the home page,
-    and on black as the app icon. The favicon, a few pixels wide, shows the trophy alone.
-    One drawing for all of them: `src/ui/mark.ts`; `node scripts/icons.ts` writes the icons
-    and favicon from it.
-  - Actions: proof and download are icon buttons on the bar above the table they belong to,
-    named for screen readers and in a tooltip, with no visible words. A proof screenshot
-    shows a fine turning gold arc until it has loaded, and a short line if it fails.
-  - Museum label: a hairline frame, a spaced-capitals title, a rule, then the content. Used
-    for the champions wall and the records.
-  - Section heading: eyebrow and serif title at the start, the hint at the far end, a
-    full-width hairline below.
-  - Tabs: text with a gold hairline under the chosen one. Buttons: square, hairline, spaced
-    capitals.
-- **Restraint.** Each page shows one thing at a time: the home page has the champions,
-  the medal table and the rank lines; a
-  player's career and the champions archive show one competition at a time, behind tabs; a
-  player's history shows eight seasons until asked for all. Labels have a single rule above
-  them instead of a box, and tables sit between rules.
-- **Motion.** Quiet, and only to guide the eye: each section fades and rises a few pixels as
-  it scrolls into view, its tiles one after another; the home page's figures count up once;
-  the rank lines draw themselves when the chart comes into view. All of it is off with
-  reduced motion.
+- **Type.** Four faces with clear roles, one weight each, so the browser never fakes a bold;
+  the roles are the tokens `--title`, `--label` and `--body`, the faces are in
+  `src/styles/fonts.css`.
+  - _Dorian_: the brand, page and main section titles, and the player's name on their page.
+  - _Hillel_: names in lists, menus, sub-headings and every figure that counts.
+  - _Yehuda Light_: sentences, team names and small text.
+  - _Josefin Sans Light_: everything in Latin letters, in both languages.
+
+  Signed figures and scores are written with a plain hyphen (`-17`, `8-7`), the only dash
+  here as narrow as the digits. A name that may be in the other direction (an English team in
+  a Hebrew line) is isolated, so the text around it keeps its order (`src/i18n/isolate.ts`).
+
+- **Colour.** The tokens are in `src/styles/global.css`. The page's black is exactly the
+  pictures' background, so a picture has no visible edge; change one and the other must be
+  rendered again. Gold is for the champion, the active tab and the key figures. Each player
+  has their own colour, used for their medal, their line and their dot.
+- **Trophies.** One per competition: a large-eared silver cup for the Champions League, a
+  golden ball on a twisted column for the World Cup, a slender silver amphora for the Euro, a
+  golden plate for the Israeli league. They are the league's own designs, in the spirit of
+  each competition and deliberately not a copy of any federation's trophy. A trophy stands
+  for a title: on the home page for each reigning champion, in the trophy cabinet of a
+  player's page once per title, and on the podium.
+- **Medals.** Every player has an enamel medal in their colour with a drawing of their own:
+  gabi a shark fin, nati a trident, david a slingshot, matan a cook, ori a thunderbolt, omer a
+  crown, guy a juggler (black onyx, since a grey medal would look unfinished), rotem a galaxy, noa a tiger.
+  It appears wherever the player is listed. A new player shows their initial in a ring until
+  a medal is made.
+- **Podium.** Each season's first three: the competition's trophy in gold, silver and bronze
+  on blocks of black marble with gold veins, laid out second, first, third (it is a picture,
+  so it does not mirror in Hebrew). Names are on the blocks, or under them on a phone. Old
+  seasons with only a champion or only the first two on record hide the other trophies.
+  Used for seasons only; the home page's hall of legends is the full medal table.
+- **The pictures** are rendered in 3D; their sources and how to make another medal are in
+  [art/README.md](art/README.md).
+- **Mark.** A solid gold trophy in a laurel wreath, beside the brand in the header and as the
+  app icon; the favicon shows the trophy alone. One drawing for all: `src/ui/mark.ts`;
+  `node scripts/icons.ts` writes the icons and favicon from it.
+- **Link card.** What a chat shows for the site's address: `public/icons/card.jpg`, 1200 x 630,
+  drawn by `node scripts/card.ts`.
+- **Actions.** Proof and download are icon buttons on the bar above the table they belong to,
+  named for screen readers and in a tooltip, with no visible words. A proof screenshot shows a
+  fine turning gold arc until it has loaded, and a short line if it fails.
+- **Restraint.** Each page shows one thing at a time: a player's career and the champions
+  archive show one competition, behind tabs; a player's history shows eight seasons until
+  asked for all.
+- **Motion.** Quiet, and only to guide the eye: the opening picture fades in, each section
+  rises a few pixels as it scrolls into view, and the rank lines draw themselves. All of it is
+  off with reduced motion.
+- **Footer.** How much the record holds, and the credits the fonts and drawings require, with
+  a link to the full texts (`public/licenses.txt`).
 
 Layout follows the reading direction through logical CSS properties. Charts are the
-exception: time runs left to right in both languages, as on any chart. Hero headings are
-centred; everything else aligns to the start.
+exception: time runs left to right in both languages, as on any chart. The home page's opening picture mirrors in
+English, so the title always has the quiet side.
 
 ## 3. Rank lines
 
@@ -126,10 +129,11 @@ Across competitions the site uses titles, podiums and per-competition averages.
     played. Within a year the club seasons (May) come before the summer tournaments.
   - _The long wait_: most seasons played before a first title (the later on a tie).
   - _Loyal to the name_: the same team name for the most seasons, at least two.
-- **The order of the cards**: the leaders, then the near misses, then the long stories,
-  and the seasons played last (`src/screens/records/storyCards.ts`).
+- **The order of the records**: most titles opens the page, the rivalry and the leap are
+  featured under it, and the rest are three chapters: the leaders, the near misses and the
+  league's stories (`src/screens/records/chapters.ts`). A record nobody holds is left out.
 - **Head to head**, on each player's page: for every rival they shared a ranked season
-  with, the seasons above and below, as "above – below" and a hairline split in gold from
+  with, the seasons above and below, as "above - below" and a hairline split in gold from
   the reading start. All competitions count, as on the rest of the player's page.
 - **Where a record leads.** Titles, podiums and seasons played open the player. A streak and
   a best average open the player on that competition. The closest title and the biggest win
@@ -150,7 +154,7 @@ opens at the top, except a step from one season to another, which keeps the plac
 ## 6. Downloads
 
 - **Share image**: a 1080-pixel-wide PNG drawn on a canvas in the site's look, in the page's
-  language and direction: title, every row with its rank ring, player colour, team and coach, points, gap
+  language and direction: title, every row with its rank ring, the player's medal, team and coach, points, gap
   to first and a bar against the leader. On phones that can share files, "Share" opens the
   system share sheet.
 - **CSV**: UTF-8 with a byte order mark, so Excel opens Hebrew correctly.
@@ -158,8 +162,9 @@ opens at the top, except a step from one season to another, which keeps the plac
 
 ## 7. Offline copy
 
-`public/sw.js` saves the page, its script, its stylesheet and the fonts the stylesheet uses.
-The page comes from the network when it answers within 2.5 seconds, so a release shows on
+`public/sw.js` saves the page, its script, its stylesheet and every font and picture they name,
+so screens not yet opened are complete offline too. A new release fetches only the files that
+changed. The page comes from the network when it answers within 2.5 seconds, so a release shows on
 the next visit, and from the saved copy otherwise. Proof screenshots are saved the first time
 they are opened. A page is saved only if it really is the site, so a host error page never
 replaces it. Cache lookups ignore `Vary`: a module script asks with an `Origin` header the

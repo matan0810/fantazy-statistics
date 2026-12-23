@@ -1,0 +1,33 @@
+import { seasonLabel } from '../domain/competitions';
+import { routeHash } from '../domain/routes';
+import type { ChampionEntry } from '../domain/stats';
+import { useI18n } from '../i18n/context';
+import { TROPHY } from '../ui/art';
+import styles from './ChampionCup.module.css';
+
+/** A season's champion under the trophy they won, linking to the season. */
+export function ChampionCup({ entry }: { entry: ChampionEntry }) {
+  const { t, name } = useI18n();
+  const { season, champion, margin } = entry;
+  const { points, team } = champion.result;
+  return (
+    <a className={styles.cup} href={routeHash({ name: 'season', id: season.id })}>
+      <img src={TROPHY[season.competition]} width={520} height={585} alt="" loading="lazy" />
+      <span className={styles.season}>
+        {t.competition[season.competition]} {seasonLabel(season.year, season.competition)}
+      </span>
+      <span className={styles.name}>{name(champion.player)}</span>
+      <span className={styles.team}>{team ?? ' '}</span>
+      <span className={styles.points}>
+        {points === null ? (
+          t.pointsLost
+        ) : (
+          <>
+            <b className="num">{points}</b> {t.pointsShort}
+            {margin !== null && `, ${t.aheadOfSecond(margin)}`}
+          </>
+        )}
+      </span>
+    </a>
+  );
+}

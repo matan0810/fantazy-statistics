@@ -80,7 +80,8 @@ loads and in the tests, so a bad edit fails the checks and never ships:
   `year` (the year it ended), optional `name`, and `pointsLost: true` when only the order is known.
 - `results.json`: one line per player per season: `rank` (null if unknown), `points` (null
   exactly when the season's points were lost), `team`, `coach`.
-- `players.json`: names in Hebrew and English, and the player's colour.
+- `players.json`: names in Hebrew and English, and the player's colour. A new player's medal
+  is made as `art/README.md` says; which drawing it carries is the owner's choice.
 - `proofs.json`: screenshots per season id, files in `public/proofs/`.
 
 A new season is a new `id`; never renumber one, since addresses (`#/season/12`) use it.
@@ -114,8 +115,8 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
   that English has every Hebrew key.
 - Buttons have a visible label or an `aria-label`; interactive elements are real `<button>`s
   and `<a>`s. Every screen has its own address.
-- No new runtime dependency without a reason in the commit body: the site ships React and
-  two fonts, nothing else.
+- No new runtime dependency without a reason in the commit body: the site ships React,
+  nothing else.
 
 ## 5. What CI runs
 

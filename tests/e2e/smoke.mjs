@@ -51,6 +51,17 @@ async function main() {
     );
     assert.ok(extra <= 0, `${where}: the page is ${extra}px wider than the screen`);
   };
+  // Every picture on the page has loaded: a wrong path would leave a hole, not an error.
+  const noBrokenPictures = async (page, where) => {
+    await page.evaluate(() =>
+      document.querySelectorAll('img').forEach((i) => (i.loading = 'eager')),
+    );
+    await page.waitForFunction(() => [...document.images].every((i) => i.complete));
+    const broken = await page.evaluate(() =>
+      [...document.images].filter((i) => !i.naturalWidth).map((i) => i.src),
+    );
+    assert.deepEqual(broken, [], `${where}: every picture loads`);
+  };
   const download = async (page, item) => {
     await page.getByRole('button', { name: /^(הורדה|Download)$/ }).click();
     const [file] = await Promise.all([
@@ -74,7 +85,25 @@ async function main() {
   await page.getByRole('heading', { level: 1, name: 'הפנתיאון' }).waitFor();
   await page.getByText(`v${version}`, { exact: true }).waitFor();
   assert.match(page.url(), /#\/$/);
-  step('desktop: home in Hebrew, right to left, with the version');
+  await noBrokenPictures(page, 'home');
+  const families = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family);
+  });
+  for (const family of ['Title', 'Label', 'Text'])
+    assert.ok(families.join().includes(`Pantheon ${family}`), `the ${family} typeface is in use`);
+  step('desktop: home in Hebrew, right to left, with the version, typefaces and pictures');
+
+  // What a chat shows for the site's link, and the credits its fonts and drawings require.
+  const card = await page.locator('meta[property="og:image"]').getAttribute('content');
+  assert.match(card ?? '', /^https:\/\/matan0810\.github\.io\/fantazy-statistics\//);
+  const cardFile = await page.request.get(url + (card ?? '').split('/fantazy-statistics/')[1]);
+  assert.equal(cardFile.headers()['content-type'], 'image/jpeg');
+  assert.ok((await cardFile.body()).length < 300_000, 'light enough for a WhatsApp preview');
+  const licences = await page.getByRole('link', { name: 'רישיונות' }).getAttribute('href');
+  const text = await (await page.request.get(new URL(licences ?? '', url).href)).text();
+  assert.match(text, /game-icons\.net[\s\S]*GNU GENERAL PUBLIC LICENSE[\s\S]*SIL OPEN FONT/);
+  step('desktop: the link card and the licences are served');
 
   const chart = page.getByRole('img', { name: /ליגת האלופות/ });
   await chart.waitFor();
@@ -118,6 +147,7 @@ async function main() {
 
   assert.equal(
     await page
+      .getByRole('region', { name: 'האלופים המכהנים' })
       .locator('a[href^="#/season/"]')
       .filter({ hasText: /אלופות|מונדיאל|יורו|ליגת העל/ })
       .count(),
@@ -139,6 +169,26 @@ async function main() {
   await page.keyboard.press('ArrowLeft');
   await page.getByRole('heading', { level: 1, name: /25\/26/ }).waitFor();
   step('desktop: seasons, and the arrow keys step through them');
+
+  // Old seasons with only a champion, or only the first two, on record.
+  for (const [id, people] of [
+    [22, 3],
+    [13, 2],
+    [17, 1],
+  ]) {
+    await page.goto(`${url}#/season/${id}`);
+    const podium = page.getByRole('group', { name: 'פודיום' });
+    await podium.waitFor();
+    await page.waitForFunction(
+      (n) => document.querySelectorAll('[role="group"][aria-label="פודיום"] a').length === n,
+      people,
+    );
+    assert.equal(await podium.locator('span[data-place]').count(), 3 - people, 'cups covered');
+    await noBrokenPictures(page, `season ${id}`);
+  }
+  await page.goto(`${url}#/season/22`);
+  await page.getByRole('heading', { level: 1, name: /25\/26/ }).waitFor();
+  step('desktop: the podium shows a trophy only for a place on record');
 
   await page.getByRole('button', { name: 'הוכחה' }).click();
   const dialog = page.getByRole('dialog');
@@ -162,11 +212,21 @@ async function main() {
   await page.getByRole('heading', { level: 1, name: 'מתן' }).waitFor();
   assert.match(page.url(), /#\/player\/4$/);
   assert.equal(await page.getByRole('img').count(), 1, 'one chart, for the competition chosen');
+  const trophies = page.getByRole('region', { name: 'ארון הגביעים' }).getByRole('listitem');
+  assert.equal(await trophies.count(), 11, 'a trophy for every title');
+  await noBrokenPictures(page, 'player');
   await page
     .getByRole('group', { name: 'תחרות' })
     .getByRole('button', { name: 'ליגת העל' })
     .click();
   await page.getByRole('img', { name: /ליגת העל/ }).waitFor();
+  // The gold figure (seasons above) sits on the side the gold rule starts from.
+  const [above, below] = await page
+    .locator('#head-to-head-title')
+    .locator('xpath=ancestor::section')
+    .locator('[title="מעל"], [title="מתחת"]')
+    .evaluateAll((els) => els.slice(0, 2).map((el) => el.getBoundingClientRect().x));
+  assert.ok(above > below, 'head to head reads from the right in Hebrew');
   const seasonsShown = () =>
     page.getByRole('region', { name: 'כל העונות' }).getByRole('listitem').count();
   assert.equal(await seasonsShown(), 8);
@@ -264,13 +324,19 @@ async function main() {
   await off.reload();
   await off.getByRole('heading', { level: 1, name: 'The Pantheon' }).waitFor();
   const fonts = await off.evaluate(async () => {
-    const faces = await document.fonts.load('16px "Noto Serif Hebrew Variable"', 'abc');
+    const faces = await document.fonts.load('16px "Pantheon Title"', 'אבג');
     const saved = await (await caches.open('hall-of-fame-v2')).keys();
     return { loaded: faces.length, saved: saved.filter((r) => r.url.endsWith('.woff2')).length };
   });
   assert.ok(fonts.loaded > 0 && fonts.saved > 0, `fonts work offline: ${JSON.stringify(fonts)}`);
+  // Screens never opened while online have their pictures too.
+  for (const hash of ['', '#/season/22', '#/season/17', '#/player/4', '#/records']) {
+    await off.goto(url + hash);
+    await off.locator('h1').first().waitFor();
+    await noBrokenPictures(off, `offline ${hash || 'home'}`);
+  }
   await offline.close();
-  step('offline: opens from the saved copy, fonts included');
+  step('offline: opens from the saved copy, fonts and pictures included');
 
   // ---------- Security ----------
   // A context of its own: these steps provoke the errors the others treat as failures.
@@ -340,16 +406,48 @@ async function main() {
       { ...devices['iPhone 13'], locale },
       `phone ${locale}`,
     );
-    for (const hash of ['', '#/season/22', '#/season/17', '#/player/4', '#/records']) {
+    for (const hash of [
+      '',
+      '#/season/22',
+      '#/season/17',
+      '#/player/4',
+      '#/player/9',
+      '#/records',
+    ]) {
       await phone.goto(url + hash);
       await phone.locator('h1').first().waitFor();
       await noOverflow(phone, `${locale} ${hash || 'home'}`);
     }
+    // The page clips what sticks out, so the longest names are measured on the narrowest phone.
+    const size = phone.viewportSize();
+    await phone.setViewportSize({ width: 320, height: 700 });
+    for (const id of [4, 8]) {
+      await phone.goto(`${url}#/player/${id}`);
+      await phone.waitForFunction(() => {
+        const box = document.querySelector('h1')?.getBoundingClientRect();
+        return box && box.left >= 0 && box.right <= innerWidth;
+      });
+    }
+    if (size) await phone.setViewportSize(size);
     await phone.goto(url);
     await phone.getByRole('navigation').getByRole('link').nth(2).click();
     await phone.locator('h1').first().waitFor();
     assert.match(phone.url(), /#\/records$/);
     step(`phone ${locale}: every screen fits the width, tabs navigate`);
+
+    // The year rail opens on the season shown, and follows a step to another one.
+    const inRail = () =>
+      phone.waitForFunction(() => {
+        const year = document.querySelector('button[aria-current="true"]');
+        const rail = year?.parentElement?.getBoundingClientRect();
+        const box = year?.getBoundingClientRect();
+        return box && rail && box.left >= rail.left - 2 && box.right <= rail.right + 2;
+      });
+    await phone.goto(`${url}#/season/22`);
+    await inRail();
+    await phone.goto(`${url}#/season/2`);
+    await inRail();
+    step(`phone ${locale}: the year rail shows the current season`);
 
     // The download menu opens inside the screen, wherever its button sits.
     for (const hash of ['#/season/22', '#/records']) {

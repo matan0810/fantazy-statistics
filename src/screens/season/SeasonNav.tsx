@@ -1,5 +1,5 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
-import { COMPETITIONS, competition, seasonLabel } from '../../domain/competitions';
+import { useEffect, useRef } from 'react';
+import { COMPETITIONS, seasonLabel } from '../../domain/competitions';
 import { league } from '../../domain/league';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { navigate } from '../../hooks/useRoute';
@@ -24,13 +24,22 @@ export function SeasonNav({ season }: { season: Season }) {
   const earlier = seasons[at - 1];
   const later = seasons[at + 1];
 
+  // Keep the season shown in the middle of the rail: at once when the page opens (and again
+  // when the typeface arrives and changes the widths), gliding from one season to the next.
+  const settled = useRef(false);
   useEffect(() => {
-    const box = rail.current;
-    const current = box?.querySelector<HTMLElement>('[aria-current="true"]');
-    if (!box || !current) return;
-    const a = box.getBoundingClientRect();
-    const b = current.getBoundingClientRect();
-    box.scrollBy({ left: b.left + b.width / 2 - (a.left + a.width / 2), behavior: 'smooth' });
+    const centre = (behavior: ScrollBehavior) => {
+      const box = rail.current;
+      const current = box?.querySelector<HTMLElement>('[aria-current="true"]');
+      if (!box || !current) return;
+      const a = box.getBoundingClientRect();
+      const b = current.getBoundingClientRect();
+      box.scrollBy({ left: b.left + b.width / 2 - (a.left + a.width / 2), behavior });
+    };
+    centre(settled.current ? 'smooth' : 'instant');
+    if (settled.current) return;
+    settled.current = true;
+    void document.fonts.ready.then(() => centre('instant'));
   }, [season.id]);
 
   useEffect(() => {
@@ -66,13 +75,9 @@ export function SeasonNav({ season }: { season: Season }) {
         options={COMPETITIONS.map((c) => ({
           value: c.id,
           label: narrow ? t.competitionShort[c.id] : t.competition[c.id],
-          swatch: c.color,
         }))}
       />
-      <div
-        className={styles.rail}
-        style={{ '--accent': competition(season.competition).color } as CSSProperties}
-      >
+      <div className={styles.rail}>
         <Button
           icon
           aria-label={t.earlier}

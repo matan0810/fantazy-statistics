@@ -3,34 +3,16 @@
   border-collapse: collapse;
 }
 
-.table th {
-  padding: 18px 10px 14px;
-  color: var(--faint);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  text-align: start;
-  border-block-end: 1px solid var(--line-strong);
-}
-
 .table td {
-  padding: 17px 10px;
-  border-block-end: 1px solid var(--line);
+  padding: 13px 8px;
+  border-block: 1px solid var(--line);
   vertical-align: middle;
 }
 
-.table tr > :first-child {
-  padding-inline-start: 18px;
-  width: 52px;
-}
-
-.table tr > :last-child {
-  padding-inline-end: 18px;
-}
-
-.table tbody tr:last-child td {
-  border-block-end: 0;
+.table .rank {
+  width: 48px;
+  padding-inline-start: 0;
+  text-align: center;
 }
 
 .row {
@@ -43,88 +25,85 @@
 }
 
 .who {
-  position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-width: 0;
+  gap: 18px;
 }
 
 .whoText {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  line-height: 1.35;
 }
 
 .name {
-  font-family: var(--sans);
-  font-size: 1.15rem;
-  font-weight: 400;
-  line-height: 1.2;
+  font-family: var(--label);
+  font-size: 1.55rem;
+  line-height: 1.25;
 }
 
-.team {
+.team,
+.coach,
+.coachInline {
   color: var(--muted);
-  font-size: 0.82rem;
-}
-
-.lost {
-  color: var(--faint);
-  font-style: normal;
 }
 
 .coachInline {
   display: none;
-  color: var(--faint);
 }
 
-.coach {
-  color: var(--muted);
-  font-size: 0.9rem;
+.score {
+  text-align: end;
+  white-space: nowrap;
 }
 
-.right {
-  text-align: end !important;
+.points,
+.gap {
+  display: inline-block;
+  font-family: var(--label);
 }
 
 .points {
-  font-family: var(--sans);
-  font-size: 1.4rem;
-  font-weight: 300;
+  min-width: 80px;
+  font-size: 1.55rem;
 }
 
 .gap {
+  min-width: 64px;
   color: var(--faint);
-  font-family: var(--sans);
-  font-weight: 300;
 }
 
-.bar {
-  position: absolute;
-  inset-inline-start: 0;
-  bottom: -15px;
-  height: 1px;
-  width: var(--w);
-  border-radius: 2px;
-  background: linear-gradient(to var(--toward), var(--c), transparent);
-  opacity: 0.55;
-}
-
-@media (max-width: 640px) {
-  .hideSmall {
+@media (max-width: 800px) {
+  .coach {
     display: none;
   }
 
   .coachInline {
-    display: inline;
+    display: block;
+    color: var(--faint);
   }
 
-  .table tr > :first-child {
-    padding-inline-start: 12px;
-    width: 44px;
+  .table .rank {
+    width: 28px;
+    padding-inline: 0;
   }
 
-  .table tr > :last-child {
-    padding-inline-end: 12px;
+  .who {
+    gap: 12px;
+  }
+
+  .name {
+    font-size: 1.4rem;
+  }
+
+  .points,
+  .gap {
+    display: block;
+    min-width: 0;
+  }
+
+  .points {
+    font-size: 1.4rem;
   }
 }

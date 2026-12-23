@@ -1,10 +1,17 @@
 import { Podium, type PodiumEntry } from '../../components/Podium';
 import { routeHash } from '../../domain/routes';
 import type { Placing } from '../../domain/stats';
+import type { CompetitionId } from '../../domain/types';
 import { useI18n } from '../../i18n/context';
 
 /** The season's first three on the podium, with their team and points. */
-export function SeasonPodium({ table }: { table: Placing[] }) {
+export function SeasonPodium({
+  competition,
+  table,
+}: {
+  competition: CompetitionId;
+  table: Placing[];
+}) {
   const { t } = useI18n();
   const entries = table.flatMap((p): PodiumEntry[] => {
     const place = p.result.rank;
@@ -14,15 +21,10 @@ export function SeasonPodium({ table }: { table: Placing[] }) {
         place,
         player: p.player,
         href: routeHash({ name: 'player', id: p.player.id }),
-        caption: p.result.team ?? '',
-        face:
-          p.result.points !== null ? (
-            <span>
-              <b>{p.result.points}</b> {t.pointsShort}
-            </span>
-          ) : null,
+        team: p.result.team ?? '',
+        points: p.result.points,
       },
     ];
   });
-  return <Podium entries={entries} label={t.podium} />;
+  return <Podium competition={competition} entries={entries} label={t.podium} />;
 }

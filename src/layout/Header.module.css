@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgb(10 10 9 / 92%);
+  background: rgb(9 9 9 / 92%);
   backdrop-filter: blur(12px);
   border-block-end: 1px solid var(--line);
   padding-top: env(safe-area-inset-top);
@@ -27,7 +27,7 @@
 .wordmark {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .mark {
@@ -37,27 +37,10 @@
 }
 
 .name {
-  font-family: var(--serif);
-  font-size: 1.45rem;
-  font-weight: 400;
+  font-family: var(--title);
+  font-size: 1.55rem;
   line-height: 1;
   white-space: nowrap;
-}
-
-.sub {
-  padding-inline-start: 14px;
-  border-inline-start: 1px solid var(--line-strong);
-  color: var(--gold-text);
-  font-size: 0.66rem;
-  font-weight: 500;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-[dir='rtl'] .sub {
-  font-size: 0.74rem;
-  letter-spacing: 0.14em;
 }
 
 .nav {
@@ -71,16 +54,9 @@
   align-items: center;
   height: var(--header);
   color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-family: var(--label);
+  font-size: 1.1rem;
   transition: color var(--fast);
-}
-
-[dir='rtl'] .link {
-  font-size: 0.88rem;
-  letter-spacing: 0.04em;
 }
 
 .link:hover {
@@ -109,8 +85,7 @@
 
 .version {
   color: var(--faint);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
+  font-size: 0.95rem;
 }
 
 /* Phone: the three tabs move to a row of their own under the wordmark. */
@@ -119,7 +94,6 @@
     gap: 12px;
   }
 
-  .sub,
   .version {
     display: none;
   }
@@ -132,7 +106,7 @@
     justify-content: space-around;
     gap: 0;
     padding-inline: var(--gutter);
-    background: rgb(10 10 9 / 96%);
+    background: rgb(9 9 9 / 96%);
     border-block-end: 1px solid var(--line);
   }
 

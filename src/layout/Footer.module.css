@@ -1,0 +1,26 @@
+.footer {
+  border-block-start: 1px solid var(--line);
+  padding-block: 28px calc(28px + env(safe-area-inset-bottom));
+  color: var(--faint);
+  font-size: 1rem;
+}
+
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 32px;
+  max-width: var(--page);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.footer a {
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.footer a:hover {
+  color: var(--gold-text);
+}

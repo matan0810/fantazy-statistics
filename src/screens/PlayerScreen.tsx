@@ -1,18 +1,20 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, useState } from 'react';
 import { RankLines } from '../charts/RankLines';
-import { competition, seasonLabel } from '../domain/competitions';
+import { seasonLabel } from '../domain/competitions';
 import { league } from '../domain/league';
 import { routeHash } from '../domain/routes';
 import { career as careerOf, playerById, rankChart } from '../domain/stats';
 import type { CompetitionId } from '../domain/types';
 import { replaceAddress } from '../hooks/useRoute';
 import { useI18n } from '../i18n/context';
-import { Avatar, CompetitionTag, RankBadge } from '../ui/Badges';
-import { MetalDot, Ornament } from '../ui/Ornaments';
+import { isolate } from '../i18n/isolate';
+import { CompetitionTag, MetalDot, RankBadge } from '../ui/Badges';
 import { Button } from '../ui/Button';
-import { Card, Section } from '../ui/Section';
+import { Medal } from '../ui/Medal';
+import { Section } from '../ui/Section';
 import { Segmented } from '../ui/Segmented';
 import { HeadToHead } from './player/HeadToHead';
+import { TrophyCase } from './player/TrophyCase';
 import styles from './Player.module.css';
 
 const HISTORY_PREVIEW = 8;
@@ -40,56 +42,51 @@ export function PlayerScreen({ id, competition: fromAddress }: Props) {
   const first = c.history.at(-1)?.season;
   const career = c.byCompetition.find((cc) => cc.competition === picked) ?? c.byCompetition[0];
   if (!career) return null;
-  const facts = [
-    { label: t.seasons, value: c.appearances },
-    { label: t.podiums, value: c.podiums },
-    { label: t.podiumRate, value: `${rate}%` },
-    { label: t.bestRank, value: c.bestRank ?? '—' },
-  ];
-  const cabinet = [
+  const medals = [
     { rank: 1, count: c.titles, label: t.titles },
     { rank: 2, count: c.seconds, label: t.seconds },
     { rank: 3, count: c.thirds, label: t.thirds },
   ] as const;
 
   return (
-    <main className={styles.page} style={{ '--accent': player.color } as CSSProperties}>
+    <main className={styles.page}>
       <header className={styles.hero}>
-        <Avatar player={player} size={88} gold={c.titles > 0} />
-        {first && (
-          <p className="eyebrow num">
-            {t.memberSince(
-              `${t.competition[first.competition]} ${seasonLabel(first.year, first.competition)}`,
+        <div className={styles.id}>
+          <Medal player={player} size={132} />
+          <div>
+            <h1 className={styles.name}>{name(player)}</h1>
+            {first && (
+              <p className={styles.since}>
+                {t.memberSince(seasonLabel(first.year, first.competition))}
+              </p>
             )}
-          </p>
-        )}
-        <h1 className={styles.name}>{name(player)}</h1>
-        <Ornament reach={56} center />
-        <div className={styles.cabinet} aria-label={t.trophyCabinet} role="group">
-          {cabinet.map((m) => (
-            <div key={m.rank} className={styles.shelf} data-empty={m.count ? undefined : ''}>
-              <span className={`${styles.shelfCount} num`}>{m.count}</span>
-              <span className={styles.shelfLabel}>
-                <MetalDot rank={m.rank} />
-                {m.label}
-              </span>
+          </div>
+        </div>
+        <div className={styles.record}>
+          <dl className={styles.totals}>
+            {medals.map((m) => (
+              <div key={m.rank}>
+                <dd className="num">{m.count}</dd>
+                <dt>
+                  <MetalDot rank={m.rank} />
+                  {m.label}
+                </dt>
+              </div>
+            ))}
+            <div>
+              <dd className="num">{c.appearances}</dd>
+              <dt>{t.seasons}</dt>
             </div>
-          ))}
+          </dl>
+          {c.podiums > 0 && <p className={styles.since}>{t.podiumShare(c.podiums, rate)}</p>}
         </div>
       </header>
 
-      <dl className={styles.facts}>
-        {facts.map((f) => (
-          <div key={f.label} className={styles.fact}>
-            <dt className={styles.factLabel}>{f.label}</dt>
-            <dd className={`${styles.factValue} num`}>
-              <bdi dir="ltr">{f.value}</bdi>
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <Section title={t.trophyCabinet} hint={c.titles ? t.trophyHint : undefined} id="trophies">
+        <TrophyCase history={c.history} />
+      </Section>
 
-      <Section eyebrow={t.byCompetition} title={t.career} hint={t.careerHint} id="career">
+      <Section title={t.career} hint={t.careerHint} id="career">
         <div className={styles.career}>
           <Segmented
             label={t.pickCompetition}
@@ -98,7 +95,6 @@ export function PlayerScreen({ id, competition: fromAddress }: Props) {
             options={c.byCompetition.map((cc) => ({
               value: cc.competition,
               label: t.competition[cc.competition],
-              swatch: competition(cc.competition).color,
             }))}
           />
           <div className={`${styles.careerStats} num`}>
@@ -126,43 +122,34 @@ export function PlayerScreen({ id, competition: fromAddress }: Props) {
         </div>
       </Section>
 
-      <Section
-        eyebrow={t.playerCard}
-        title={t.headToHead}
-        hint={t.headToHeadHint}
-        id="head-to-head"
-      >
+      <Section title={t.headToHead} hint={t.headToHeadHint} id="head-to-head">
         <HeadToHead playerId={player.id} />
       </Section>
 
-      <Section eyebrow={t.playerCard} title={t.history} id="history">
-        <Card>
-          <ul className={styles.history}>
-            {(showAll ? c.history : c.history.slice(0, HISTORY_PREVIEW)).map((h) => (
-              <li key={h.season.id}>
-                <a className={styles.entry} href={routeHash({ name: 'season', id: h.season.id })}>
-                  <RankBadge rank={h.result.rank} size={30} />
-                  <span className={styles.entryMain}>
-                    <span className={styles.entryTitle}>
-                      <CompetitionTag id={h.season.competition} />
-                      <span className="num">
-                        {seasonLabel(h.season.year, h.season.competition)}
-                      </span>
-                    </span>
-                    <span className={styles.entryTeam}>
-                      {t.ofField(h.field)} · {h.result.team ?? t.noTeamName}
-                    </span>
+      <Section title={t.history} id="history">
+        <ul className={styles.history}>
+          {(showAll ? c.history : c.history.slice(0, HISTORY_PREVIEW)).map((h) => (
+            <li key={h.season.id}>
+              <a className={styles.entry} href={routeHash({ name: 'season', id: h.season.id })}>
+                <RankBadge rank={h.result.rank} />
+                <span className={styles.entryMain}>
+                  <span className={styles.entryTitle}>
+                    <CompetitionTag id={h.season.competition} />
+                    <span className="num">{seasonLabel(h.season.year, h.season.competition)}</span>
                   </span>
-                  <span
-                    className={`${styles.entryPoints} num ${h.result.points === null ? styles.faint : ''}`}
-                  >
-                    {h.result.points ?? '—'}
+                  <span className={styles.entryTeam}>
+                    {isolate(h.result.team ?? t.noTeamName)}, {t.ofField(h.field)}
                   </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </Card>
+                </span>
+                <span
+                  className={`${styles.entryPoints} num ${h.result.points === null ? styles.faint : ''}`}
+                >
+                  {h.result.points ?? '—'}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
         {c.history.length > HISTORY_PREVIEW && (
           <div className={styles.more}>
             <Button onClick={() => setShowAll(!showAll)} aria-expanded={showAll}>
@@ -178,7 +165,7 @@ export function PlayerScreen({ id, competition: fromAddress }: Props) {
             .filter((p) => p.id !== player.id)
             .map((p) => (
               <a key={p.id} className={styles.other} href={routeHash({ name: 'player', id: p.id })}>
-                <Avatar player={p} size={28} />
+                <Medal player={p} size={36} />
                 {name(p)}
               </a>
             ))}

@@ -30,7 +30,7 @@ export function storyCards(s: Stories, t: Strings, name: (p: Player) => string):
       id: 'heartbreak',
       label: t.heartbreak,
       player: placing.player,
-      value: value === 0 ? t.tie : `−${value}`,
+      value: value === 0 ? t.tie : `-${value}`,
       signed: value !== 0,
       sub: t.heartbreakValue(label(placing.season), value, name(champion.player)),
       href: season(placing.season),
@@ -101,31 +101,4 @@ export function storyCards(s: Stories, t: Strings, name: (p: Player) => string):
       href: player(s.loyalName.player),
     });
   return cards;
-}
-
-/** The order of all record cards: the leaders, the near misses, the long stories. */
-const ORDER = [
-  'titles',
-  'streak',
-  'podiums',
-  'seconds',
-  'thirds',
-  'average',
-  'form',
-  'closest',
-  'heartbreak',
-  'biggest',
-  'without-title',
-  'leap',
-  'rivalry',
-  'above-champion',
-  'steadiest',
-  'wait',
-  'loyal',
-  'seasons',
-];
-
-export function inOrder(cards: RecordCardData[]): RecordCardData[] {
-  const at = (id: string) => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length);
-  return [...cards].sort((a, b) => at(a.id) - at(b.id));
 }

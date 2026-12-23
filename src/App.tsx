@@ -6,6 +6,7 @@ import { seasonLabel } from './domain/competitions';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { useRoute } from './hooks/useRoute';
 import { useI18n } from './i18n/context';
+import { Footer } from './layout/Footer';
 import { Header } from './layout/Header';
 import { Home } from './screens/Home';
 import { PlayerScreen } from './screens/PlayerScreen';
@@ -53,6 +54,7 @@ export function App() {
         <PlayerScreen key={route.id} id={route.id} competition={route.competition} />
       )}
       {route.name === 'records' && <RecordsScreen />}
+      <Footer />
     </>
   );
 }

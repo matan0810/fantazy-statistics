@@ -2,107 +2,49 @@
   overflow-x: clip;
   display: flex;
   flex-direction: column;
-  gap: 64px;
+  gap: 32px;
   max-width: var(--page);
   margin-inline: auto;
-  padding: 40px var(--gutter) 120px;
+  padding: 32px var(--gutter) 110px;
 }
 
 .head {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
   text-align: center;
   animation: reveal 900ms var(--slow) both;
 }
 
 .title {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
-.competition {
-  font-size: clamp(1.4rem, 3.2vw, 1.9rem);
-  font-weight: 300;
-  color: var(--muted);
-}
-
-.year {
-  font-size: clamp(4.4rem, 15vw, 9rem);
-  font-weight: 300;
-  line-height: 0.9;
-  letter-spacing: -0.03em;
+  font-size: clamp(2.2rem, 5vw, 3.9rem);
 }
 
 .leagueName {
+  margin-top: 8px;
   color: var(--muted);
-  font-family: var(--sans);
-  font-size: 1.05rem;
-  font-weight: 300;
-}
-
-.facts {
-  display: flex;
-  justify-content: center;
-  margin: 0;
-  border-block: 1px solid var(--line);
-  animation: rise 800ms var(--slow) 120ms both;
-}
-
-.fact {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  min-width: 150px;
-  padding: 22px clamp(16px, 3vw, 36px);
-}
-
-.fact + .fact {
-  border-inline-start: 1px solid var(--line);
-}
-
-.factLabel {
-  color: var(--faint);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-
-[dir='rtl'] .factLabel {
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-}
-
-.factValue {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  font-family: var(--sans);
-  font-size: clamp(1.5rem, 3.6vw, 1.95rem);
-  font-weight: 300;
-  line-height: 1.1;
 }
 
 /* The table's own bar: its name, and the proof and download beside what they act on. */
 .board {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  animation: rise 800ms var(--slow) 200ms both;
+  gap: 16px;
+  margin-top: 40px;
 }
 
 .boardBar {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  min-height: 40px;
+}
+
+.boardTitle {
+  font-family: var(--label);
+  font-size: 1.75rem;
+}
+
+.facts {
+  margin-top: 6px;
+  color: var(--muted);
 }
 
 .actions {
@@ -110,47 +52,27 @@
   gap: 4px;
 }
 
-.boardCard {
-  overflow: hidden;
-}
-
 .note {
   max-width: 640px;
   margin-inline: auto;
   color: var(--muted);
-  font-size: 0.92rem;
   text-align: center;
 }
 
 .hint {
   color: var(--faint);
-  font-size: 0.78rem;
-  letter-spacing: 0.06em;
+  font-size: 1rem;
   text-align: center;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 800px) {
   .page {
-    gap: 44px;
-    padding-top: 24px;
+    gap: 24px;
+    padding-top: 16px;
   }
 
-  .facts {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .fact {
-    min-width: 0;
-    padding: 16px 8px;
-  }
-
-  .fact:nth-child(odd) {
-    border-inline-start: 0;
-  }
-
-  .fact:nth-child(n + 3) {
-    border-block-start: 1px solid var(--line);
+  .board {
+    margin-top: 20px;
   }
 
   .hint {

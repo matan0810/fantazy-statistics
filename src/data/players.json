@@ -5,7 +5,7 @@
   { "id": 4, "name": { "he": "מתן", "en": "Matan" }, "color": "#a785e0" },
   { "id": 5, "name": { "he": "אורי", "en": "Ori" }, "color": "#e09a52" },
   { "id": 6, "name": { "he": "עומר", "en": "Omer" }, "color": "#45b48a" },
-  { "id": 7, "name": { "he": "גיא", "en": "Guy" }, "color": "#df7fb0" },
+  { "id": 7, "name": { "he": "גיא", "en": "Guy" }, "color": "#c3cad4" },
   { "id": 8, "name": { "he": "רותם", "en": "Rotem" }, "color": "#dcc25e" },
   { "id": 9, "name": { "he": "נעה", "en": "Noa" }, "color": "#5fbfd0" }
 ]

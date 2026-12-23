@@ -1,45 +1,43 @@
 /* Design tokens and base rules.
-   The reference is a museum catalogue, not a casino: warm black, ivory type, one flat
-   champagne gold used sparingly, hairlines instead of boxes, sharp corners, and space.
-   A light serif is kept for display only: titles, the wordmark, Roman numerals and the
-   names on the honours. Everything read at reading size (names in lists, figures, labels)
-   is set in IBM Plex Sans Hebrew, precise and quiet, with true tabular figures.
-   No gradients on type, no texture, no glow. Logical properties throughout, so Hebrew
-   (RTL) and English (LTR) share every rule. */
+   A dark gallery: warm black, ivory type, one champagne gold used sparingly, and the
+   trophies and medals as the only things that shine. Hairlines instead of boxes, sharp
+   corners, and space. The three typefaces and their roles are in fonts.css; each has one
+   weight, so nothing asks for a bolder one. Logical properties throughout, so Hebrew (RTL)
+   and English (LTR) share every rule. */
+@import './fonts.css';
+
 :root {
   color-scheme: dark;
 
-  --ink: #0a0a09;
+  /* exactly the pictures' background, so they have no visible edge */
+  --ink: #090909;
   --surface: #111110;
   --surface-raised: #171614;
   --surface-hover: #1c1b18;
-  --line: #24221e;
-  --line-strong: #35322c;
-  --text: #eee8dd;
-  --muted: #9b958a;
-  --faint: #645f57;
+  --line: #26231e;
+  --line-strong: #3a352c;
+  --text: #f0eadf;
+  --muted: #bdb6a8;
+  --faint: #9a9386;
 
   --gold: #c8a96a;
-  --gold-text: #d9bf88;
+  --gold-text: #e0c791;
   --gold-line: rgb(200 169 106 / 38%);
   --gold-soft: rgb(200 169 106 / 7%);
   --silver: #bfc3c9;
   --bronze: #b98a62;
 
-  --serif: 'Noto Serif Hebrew Variable', 'Noto Serif Hebrew', Georgia, serif;
-  --sans: 'IBM Plex Sans Hebrew', system-ui, sans-serif;
-  /* kept as aliases: components use display for the serif, body for the sans */
-  --display: var(--serif);
-  --body: var(--sans);
+  --title: 'Pantheon Title', serif;
+  --label: 'Pantheon Label', 'Pantheon Text', sans-serif;
+  --body: 'Pantheon Text', sans-serif;
 
   --radius-sm: 2px;
   --radius-md: 3px;
-  --radius-lg: 4px;
   --radius-pill: 999px;
   --tap: 40px;
   --gutter: 32px;
   --page: 1160px;
-  --header: 72px;
+  --header: 76px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --slow: cubic-bezier(0.16, 1, 0.3, 1);
   --fast: 180ms ease;
@@ -76,10 +74,11 @@ body {
   min-height: 100dvh;
   background: var(--ink);
   color: var(--text);
-  font-family: var(--sans);
-  font-size: 16px;
+  font-family: var(--body);
+  font-size: 1.0625rem;
   font-weight: 400;
-  line-height: 1.6;
+  font-synthesis: none;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
@@ -90,15 +89,24 @@ h1,
 h2,
 h3 {
   margin: 0;
-  font-family: var(--serif);
-  font-weight: 300;
+  font-family: var(--title);
+  font-weight: 400;
   line-height: 1.1;
-  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
 p {
   margin: 0;
+}
+
+b,
+strong {
+  font-weight: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
 }
 
 a {
@@ -127,25 +135,9 @@ button:disabled {
   background: rgb(200 169 106 / 28%);
 }
 
-/* Serif numerals that line up in columns. */
+/* Figures that line up in columns. */
 .num {
   font-variant-numeric: lining-nums tabular-nums;
-}
-
-/* Small spaced capitals: the engraved line above a title. */
-.eyebrow {
-  color: var(--gold-text);
-  font-family: var(--sans);
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-  line-height: 1.4;
-}
-
-[dir='rtl'] .eyebrow {
-  font-size: 0.78rem;
-  letter-spacing: 0.16em;
 }
 
 .visually-hidden {

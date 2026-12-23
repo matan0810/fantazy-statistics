@@ -15,8 +15,8 @@ Live at https://matan0810.github.io/fantazy-statistics
   rank. Pick a player to follow their path, zoom in on a stretch of seasons, and open a
   season from its dot.
 - **Seasons**: competition and season pickers (the arrow keys step through seasons), the
-  champion, title margin and average, a podium of three blocks, and the final table with the gap to first.
-- **Players**: medals, podium rate, their line in every competition, head to head against
+  champion, title margin and average, a marble podium with the competition's trophy, and the final table with the gap to first.
+- **Players**: a medal of their own, a trophy cabinet with every title, podium rate, their line in every competition, head to head against
   every rival, and every season.
 - **Records**: most titles, title streaks, closest and most one-sided titles, best average,
   the eternal runner-up and bronze, heartbreak, the biggest leap, the greatest rivalry,
@@ -74,21 +74,29 @@ The league lives in four JSON files in [`src/data/`](src/data), checked by
 
 ```
 index.html, vite.config.ts   Vite entry page and build settings
-public/                      icons, manifest, service worker (sw.js), proofs/ screenshots
+public/                      icons, manifest, service worker (sw.js), proofs/ screenshots, licences
 src/data/                    players, seasons, results, proofs (JSON)
 src/domain/                  pure logic, no React: parsing, statistics, records, routes, CSV
 src/i18n/                    Hebrew and English strings, language provider
 src/charts/                  the rank lines chart (SVG) and its geometry
 src/screens/                 Home, Season, Player and Records screens
-src/components/              podium, medal table, champion card, competition chips, download menu
+src/components/              podium, medal table, champion's trophy, competition chips, download menu
 src/ui/                      buttons, segmented control, dialog, menu, badges, icons
 src/export/                  share image (canvas), CSV tables, file download
 src/security/                Trusted Types policy for the one script loaded by hand
-src/styles/global.css        design tokens and base rules
-scripts/                     version bump, release plan, app icons from the mark
+src/styles/                  design tokens and base rules (global.css), typefaces (fonts.css)
+src/assets/                  fonts and the rendered trophies, podiums and medals
+art/                         how those pictures are made, and how to add a player's medal
+scripts/                     version bump, release plan, app icons (icons.ts), link card (card.ts)
 tests/                       service worker tests; e2e/ browser smoke test
 .github/workflows/           checks.yml (shared), ci.yml, deploy.yml
 ```
+
+## Credits
+
+Fonts: Dorian, Hillel and Yehuda from the Culmus project (GPL-2), Josefin Sans (OFL).
+Medal drawings: game-icons.net (CC BY 3.0). The full texts are in
+[public/licenses.txt](public/licenses.txt).
 
 ## Branches, versions and deploying
 

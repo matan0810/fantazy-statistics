@@ -1,4 +1,4 @@
-import { COMPETITIONS } from './competitions';
+import { COMPETITIONS, competition } from './competitions';
 import type { CompetitionId, League, Player, Result, Season } from './types';
 
 /**
@@ -41,6 +41,13 @@ export function seasonsOf(league: League, competition: CompetitionId): Season[] 
   return league.seasons
     .filter((s) => s.competition === competition)
     .sort((a, b) => b.year - a.year);
+}
+
+/** The year the league began: a 15/16 season is stored by the year it ended, 2016. */
+export function firstYear(league: League): number {
+  return Math.min(
+    ...league.seasons.map((s) => (competition(s.competition).spansTwoYears ? s.year - 1 : s.year)),
+  );
 }
 
 export function latestSeason(league: League, competition: CompetitionId): Season | undefined {

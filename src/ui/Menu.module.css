@@ -46,14 +46,14 @@
 
 .label {
   display: block;
-  font-weight: 500;
-  font-size: 0.94rem;
+  font-family: var(--label);
+  font-size: 1.05rem;
 }
 
 .hint {
   display: block;
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.95rem;
 }
 
 .divider {

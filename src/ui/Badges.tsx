@@ -3,54 +3,27 @@ import { competition } from '../domain/competitions';
 import type { CompetitionId, Player } from '../domain/types';
 import { useI18n } from '../i18n/context';
 import styles from './Badges.module.css';
-import { MEDAL_COLOR } from './medals';
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 
-/** A player's medallion: their initial, ringed in their colour; champions get a gold ring. */
-export function Avatar({
-  player,
-  size = 36,
-  gold = false,
-}: {
-  player: Player;
-  size?: number;
-  gold?: boolean;
-}) {
-  const { name } = useI18n();
-  return (
-    <span
-      className={styles.avatar}
-      data-gold={gold ? '' : undefined}
-      style={vars({ '--size': `${size}px`, '--color': player.color })}
-      aria-hidden="true"
-    >
-      {name(player).charAt(0)}
-    </span>
-  );
-}
-
-/** Finishing position: gold, silver and bronze discs for the podium, an outline below it. */
-export function RankBadge({ rank, size = 28 }: { rank: number | null; size?: number }) {
+/** Finishing position, as a quiet figure beside the player it belongs to. */
+export function RankBadge({ rank }: { rank: number | null }) {
   const { t } = useI18n();
-  const medal = rank === null ? undefined : MEDAL_COLOR[rank];
   return (
     <span
-      className={styles.rank}
-      data-medal={medal ? '' : undefined}
-      style={vars({ '--size': `${size}px`, ...(medal ? { '--medal': medal } : {}) })}
+      className={`${styles.rank} num`}
       title={rank === null ? t.unknownRank : t.rankValue(rank)}
     >
-      {rank ?? '?'}
+      {rank ?? '–'}
     </span>
   );
 }
 
-export function CompetitionTag({ id, label }: { id: CompetitionId; label?: string }) {
+export function CompetitionTag({ id }: { id: CompetitionId }) {
   const { t } = useI18n();
   return (
     <span className={styles.tag} style={vars({ '--color': competition(id).color })}>
-      {label ?? t.competition[id]}
+      {t.competition[id]}
     </span>
   );
 }
@@ -72,15 +45,27 @@ export function MedalPips({
   thirds: number;
 }) {
   const pips = [
-    ...Array<number>(titles).fill(1),
-    ...Array<number>(seconds).fill(2),
-    ...Array<number>(thirds).fill(3),
+    ...Array<1>(titles).fill(1),
+    ...Array<2>(seconds).fill(2),
+    ...Array<3>(thirds).fill(3),
   ];
   return (
     <span className={styles.pips} aria-hidden="true">
       {pips.map((rank, i) => (
-        <span key={i} className={styles.pip} style={vars({ '--medal': MEDAL_COLOR[rank] ?? '' })} />
+        <MetalDot key={i} rank={rank} size={12} />
       ))}
     </span>
+  );
+}
+
+/** A small polished disc in gold, silver or bronze. */
+export function MetalDot({ rank, size = 10 }: { rank: 1 | 2 | 3; size?: number }) {
+  return (
+    <span
+      className={styles.metal}
+      data-rank={rank}
+      style={vars({ '--size': `${size}px` })}
+      aria-hidden="true"
+    />
   );
 }

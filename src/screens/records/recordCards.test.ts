@@ -29,7 +29,7 @@ describe('record cards', () => {
   });
 
   it('names the rival', () => {
-    expect(card('rivalry')).toMatchObject({ value: '8–7', href: '#/player/1' });
+    expect(card('rivalry')).toMatchObject({ value: '8-7', href: '#/player/1' });
     expect(card('rivalry')?.sub).toContain('מול נתי');
   });
 

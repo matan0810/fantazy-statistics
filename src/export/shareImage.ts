@@ -1,14 +1,16 @@
 /**
  * Draws a ranked table as a PNG "share card" on a canvas: no libraries, works offline.
- * The site's look in miniature: warm black, a single gold hairline frame, a light serif
- * title over a short gold rule, rows divided by hairlines, metal rank rings and each
- * player's colour as a dot. Right to left for Hebrew, left to right for English.
+ * The site's look in miniature: warm black, a single gold hairline frame, the title
+ * over a short gold rule, rows divided by hairlines, metal rank rings and each player's
+ * medal. Right to left for Hebrew, left to right for English.
  */
 
 export interface ImageRow {
   rank: number | null;
   name: string;
   color: string;
+  /** The player's medal picture; without one their colour is shown as a dot. */
+  medal: string | undefined;
   sub: string;
   value: number | null;
   valueLabel: string;
@@ -30,30 +32,46 @@ export interface ImageSpec {
 
 const W = 1080;
 const PAD = 96;
-const ROW = 108;
+const ROW = 112;
+/** Where a row's text starts, after the rank and the medal. */
+const TEXT = 164;
 const HEAD = 380;
 const FOOT = 150;
-const INK = '#0a0a09';
-const IVORY = '#eee8dd';
-const MUTED = '#9b958a';
-const FAINT = '#645f57';
+const INK = '#090909';
+const IVORY = '#f0eadf';
+const MUTED = '#bdb6a8';
+const FAINT = '#9a9386';
 const GOLD = '#c8a96a';
-const LINE = '#24221e';
+const LINE = '#26231e';
 const METAL: Record<number, string> = { 1: '#c8a96a', 2: '#bfc3c9', 3: '#b98a62' };
-const SERIF = '"Noto Serif Hebrew Variable", Georgia, serif';
-const SANS = '"IBM Plex Sans Hebrew", sans-serif';
+const TITLE = '"Pantheon Title", serif';
+const LABEL = '"Pantheon Label", "Pantheon Text", sans-serif';
+const BODY = '"Pantheon Text", sans-serif';
 
 async function fontsReady() {
   if (!('fonts' in document)) return;
-  await Promise.allSettled([
-    document.fonts.load(`300 80px ${SERIF}`, 'אבג 123 abc'),
-    document.fonts.load(`500 24px ${SANS}`, 'אבג abc'),
-    document.fonts.load(`400 24px ${SANS}`, 'אבג abc'),
-  ]);
+  const sample = 'אבג 123 abc';
+  await Promise.allSettled(
+    [TITLE, LABEL, BODY].map((family) => document.fonts.load(`40px ${family}`, sample)),
+  );
+}
+
+/** A picture ready to draw, or null: a missing one must not cost the reader the table. */
+async function loadImage(src: string | undefined): Promise<HTMLImageElement | null> {
+  if (!src) return null;
+  const image = new Image();
+  image.src = src;
+  return image.decode().then(
+    () => image,
+    () => null,
+  );
 }
 
 export async function renderImage(spec: ImageSpec): Promise<Blob> {
-  await fontsReady();
+  const [medals] = await Promise.all([
+    Promise.all(spec.rows.map((r) => loadImage(r.medal))),
+    fontsReady(),
+  ]);
   const H = HEAD + spec.rows.length * ROW + FOOT;
   const canvas = document.createElement('canvas');
   canvas.width = W;
@@ -95,14 +113,14 @@ export async function renderImage(spec: ImageSpec): Promise<Blob> {
   ctx.strokeRect(36.5, 36.5, W - 73, H - 73);
 
   // header
-  ctx.letterSpacing = spec.rtl ? '2px' : '6px';
-  text(spec.eyebrow, W / 2, PAD + 40, `500 22px ${SANS}`, GOLD, 'center', W - PAD * 2);
-  ctx.letterSpacing = '-1px';
-  text(spec.title, W / 2, PAD + 150, `300 96px ${SERIF}`, IVORY, 'center', W - PAD * 2);
-  ctx.letterSpacing = '0px';
+  text(spec.eyebrow, W / 2, PAD + 40, `26px ${LABEL}`, GOLD, 'center', W - PAD * 2);
+  // a long title gets smaller rather than cut
+  ctx.font = `84px ${TITLE}`;
+  const titleSize = Math.min(84, (84 * (W - PAD * 2)) / ctx.measureText(spec.title).width);
+  text(spec.title, W / 2, PAD + 150, `${titleSize}px ${TITLE}`, IVORY, 'center');
   ctx.fillStyle = GOLD;
   ctx.fillRect(W / 2 - 32, PAD + 190, 64, 1.5);
-  text(spec.subtitle, W / 2, PAD + 242, `400 28px ${SANS}`, MUTED, 'center', W - PAD * 2);
+  text(spec.subtitle, W / 2, PAD + 242, `30px ${BODY}`, MUTED, 'center', W - PAD * 2);
 
   hairline(HEAD - 1, '#35322c');
   const top = spec.rows.reduce((m, r) => Math.max(m, r.value ?? 0), 0);
@@ -118,53 +136,54 @@ export async function renderImage(spec: ImageSpec): Promise<Blob> {
     ctx.strokeStyle = metal ?? '#35322c';
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    text(String(row.rank ?? '?'), cx, cy + 10, `400 28px ${SERIF}`, metal ?? FAINT, 'center');
+    text(String(row.rank ?? '?'), cx, cy + 10, `30px ${LABEL}`, metal ?? FAINT, 'center');
 
-    // player colour, name and sub line
-    ctx.beginPath();
-    ctx.arc(at(PAD + 84), y + 46, 5, 0, Math.PI * 2);
-    ctx.fillStyle = row.color;
-    ctx.fill();
-    const nameMax = W - PAD * 2 - 100 - 230;
+    // the player's medal, name and sub line
+    const medal = medals[i];
+    if (medal) ctx.drawImage(medal, at(PAD + 108) - 36, cy - 36, 72, 72);
+    else {
+      ctx.beginPath();
+      ctx.arc(at(PAD + 108), cy, 8, 0, Math.PI * 2);
+      ctx.fillStyle = row.color;
+      ctx.fill();
+    }
+    const nameMax = W - PAD * 2 - TEXT - 240;
     text(
       row.name,
-      at(PAD + 100),
-      y + (row.sub ? 58 : 66),
-      `300 40px ${SERIF}`,
+      at(PAD + TEXT),
+      y + (row.sub ? 52 : 68),
+      `44px ${LABEL}`,
       IVORY,
       startAlign,
       nameMax,
     );
-    if (row.sub)
-      text(row.sub, at(PAD + 84), y + 90, `400 22px ${SANS}`, MUTED, startAlign, nameMax + 16);
+    if (row.sub) text(row.sub, at(PAD + TEXT), y + 88, `25px ${BODY}`, MUTED, startAlign, nameMax);
 
     // value at the end edge
     const vx = at(W - PAD);
-    const value = row.value === null ? '—' : String(row.value);
-    text(value, vx, y + (row.note ? 60 : 68), `300 50px ${SERIF}`, metal ?? IVORY, endAlign);
     // the note is a signed number: isolate it so a minus sign stays in front in Hebrew
     const label = row.note ? `${row.valueLabel} · ⁦${row.note}⁩` : row.valueLabel;
-    if (label) text(label, vx, y + 90, `400 21px ${SANS}`, FAINT, endAlign);
+    const value = row.value === null ? '—' : String(row.value);
+    text(value, vx, y + (label ? 56 : 72), `48px ${LABEL}`, metal ?? IVORY, endAlign);
+    if (label) text(label, vx, y + 90, `24px ${BODY}`, FAINT, endAlign);
 
     if (row.ratio !== null && top > 0) {
-      const track = W - PAD * 2 - 84 - 230;
+      const track = W - PAD * 2 - TEXT - 240;
       const len = track * Math.max(0.02, Math.min(1, row.ratio));
       ctx.fillStyle = row.color;
       ctx.globalAlpha = 0.7;
-      ctx.fillRect(spec.rtl ? at(PAD + 84) - len : PAD + 84, y + ROW - 2, len, 1);
+      ctx.fillRect(spec.rtl ? at(PAD + TEXT) - len : PAD + TEXT, y + ROW - 2, len, 1);
       ctx.globalAlpha = 1;
     }
     hairline(y + ROW - 1);
   });
 
-  ctx.letterSpacing = spec.rtl ? '0px' : '4px';
-  text(spec.footer, at(PAD), H - FOOT + 84, `300 30px ${SERIF}`, GOLD, startAlign);
-  ctx.letterSpacing = '0px';
+  text(spec.footer, at(PAD), H - FOOT + 84, `34px ${TITLE}`, GOLD, startAlign);
   text(
     'matan0810.github.io/fantazy-statistics',
     at(W - PAD),
     H - FOOT + 82,
-    `400 20px ${SANS}`,
+    `22px ${BODY}`,
     FAINT,
     endAlign,
   );

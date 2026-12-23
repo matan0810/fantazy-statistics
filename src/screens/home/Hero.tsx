@@ -1,0 +1,49 @@
+import { seasonLabel } from '../../domain/competitions';
+import { league } from '../../domain/league';
+import { routeHash } from '../../domain/routes';
+import { champions } from '../../domain/stats';
+import { useI18n } from '../../i18n/context';
+import { isolate } from '../../i18n/isolate';
+import { HERO } from '../../ui/art';
+import styles from './Hero.module.css';
+
+/** The entrance: the trophies, the site's name and who holds the Champions League. */
+export function Hero() {
+  const { t, name } = useI18n();
+  const holder = champions(league, 'ucl')[0];
+  const { team = null, points = null } = holder?.champion.result ?? {};
+  return (
+    <section className={styles.hero}>
+      <picture>
+        <source media="(max-width: 800px)" srcSet={HERO.phone} width={1000} height={960} />
+        <img
+          className={styles.picture}
+          src={HERO.wide}
+          width={1600}
+          height={900}
+          alt=""
+          fetchPriority="high"
+        />
+      </picture>
+      <div className={styles.text}>
+        <h1 className={styles.title}>{t.heroTitle}</h1>
+        <p className={styles.lead}>{t.heroLine}</p>
+        {holder && (
+          <a className={styles.holder} href={routeHash({ name: 'season', id: holder.season.id })}>
+            <span className={styles.season}>
+              {t.reigning(
+                `${t.competition.ucl} ${seasonLabel(holder.season.year, holder.season.competition)}`,
+              )}
+            </span>
+            <span className={styles.name}>{name(holder.champion.player)}</span>
+            <span className={styles.team}>
+              {[team && isolate(team), points !== null && t.pointsValue(points)]
+                .filter(Boolean)
+                .join(', ')}
+            </span>
+          </a>
+        )}
+      </div>
+    </section>
+  );
+}

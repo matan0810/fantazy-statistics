@@ -1,4 +1,6 @@
 import type { CompetitionId } from '../domain/types';
+import { isolate } from './isolate.ts';
+import type { ChapterId } from '../screens/records/chapters';
 
 export const LANGUAGES = ['he', 'en'] as const;
 export type Language = (typeof LANGUAGES)[number];
@@ -29,11 +31,10 @@ const he = {
   } satisfies Record<CompetitionId, string>,
 
   // home
-  since: (year: number) => `מאז ${year}`,
   heroTitle: 'הפנתיאון',
-  heroLine: 'כל עונה, כל פודיום וכל שיא של הליגה, במקום אחד.',
-  heroFacts: (seasons: number, players: number) =>
-    `${seasons} עונות · ${players} שחקנים · 4 תחרויות`,
+  heroLine: 'כל עונה, כל פודיום וכל שיא של הליגה.',
+  reigning: (season: string) => `אלוף ${season}`,
+  aheadOfSecond: (n: number) => (n === 0 ? 'בשוויון נקודות' : `${n} לפני השני`),
   linesTitle: 'קווי הדירוג',
   linesHint:
     'כל קו הוא שחקן לאורך העונות. למעלה זה מקום ראשון. בחרו שחקן אחד או כמה כדי להשוות את הדרך שלהם.',
@@ -43,37 +44,28 @@ const he = {
   zoomOut: 'הקטנה',
   zoomReset: 'כל העונות',
   zoomHint: 'הגדלה: צביטה או Ctrl+גלגלת · גרירה להזזה',
-  latestChampions: 'האלופים האחרונים',
   medalTable: 'טבלת המדליות',
   medalTableHint: 'לפי אליפויות, אחר כך מקומות שני ושלישי',
   allRecords: 'לכל השיאים',
 
   founded: (year: number) => `נוסד ${year}`,
-  statSeasons: 'עונות',
-  statChampions: 'אלופים',
-  statYears: 'שנים',
-  statCompetitions: 'תחרויות',
-  wallEyebrow: 'קיר האלופים',
   wallTitle: 'האלופים המכהנים',
-  wallHint: 'האלוף האחרון של כל תחרות',
-  legendsEyebrow: 'האגדות',
   legendsTitle: 'היכל האגדות',
   legendsHint: 'כל השחקנים: אליפויות, ואחריהן מקומות שניים ושלישיים',
-  historyEyebrow: 'ההיסטוריה',
-  memberSince: (season: string) => `בהיכל מאז ${season}`,
-  trophyCabinet: 'ארון התארים',
-  recordsEyebrow: 'שיאי כל הזמנים',
+  memberSince: (season: string) => `בליגה מאז ${season}`,
+  trophyCabinet: 'ארון הגביעים',
+  trophyHint: 'גביע לכל אליפות',
+  noTrophies: 'הגביע הראשון עוד מחכה.',
+  podiumShare: (podiums: number, rate: number) =>
+    `${podiums === 1 ? 'פודיום אחד' : `${podiums} פודיומים`}, ${rate}% מהעונות`,
 
   // shared
-  champion: 'אלוף',
-  seasonChampion: 'אלוף העונה',
   rank: 'מקום',
   player: 'שחקן',
   team: 'קבוצה',
   coach: 'מאמן',
   points: 'נקודות',
   pointsShort: 'נק׳',
-  gap: 'פער',
   seasons: 'עונות',
   titles: 'אליפויות',
   seconds: 'מקום שני',
@@ -81,13 +73,9 @@ const he = {
   podiums: 'פודיומים',
   average: 'ממוצע',
   best: 'שיא',
-  bestRank: 'דירוג שיא',
-  field: 'משתתפים',
-  margin: 'פער האליפות',
-  teamAverage: 'ממוצע לקבוצה',
   seasonCount: (n: number) => plural(n, 'עונה אחת', 'עונות'),
   titleCount: (n: number) => plural(n, 'אליפות אחת', 'אליפויות'),
-  pointsValue: (n: number) => `${n} נק׳`,
+  pointsValue: (n: number) => `${n} נקודות`,
   rankValue: (n: number) => `מקום ${n}`,
   unknownRank: 'מקום לא ידוע',
   ofField: (n: number) => `מתוך ${n}`,
@@ -97,10 +85,11 @@ const he = {
   // season
   pickCompetition: 'תחרות',
   pickSeason: 'בחירת עונה',
-  seasonOf: (i: number, n: number) => `עונה ${i} מתוך ${n}`,
   earlier: 'עונה קודמת',
   later: 'עונה הבאה',
-  finalTable: 'טבלה סופית',
+  fieldCount: (n: number) => `${n} משתתפים`,
+  titleMargin: (n: number) => (n === 0 ? 'אליפות בשוויון נקודות' : `פער אליפות ${n}`),
+  averageOf: (n: number) => `ממוצע ${n}`,
   openPlayer: (name: string) => `לכרטיס של ${name}`,
   podium: 'פודיום',
   pointsLost: 'נקודות לא נשמרו',
@@ -148,9 +137,6 @@ const he = {
   },
 
   // player
-  playerCard: 'כרטיס שחקן',
-  podiumRate: 'אחוז פודיום',
-  byCompetition: 'לפי תחרות',
   career: 'הדרך',
   careerHint: 'מקום הסיום בכל עונה, בכל תחרות',
   history: 'כל העונות',
@@ -165,7 +151,11 @@ const he = {
 
   // records
   recordsTitle: 'ספר השיאים',
-  recordsLine: 'המובילים, הרצפים והעונות הגדולות.',
+  recordChapter: {
+    leaders: 'השליטים',
+    margins: 'על קוצו של יוד',
+    stories: 'סיפורי הליגה',
+  } satisfies Record<ChapterId, string>,
   filterLabel: 'תחרויות בחישוב',
   mostTitles: 'הכי הרבה אליפויות',
   mostPodiums: 'הכי הרבה פודיומים',
@@ -208,14 +198,15 @@ const he = {
   longestWait: 'ההמתנה הארוכה',
   waitValue: (n: number, season: string) => `${n} עונות עד האליפות הראשונה · ${season}`,
   loyalName: 'נאמן לשם',
-  loyalValue: (team: string, n: number) => `„${team}” · ${n} עונות`,
+  loyalValue: (team: string, n: number) => `„${isolate(team)}” · ${n} עונות`,
   highScores: 'שיא נקודות בעונה',
   championsRoll: 'כל האלופים',
-  noRecord: 'אין מספיק נתונים',
   noCompetitions: 'בחרו תחרות כדי לראות כאן נתונים.',
 
-  offline: 'אין חיבור. מוצג העותק השמור.',
-  notFound: 'העמוד לא נמצא',
+  counts: (seasons: number, players: number, competitions: number) =>
+    `${seasons} עונות, ${players} שחקנים, ${competitions} תחרויות`,
+  medalCredit: 'ציורי המדליות: game-icons.net, CC BY 3.0 ·',
+  licenses: 'רישיונות',
 };
 
 export type Strings = typeof he;
@@ -242,10 +233,10 @@ const en: Strings = {
     'ligat-haal': 'Israel',
   },
 
-  since: (year) => `Since ${year}`,
   heroTitle: 'The Pantheon',
-  heroLine: 'Every season, podium and record of the league, in one place.',
-  heroFacts: (seasons, players) => `${seasons} seasons · ${players} players · 4 competitions`,
+  heroLine: 'Every season, every podium, every record.',
+  reigning: (season) => `${season} champion`,
+  aheadOfSecond: (n) => (n === 0 ? 'level on points' : `${n} ahead of second`),
   linesTitle: 'Rank lines',
   linesHint:
     'Each line is a player across the seasons. Top is first place. Pick one player or several to compare their paths.',
@@ -255,36 +246,27 @@ const en: Strings = {
   zoomOut: 'Zoom out',
   zoomReset: 'All seasons',
   zoomHint: 'Zoom: pinch or Ctrl+scroll · drag to move',
-  latestChampions: 'Latest champions',
   medalTable: 'Medal table',
   medalTableHint: 'By titles, then second and third places',
   allRecords: 'All records',
 
   founded: (year) => `Est. ${year}`,
-  statSeasons: 'Seasons',
-  statChampions: 'Champions',
-  statYears: 'Years',
-  statCompetitions: 'Competitions',
-  wallEyebrow: 'The champions wall',
   wallTitle: 'Reigning champions',
-  wallHint: 'The latest champion of every competition',
-  legendsEyebrow: 'The legends',
   legendsTitle: 'Hall of legends',
   legendsHint: 'Every player: titles first, then seconds and thirds',
-  historyEyebrow: 'The history',
-  memberSince: (season) => `In the hall since ${season}`,
+  memberSince: (season) => `In the league since ${season}`,
   trophyCabinet: 'Trophy cabinet',
-  recordsEyebrow: 'All-time records',
+  trophyHint: 'A trophy for every title',
+  noTrophies: 'The first trophy is still to come.',
+  podiumShare: (podiums, rate) =>
+    `${podiums} ${podiums === 1 ? 'podium' : 'podiums'}, ${rate}% of seasons`,
 
-  champion: 'Champion',
-  seasonChampion: 'Champion',
   rank: 'Rank',
   player: 'Player',
   team: 'Team',
   coach: 'Coach',
   points: 'Points',
   pointsShort: 'pts',
-  gap: 'Gap',
   seasons: 'Seasons',
   titles: 'Titles',
   seconds: 'Second',
@@ -292,13 +274,9 @@ const en: Strings = {
   podiums: 'Podiums',
   average: 'Average',
   best: 'Best',
-  bestRank: 'Best finish',
-  field: 'Players',
-  margin: 'Title margin',
-  teamAverage: 'Average',
   seasonCount: (n) => plural(n, 'one season', 'seasons'),
   titleCount: (n) => plural(n, 'one title', 'titles'),
-  pointsValue: (n) => `${n} pts`,
+  pointsValue: (n) => `${n} points`,
   rankValue: (n) => `#${n}`,
   unknownRank: 'Rank unknown',
   ofField: (n) => `of ${n}`,
@@ -307,10 +285,11 @@ const en: Strings = {
 
   pickCompetition: 'Competition',
   pickSeason: 'Choose a season',
-  seasonOf: (i, n) => `Season ${i} of ${n}`,
   earlier: 'Earlier season',
   later: 'Later season',
-  finalTable: 'Final table',
+  fieldCount: (n) => `${n} players`,
+  titleMargin: (n) => (n === 0 ? 'title won level on points' : `title margin ${n}`),
+  averageOf: (n) => `average ${n}`,
   openPlayer: (name) => `Open ${name}'s card`,
   podium: 'Podium',
   pointsLost: 'Points not kept',
@@ -356,9 +335,6 @@ const en: Strings = {
     podiums: 'Podiums',
   },
 
-  playerCard: 'Player card',
-  podiumRate: 'Podium rate',
-  byCompetition: 'By competition',
   career: 'The path',
   careerHint: 'Finishing position in every season of every competition',
   history: 'Every season',
@@ -372,7 +348,7 @@ const en: Strings = {
   showFewer: 'Show fewer',
 
   recordsTitle: 'Book of records',
-  recordsLine: 'The leaders, the streaks and the big seasons.',
+  recordChapter: { leaders: 'The leaders', margins: 'By a hair', stories: 'League stories' },
   filterLabel: 'Competitions counted',
   mostTitles: 'Most titles',
   mostPodiums: 'Most podiums',
@@ -414,14 +390,15 @@ const en: Strings = {
   longestWait: 'The long wait',
   waitValue: (n, season) => `${n} seasons before the first title · ${season}`,
   loyalName: 'Loyal to the name',
-  loyalValue: (team, n) => `“${team}” · ${n} seasons`,
+  loyalValue: (team, n) => `“${isolate(team)}” · ${n} seasons`,
   highScores: 'Season high score',
   championsRoll: 'Every champion',
-  noRecord: 'Not enough data',
   noCompetitions: 'Choose a competition to see the figures here.',
 
-  offline: 'Offline. Showing the saved copy.',
-  notFound: 'Page not found',
+  counts: (seasons, players, competitions) =>
+    `${seasons} seasons, ${players} players, ${competitions} competitions`,
+  medalCredit: 'Medal drawings: game-icons.net, CC BY 3.0 ·',
+  licenses: 'Licences',
 };
 
 export const STRINGS: Record<Language, Strings> = { he, en };

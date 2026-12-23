@@ -133,7 +133,7 @@ export function recordCards(
       id: 'rivalry',
       label: t.rivalry,
       player: leader,
-      value: `${wins}–${losses}`,
+      value: `${wins}-${losses}`,
       signed: true,
       sub: t.rivalryValue(name(rival), wins + losses),
       href: player(leader),

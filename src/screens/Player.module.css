@@ -2,117 +2,66 @@
   overflow-x: clip;
   display: flex;
   flex-direction: column;
-  gap: 104px;
+  gap: 96px;
   max-width: var(--page);
   margin-inline: auto;
-  padding: 72px var(--gutter) 120px;
+  padding: 56px var(--gutter) 110px;
 }
 
 .hero {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-  text-align: center;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
   animation: reveal 900ms var(--slow) both;
 }
 
+.id {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+
 .name {
-  font-size: clamp(3.6rem, 12vw, 7.4rem);
-  font-weight: 300;
-  line-height: 0.95;
-  letter-spacing: -0.025em;
+  padding-bottom: 0.06em;
+  font-size: clamp(4.4rem, 9vw, 7.6rem);
+  line-height: 1.05;
 }
 
-/* Trophy cabinet: three columns of serif numerals between hairlines. */
-.cabinet {
+.since {
+  color: var(--muted);
+}
+
+.record {
+  text-align: center;
+}
+
+.totals {
   display: flex;
-  justify-content: center;
-  margin-top: 18px;
-  border-block: 1px solid var(--line);
+  gap: 40px;
+  margin: 0 0 10px;
 }
 
-.shelf {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  min-width: 140px;
-  padding: 20px clamp(16px, 4vw, 36px);
-}
-
-.shelf + .shelf {
-  border-inline-start: 1px solid var(--line);
-}
-
-.shelf[data-empty] {
-  opacity: 0.35;
-}
-
-.shelfCount {
-  font-family: var(--sans);
-  font-size: clamp(2.2rem, 6vw, 3rem);
-  font-weight: 300;
-  line-height: 1;
-}
-
-.shelfLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--faint);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-
-[dir='rtl'] .shelfLabel {
-  font-size: 0.78rem;
-  letter-spacing: 0.06em;
-}
-
-.facts {
-  display: flex;
-  justify-content: center;
-  margin: -64px 0 0;
-}
-
-.fact {
+.totals > div {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 4px clamp(18px, 4vw, 40px);
 }
 
-.fact + .fact {
-  border-inline-start: 1px solid var(--line);
-}
-
-.factLabel {
-  color: var(--faint);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-
-[dir='rtl'] .factLabel {
-  font-size: 0.78rem;
-  letter-spacing: 0.06em;
-}
-
-.factValue {
+.totals dd {
   margin: 0;
-  font-family: var(--sans);
-  font-size: clamp(1.4rem, 3.4vw, 1.75rem);
-  font-weight: 300;
-  line-height: 1.1;
+  font-family: var(--label);
+  font-size: 2.7rem;
+  line-height: 1.15;
 }
 
-.gold {
-  color: var(--gold-text);
+.totals dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
 .career {
@@ -126,13 +75,12 @@
   flex-wrap: wrap;
   gap: 8px 28px;
   color: var(--muted);
-  font-size: 0.86rem;
 }
 
 .careerStats b {
   color: var(--text);
-  font-size: 1.3rem;
-  font-weight: 300;
+  font-family: var(--label);
+  font-size: 1.5rem;
   margin-inline-end: 4px;
 }
 
@@ -142,6 +90,7 @@
 }
 
 .history {
+  border-block-start: 1px solid var(--line);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -152,13 +101,9 @@
   grid-template-columns: 40px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
-  padding: 12px 18px;
+  padding: 12px 0;
   border-block-end: 1px solid var(--line);
   transition: background var(--fast);
-}
-
-.history li:last-child .entry {
-  border-block-end: 0;
 }
 
 .entry:hover {
@@ -175,21 +120,20 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-weight: 500;
+  font-family: var(--label);
+  font-size: 1.15rem;
 }
 
 .entryTeam {
   color: var(--muted);
-  font-size: 0.82rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .entryPoints {
-  font-family: var(--sans);
-  font-size: 1.3rem;
-  font-weight: 300;
+  font-family: var(--label);
+  font-size: 1.5rem;
 }
 
 .faint {
@@ -207,11 +151,12 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
-  padding-inline: 6px 14px;
+  min-height: 48px;
+  padding-inline: 6px 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
-  font-weight: 500;
+  font-family: var(--label);
+  font-size: 1.1rem;
   transition: border-color var(--fast);
 }
 
@@ -219,33 +164,41 @@
   border-color: var(--gold-line);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 800px) {
   .page {
-    gap: 72px;
-    padding-top: 40px;
+    gap: 76px;
+    padding-block: 28px 84px;
   }
 
   .hero {
+    gap: 24px;
+  }
+
+  .id {
     gap: 16px;
   }
 
-  .facts {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    row-gap: 18px;
-    margin-top: -40px;
+  /* the longest name fits beside the medal on the narrowest phone */
+  .name {
+    font-size: clamp(3.2rem, 17vw, 4.4rem);
   }
 
-  .fact:nth-child(odd) {
-    border-inline-start: 0;
+  .id img {
+    --size: 100px !important;
   }
 
-  .shelf {
-    min-width: 0;
-    padding-inline: 14px;
+  .record {
+    width: 100%;
   }
 
-  .entry {
-    padding-inline: 12px;
+  .totals {
+    justify-content: space-between;
+    gap: 4px;
+    padding-block: 16px;
+    border-block: 1px solid var(--line);
+  }
+
+  .totals dt {
+    font-size: 0.95rem;
   }
 }

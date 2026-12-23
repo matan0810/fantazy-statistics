@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { competition, seasonLabel } from '../../domain/competitions';
+import { seasonLabel } from '../../domain/competitions';
 import { league } from '../../domain/league';
 import { routeHash } from '../../domain/routes';
 import { champions, records } from '../../domain/stats';
 import type { CompetitionId } from '../../domain/types';
 import { useI18n } from '../../i18n/context';
-import { PlayerDot } from '../../ui/Badges';
+import { Medal } from '../../ui/Medal';
 import { Segmented } from '../../ui/Segmented';
 import styles from '../Records.module.css';
 
@@ -24,7 +24,6 @@ export function ChampionsRoll({ competitions }: { competitions: CompetitionId[] 
         options={competitions.map((id) => ({
           value: id,
           label: t.competition[id],
-          swatch: competition(id).color,
         }))}
       />
       {high && (
@@ -44,7 +43,7 @@ export function ChampionsRoll({ competitions }: { competitions: CompetitionId[] 
                 {seasonLabel(entry.season.year, current)}
               </span>
               <span className={styles.rollName}>
-                <PlayerDot player={entry.champion.player} />
+                <Medal player={entry.champion.player} size={36} />
                 {name(entry.champion.player)}
               </span>
               <span className={styles.rollTeam}>{entry.champion.result.team ?? ''}</span>

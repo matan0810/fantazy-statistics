@@ -1,0 +1,48 @@
+.title {
+  margin-bottom: 16px;
+  font-family: var(--label);
+  font-size: 1.75rem;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding-block: 13px;
+  border-block-start: 1px solid var(--line);
+  transition: background var(--fast);
+}
+
+.row:hover {
+  background: var(--gold-soft);
+}
+
+.label,
+.sub {
+  display: block;
+  line-height: 1.35;
+}
+
+.label {
+  font-family: var(--label);
+  font-size: 1.1rem;
+}
+
+.sub {
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.value {
+  color: var(--gold-text);
+  font-family: var(--label);
+  font-size: 1.75rem;
+  line-height: 1;
+}

@@ -1,0 +1,51 @@
+/* Three voices, each a pair: a Hebrew face, which also draws the figures, and Josefin Sans
+   for Latin letters and punctuation. Signed
+   figures and scores use a plain hyphen: no other dash here is as narrow as the digits. Licences and sources: public/licenses.txt.
+
+   Title  Dorian    page and section titles, and nothing else
+   Label  Hillel    names, menus, small headings and every figure
+   Text   Yehuda    sentences, team names, small print */
+@font-face {
+  font-family: 'Pantheon Title';
+  src: url('../assets/fonts/DorianCLM-Book.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+2B, U+2D, U+2F-39, U+590-5FF, U+2013;
+}
+
+@font-face {
+  font-family: 'Pantheon Title';
+  src: url('../assets/fonts/JosefinSans-Light.woff2') format('woff2');
+  font-display: swap;
+  unicode-range:
+    U+20-2A, U+2C, U+2E, U+3A-7E, U+A0-FF, U+2010-2012, U+2014-2026, U+2039-203A, U+2212;
+}
+
+@font-face {
+  font-family: 'Pantheon Label';
+  src: url('../assets/fonts/HillelCLM-Medium.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+2B, U+2D, U+2F-39, U+590-5F2;
+}
+
+@font-face {
+  font-family: 'Pantheon Label';
+  src: url('../assets/fonts/JosefinSans-Light.woff2') format('woff2');
+  font-display: swap;
+  unicode-range:
+    U+20-2A, U+2C, U+2E, U+3A-7E, U+A0-FF, U+2010-2012, U+2014-2026, U+2039-203A, U+2212;
+}
+
+@font-face {
+  font-family: 'Pantheon Text';
+  src: url('../assets/fonts/YehudaCLM-Light.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+2B, U+2D, U+2F-39, U+590-5FF, U+2013;
+}
+
+@font-face {
+  font-family: 'Pantheon Text';
+  src: url('../assets/fonts/JosefinSans-Light.woff2') format('woff2');
+  font-display: swap;
+  unicode-range:
+    U+20-2A, U+2C, U+2E, U+3A-7E, U+A0-FF, U+2010-2012, U+2014-2026, U+2039-203A, U+2212;
+}

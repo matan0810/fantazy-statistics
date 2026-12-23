@@ -3,10 +3,7 @@ import { league } from '../../domain/league';
 import { stories } from '../../domain/stories';
 import type { CompetitionId } from '../../domain/types';
 import { STRINGS } from '../../i18n/strings';
-import { recordCards } from './recordCards';
-import { inOrder, storyCards } from './storyCards';
-import { feats } from '../../domain/feats';
-import { records } from '../../domain/stats';
+import { storyCards } from './storyCards';
 
 const filter = new Set<CompetitionId>(['ucl', 'world-cup', 'euro']);
 const cards = storyCards(stories(league, filter), STRINGS.he, (p) => p.name.he);
@@ -41,21 +38,5 @@ describe('story cards', () => {
   it('writes a spread and a percentage with their signs', () => {
     expect(card('steadiest')?.value).toBe('±0.5');
     expect(card('without-title')?.value).toBe('+31.8%');
-  });
-});
-
-describe('all record cards', () => {
-  const all = inOrder([
-    ...recordCards(records(league, filter), feats(league, filter), STRINGS.he, (p) => p.name.he),
-    ...cards,
-  ]);
-
-  it('lead with the titles and end with the seasons played', () => {
-    expect(all[0]?.id).toBe('titles');
-    expect(all.at(-1)?.id).toBe('seasons');
-  });
-
-  it('tell the stories of most of the league', () => {
-    expect(new Set(all.map((c) => c.player.id)).size).toBeGreaterThanOrEqual(6);
   });
 });

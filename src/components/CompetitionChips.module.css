@@ -6,16 +6,7 @@
 }
 
 .label {
-  color: var(--faint);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-
-[dir='rtl'] .label {
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
+  color: var(--muted);
 }
 
 .chips {
@@ -35,7 +26,8 @@
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--faint);
-  font-size: 0.88rem;
+  font-family: var(--label);
+  font-size: 1rem;
   transition:
     color var(--fast),
     border-color var(--fast);

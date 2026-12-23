@@ -9,12 +9,15 @@ import { medalTable, records } from '../domain/stats';
 import { medalCsv } from '../export/tables';
 import { useCompetitionFilter } from '../hooks/useCompetitionFilter';
 import { useI18n } from '../i18n/context';
-import { Ornament } from '../ui/Ornaments';
-import { Card, Section } from '../ui/Section';
+import { medalOf } from '../ui/art';
+import { Section } from '../ui/Section';
 import { ChampionsRoll } from './records/ChampionsRoll';
-import { RecordCard } from './records/RecordCard';
+import { arrange } from './records/chapters';
+import { RecordChapter } from './records/RecordChapter';
+import { RecordFeatures } from './records/RecordFeature';
+import { RecordHero } from './records/RecordHero';
 import { recordCards } from './records/recordCards';
-import { inOrder, storyCards } from './records/storyCards';
+import { storyCards } from './records/storyCards';
 import styles from './Records.module.css';
 
 export function RecordsScreen() {
@@ -30,17 +33,17 @@ export function RecordsScreen() {
     }),
     [filter],
   );
-  const cards = inOrder([...recordCards(r, f, t, name), ...storyCards(s, t, name)]);
+  const { hero, features, chapters } = arrange([
+    ...recordCards(r, f, t, name),
+    ...storyCards(s, t, name),
+  ]);
   const maxTitles = table[0]?.titles || 1;
   const empty = active.length === 0;
 
   return (
     <main className={styles.page}>
-      <section className={styles.hero}>
-        <p className="eyebrow">{t.recordsEyebrow}</p>
-        <h1 className={styles.title}>{t.recordsTitle}</h1>
-        <Ornament reach={56} center />
-        <p className={styles.lead}>{t.recordsLine}</p>
+      <div className={styles.top}>
+        <RecordHero card={hero} />
         <div className={styles.toolbar}>
           <CompetitionChips active={active} onToggle={toggle} />
           {!empty && (
@@ -59,6 +62,7 @@ export function RecordsScreen() {
                   rank: i + 1,
                   name: name(row.player),
                   color: row.player.color,
+                  medal: medalOf(row.player.id),
                   sub: `${t.seconds} ${row.seconds} · ${t.thirds} ${row.thirds} · ${t.seasonCount(row.appearances)}`,
                   value: row.titles,
                   valueLabel: t.titles,
@@ -69,30 +73,25 @@ export function RecordsScreen() {
             />
           )}
         </div>
-      </section>
+      </div>
 
       {empty ? (
         <p className={styles.empty}>{t.noCompetitions}</p>
       ) : (
         <>
-          <div className={styles.records} data-stagger>
-            {cards.map((c) => (
-              <RecordCard key={c.id} {...c} />
+          <RecordFeatures cards={features} />
+
+          <div className={styles.chapters}>
+            {chapters.map((c) => (
+              <RecordChapter key={c.id} title={t.recordChapter[c.id]} cards={c.cards} />
             ))}
           </div>
 
-          <Section
-            eyebrow={t.legendsEyebrow}
-            title={t.medalTable}
-            hint={t.medalTableHint}
-            id="medals"
-          >
-            <Card>
-              <MedalTable rows={table} />
-            </Card>
+          <Section title={t.medalTable} hint={t.medalTableHint} id="medals">
+            <MedalTable rows={table} />
           </Section>
 
-          <Section eyebrow={t.wallEyebrow} title={t.championsRoll} id="roll">
+          <Section title={t.championsRoll} id="roll">
             <ChampionsRoll competitions={active} />
           </Section>
         </>

@@ -25,8 +25,8 @@
 
 .axis {
   fill: var(--faint);
-  font-family: var(--sans);
-  font-size: 12px;
+  font-family: var(--label);
+  font-size: 14px;
 }
 
 .axisTop {
@@ -107,7 +107,6 @@
   border-radius: var(--radius-md);
   background: var(--surface-raised);
   box-shadow: 0 16px 40px rgb(0 0 0 / 55%);
-  font-size: 0.85rem;
   pointer-events: none;
   transform: translate(-50%, calc(-100% - 14px));
   animation: rise 140ms var(--ease);
@@ -121,9 +120,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--sans);
-  font-size: 1.05rem;
-  font-weight: 400;
+  font-family: var(--label);
+  font-size: 1.2rem;
 }
 
 .tipLine {
@@ -133,8 +131,7 @@
 .tipLink {
   display: inline-block;
   margin-top: 6px;
-  color: var(--gold);
-  font-weight: 500;
+  color: var(--gold-text);
 }
 
 .legend {
@@ -155,8 +152,8 @@
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--muted);
-  font-size: 0.86rem;
-  font-weight: 500;
+  font-family: var(--label);
+  font-size: 1.05rem;
   transition:
     border-color var(--fast),
     color var(--fast);
@@ -173,7 +170,6 @@
 
 .count {
   color: var(--gold-text);
-  font-family: var(--sans);
 }
 
 /* Zoom: a quiet row above the chart; the hint at the start, the controls at the end. */
@@ -187,7 +183,7 @@
 
 .hint {
   color: var(--faint);
-  font-size: 0.78rem;
+  font-size: 1rem;
 }
 
 .zoom {
@@ -217,7 +213,7 @@
 }
 
 .zoom .reset {
-  font-size: 0.78rem;
+  font-size: 0.95rem;
 }
 
 .wrap[data-zoomed] .svg {

@@ -3,8 +3,6 @@ import styles from './Segmented.module.css';
 export interface SegmentedOption<T extends string | number> {
   value: T;
   label: string;
-  /** Optional colour dot before the label. */
-  swatch?: string;
 }
 
 interface Props<T extends string | number> {
@@ -15,7 +13,7 @@ interface Props<T extends string | number> {
   className?: string;
 }
 
-/** One choice out of a few, as a row of pill buttons. */
+/** One choice out of a few, as a row of text tabs. */
 export function Segmented<T extends string | number>({
   label,
   options,
@@ -33,9 +31,6 @@ export function Segmented<T extends string | number>({
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
         >
-          {o.swatch && (
-            <span className={styles.swatch} style={{ ['--swatch' as string]: o.swatch }} />
-          )}
           {o.label}
         </button>
       ))}

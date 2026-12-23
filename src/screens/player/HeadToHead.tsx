@@ -3,7 +3,7 @@ import { headToHead } from '../../domain/headToHead';
 import { league } from '../../domain/league';
 import { routeHash } from '../../domain/routes';
 import { useI18n } from '../../i18n/context';
-import { Avatar } from '../../ui/Badges';
+import { Medal } from '../../ui/Medal';
 import styles from './HeadToHead.module.css';
 
 /** How a player fared against each rival: seasons above, seasons below, as one split rule. */
@@ -21,13 +21,13 @@ export function HeadToHead({ playerId }: { playerId: number }) {
               href={routeHash({ name: 'player', id: rival.id })}
               style={{ '--share': share, '--color': rival.color } as CSSProperties}
             >
-              <Avatar player={rival} size={30} />
+              <Medal player={rival} size={50} />
               <span className={styles.name}>{name(rival)}</span>
-              <span className={styles.score}>
+              <span className={`${styles.score} num`}>
                 <span className={styles.above} title={t.above}>
                   {above}
                 </span>
-                <span className={styles.dash}>–</span>
+                <span className={styles.dash}>-</span>
                 <span title={t.below}>{below}</span>
               </span>
               <span className={styles.bar} aria-hidden="true" />

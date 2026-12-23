@@ -11,6 +11,27 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Added
+
+- A trophy for every competition, rendered in 3D: they open the home page and stand for each reigning champion.
+- An enamel medal for every player, in their colour with a drawing of their own, wherever they are listed and in the share image.
+- A trophy cabinet on every player's page, with a trophy for each title.
+- A picture, a title and a line of text when the site's address is shared in a chat.
+- A footer with how much the record holds and the credits for the fonts and drawings.
+
+### Changed
+
+- A new look throughout: new typefaces (Dorian, Hillel, Yehuda and Josefin Sans), one deep black and more space.
+- The podium is black marble with gold veins, carrying the competition's trophy in gold, silver and bronze.
+- The records page opens with the most titles, then the rivalry and the leap, then three chapters.
+- Guy's colour is silver.
+- Every trophy and medal is saved for offline use, also on screens not opened yet.
+
+### Fixed
+
+- The year picker on a phone opens on the season shown.
+- English names inside Hebrew lines, and Hebrew names inside English ones, no longer move the commas and figures around them.
+
 ## [3.3.1] - 2026-11-21
 
 ### Fixed
