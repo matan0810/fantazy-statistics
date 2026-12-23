@@ -53,6 +53,7 @@
 }
 
 .lead {
+  text-wrap: balance;
   margin-top: 14px;
   color: var(--muted);
   font-size: 1.25rem;

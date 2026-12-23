@@ -37,7 +37,7 @@ body{margin:0;height:${CARD.height}px;overflow:hidden;background:${INK};color:${
 img{position:absolute;left:0;top:-26px;width:1210px}
 div{position:absolute;right:64px;top:196px;width:500px;text-align:right}
 h1{margin:0;font:112px/1 T}
-p{margin:52px 0 0;padding-top:24px;border-top:1px solid ${GOLD};font:31px/1.3 B;color:${token('gold-text')}}
+p{text-wrap:balance;margin:52px 0 0;padding-top:24px;border-top:1px solid ${GOLD};font:31px/1.3 B;color:${token('gold-text')}}
 </style><body><img src="${embed('src/assets/art/hero.webp', 'image/webp')}"><div><h1>${name.he}</h1><p>${tagline.he}</p></div></body></html>`;
 
 const iconHtml = (size: number, share: number) =>

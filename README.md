@@ -3,7 +3,7 @@
 The official name is The Pantheon (the installed app's name); the Hebrew interface calls it
 הפנתיאון.
 
-The record of our fantasy league: every season of the Champions League, the World Cup, the
+The record of our family's fantasy league, uncles and cousins: every season of the Champions League, the World Cup, the
 Euro and the Israeli league, with its podium and final table, a page for every player, and
 the all-time records. Hebrew and English, the page direction following the language.
 
