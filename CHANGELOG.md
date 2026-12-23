@@ -11,6 +11,8 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-23
+
 ### Added
 
 - A trophy for every competition, rendered in 3D: they open the home page and stand for each reigning champion.
