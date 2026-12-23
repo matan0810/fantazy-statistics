@@ -14,6 +14,12 @@ describe('routes', () => {
     ['#/stats', { name: 'records' }],
     ['#/season/999', { name: 'home' }],
     ['#/player/abc', { name: 'home' }],
+    ['#/duel/4/2', { name: 'duel', ids: [4, 2] }],
+    ['#/duel/4/4', { name: 'home' }],
+    ['#/duel/4', { name: 'home' }],
+    ['#/duel/4/999', { name: 'home' }],
+    ['#/duel/4/<svg onload=alert(1)>', { name: 'home' }],
+    ['#/quiz', { name: 'quiz' }],
     ['#/nowhere', { name: 'home' }],
     ['#/season/<img src=x onerror=alert(1)>', { name: 'home' }],
     ['#/season/12abc', { name: 'home' }],
@@ -29,6 +35,7 @@ describe('routes', () => {
   it('knows an address of something newer than this copy from a wrong one', () => {
     expect(isMissing('#/season/999', league)).toBe(true);
     expect(isMissing('#/player/999/euro', league)).toBe(true);
+    expect(isMissing('#/duel/4/999', league)).toBe(true);
     for (const hash of ['', '#/', '#/season/12', '#/season/abc', '#/nowhere', '#/season/1e9'])
       expect(isMissing(hash, league)).toBe(false);
   });
@@ -37,6 +44,8 @@ describe('routes', () => {
     const all: Route[] = [
       { name: 'home' },
       { name: 'records' },
+      { name: 'quiz' },
+      { name: 'duel', ids: [9, 1] },
       { name: 'season', id: 1 },
       { name: 'player', id: 9 },
       { name: 'player', id: 9, competition: 'ligat-haal' },

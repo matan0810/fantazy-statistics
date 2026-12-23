@@ -1,0 +1,38 @@
+.result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-block: auto;
+  animation: reveal 900ms var(--slow) both;
+}
+
+.score {
+  color: var(--gold-text);
+  font-family: var(--label);
+  font-size: clamp(10rem, 40vw, 16rem);
+  line-height: 0.95;
+}
+
+.of {
+  font-family: var(--label);
+  font-size: 1.75rem;
+}
+
+.verdict {
+  margin-top: 10px;
+  font-size: 1.25rem;
+  text-wrap: balance;
+}
+
+.best {
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 36px;
+}

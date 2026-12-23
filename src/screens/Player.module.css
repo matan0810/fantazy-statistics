@@ -37,6 +37,10 @@
   text-align: center;
 }
 
+.brag {
+  margin-top: 20px;
+}
+
 .totals {
   display: flex;
   gap: 40px;

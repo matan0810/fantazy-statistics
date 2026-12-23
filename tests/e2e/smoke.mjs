@@ -11,6 +11,7 @@ import { readFile } from 'node:fs/promises';
 import { chromium, devices } from 'playwright';
 import { preview } from 'vite';
 import { startApi } from './api.mjs';
+import { interactive } from './interactive.mjs';
 
 const { version, api: API } = JSON.parse(
   await readFile(new URL('../../package.json', import.meta.url)),
@@ -80,415 +81,446 @@ async function main() {
   };
 
   // ---------- Desktop, Hebrew ----------
-  const { context: desk, page } = await open(
-    { viewport: { width: 1280, height: 800 }, locale: 'he-IL' },
-    'desktop',
-  );
-  await page.goto(url);
-  assert.equal(await page.evaluate(() => document.documentElement.dir), 'rtl');
-  const policy = await page
-    .locator('meta[http-equiv="Content-Security-Policy"]')
-    .getAttribute('content');
-  assert.match(policy ?? '', /default-src 'none'.*script-src 'self'/, 'the page carries its CSP');
-  await page.getByRole('heading', { level: 1, name: 'הפנתיאון' }).waitFor();
-  await page.getByText(`v${version}`, { exact: true }).waitFor();
-  assert.match(page.url(), /#\/$/);
-  await noBrokenPictures(page, 'home');
-  const families = await page.evaluate(async () => {
-    await document.fonts.ready;
-    return [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family);
-  });
-  for (const family of ['Title', 'Label', 'Text'])
-    assert.ok(families.join().includes(`Pantheon ${family}`), `the ${family} typeface is in use`);
-  step('desktop: home in Hebrew, right to left, with the version, typefaces and pictures');
-
-  // What a chat shows for the site's link, and the credits its fonts and drawings require.
-  for (const key of ['og:url', 'og:title', 'og:description', 'og:image:width', 'og:image:height'])
-    assert.equal(await page.locator(`meta[property="${key}"][content]`).count(), 1, key);
-  assert.equal(await page.locator('meta[name="twitter:card"]').count(), 1);
-  assert.equal(await page.locator('head > title').count(), 1);
-  const card = await page.locator('meta[property="og:image"]').getAttribute('content');
-  assert.match(card ?? '', /^https:\/\/matan0810\.github\.io\/fantazy-statistics\//);
-  const cardFile = await page.request.get(url + (card ?? '').split('/fantazy-statistics/')[1]);
-  assert.equal(cardFile.headers()['content-type'], 'image/jpeg');
-  assert.ok((await cardFile.body()).length < 300_000, 'light enough for a WhatsApp preview');
-  const licences = await page.getByRole('link', { name: 'רישיונות' }).getAttribute('href');
-  const text = await (await page.request.get(new URL(licences ?? '', url).href)).text();
-  assert.match(text, /game-icons\.net[\s\S]*GNU GENERAL PUBLIC LICENSE[\s\S]*SIL OPEN FONT/);
-  step('desktop: the link card and the licences are served');
-
-  const chart = page.getByRole('img', { name: /ליגת האלופות/ });
-  await chart.waitFor();
-  assert.ok((await chart.locator('path[pathLength]').count()) > 5, 'the chart draws the lines');
-  const matanChip = page.getByRole('button', { name: /^מתן/ }).first();
-  await matanChip.click();
-  assert.equal(await matanChip.getAttribute('aria-pressed'), 'true');
-  const gabiChip = page.getByRole('button', { name: /^גבי/ }).first();
-  await gabiChip.click();
-  await page.mouse.move(0, 0);
-  assert.equal(await matanChip.getAttribute('aria-pressed'), 'true', 'picks add up');
-  assert.equal(await chart.locator('[data-active]').count(), 2, 'two lines stand out');
-  await gabiChip.click();
-  await page.getByRole('group', { name: 'תחרות' }).getByRole('button', { name: 'מונדיאל' }).click();
-  await page.getByRole('img', { name: /מונדיאל/ }).waitFor();
-  step('desktop: rank lines chart draws, picks several players and switches competition');
-
-  // time runs left to right in Hebrew too, and the axis zooms and resets
-  await page.getByRole('group', { name: 'תחרות' }).getByRole('button', { name: 'אלופות' }).click();
-  const ucl = page.getByRole('img', { name: /ליגת האלופות/ });
-  await ucl.waitFor();
-  const labelX = (text) =>
-    ucl
-      .locator('text', { hasText: text })
-      .first()
-      .evaluate((el) => el.getBoundingClientRect().x);
-  assert.ok((await labelX('15/16')) < (await labelX('25/26')), 'oldest season on the left');
-  const reset = page.getByRole('button', { name: 'כל העונות' });
-  assert.equal(await reset.isDisabled(), true);
-  await page.getByRole('button', { name: 'הגדלה' }).click();
-  await page.getByRole('button', { name: 'הגדלה' }).click();
-  assert.equal(await reset.isDisabled(), false);
-  assert.equal(
-    await ucl.locator('text', { hasText: '15/16' }).count(),
-    0,
-    'zoomed in on the middle',
-  );
-  await reset.click();
-  await ucl.locator('text', { hasText: '15/16' }).waitFor();
-  step('desktop: the chart runs left to right and zooms in and back out');
-
-  assert.equal(
-    await page
-      .getByRole('region', { name: 'האלופים המכהנים' })
-      .locator('a[href^="#/season/"]')
-      .filter({ hasText: /אלופות|מונדיאל|יורו|ליגת העל/ })
-      .count(),
-    4,
-  );
-  const legends = page
-    .locator('#medals-title')
-    .locator('xpath=ancestor::section')
-    .locator('tbody tr');
-  assert.ok((await legends.count()) >= 8, 'the whole table, not only the top three');
-  assert.match(await legends.first().innerText(), /מתן/, 'the leader comes first');
-  step('desktop: four reigning champions and the legends table');
-
-  // what can be pressed says so: an arrow on every line, and light where the pointer is
-  assert.equal(await legends.locator('.go').count(), await legends.count(), 'an arrow on each row');
-  const cup = page.getByRole('region', { name: 'האלופים המכהנים' }).locator('a.shine').first();
-  await cup.hover();
-  await page.waitForFunction(
-    (el) =>
-      el?.style.getPropertyValue('--light-x') !== '' &&
-      getComputedStyle(el.querySelector('.metal') ?? el).transform !== 'none',
-    await cup.elementHandle(),
-  );
-  step('desktop: rows carry an arrow, and a trophy turns to the pointer and catches light');
-
-  await page.getByRole('navigation').getByRole('link', { name: 'עונות' }).click();
-  await page.getByRole('heading', { level: 1, name: /ליגת האלופות\s*25\/26/ }).waitFor();
-  assert.match(page.url(), /#\/season\/22$/);
-  await page.keyboard.press('ArrowRight'); // right to left: right is earlier
-  await page.getByRole('heading', { level: 1, name: /24\/25/ }).waitFor();
-  await page.keyboard.press('ArrowLeft');
-  await page.getByRole('heading', { level: 1, name: /25\/26/ }).waitFor();
-  step('desktop: seasons, and the arrow keys step through them');
-
-  // Old seasons with only a champion, or only the first two, on record.
-  for (const [id, people] of [
-    [22, 3],
-    [13, 2],
-    [17, 1],
-  ]) {
-    await page.goto(`${url}#/season/${id}`);
-    const podium = page.getByRole('group', { name: 'פודיום' });
-    await podium.waitFor();
-    await page.waitForFunction(
-      (n) =>
-        document.querySelectorAll('[role="group"][aria-label="פודיום"] a:not([aria-hidden])')
-          .length === n,
-      people,
+  const desktop = async () => {
+    const { context: desk, page } = await open(
+      { viewport: { width: 1280, height: 800 }, locale: 'he-IL' },
+      'desktop',
     );
-    assert.equal(await podium.locator('span[data-place]').count(), 3 - people, 'cups covered');
-    await noBrokenPictures(page, `season ${id}`);
-  }
-  await page.goto(`${url}#/season/22`);
-  await page.locator('a.shine[data-place="1"]').click();
-  await page.waitForURL(/#\/player\/\d+/);
-  await page.goBack();
-  await page.waitForURL(/#\/season\/22/);
-  await page.getByRole('heading', { level: 1, name: /25\/26/ }).waitFor();
-  step('desktop: the podium shows a trophy only for a place on record, and it opens the champion');
+    await page.goto(url);
+    assert.equal(await page.evaluate(() => document.documentElement.dir), 'rtl');
+    const policy = await page
+      .locator('meta[http-equiv="Content-Security-Policy"]')
+      .getAttribute('content');
+    assert.match(policy ?? '', /default-src 'none'.*script-src 'self'/, 'the page carries its CSP');
+    await page.getByRole('heading', { level: 1, name: 'הפנתיאון' }).waitFor();
+    await page.getByText(`v${version}`, { exact: true }).waitFor();
+    assert.match(page.url(), /#\/$/);
+    await noBrokenPictures(page, 'home');
+    const families = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family);
+    });
+    for (const family of ['Title', 'Label', 'Text'])
+      assert.ok(families.join().includes(`Pantheon ${family}`), `the ${family} typeface is in use`);
+    step('desktop: home in Hebrew, right to left, with the version, typefaces and pictures');
 
-  await page.getByRole('button', { name: 'הוכחה' }).click();
-  const dialog = page.getByRole('dialog');
-  await dialog.waitFor();
-  await dialog.getByRole('img').waitFor();
-  await dialog.getByRole('status').waitFor({ state: 'detached' });
-  await page.keyboard.press('Escape');
-  await dialog.waitFor({ state: 'hidden' });
-  step('desktop: the proof opens in a dialog, loads past its spinner, Esc closes it');
+    // What a chat shows for the site's link, and the credits its fonts and drawings require.
+    for (const key of ['og:url', 'og:title', 'og:description', 'og:image:width', 'og:image:height'])
+      assert.equal(await page.locator(`meta[property="${key}"][content]`).count(), 1, key);
+    assert.equal(await page.locator('meta[name="twitter:card"]').count(), 1);
+    assert.equal(await page.locator('head > title').count(), 1);
+    const card = await page.locator('meta[property="og:image"]').getAttribute('content');
+    assert.match(card ?? '', /^https:\/\/matan0810\.github\.io\/fantazy-statistics\//);
+    const cardFile = await page.request.get(url + (card ?? '').split('/fantazy-statistics/')[1]);
+    assert.equal(cardFile.headers()['content-type'], 'image/jpeg');
+    assert.ok((await cardFile.body()).length < 300_000, 'light enough for a WhatsApp preview');
+    const licences = await page.getByRole('link', { name: 'רישיונות' }).getAttribute('href');
+    const text = await (await page.request.get(new URL(licences ?? '', url).href)).text();
+    assert.match(text, /game-icons\.net[\s\S]*GNU GENERAL PUBLIC LICENSE[\s\S]*SIL OPEN FONT/);
+    step('desktop: the link card and the licences are served');
 
-  const csv = (await download(page, /טבלה לאקסל/)).toString('utf8');
-  assert.ok(csv.startsWith('﻿מקום,שחקן'), 'CSV has a BOM and Hebrew headers');
-  assert.equal(csv.trim().split('\r\n').length, 7);
-  const png = await download(page, /תמונה לשיתוף/);
-  assert.deepEqual([...png.subarray(1, 4)], [0x50, 0x4e, 0x47], 'a PNG file');
-  const archive = (await download(page, /הארכיון המלא/)).toString('utf8');
-  assert.equal(archive.trim().split('\r\n').length, 102);
-  step('desktop: downloads: season CSV, share image and the full archive');
+    const chart = page.getByRole('img', { name: /ליגת האלופות/ });
+    await chart.waitFor();
+    assert.ok((await chart.locator('path[pathLength]').count()) > 5, 'the chart draws the lines');
+    const matanChip = page.getByRole('button', { name: /^מתן/ }).first();
+    await matanChip.click();
+    assert.equal(await matanChip.getAttribute('aria-pressed'), 'true');
+    const gabiChip = page.getByRole('button', { name: /^גבי/ }).first();
+    await gabiChip.click();
+    await page.mouse.move(0, 0);
+    assert.equal(await matanChip.getAttribute('aria-pressed'), 'true', 'picks add up');
+    assert.equal(await chart.locator('[data-active]').count(), 2, 'two lines stand out');
+    await gabiChip.click();
+    await page
+      .getByRole('group', { name: 'תחרות' })
+      .getByRole('button', { name: 'מונדיאל' })
+      .click();
+    await page.getByRole('img', { name: /מונדיאל/ }).waitFor();
+    step('desktop: rank lines chart draws, picks several players and switches competition');
 
-  await page.locator('tbody tr').nth(1).click();
-  await page.getByRole('heading', { level: 1, name: 'מתן' }).waitFor();
-  assert.match(page.url(), /#\/player\/4$/);
-  assert.equal(
-    await page.locator('svg[role="img"]').count(),
-    1,
-    'one chart, for the competition chosen',
-  );
-  const trophies = page.getByRole('region', { name: 'ארון הגביעים' }).getByRole('listitem');
-  assert.equal(await trophies.count(), 21, 'a trophy or a medal for every podium');
-  const medalsOf = (place) => trophies.getByRole('img', { name: place }).count();
-  assert.deepEqual([await medalsOf('מקום שני'), await medalsOf('מקום שלישי')], [8, 2]);
-  await noBrokenPictures(page, 'player');
-  const teams = page.getByRole('region', { name: 'כל השמות' }).getByRole('link');
-  assert.equal(await teams.count(), 23, 'every team name once');
-  await teams.filter({ hasText: 'FC Omelette' }).click();
-  await page.getByRole('heading', { level: 1, name: /25\/26/ }).waitFor();
-  await page.goBack();
-  await page.getByRole('heading', { level: 1, name: 'מתן' }).waitFor();
-  await page
-    .getByRole('group', { name: 'תחרות' })
-    .getByRole('button', { name: 'ליגת העל' })
-    .click();
-  await page.getByRole('img', { name: /ליגת העל/ }).waitFor();
-  // The gold figure (seasons above) sits on the side the gold rule starts from.
-  const [above, below] = await page
-    .locator('#head-to-head-title')
-    .locator('xpath=ancestor::section')
-    .locator('[title="מעל"], [title="מתחת"]')
-    .evaluateAll((els) => els.slice(0, 2).map((el) => el.getBoundingClientRect().x));
-  assert.ok(above > below, 'head to head reads from the right in Hebrew');
-  const seasonsShown = () =>
-    page.getByRole('region', { name: 'כל העונות' }).getByRole('listitem').count();
-  assert.equal(await seasonsShown(), 8);
-  await page.getByRole('button', { name: 'כל 23 העונות' }).click();
-  assert.equal(await seasonsShown(), 23);
-  step('desktop: the player page: a row opens it, career by competition, all seasons on demand');
+    // time runs left to right in Hebrew too, and the axis zooms and resets
+    await page
+      .getByRole('group', { name: 'תחרות' })
+      .getByRole('button', { name: 'אלופות' })
+      .click();
+    const ucl = page.getByRole('img', { name: /ליגת האלופות/ });
+    await ucl.waitFor();
+    const labelX = (text) =>
+      ucl
+        .locator('text', { hasText: text })
+        .first()
+        .evaluate((el) => el.getBoundingClientRect().x);
+    assert.ok((await labelX('15/16')) < (await labelX('25/26')), 'oldest season on the left');
+    const reset = page.getByRole('button', { name: 'כל העונות' });
+    assert.equal(await reset.isDisabled(), true);
+    await page.getByRole('button', { name: 'הגדלה' }).click();
+    await page.getByRole('button', { name: 'הגדלה' }).click();
+    assert.equal(await reset.isDisabled(), false);
+    assert.equal(
+      await ucl.locator('text', { hasText: '15/16' }).count(),
+      0,
+      'zoomed in on the middle',
+    );
+    await reset.click();
+    await ucl.locator('text', { hasText: '15/16' }).waitFor();
+    step('desktop: the chart runs left to right and zooms in and back out');
 
-  await page.goto(`${url}#/stats`);
-  await page.getByRole('heading', { level: 1, name: 'ספר השיאים' }).waitFor();
-  assert.match(page.url(), /#\/records$/);
-  const titlesOfLeader = () => page.locator('tbody tr').first().locator('td').nth(2).innerText();
-  assert.equal(await titlesOfLeader(), '9');
-  await page
-    .getByRole('group', { name: 'תחרויות בחישוב' })
-    .getByRole('button', { name: 'ליגת העל' })
-    .click();
-  assert.equal(await titlesOfLeader(), '11');
-  step('desktop: the old #/stats address opens records, and the filter changes the table');
+    assert.equal(
+      await page
+        .getByRole('region', { name: 'האלופים המכהנים' })
+        .locator('a[href^="#/season/"]')
+        .filter({ hasText: /אלופות|מונדיאל|יורו|ליגת העל/ })
+        .count(),
+      4,
+    );
+    const legends = page
+      .locator('#medals-title')
+      .locator('xpath=ancestor::section')
+      .locator('tbody tr');
+    assert.ok((await legends.count()) >= 8, 'the whole table, not only the top three');
+    assert.match(await legends.first().innerText(), /מתן/, 'the leader comes first');
+    step('desktop: four reigning champions and the legends table');
 
-  // back from a record returns to the same place on the page, not only the same page
-  const leap = page.getByRole('link', { name: /הזינוק הגדול/ });
-  assert.match(await leap.innerText(), /ממקום 5 למקום 1/);
-  await page.evaluate(() => window.scrollTo({ top: 700 }));
-  await page.waitForTimeout(100);
-  const before = await page.evaluate(() => window.scrollY);
-  await leap.click();
-  await page.waitForURL(/#\/season\/\d+$/);
-  await page.getByRole('heading', { level: 1, name: /יורו/ }).waitFor();
-  assert.ok((await page.evaluate(() => window.scrollY)) < 5, 'a new page starts at the top');
-  await page.goBack();
-  await page.getByRole('heading', { level: 1, name: 'ספר השיאים' }).waitFor();
-  await page.waitForFunction((y) => Math.abs(window.scrollY - y) < 3, before);
-  for (const label of [
-    'הסגן הנצחי',
-    'היריבות הגדולה',
-    'הברונזה הנצחית',
-    'הלב השבור',
-    'העונה הגדולה בלי תואר',
-    'מעל האלוף',
-    'היציב',
-    'הכושר הנוכחי',
-    'ההמתנה הארוכה',
-    'נאמן לשם',
-  ])
-    await page.getByRole('link', { name: new RegExp(label) }).waitFor();
-  step('desktop: new records, and back from one returns to the same place');
+    // what can be pressed says so: an arrow on every line, and light where the pointer is
+    assert.equal(
+      await legends.locator('.go').count(),
+      await legends.count(),
+      'an arrow on each row',
+    );
+    const cup = page.getByRole('region', { name: 'האלופים המכהנים' }).locator('a.shine').first();
+    await cup.hover();
+    await page.waitForFunction(
+      (el) =>
+        el?.style.getPropertyValue('--light-x') !== '' &&
+        getComputedStyle(el.querySelector('.metal') ?? el).transform !== 'none',
+      await cup.elementHandle(),
+    );
+    step('desktop: rows carry an arrow, and a trophy turns to the pointer and catches light');
 
-  const closest = page.getByRole('link', { name: /האליפות הצמודה/ });
-  assert.match(await closest.innerText(), /מול גבי/);
-  await closest.click();
-  await page.waitForURL(/#\/season\/4$/);
-  await page.goBack();
-  for (const name of ['ליגת האלופות', 'מונדיאל', 'יורו', 'ליגת העל']) {
-    const chip = page
+    await page.getByRole('navigation').getByRole('link', { name: 'עונות' }).click();
+    await page.getByRole('heading', { level: 1, name: /ליגת האלופות\s*25\/26/ }).waitFor();
+    assert.match(page.url(), /#\/season\/22$/);
+    await page.keyboard.press('ArrowRight'); // right to left: right is earlier
+    await page.getByRole('heading', { level: 1, name: /24\/25/ }).waitFor();
+    await page.keyboard.press('ArrowLeft');
+    await page.getByRole('heading', { level: 1, name: /25\/26/ }).waitFor();
+    step('desktop: seasons, and the arrow keys step through them');
+
+    // Old seasons with only a champion, or only the first two, on record.
+    for (const [id, people] of [
+      [22, 3],
+      [13, 2],
+      [17, 1],
+    ]) {
+      await page.goto(`${url}#/season/${id}`);
+      const podium = page.getByRole('group', { name: 'פודיום' });
+      await podium.waitFor();
+      await page.waitForFunction(
+        (n) =>
+          document.querySelectorAll('[role="group"][aria-label="פודיום"] a:not([aria-hidden])')
+            .length === n,
+        people,
+      );
+      assert.equal(await podium.locator('span[data-place]').count(), 3 - people, 'cups covered');
+      await noBrokenPictures(page, `season ${id}`);
+    }
+    await page.goto(`${url}#/season/22`);
+    await page.locator('a.shine[data-place="1"]').click();
+    await page.waitForURL(/#\/player\/\d+/);
+    await page.goBack();
+    await page.waitForURL(/#\/season\/22/);
+    await page.getByRole('heading', { level: 1, name: /25\/26/ }).waitFor();
+    step(
+      'desktop: the podium shows a trophy only for a place on record, and it opens the champion',
+    );
+
+    await page.getByRole('button', { name: 'הוכחה' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.waitFor();
+    await dialog.getByRole('img').waitFor();
+    await dialog.getByRole('status').waitFor({ state: 'detached' });
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+    step('desktop: the proof opens in a dialog, loads past its spinner, Esc closes it');
+
+    const csv = (await download(page, /טבלה לאקסל/)).toString('utf8');
+    assert.ok(csv.startsWith('﻿מקום,שחקן'), 'CSV has a BOM and Hebrew headers');
+    assert.equal(csv.trim().split('\r\n').length, 7);
+    const png = await download(page, /תמונה לשיתוף/);
+    assert.deepEqual([...png.subarray(1, 4)], [0x50, 0x4e, 0x47], 'a PNG file');
+    const archive = (await download(page, /הארכיון המלא/)).toString('utf8');
+    assert.equal(archive.trim().split('\r\n').length, 102);
+    step('desktop: downloads: season CSV, share image and the full archive');
+
+    await page.locator('tbody tr').nth(1).click();
+    await page.getByRole('heading', { level: 1, name: 'מתן' }).waitFor();
+    assert.match(page.url(), /#\/player\/4$/);
+    assert.equal(
+      await page.locator('svg[role="img"]').count(),
+      1,
+      'one chart, for the competition chosen',
+    );
+    const trophies = page.getByRole('region', { name: 'ארון הגביעים' }).getByRole('listitem');
+    assert.equal(await trophies.count(), 21, 'a trophy or a medal for every podium');
+    const medalsOf = (place) => trophies.getByRole('img', { name: place }).count();
+    assert.deepEqual([await medalsOf('מקום שני'), await medalsOf('מקום שלישי')], [8, 2]);
+    await noBrokenPictures(page, 'player');
+    const teams = page.getByRole('region', { name: 'כל השמות' }).getByRole('link');
+    assert.equal(await teams.count(), 23, 'every team name once');
+    await teams.filter({ hasText: 'FC Omelette' }).click();
+    await page.getByRole('heading', { level: 1, name: /25\/26/ }).waitFor();
+    await page.goBack();
+    await page.getByRole('heading', { level: 1, name: 'מתן' }).waitFor();
+    await page
+      .getByRole('group', { name: 'תחרות' })
+      .getByRole('button', { name: 'ליגת העל' })
+      .click();
+    await page.getByRole('img', { name: /ליגת העל/ }).waitFor();
+    // The gold figure (seasons above) sits on the side the gold rule starts from.
+    const [above, below] = await page
+      .locator('#head-to-head-title')
+      .locator('xpath=ancestor::section')
+      .locator('[title="מעל"], [title="מתחת"]')
+      .evaluateAll((els) => els.slice(0, 2).map((el) => el.getBoundingClientRect().x));
+    assert.ok(above > below, 'head to head reads from the right in Hebrew');
+    const seasonsShown = () =>
+      page.getByRole('region', { name: 'כל העונות' }).getByRole('listitem').count();
+    assert.equal(await seasonsShown(), 8);
+    await page.getByRole('button', { name: 'כל 23 העונות' }).click();
+    assert.equal(await seasonsShown(), 23);
+    step('desktop: the player page: a row opens it, career by competition, all seasons on demand');
+
+    await page.goto(`${url}#/stats`);
+    await page.getByRole('heading', { level: 1, name: 'ספר השיאים' }).waitFor();
+    assert.match(page.url(), /#\/records$/);
+    const titlesOfLeader = () => page.locator('tbody tr').first().locator('td').nth(2).innerText();
+    assert.equal(await titlesOfLeader(), '9');
+    await page
       .getByRole('group', { name: 'תחרויות בחישוב' })
-      .getByRole('button', { name, exact: true });
-    if ((await chip.getAttribute('aria-pressed')) === 'true') await chip.click();
-  }
-  await page.getByText('בחרו תחרות כדי לראות כאן נתונים.').waitFor();
-  assert.equal(await page.locator('table').count(), 0, 'nothing counted, nothing shown');
-  await page
-    .getByRole('group', { name: 'תחרויות בחישוב' })
-    .getByRole('button', { name: 'ליגת האלופות' })
-    .click();
-  await page.locator('table').first().waitFor();
-  step('desktop: a record leads to its season and names the runner-up; no competition, no figures');
+      .getByRole('button', { name: 'ליגת העל' })
+      .click();
+    assert.equal(await titlesOfLeader(), '11');
+    step('desktop: the old #/stats address opens records, and the filter changes the table');
 
-  await page.goto(`${url}#/player/2/ligat-haal`);
-  await page.getByRole('img', { name: /ליגת העל/ }).waitFor();
-  const rivals = page.locator('#head-to-head-title').locator('xpath=ancestor::section');
-  assert.ok((await rivals.getByRole('link').count()) >= 5, 'head to head lists the rivals');
-  step('desktop: a player address can open the career on a competition');
-  await page.goto(`${url}#/records`);
-  await page.getByRole('heading', { level: 1, name: 'ספר השיאים' }).waitFor();
+    // back from a record returns to the same place on the page, not only the same page
+    const leap = page.getByRole('link', { name: /הזינוק הגדול/ });
+    assert.match(await leap.innerText(), /ממקום 5 למקום 1/);
+    await page.evaluate(() => window.scrollTo({ top: 700 }));
+    await page.waitForTimeout(100);
+    const before = await page.evaluate(() => window.scrollY);
+    await leap.click();
+    await page.waitForURL(/#\/season\/\d+$/);
+    await page.getByRole('heading', { level: 1, name: /יורו/ }).waitFor();
+    assert.ok((await page.evaluate(() => window.scrollY)) < 5, 'a new page starts at the top');
+    await page.goBack();
+    await page.getByRole('heading', { level: 1, name: 'ספר השיאים' }).waitFor();
+    await page.waitForFunction((y) => Math.abs(window.scrollY - y) < 3, before);
+    for (const label of [
+      'הסגן הנצחי',
+      'היריבות הגדולה',
+      'הברונזה הנצחית',
+      'הלב השבור',
+      'העונה הגדולה בלי תואר',
+      'מעל האלוף',
+      'היציב',
+      'הכושר הנוכחי',
+      'ההמתנה הארוכה',
+      'נאמן לשם',
+    ])
+      await page.getByRole('link', { name: new RegExp(label) }).waitFor();
+    step('desktop: new records, and back from one returns to the same place');
 
-  await page.getByRole('button', { name: 'Switch to English' }).click();
-  assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');
-  await page.getByRole('heading', { level: 1, name: 'Book of records' }).waitFor();
-  await page.reload();
-  await page.getByRole('heading', { level: 1, name: 'Book of records' }).waitFor();
-  step('desktop: English, left to right, remembered after a reload');
+    const closest = page.getByRole('link', { name: /האליפות הצמודה/ });
+    assert.match(await closest.innerText(), /מול גבי/);
+    await closest.click();
+    await page.waitForURL(/#\/season\/4$/);
+    await page.goBack();
+    for (const name of ['ליגת האלופות', 'מונדיאל', 'יורו', 'ליגת העל']) {
+      const chip = page
+        .getByRole('group', { name: 'תחרויות בחישוב' })
+        .getByRole('button', { name, exact: true });
+      if ((await chip.getAttribute('aria-pressed')) === 'true') await chip.click();
+    }
+    await page.getByText('בחרו תחרות כדי לראות כאן נתונים.').waitFor();
+    assert.equal(await page.locator('table').count(), 0, 'nothing counted, nothing shown');
+    await page
+      .getByRole('group', { name: 'תחרויות בחישוב' })
+      .getByRole('button', { name: 'ליגת האלופות' })
+      .click();
+    await page.locator('table').first().waitFor();
+    step(
+      'desktop: a record leads to its season and names the runner-up; no competition, no figures',
+    );
 
-  await desk.close();
+    await page.goto(`${url}#/player/2/ligat-haal`);
+    await page.getByRole('img', { name: /ליגת העל/ }).waitFor();
+    const rivals = page.locator('#head-to-head-title').locator('xpath=ancestor::section');
+    assert.ok((await rivals.getByRole('link').count()) >= 5, 'head to head lists the rivals');
+    step('desktop: a player address can open the career on a competition');
+    await page.goto(`${url}#/records`);
+    await page.getByRole('heading', { level: 1, name: 'ספר השיאים' }).waitFor();
+
+    await page.getByRole('button', { name: 'Switch to English' }).click();
+    assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');
+    await page.getByRole('heading', { level: 1, name: 'Book of records' }).waitFor();
+    await page.reload();
+    await page.getByRole('heading', { level: 1, name: 'Book of records' }).waitFor();
+    step('desktop: English, left to right, remembered after a reload');
+
+    await desk.close();
+  };
 
   // ---------- The server ----------
-  const { context: live, page: fresh } = await open({ locale: 'he-IL' }, 'server');
-  await fresh.goto(`${url}#/season/22`);
-  const champion = fresh.locator('tbody tr').first();
-  await champion.getByText('Shark Tank').waitFor();
-  api.sql("UPDATE results SET team = 'Whale Tank' WHERE season_id = 22 AND rank = 1");
-  // The site was in the background and comes back: the new result shows with no reload.
-  await fresh.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await champion.getByText('Whale Tank').waitFor();
-  step('server: a change on the server shows when the reader comes back to the page');
+  const theServer = async () => {
+    const { context: live, page: fresh } = await open({ locale: 'he-IL' }, 'server');
+    await fresh.goto(`${url}#/season/22`);
+    const champion = fresh.locator('tbody tr').first();
+    await champion.getByText('Shark Tank').waitFor();
+    api.sql("UPDATE results SET team = 'Whale Tank' WHERE season_id = 22 AND rank = 1");
+    // The site was in the background and comes back: the new result shows with no reload.
+    await fresh.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await champion.getByText('Whale Tank').waitFor();
+    step('server: a change on the server shows when the reader comes back to the page');
 
-  // The address of a season entered after the copy on this device.
-  api.sql(
-    "INSERT INTO seasons (id, competition, year) VALUES (77, 'euro', 2028)",
-    "INSERT INTO results VALUES (77, 4, 1, 300, 'FC Later', NULL)",
-  );
-  const { context: old, page: late } = await open({ locale: 'he-IL' }, 'server, new season');
-  await late.goto(`${url}#/season/77`);
-  await late.getByRole('heading', { level: 1, name: /2028/ }).waitFor();
-  assert.match(late.url(), /#\/season\/77$/);
-  await noBrokenPictures(late, 'a season from the server');
-  await old.close();
-  step('server: the address of a new season opens on a device that has an older copy');
+    // The address of a season entered after the copy on this device.
+    api.sql(
+      "INSERT INTO seasons (id, competition, year) VALUES (77, 'euro', 2028)",
+      "INSERT INTO results VALUES (77, 4, 1, 300, 'FC Later', NULL)",
+    );
+    const { context: old, page: late } = await open({ locale: 'he-IL' }, 'server, new season');
+    await late.goto(`${url}#/season/77`);
+    await late.getByRole('heading', { level: 1, name: /2028/ }).waitFor();
+    assert.match(late.url(), /#\/season\/77$/);
+    await noBrokenPictures(late, 'a season from the server');
+    await old.close();
+    step('server: the address of a new season opens on a device that has an older copy');
 
-  // The server is down: the last copy this device got, not the one built into the site.
-  await live.unroute(`${API}/**`);
-  await live.route(`${API}/**`, (route) => route.fulfill({ status: 503, body: '{}' }));
-  const reported = problems.length;
-  await fresh.reload();
-  await champion.getByText('Whale Tank').waitFor();
-  // The browser itself reports the failed request; nothing else may go wrong.
-  assert.ok(problems.splice(reported).every((p) => /Failed to load resource/.test(p)));
-  await live.close();
-  api.reset();
-  step('server: when it is down, the last copy this device got is shown');
+    // The server is down: the last copy this device got, not the one built into the site.
+    await live.unroute(`${API}/**`);
+    await live.route(`${API}/**`, (route) => route.fulfill({ status: 503, body: '{}' }));
+    const reported = problems.length;
+    await fresh.reload();
+    await champion.getByText('Whale Tank').waitFor();
+    // The browser itself reports the failed request; nothing else may go wrong.
+    assert.ok(problems.splice(reported).every((p) => /Failed to load resource/.test(p)));
+    await live.close();
+    api.reset();
+    step('server: when it is down, the last copy this device got is shown');
+  };
 
   // ---------- Offline ----------
-  // A context of its own: request interception would bypass the service worker.
-  const offline = await browser.newContext({ locale: 'en-US' });
-  const off = await offline.newPage();
-  off.on('pageerror', (error) => problems.push(`offline: ${error.message}`));
-  await off.goto(url);
-  await off.evaluate(() => navigator.serviceWorker.ready);
-  await off.reload();
-  await off.waitForFunction(() => navigator.serviceWorker.controller !== null);
-  // What the server sent before the connection was lost: the league with one name changed.
-  await off.evaluate(async (league) => {
-    localStorage.setItem('hall-of-fame:league', JSON.stringify(league));
-  }, api.changed('Offline Tank'));
-  await offline.setOffline(true);
-  await off.reload();
-  await off.getByRole('heading', { level: 1, name: 'The Pantheon' }).waitFor();
-  const fonts = await off.evaluate(async () => {
-    const faces = await document.fonts.load('16px "Pantheon Title"', 'אבג');
-    const saved = await (await caches.open('hall-of-fame-v2')).keys();
-    return { loaded: faces.length, saved: saved.filter((r) => r.url.endsWith('.woff2')).length };
-  });
-  assert.ok(fonts.loaded > 0 && fonts.saved > 0, `fonts work offline: ${JSON.stringify(fonts)}`);
-  // Screens never opened while online have their pictures too.
-  for (const hash of ['', '#/season/22', '#/season/17', '#/player/4', '#/records']) {
-    await off.goto(url + hash);
-    await off.locator('h1').first().waitFor();
-    await noBrokenPictures(off, `offline ${hash || 'home'}`);
-    if (hash === '#/season/22') await off.getByText('Offline Tank').first().waitFor();
-  }
-  await offline.close();
-  step('offline: opens from the saved copy, fonts and pictures included');
+  const withoutNetwork = async () => {
+    // A context of its own: request interception would bypass the service worker.
+    const offline = await browser.newContext({ locale: 'en-US' });
+    const off = await offline.newPage();
+    off.on('pageerror', (error) => problems.push(`offline: ${error.message}`));
+    await off.goto(url);
+    await off.evaluate(() => navigator.serviceWorker.ready);
+    await off.reload();
+    await off.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    // What the server sent before the connection was lost: the league with one name changed.
+    await off.evaluate(async (league) => {
+      localStorage.setItem('hall-of-fame:league', JSON.stringify(league));
+    }, api.changed('Offline Tank'));
+    await offline.setOffline(true);
+    await off.reload();
+    await off.getByRole('heading', { level: 1, name: 'The Pantheon' }).waitFor();
+    const fonts = await off.evaluate(async () => {
+      const faces = await document.fonts.load('16px "Pantheon Title"', 'אבג');
+      const saved = await (await caches.open('hall-of-fame-v2')).keys();
+      return { loaded: faces.length, saved: saved.filter((r) => r.url.endsWith('.woff2')).length };
+    });
+    assert.ok(fonts.loaded > 0 && fonts.saved > 0, `fonts work offline: ${JSON.stringify(fonts)}`);
+    // Screens never opened while online have their pictures too.
+    for (const hash of [
+      '',
+      '#/season/22',
+      '#/season/17',
+      '#/player/4',
+      '#/records',
+      '#/duel/4/2',
+    ]) {
+      await off.goto(url + hash);
+      await off.locator('h1').first().waitFor();
+      await noBrokenPictures(off, `offline ${hash || 'home'}`);
+      if (hash === '#/season/22') await off.getByText('Offline Tank').first().waitFor();
+    }
+    await offline.close();
+    step('offline: opens from the saved copy, fonts and pictures included');
+  };
 
   // ---------- Security ----------
-  // A context of its own: these steps provoke the errors the others treat as failures.
-  const hostile = await browser.newContext({ locale: 'he-IL' });
-  hostile.setDefaultTimeout(15_000);
-  const evil = await hostile.newPage();
-  const dialogs = [];
-  evil.on('dialog', (d) => {
-    dialogs.push(d.message());
-    return d.dismiss();
-  });
-  const crashes = [];
-  evil.on('pageerror', (error) => crashes.push(error.message));
+  const security = async () => {
+    // A context of its own: these steps provoke the errors the others treat as failures.
+    const hostile = await browser.newContext({ locale: 'he-IL' });
+    hostile.setDefaultTimeout(15_000);
+    const evil = await hostile.newPage();
+    const dialogs = [];
+    evil.on('dialog', (d) => {
+      dialogs.push(d.message());
+      return d.dismiss();
+    });
+    const crashes = [];
+    evil.on('pageerror', (error) => crashes.push(error.message));
 
-  // Saved choices that another page on the shared github.io origin could have written.
-  await evil.addInitScript(() => {
-    localStorage.setItem('hall-of-fame:language', '"<img src=x onerror=alert(1)>"');
-    localStorage.setItem('hall-of-fame:season', '{"__proto__":{"polluted":true}}');
-    localStorage.setItem('hall-of-fame:records-filter', '"not a list"');
-    localStorage.setItem(
-      'hall-of-fame:league',
-      '{"revision":99,"players":[{"id":1,"name":{"he":"<img src=x onerror=alert(1)>"}}]}',
-    );
-  });
-  await evil.goto(url);
-  await evil.getByRole('heading', { level: 1, name: 'הפנתיאון' }).waitFor();
-  assert.equal(await evil.evaluate(() => ({}).polluted), undefined, 'no prototype pollution');
-  step('security: tampered saved choices fall back to the defaults');
+    // Saved choices that another page on the shared github.io origin could have written.
+    await evil.addInitScript(() => {
+      localStorage.setItem('hall-of-fame:language', '"<img src=x onerror=alert(1)>"');
+      localStorage.setItem('hall-of-fame:season', '{"__proto__":{"polluted":true}}');
+      localStorage.setItem('hall-of-fame:opened', '{"length":1e9}');
+      localStorage.setItem('hall-of-fame:quiz-best', '"<b>9</b>"');
+      localStorage.setItem('hall-of-fame:records-filter', '"not a list"');
+      localStorage.setItem(
+        'hall-of-fame:league',
+        '{"revision":99,"players":[{"id":1,"name":{"he":"<img src=x onerror=alert(1)>"}}]}',
+      );
+    });
+    await evil.goto(url);
+    await evil.getByRole('heading', { level: 1, name: 'הפנתיאון' }).waitFor();
+    assert.equal(await evil.evaluate(() => ({}).polluted), undefined, 'no prototype pollution');
+    step('security: tampered saved choices fall back to the defaults');
 
-  await evil.goto(`${url}#/season/<img src=x onerror=alert(1)>`);
-  await evil.getByRole('heading', { level: 1, name: 'הפנתיאון' }).waitFor();
-  assert.match(evil.url(), /#\/$/, 'an address with markup is shown as home');
-  await evil.goto(`${url}#/player/javascript:alert(1)`);
-  await evil.getByRole('heading', { level: 1, name: 'הפנתיאון' }).waitFor();
-  step('security: addresses with markup or scripts open home');
+    await evil.goto(`${url}#/season/<img src=x onerror=alert(1)>`);
+    await evil.getByRole('heading', { level: 1, name: 'הפנתיאון' }).waitFor();
+    assert.match(evil.url(), /#\/$/, 'an address with markup is shown as home');
+    await evil.goto(`${url}#/player/javascript:alert(1)`);
+    await evil.getByRole('heading', { level: 1, name: 'הפנתיאון' }).waitFor();
+    step('security: addresses with markup or scripts open home');
 
-  const html = await evil.evaluate(() => {
-    try {
-      document.body.insertAdjacentHTML('beforeend', '<b>x</b>');
-      return 'allowed';
-    } catch {
-      return 'blocked';
-    }
-  });
-  assert.equal(html, 'blocked', 'Trusted Types stop writing HTML from script');
-  const script = await evil.evaluate(() => {
-    const s = document.createElement('script');
-    try {
-      s.src = 'data:text/javascript,alert(1)';
-      return 'allowed';
-    } catch {
-      return 'blocked';
-    }
-  });
-  assert.equal(script, 'blocked', 'Trusted Types stop script addresses');
-  step('security: the page refuses to write HTML or load scripts from strings');
+    const html = await evil.evaluate(() => {
+      try {
+        document.body.insertAdjacentHTML('beforeend', '<b>x</b>');
+        return 'allowed';
+      } catch {
+        return 'blocked';
+      }
+    });
+    assert.equal(html, 'blocked', 'Trusted Types stop writing HTML from script');
+    const script = await evil.evaluate(() => {
+      const s = document.createElement('script');
+      try {
+        s.src = 'data:text/javascript,alert(1)';
+        return 'allowed';
+      } catch {
+        return 'blocked';
+      }
+    });
+    assert.equal(script, 'blocked', 'Trusted Types stop script addresses');
+    step('security: the page refuses to write HTML or load scripts from strings');
 
-  await hostile.route('**/proofs/**', (route) => route.abort());
-  await evil.goto(`${url}#/season/22`);
-  await evil.getByRole('button', { name: 'הוכחה' }).click();
-  await evil.getByText('התמונה לא נטענה').waitFor();
-  step('security: a proof that fails to load says so instead of spinning');
+    await hostile.route('**/proofs/**', (route) => route.abort());
+    await evil.goto(`${url}#/season/22`);
+    await evil.getByRole('button', { name: 'הוכחה' }).click();
+    await evil.getByText('התמונה לא נטענה').waitFor();
+    step('security: a proof that fails to load says so instead of spinning');
 
-  assert.deepEqual(dialogs, [], 'nothing opened a dialog');
-  assert.deepEqual(crashes, [], 'nothing crashed');
-  await hostile.close();
+    assert.deepEqual(dialogs, [], 'nothing opened a dialog');
+    assert.deepEqual(crashes, [], 'nothing crashed');
+    await hostile.close();
+  };
 
   // ---------- Phone, both languages ----------
-  for (const locale of ['he-IL', 'en-US']) {
+  const phoneIn = async (locale) => {
     const { context, page: phone } = await open(
       { ...devices['iPhone 13'], locale },
       `phone ${locale}`,
@@ -566,7 +598,14 @@ async function main() {
     await phone.waitForFunction((y) => Math.abs(window.scrollY - y) < 3, place);
     step(`phone ${locale}: back returns to the same place on the page`);
     await context.close();
-  }
+  };
+
+  // Each part has its own browser context, so they run side by side, a few at a time. The
+  // server's part changes the league everyone else reads, and runs alone.
+  const play = { url, open, step, noOverflow, readDownload: async (f) => readFile(await f.path()) };
+  await Promise.all([desktop(), phoneIn('he-IL'), phoneIn('en-US'), withoutNetwork()]);
+  await Promise.all([interactive(play), security()]);
+  await theServer();
 
   await browser.close();
   await new Promise((resolve) => server.httpServer.close(resolve));

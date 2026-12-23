@@ -20,7 +20,7 @@ export function HeadToHead({ playerId }: { playerId: number }) {
           <li key={rival.id}>
             <a
               className={`${styles.row} lit`}
-              href={routeHash({ name: 'player', id: rival.id })}
+              href={routeHash({ name: 'duel', ids: [playerId, rival.id] })}
               style={{ '--share': share, '--color': rival.color } as CSSProperties}
             >
               <Medal player={rival} size={50} />

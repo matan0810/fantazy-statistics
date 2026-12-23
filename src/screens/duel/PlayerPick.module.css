@@ -1,0 +1,51 @@
+.pick {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.medal {
+  border-radius: 50%;
+}
+
+.pick .medal > * {
+  --size: clamp(84px, 15vw, 150px) !important;
+
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--label);
+  font-size: clamp(1.7rem, 4vw, 2.6rem);
+  line-height: 1.15;
+}
+
+.name svg {
+  width: 16px;
+  height: 16px;
+  color: var(--gold);
+}
+
+/* The list itself is the browser's; its closed face is the medal and the name. */
+.pick select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.pick:has(select:focus-visible) {
+  outline: 1px solid var(--gold);
+  outline-offset: 6px;
+}

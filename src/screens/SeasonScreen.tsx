@@ -3,12 +3,13 @@ import { DownloadMenu } from '../components/DownloadMenu';
 import { competition, seasonLabel } from '../domain/competitions';
 import { seasonById, summarize } from '../domain/stats';
 import { standingsCsv } from '../export/tables';
+import { usePodiumReveal } from '../hooks/usePodiumReveal';
 import { useLeague } from '../league';
 import { useI18n } from '../i18n/context';
 import { isolate } from '../i18n/isolate';
 import { medalOf } from '../ui/art';
 import { Button } from '../ui/Button';
-import { ProofIcon } from '../ui/icons';
+import { PlayIcon, ProofIcon } from '../ui/icons';
 import { SeasonPodium } from './season/Podium';
 import { ProofDialog } from './season/ProofDialog';
 import { SeasonNav } from './season/SeasonNav';
@@ -23,6 +24,10 @@ export function SeasonScreen({ id }: { id: number }) {
   const [proofOpen, setProofOpen] = useState(false);
   const season = seasonById(league, id);
   const summary = useMemo(() => (season ? summarize(league, season) : null), [league, season]);
+  const places = new Set(
+    summary?.standings.map((p) => p.result.rank).filter((rank) => rank !== null && rank <= 3),
+  );
+  const { canReveal, revealing, reveal } = usePodiumReveal(id, places.size);
   if (!season || !summary) return null;
 
   const comp = competition(season.competition);
@@ -46,15 +51,26 @@ export function SeasonScreen({ id }: { id: number }) {
         {season.name && <p className={styles.leagueName}>„{isolate(season.name)}”</p>}
       </header>
 
-      <SeasonPodium competition={season.competition} table={table} />
+      <SeasonPodium competition={season.competition} table={table} revealing={revealing} />
 
-      <div className={styles.board}>
+      <div className={styles.board} data-hidden={revealing ? '' : undefined}>
         <div className={styles.boardBar}>
           <div>
             <h2 className={styles.boardTitle}>{t.finalStandings}</h2>
             <p className={styles.facts}>{facts.join(' · ')}</p>
           </div>
           <div className={styles.actions}>
+            {canReveal && (
+              <Button
+                icon
+                variant="quiet"
+                onClick={reveal}
+                aria-label={t.revealAgain}
+                title={t.revealAgain}
+              >
+                <PlayIcon />
+              </Button>
+            )}
             {proofs.length > 0 && (
               <Button
                 icon

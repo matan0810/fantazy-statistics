@@ -1,0 +1,29 @@
+.teaser {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: 64px;
+  border-block: 1px solid var(--line);
+  text-align: center;
+}
+
+.title {
+  color: var(--muted);
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+}
+
+.team {
+  margin-block: 14px 18px;
+  color: var(--gold-text);
+  font-family: var(--title);
+  font-size: clamp(2.8rem, 9vw, 5.4rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.hint {
+  margin-bottom: 28px;
+  color: var(--muted);
+  text-wrap: balance;
+}

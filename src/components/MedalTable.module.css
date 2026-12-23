@@ -31,6 +31,20 @@
   text-align: end;
 }
 
+.row {
+  transition:
+    --lit 260ms ease,
+    opacity 500ms ease;
+}
+
+.row[data-champion] {
+  --lit: 1;
+}
+
+.row[data-waiting] {
+  opacity: 0.25;
+}
+
 .who {
   display: flex;
   align-items: center;

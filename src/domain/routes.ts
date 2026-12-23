@@ -4,9 +4,14 @@ export type Route =
   | { name: 'home' }
   | { name: 'season'; id: number }
   | { name: 'player'; id: number; competition?: CompetitionId }
-  | { name: 'records' };
+  | { name: 'records' }
+  | { name: 'duel'; ids: [number, number] }
+  | { name: 'quiz' };
 
 const isCompetition = (v: unknown): v is CompetitionId => COMPETITION_IDS.some((id) => id === v);
+
+/** Digits only: Number() would also read '1e1', ' 4' or '0x4'. */
+const readId = (raw = '') => (/^\d{1,6}$/.test(raw) ? Number(raw) : NaN);
 
 /**
  * Every screen has its own address in the hash, so it can be shared and survives a
@@ -14,12 +19,16 @@ const isCompetition = (v: unknown): v is CompetitionId => COMPETITION_IDS.some((
  * Unknown addresses fall back to home. `#/stats` is the old address of records.
  */
 export function parseRoute(hash: string, league: League): Route {
-  const [name, rawId, rawComp] = hash.replace(/^#\/?/, '').split(/[/?]/);
-  // digits only: Number() would also read '1e1', ' 4' or '0x4'
-  const id = /^\d{1,6}$/.test(rawId ?? '') ? Number(rawId) : NaN;
+  const [name, rawId, rawMore] = hash.replace(/^#\/?/, '').split(/[/?]/);
+  const id = readId(rawId);
+  const isPlayer = (player: number) => league.players.some((p) => p.id === player);
   if (name === 'season' && league.seasons.some((s) => s.id === id)) return { name, id };
-  if (name === 'player' && league.players.some((p) => p.id === id))
-    return isCompetition(rawComp) ? { name, id, competition: rawComp } : { name, id };
+  if (name === 'player' && isPlayer(id))
+    return isCompetition(rawMore) ? { name, id, competition: rawMore } : { name, id };
+  const rival = readId(rawMore);
+  if (name === 'duel' && id !== rival && isPlayer(id) && isPlayer(rival))
+    return { name, ids: [id, rival] };
+  if (name === 'quiz') return { name };
   if (name === 'records' || name === 'stats') return { name: 'records' };
   return { name: 'home' };
 }
@@ -27,7 +36,8 @@ export function parseRoute(hash: string, league: League): Route {
 /** The address names a season or a player this league does not have (yet). */
 export function isMissing(hash: string, league: League): boolean {
   return (
-    /^#\/(?:season|player)\/\d{1,6}(?:\/|$)/.test(hash) && parseRoute(hash, league).name === 'home'
+    /^#\/(?:season|player|duel)\/\d{1,6}(?:\/|$)/.test(hash) &&
+    parseRoute(hash, league).name === 'home'
   );
 }
 
@@ -37,6 +47,10 @@ export function routeHash(route: Route): string {
       return '#/';
     case 'records':
       return '#/records';
+    case 'quiz':
+      return '#/quiz';
+    case 'duel':
+      return `#/duel/${route.ids.join('/')}`;
     case 'season':
       return `#/season/${route.id}`;
     case 'player':

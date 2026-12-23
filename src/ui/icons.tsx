@@ -51,12 +51,30 @@ export const ProofIcon = () => (
     <path d="m8.8 12 2.2 2.2 4.4-4.4" />
   </Icon>
 );
+export const PlayIcon = () => (
+  <Icon>
+    <path d="M7 4.5v15l12-7.5z" />
+  </Icon>
+);
+
+export const PauseIcon = () => (
+  <Icon>
+    <path d="M8 5v14M16 5v14" />
+  </Icon>
+);
+
 export const CloseIcon = () => (
   <Icon>
     <path d="M6 6l12 12M18 6 6 18" />
   </Icon>
 );
 /** Points toward the inline end: flips with the page direction. */
+export const DownIcon = () => (
+  <Icon>
+    <path d="m6 9 6 6 6-6" />
+  </Icon>
+);
+
 export const ChevronIcon = ({ back = false }: { back?: boolean }) => (
   <Icon className={back ? 'chevron back' : 'chevron'}>
     <path d="m9 6 6 6-6 6" />

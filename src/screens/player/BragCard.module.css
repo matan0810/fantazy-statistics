@@ -1,0 +1,22 @@
+/* As large as the screen lets it be with the buttons below still in view. */
+.card {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 210px);
+  margin-inline: auto;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.card[data-ready] {
+  opacity: 1;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+}

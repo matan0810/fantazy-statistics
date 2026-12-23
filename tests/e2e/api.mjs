@@ -32,6 +32,9 @@ export async function startApi(origin) {
   };
   reset();
   const original = await readLeague(env.DB);
+  // The Worker logs a line per request, which belongs in Cloudflare's log and not in this one.
+  const print = console.log;
+  console.log = (...line) => /^[A-Z]+ \//.test(String(line[0])) || print(...line);
   await vite.close();
 
   return {
@@ -39,15 +42,13 @@ export async function startApi(origin) {
     /** Answers one request of the browser as the Worker would. */
     answer: async (route) => {
       const request = route.request();
-      const log = console.log;
-      console.log = () => undefined;
       const answer = await handle(
         new Request(request.url(), {
           method: request.method(),
           headers: await request.allHeaders(),
         }),
         env,
-      ).finally(() => (console.log = log));
+      );
       await route.fulfill({
         status: answer.status,
         headers: Object.fromEntries(answer.headers),

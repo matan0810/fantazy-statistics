@@ -8,9 +8,11 @@ import { useI18n } from '../../i18n/context';
 export function SeasonPodium({
   competition,
   table,
+  revealing,
 }: {
   competition: CompetitionId;
   table: Placing[];
+  revealing: boolean;
 }) {
   const { t } = useI18n();
   const entries = table.flatMap((p): PodiumEntry[] => {
@@ -26,5 +28,7 @@ export function SeasonPodium({
       },
     ];
   });
-  return <Podium competition={competition} entries={entries} label={t.podium} />;
+  return (
+    <Podium competition={competition} entries={entries} label={t.podium} revealing={revealing} />
+  );
 }

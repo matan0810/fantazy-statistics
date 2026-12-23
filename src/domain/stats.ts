@@ -186,19 +186,23 @@ export function career(
   };
 }
 
+/** Titles first, then seconds, thirds and fewer seasons. */
+export function byMedals(a: Career, b: Career): number {
+  return (
+    b.titles - a.titles ||
+    b.seconds - a.seconds ||
+    b.thirds - a.thirds ||
+    a.appearances - b.appearances ||
+    a.player.id - b.player.id
+  );
+}
+
 /** Everyone with at least one season, by titles, then seconds, thirds, fewer seasons. */
 export function medalTable(league: League, filter: CompetitionFilter = ALL_COMPETITIONS): Career[] {
   return league.players
     .map((p) => career(league, p, filter))
     .filter((c) => c.appearances > 0)
-    .sort(
-      (a, b) =>
-        b.titles - a.titles ||
-        b.seconds - a.seconds ||
-        b.thirds - a.thirds ||
-        a.appearances - b.appearances ||
-        a.player.id - b.player.id,
-    );
+    .sort(byMedals);
 }
 
 // ---------------------------------------------------------------- records ---

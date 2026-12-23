@@ -1,4 +1,4 @@
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from 'react';
+import type { AnchorHTMLAttributes, ComponentProps } from 'react';
 import styles from './Button.module.css';
 
 interface Look {
@@ -12,12 +12,7 @@ const classes = ({ variant = 'default', icon = false }: Look, extra = '') =>
     .filter(Boolean)
     .join(' ');
 
-export function Button({
-  variant,
-  icon,
-  className,
-  ...rest
-}: Look & ButtonHTMLAttributes<HTMLButtonElement>) {
+export function Button({ variant, icon, className, ...rest }: Look & ComponentProps<'button'>) {
   return <button type="button" {...rest} className={classes({ variant, icon }, className)} />;
 }
 

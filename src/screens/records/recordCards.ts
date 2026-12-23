@@ -136,7 +136,7 @@ export function recordCards(
       value: `${wins}-${losses}`,
       signed: true,
       sub: t.rivalryValue(name(rival), wins + losses),
-      href: player(leader),
+      href: routeHash({ name: 'duel', ids: [leader.id, rival.id] }),
     });
   }
   if (r.mostSeasons)

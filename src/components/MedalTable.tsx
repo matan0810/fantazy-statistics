@@ -1,6 +1,8 @@
+import { useRef } from 'react';
 import { routeHash } from '../domain/routes';
 import type { Career } from '../domain/stats';
 import { goTo } from '../hooks/useRoute';
+import { useRowMoves } from '../hooks/useRowMoves';
 import { useI18n } from '../i18n/context';
 import { MedalPips, MetalDot, RankBadge } from '../ui/Badges';
 import { Go } from '../ui/Go';
@@ -13,9 +15,20 @@ const MEDALS = [
   { key: 'thirds', rank: 3 },
 ] as const;
 
-/** Ranked players with their medals. A row opens the player's page. */
-export function MedalTable({ rows }: { rows: Career[] }) {
+interface Props {
+  rows: Career[];
+  /** The season's champion, when the table is one from the past: their row is lit. */
+  champion?: number | undefined;
+}
+
+/**
+ * Ranked players with their medals. A row opens the player's page, and slides to its new place
+ * when the order changes. Whoever has yet to play a season is dimmed, with no rank.
+ */
+export function MedalTable({ rows, champion }: Props) {
   const { t, name } = useI18n();
+  const body = useRef<HTMLTableSectionElement>(null);
+  useRowMoves(body, rows.map((r) => r.player.id).join());
   return (
     <table className={styles.table}>
       <thead>
@@ -36,14 +49,19 @@ export function MedalTable({ rows }: { rows: Career[] }) {
           <td className={styles.go} />
         </tr>
       </thead>
-      <tbody>
+      <tbody ref={body}>
         {rows.map((row, i) => {
           const href = routeHash({ name: 'player', id: row.player.id });
           return (
-            <tr key={row.player.id} className={`${styles.row} lit`} onClick={() => goTo(href)}>
-              <td>
-                <RankBadge rank={i + 1} />
-              </td>
+            <tr
+              key={row.player.id}
+              data-id={row.player.id}
+              className={`${styles.row} lit`}
+              data-champion={row.player.id === champion ? '' : undefined}
+              data-waiting={row.appearances === 0 ? '' : undefined}
+              onClick={() => goTo(href)}
+            >
+              <td>{row.appearances > 0 && <RankBadge rank={i + 1} />}</td>
               <td>
                 <a className={styles.who} href={href} aria-label={t.openPlayer(name(row.player))}>
                   <Medal player={row.player} size={52} />

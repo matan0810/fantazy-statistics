@@ -1,0 +1,64 @@
+.player {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 300px;
+  align-items: center;
+  gap: 18px;
+}
+
+.season {
+  font-family: var(--label);
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+/* A hairline, gold up to the season shown, with a small gold bead on it. */
+.line {
+  --track: linear-gradient(
+    to right,
+    var(--gold) calc(var(--done) * 100%),
+    var(--line-strong) calc(var(--done) * 100%)
+  );
+
+  width: 100%;
+  height: var(--tap);
+  margin: 0;
+  appearance: none;
+  background: var(--track) center / 100% 1px no-repeat;
+  cursor: pointer;
+}
+
+.line::-webkit-slider-runnable-track {
+  background: transparent;
+}
+
+.line::-webkit-slider-thumb {
+  width: 15px;
+  height: 15px;
+  appearance: none;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #f1d798, #b48a42);
+}
+
+.line::-moz-range-track {
+  background: transparent;
+}
+
+.line::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #f1d798, #b48a42);
+}
+
+@media (max-width: 800px) {
+  .player {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 16px;
+  }
+
+  .season {
+    grid-column: 1 / -1;
+  }
+}

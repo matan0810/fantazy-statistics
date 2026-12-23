@@ -1,5 +1,22 @@
+import {
+  BODY,
+  FAINT,
+  fontsReady,
+  GOLD,
+  IVORY,
+  LABEL,
+  LINE,
+  loadImage,
+  METAL,
+  MUTED,
+  sheet,
+  SITE,
+  TITLE,
+  toPng,
+} from './canvas';
+
 /**
- * Draws a ranked table as a PNG "share card" on a canvas: no libraries, works offline.
+ * Draws a ranked table as a PNG "share card" on a canvas.
  * The site's look in miniature: warm black, a single gold hairline frame, the title
  * over a short gold rule, rows divided by hairlines, metal rank rings and each player's
  * medal. Right to left for Hebrew, left to right for English.
@@ -37,35 +54,6 @@ const ROW = 112;
 const TEXT = 164;
 const HEAD = 380;
 const FOOT = 150;
-const INK = '#090909';
-const IVORY = '#f0eadf';
-const MUTED = '#bdb6a8';
-const FAINT = '#9a9386';
-const GOLD = '#c8a96a';
-const LINE = '#26231e';
-const METAL: Record<number, string> = { 1: '#c8a96a', 2: '#bfc3c9', 3: '#b98a62' };
-const TITLE = '"Pantheon Title", serif';
-const LABEL = '"Pantheon Label", "Pantheon Text", sans-serif';
-const BODY = '"Pantheon Text", sans-serif';
-
-async function fontsReady() {
-  if (!('fonts' in document)) return;
-  const sample = 'אבג 123 abc';
-  await Promise.allSettled(
-    [TITLE, LABEL, BODY].map((family) => document.fonts.load(`40px ${family}`, sample)),
-  );
-}
-
-/** A picture ready to draw, or null: a missing one must not cost the reader the table. */
-async function loadImage(src: string | undefined): Promise<HTMLImageElement | null> {
-  if (!src) return null;
-  const image = new Image();
-  image.src = src;
-  return image.decode().then(
-    () => image,
-    () => null,
-  );
-}
 
 export async function renderImage(spec: ImageSpec): Promise<Blob> {
   const [medals] = await Promise.all([
@@ -73,51 +61,21 @@ export async function renderImage(spec: ImageSpec): Promise<Blob> {
     fontsReady(),
   ]);
   const H = HEAD + spec.rows.length * ROW + FOOT;
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Canvas is not available');
+  const { canvas, ctx, text, fit } = sheet(W, H, spec.rtl);
 
   // `at(n)` is n pixels from the start edge of the reading direction.
   const at = (n: number) => (spec.rtl ? W - n : n);
   const startAlign: CanvasTextAlign = spec.rtl ? 'right' : 'left';
   const endAlign: CanvasTextAlign = spec.rtl ? 'left' : 'right';
-  const text = (
-    s: string,
-    x: number,
-    y: number,
-    font: string,
-    fill: string,
-    align: CanvasTextAlign,
-    max?: number,
-  ) => {
-    ctx.font = font;
-    ctx.fillStyle = fill;
-    ctx.textAlign = align;
-    ctx.direction = spec.rtl ? 'rtl' : 'ltr';
-    let out = s;
-    if (max)
-      while (out.length > 1 && ctx.measureText(out).width > max) out = `${out.slice(0, -2)}…`;
-    ctx.fillText(out, x, y);
-  };
   const hairline = (y: number, color = LINE) => {
     ctx.fillStyle = color;
     ctx.fillRect(PAD, y, W - PAD * 2, 1);
   };
 
-  ctx.fillStyle = INK;
-  ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = 'rgba(200,169,106,0.45)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(36.5, 36.5, W - 73, H - 73);
-
   // header
   text(spec.eyebrow, W / 2, PAD + 40, `26px ${LABEL}`, GOLD, 'center', W - PAD * 2);
-  // a long title gets smaller rather than cut
-  ctx.font = `84px ${TITLE}`;
-  const titleSize = Math.min(84, (84 * (W - PAD * 2)) / ctx.measureText(spec.title).width);
-  text(spec.title, W / 2, PAD + 150, `${titleSize}px ${TITLE}`, IVORY, 'center');
+  const titleFont = fit(spec.title, 84, TITLE, W - PAD * 2);
+  text(spec.title, W / 2, PAD + 150, titleFont, IVORY, 'center');
   ctx.fillStyle = GOLD;
   ctx.fillRect(W / 2 - 32, PAD + 190, 64, 1.5);
   text(spec.subtitle, W / 2, PAD + 242, `30px ${BODY}`, MUTED, 'center', W - PAD * 2);
@@ -179,19 +137,7 @@ export async function renderImage(spec: ImageSpec): Promise<Blob> {
   });
 
   text(spec.footer, at(PAD), H - FOOT + 84, `34px ${TITLE}`, GOLD, startAlign);
-  text(
-    'matan0810.github.io/fantazy-statistics',
-    at(W - PAD),
-    H - FOOT + 82,
-    `22px ${BODY}`,
-    FAINT,
-    endAlign,
-  );
+  text(SITE, at(W - PAD), H - FOOT + 82, `22px ${BODY}`, FAINT, endAlign);
 
-  return new Promise((resolve, reject) =>
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error('Could not draw the image'))),
-      'image/png',
-    ),
-  );
+  return toPng(canvas);
 }

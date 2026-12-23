@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { CompetitionId, Player } from '../../shared/types';
 import { useI18n } from '../i18n/context';
 import { PODIUM } from '../ui/art';
@@ -17,6 +17,8 @@ interface Props {
   competition: CompetitionId;
   entries: PodiumEntry[];
   label: string;
+  /** Whether the places are being revealed, third to first (usePodiumReveal). */
+  revealing?: boolean;
 }
 
 /**
@@ -24,11 +26,23 @@ interface Props {
  * medals. It is a picture, so it is built the same way in any language; a place nobody is on
  * record for loses its medal.
  */
-export function Podium({ competition, entries, label }: Props) {
+export function Podium({ competition, entries, label, revealing = false }: Props) {
   const { t, name } = useI18n();
   const slots = podiumSlots(entries);
+  const podium = useRef<HTMLDivElement>(null);
+  // The names are on the blocks: the whole podium has to be on the screen to be announced.
+  useEffect(() => {
+    if (revealing) podium.current?.scrollIntoView({ block: 'end' });
+  }, [revealing]);
   return (
-    <div className={styles.podium} role="group" aria-label={label} dir="ltr">
+    <div
+      ref={podium}
+      className={styles.podium}
+      role="group"
+      aria-label={label}
+      dir="ltr"
+      data-revealing={revealing ? '' : undefined}
+    >
       <div className={styles.stage}>
         <img
           key={competition}
@@ -55,6 +69,14 @@ export function Podium({ competition, entries, label }: Props) {
             <span key={place} className={styles.missing} data-place={place} />
           ),
         )}
+        {revealing &&
+          slots.map(({ place }) => (
+            <span
+              key={place}
+              className={`${styles.missing} ${styles.lifting}`}
+              data-place={place}
+            />
+          ))}
       </div>
       <div className={styles.names}>
         {slots.map(({ place, entry }) => (

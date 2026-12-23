@@ -1,0 +1,84 @@
+/**
+ * What the pictures the site draws share: the page's colours and typefaces, and a pen that
+ * writes in the reading direction. No libraries, works offline.
+ */
+
+export const INK = '#090909';
+export const IVORY = '#f0eadf';
+export const MUTED = '#bdb6a8';
+export const FAINT = '#9a9386';
+export const GOLD = '#c8a96a';
+export const LINE = '#26231e';
+export const METAL: Record<number, string> = { 1: '#c8a96a', 2: '#bfc3c9', 3: '#b98a62' };
+export const TITLE = '"Pantheon Title", serif';
+export const LABEL = '"Pantheon Label", "Pantheon Text", sans-serif';
+export const BODY = '"Pantheon Text", sans-serif';
+export const SITE = 'matan0810.github.io/fantazy-statistics';
+
+export async function fontsReady() {
+  if (!('fonts' in document)) return;
+  const sample = 'אבג 123 abc';
+  await Promise.allSettled(
+    [TITLE, LABEL, BODY].map((family) => document.fonts.load(`40px ${family}`, sample)),
+  );
+}
+
+/** A picture ready to draw, or null: a missing one must not cost the reader the rest. */
+export async function loadImage(src: string | undefined): Promise<HTMLImageElement | null> {
+  if (!src) return null;
+  const image = new Image();
+  image.src = src;
+  return image.decode().then(
+    () => image,
+    () => null,
+  );
+}
+
+/** A black sheet inside a gold hairline frame, and the pen to write on it. */
+export function sheet(width: number, height: number, rtl: boolean) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas is not available');
+  ctx.fillStyle = INK;
+  ctx.fillRect(0, 0, width, height);
+  ctx.strokeStyle = 'rgba(200,169,106,0.45)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(36.5, 36.5, width - 73, height - 73);
+
+  /** One line of text; past `max` it is cut with an ellipsis. */
+  const text = (
+    s: string,
+    x: number,
+    y: number,
+    font: string,
+    fill: string,
+    align: CanvasTextAlign,
+    max?: number,
+  ) => {
+    ctx.font = font;
+    ctx.fillStyle = fill;
+    ctx.textAlign = align;
+    ctx.direction = rtl ? 'rtl' : 'ltr';
+    let out = s;
+    if (max)
+      while (out.length > 1 && ctx.measureText(out).width > max) out = `${out.slice(0, -2)}…`;
+    ctx.fillText(out, x, y);
+  };
+  /** The largest size, up to `size`, at which a line fits: a long title shrinks, not cut. */
+  const fit = (s: string, size: number, family: string, max: number) => {
+    ctx.font = `${size}px ${family}`;
+    return `${Math.min(size, (size * max) / ctx.measureText(s).width)}px ${family}`;
+  };
+  return { canvas, ctx, text, fit };
+}
+
+export function toPng(canvas: HTMLCanvasElement): Promise<Blob> {
+  return new Promise((resolve, reject) =>
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error('Could not draw the image'))),
+      'image/png',
+    ),
+  );
+}

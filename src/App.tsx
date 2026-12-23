@@ -9,8 +9,10 @@ import { useLeague } from './league';
 import { useI18n } from './i18n/context';
 import { Footer } from './layout/Footer';
 import { Header } from './layout/Header';
+import { DuelScreen } from './screens/DuelScreen';
 import { Home } from './screens/Home';
 import { PlayerScreen } from './screens/PlayerScreen';
+import { QuizScreen } from './screens/QuizScreen';
 import { RecordsScreen } from './screens/RecordsScreen';
 import { SeasonScreen } from './screens/SeasonScreen';
 
@@ -44,7 +46,11 @@ export function App() {
     } else if (route.name === 'player') {
       const p = playerById(league, route.id);
       if (p) page = name(p);
+    } else if (route.name === 'duel') {
+      const [a, b] = route.ids.map((id) => playerById(league, id));
+      if (a && b) page = t.duelOpen(name(a), name(b));
     } else if (route.name === 'records') page = t.recordsTitle;
+    else if (route.name === 'quiz') page = t.quizTitle;
     document.title = page ? `${page} · ${t.brand}` : `${t.brand} · ${t.league}`;
   }, [league, route, t, name]);
 
@@ -57,6 +63,8 @@ export function App() {
         <PlayerScreen key={route.id} id={route.id} competition={route.competition} />
       )}
       {route.name === 'records' && <RecordsScreen />}
+      {route.name === 'duel' && <DuelScreen key={route.ids.join()} ids={route.ids} />}
+      {route.name === 'quiz' && <QuizScreen />}
       <Footer />
     </>
   );

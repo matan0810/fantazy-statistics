@@ -28,6 +28,13 @@
   flex-direction: column;
   gap: 16px;
   margin-top: 40px;
+  transition: opacity 900ms ease;
+}
+
+/* The table would give away what the podium is about to reveal. */
+.board[data-hidden] {
+  opacity: 0;
+  transition: none;
 }
 
 .boardBar {

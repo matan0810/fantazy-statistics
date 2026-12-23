@@ -16,6 +16,11 @@ old `gh-pages` branch), dated by that deploy.
 - New results show on the site as soon as they are entered, with no new version: the league now has a server of its own. With no connection, the site shows the last results the device got.
 - What can be pressed looks it: lines that open a page end in a small gold arrow, and trophies and medals turn toward the pointer and catch the light, or light up under a finger.
 - The trophy and the medals on the podium can be pressed too, and open the player.
+- Head to head: any two players against each other, with the balance, titles, streaks, biggest wins and every season they shared. It opens from a player's list of rivals and from the greatest rivalry, and either side can be changed.
+- "Whose team is it?": a quiz of ten team names from the league's history, with the score to send to the family.
+- The hall of legends plays its history: the medal table from the first season to today, a season at a time, or dragged along the line.
+- The podium of a new season is revealed third, second and then first, the first time it is opened. A button beside the table shows it again for any season with three on record.
+- A bragging card for every player: their medal, trophies and best record in one picture, to share or save.
 
 ### Changed
 

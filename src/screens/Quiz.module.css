@@ -1,0 +1,22 @@
+.page {
+  overflow-x: clip;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 760px;
+  min-height: calc(100svh - var(--header) - 120px);
+  margin-inline: auto;
+  padding: 56px var(--gutter) 90px;
+  text-align: center;
+}
+
+.title {
+  color: var(--muted);
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+}
+
+@media (max-width: 800px) {
+  .page {
+    padding-block: 28px 60px;
+  }
+}

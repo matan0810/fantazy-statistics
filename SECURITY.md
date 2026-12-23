@@ -16,6 +16,8 @@ In `localStorage`, all optional (the site works without storage):
 | `hall-of-fame:language`       | The language chosen in the header                              |
 | `hall-of-fame:season`         | The last season opened                                         |
 | `hall-of-fame:records-filter` | The competitions counted on Records and at home                |
+| `hall-of-fame:opened`         | The seasons already opened, so a new podium is revealed once   |
+| `hall-of-fame:quiz-best`      | The best score in the quiz                                     |
 | `hall-of-fame:league`         | The latest league from the server, to open at once and offline |
 
 The service worker keeps a copy of the site's own files in the Cache Storage

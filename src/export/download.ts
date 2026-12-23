@@ -43,3 +43,24 @@ export async function shareFile(blob: Blob, filename: string, title: string): Pr
     return error instanceof DOMException && error.name === 'AbortError';
   }
 }
+
+/** Sends words with a link: the share sheet on a phone, the clipboard anywhere else. */
+export async function shareText(
+  text: string,
+  url: string,
+): Promise<'shared' | 'copied' | 'failed'> {
+  try {
+    if (typeof navigator.share === 'function') {
+      await navigator.share({ text, url });
+      return 'shared';
+    }
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') return 'shared';
+  }
+  try {
+    await navigator.clipboard.writeText(`${text}\n${url}`);
+    return 'copied';
+  } catch {
+    return 'failed';
+  }
+}

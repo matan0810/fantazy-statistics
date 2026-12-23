@@ -1,0 +1,126 @@
+// The parts of the site to play with: the duel, the quiz, the history of the medal table, the
+// podium's ceremony and the card to brag with. Called by smoke.mjs.
+
+import assert from 'node:assert/strict';
+
+export async function interactive({ url, open, step, noOverflow, readDownload }) {
+  await Promise.all([
+    desktop({ url, open, step, readDownload }),
+    ...['he-IL', 'en-US'].map((locale) => phone({ url, open, step, noOverflow, locale })),
+  ]);
+}
+
+async function desktop({ url, open, step, readDownload }) {
+  const { context, page } = await open(
+    { viewport: { width: 1280, height: 800 }, locale: 'he-IL' },
+    'interactive',
+  );
+
+  // ---- the duel, from a player's page
+  await page.goto(`${url}#/player/4`);
+  await page.getByRole('region', { name: 'ראש בראש' }).getByRole('link').first().click();
+  await page.waitForURL(/#\/duel\/4\/2$/);
+  await page.getByRole('heading', { level: 1, name: 'מתן מול נתי' }).waitFor();
+  const meetings = page.getByRole('region', { name: 'כל המפגשים' }).getByRole('listitem');
+  assert.equal(await meetings.count(), 22, 'a line for every season they shared');
+  await page.getByLabel('השחקן השני').selectOption({ label: 'גבי' });
+  await page.getByRole('heading', { level: 1, name: 'מתן מול גבי' }).waitFor();
+  assert.match(page.url(), /#\/duel\/4\/1$/, 'the choice is in the address');
+  await page.getByLabel('השחקן השני').selectOption({ label: 'מתן' });
+  await page.getByRole('heading', { level: 1, name: 'גבי מול מתן' }).waitFor();
+  await meetings.first().getByRole('link').click();
+  await page.waitForURL(/#\/season\/\d+$/);
+  await page.goBack();
+  await page.getByRole('heading', { level: 1, name: 'גבי מול מתן' }).waitFor();
+  step('interactive: a duel opens from a player, either side can be changed, and it is shareable');
+
+  // ---- the quiz, from the home page
+  await page.goto(url);
+  await page.getByRole('link', { name: 'לחידון' }).click();
+  await page.waitForURL(/#\/quiz$/);
+  const names = new Set();
+  let right = 0;
+  for (let i = 1; i <= 10; i++) {
+    await page.getByText(`שאלה ${i} מתוך 10`).waitFor();
+    names.add(await page.locator('main p[dir="auto"]').innerText());
+    await page.locator('main button[aria-disabled="false"]').first().click();
+    if (await page.getByText('נכון!').count()) right++;
+    assert.equal(await page.locator('main button[data-state="right"]').count(), 1);
+    // the next question is a key away
+    await page.keyboard.press('Enter');
+  }
+  assert.equal(names.size, 10, 'ten different names');
+  await page.getByText(`${right} מתוך 10`).waitFor();
+  await page.getByRole('button', { name: 'סיבוב נוסף' }).click();
+  await page.getByText('שאלה 1 מתוך 10').waitFor();
+  step('interactive: a round of the quiz, counted right, and another one');
+
+  // ---- the medal table through the years
+  await page.goto(url);
+  const legends = page.getByRole('region', { name: 'היכל האגדות' });
+  const today = await legends.locator('tbody').innerText();
+  const line = legends.getByRole('slider');
+  await line.press('Home');
+  await legends.getByText(/15\/16/).waitFor();
+  assert.equal(await legends.locator('tr[data-champion]').count(), 1, 'the champion is lit');
+  assert.ok((await legends.locator('tr[data-waiting]').count()) > 2, 'the rest are yet to come');
+  await legends.getByRole('button', { name: 'ניגון ההיסטוריה' }).click();
+  await legends.getByText(/16\/17/).waitFor();
+  await legends.getByRole('button', { name: 'עצירה' }).click();
+  await line.press('End');
+  await page.waitForFunction(
+    ([el, text]) => el?.innerText === text,
+    [await legends.locator('tbody').elementHandle(), today],
+  );
+  step('interactive: the medal table plays from the first season and ends as it is today');
+
+  // ---- the ceremony: once for the newest season, and on request
+  const podium = page.getByRole('group', { name: 'פודיום' });
+  const revealing = page.locator('[role="group"][data-revealing]');
+  await page.goto(`${url}#/season/22`);
+  await podium.waitFor();
+  assert.equal(await revealing.count(), 0, 'an old season just opens');
+  await page.goto(`${url}#/season/23`);
+  await revealing.waitFor();
+  await page.keyboard.press('Shift');
+  await revealing.waitFor({ state: 'detached' });
+  await page.reload();
+  await podium.waitFor();
+  assert.equal(await revealing.count(), 0, 'and only the first time');
+  await page.getByRole('button', { name: 'חשיפת הפודיום' }).click();
+  await revealing.waitFor();
+  await revealing.waitFor({ state: 'detached' });
+  step('interactive: the newest podium is revealed once, a key skips it, a button repeats it');
+
+  // ---- the card
+  await page.goto(`${url}#/player/4`);
+  await page.getByRole('button', { name: 'כרטיס להשוויץ' }).click();
+  await page.locator('canvas[data-ready]').waitFor();
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('dialog').getByRole('button', { name: 'הורדה' }).click(),
+  ]);
+  const card = await readDownload(file);
+  assert.equal(card.subarray(1, 4).toString(), 'PNG');
+  assert.deepEqual([card.readUInt32BE(16), card.readUInt32BE(20)], [1080, 1350]);
+  assert.ok(card.length > 100_000, 'the medal and the trophies are on it');
+  step('interactive: the card to brag with is drawn and saved');
+  await context.close();
+}
+
+async function phone({ url, open, step, noOverflow, locale }) {
+  const { context, page } = await open(
+    { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale },
+    `interactive phone ${locale}`,
+  );
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 700 });
+    for (const hash of ['', '#/duel/4/2', '#/duel/8/9', '#/quiz', '#/season/23']) {
+      await page.goto(url + hash);
+      await page.locator('h1').first().waitFor();
+      await noOverflow(page, `${locale} ${width} ${hash || 'home'}`);
+    }
+  }
+  await context.close();
+  step(`interactive phone ${locale}: the duel, the quiz and the history fit the width`);
+}

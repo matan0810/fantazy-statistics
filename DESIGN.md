@@ -160,10 +160,33 @@ Across competitions the site uses titles, podiums and per-competition averages.
   open the season, and name the runner-up they were won against. The leap opens its season;
   the runner-up and the rivalry open the player.
 
+### To play with
+
+- **Duel** (`src/domain/duel.ts`). Two players over every season in which both have a known
+  place, all competitions included. The winner of a season is whoever finished higher. The
+  biggest win is in points, only from seasons whose points were kept; a streak runs over shared
+  seasons in the order they ended (`src/domain/timeline.ts`). Choosing the rival's name for
+  one's own side swaps the two.
+- **Whose team is it?** (`src/domain/quiz.ts`). Ten team names, four players each. A name used
+  by two players, or that contains its owner's name, is never asked; a player is the answer at
+  most twice a round, so it is not all about whoever played most. The best score stays on the device.
+- **History of the medal table** (`src/domain/medalHistory.ts`). The table as it stood after each
+  season of the chosen competitions, 1.1 seconds a season, rows sliding to their new place and
+  the season's champion lit. Whoever has yet to play is dimmed at the end. The last step is
+  exactly today's table.
+- **The ceremony** (`src/hooks/usePodiumReveal.ts`). The first time a device opens a season that
+  is new to it, the podium is uncovered third, second and, after a pause, first; the table waits
+  until it ends. For a device with nothing saved only the season entered last is new. A press or
+  a key ends it, reduced motion skips it, and seasons with fewer than three on record have none.
+- **Bragging card** (`src/export/bragCard.ts`). 1080 x 1350: the medal, the name, every trophy
+  (place medals for whoever has no title), the places won, and the best record held over all
+  competitions. Records nobody would show off are left out, and before a first podium the card
+  counts seasons, best place and names.
+
 ## 5. Addresses
 
 `#/` home, `#/season/<id>`, `#/player/<id>` (with `/<competition>` to open their career on
-it, for example `#/player/4/ucl`), `#/records`. `#/stats` (the old statistics
+it, for example `#/player/4/ucl`), `#/records`, `#/duel/<id>/<id>`, `#/quiz`. `#/stats` (the old statistics
 address) opens records. Unknown addresses show home and are rewritten. The last season seen
 is where "Seasons" leads.
 
