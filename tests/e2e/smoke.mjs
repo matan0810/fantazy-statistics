@@ -95,6 +95,10 @@ async function main() {
   step('desktop: home in Hebrew, right to left, with the version, typefaces and pictures');
 
   // What a chat shows for the site's link, and the credits its fonts and drawings require.
+  for (const key of ['og:url', 'og:title', 'og:description', 'og:image:width', 'og:image:height'])
+    assert.equal(await page.locator(`meta[property="${key}"][content]`).count(), 1, key);
+  assert.equal(await page.locator('meta[name="twitter:card"]').count(), 1);
+  assert.equal(await page.locator('head > title').count(), 1);
   const card = await page.locator('meta[property="og:image"]').getAttribute('content');
   assert.match(card ?? '', /^https:\/\/matan0810\.github\.io\/fantazy-statistics\//);
   const cardFile = await page.request.get(url + (card ?? '').split('/fantazy-statistics/')[1]);

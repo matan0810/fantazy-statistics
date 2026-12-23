@@ -75,6 +75,7 @@ The league lives in four JSON files in [`src/data/`](src/data), checked by
 ```
 index.html, vite.config.ts   Vite entry page and build settings
 public/                      icons, manifest, service worker (sw.js), proofs/ screenshots, licences
+brand.json                   the site's name and tagline, in both languages
 src/data/                    players, seasons, results, proofs (JSON)
 src/domain/                  pure logic, no React: parsing, statistics, records, routes, CSV
 src/i18n/                    Hebrew and English strings, language provider
@@ -87,7 +88,7 @@ src/security/                Trusted Types policy for the one script loaded by h
 src/styles/                  design tokens and base rules (global.css), typefaces (fonts.css)
 src/assets/                  fonts and the rendered trophies, podiums and medals
 art/                         how those pictures are made, and how to add a player's medal
-scripts/                     version bump, release plan, app icons (icons.ts), link card (card.ts)
+scripts/                     version bump, release plan, app icons and link card (brand.ts)
 tests/                       service worker tests; e2e/ browser smoke test
 .github/workflows/           checks.yml (shared), ci.yml, deploy.yml
 ```

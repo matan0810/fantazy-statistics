@@ -26,8 +26,8 @@ export function Hero() {
         />
       </picture>
       <div className={styles.text}>
-        <h1 className={styles.title}>{t.heroTitle}</h1>
-        <p className={styles.lead}>{t.heroLine}</p>
+        <h1 className={styles.title}>{t.brand}</h1>
+        <p className={styles.lead}>{t.tagline}</p>
         {holder && (
           <a className={styles.holder} href={routeHash({ name: 'season', id: holder.season.id })}>
             <span className={styles.season}>

@@ -1,3 +1,4 @@
+import brand from '../../brand.json' with { type: 'json' };
 import type { CompetitionId } from '../domain/types';
 import { isolate } from './isolate.ts';
 import type { ChapterId } from '../screens/records/chapters';
@@ -10,7 +11,8 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : `${n} 
 /** Every piece of interface text, in Hebrew. English must provide the same keys. */
 const he = {
   dir: 'rtl',
-  brand: 'הפנתיאון',
+  brand: brand.name.he,
+  tagline: brand.tagline.he,
   league: 'פנטזי ליג',
   switchLanguage: 'English',
   switchLanguageLabel: 'Switch to English',
@@ -31,8 +33,6 @@ const he = {
   } satisfies Record<CompetitionId, string>,
 
   // home
-  heroTitle: 'הפנתיאון',
-  heroLine: 'כל עונה, כל פודיום וכל שיא של הליגה.',
   reigning: (season: string) => `אלוף ${season}`,
   aheadOfSecond: (n: number) => (n === 0 ? 'בשוויון נקודות' : `${n} לפני השני`),
   linesTitle: 'קווי הדירוג',
@@ -213,7 +213,8 @@ export type Strings = typeof he;
 
 const en: Strings = {
   dir: 'ltr',
-  brand: 'The Pantheon',
+  brand: brand.name.en,
+  tagline: brand.tagline.en,
   league: 'Fantasy League',
   switchLanguage: 'עברית',
   switchLanguageLabel: 'החלפה לעברית',
@@ -233,8 +234,6 @@ const en: Strings = {
     'ligat-haal': 'Israel',
   },
 
-  heroTitle: 'The Pantheon',
-  heroLine: 'Every season, every podium, every record.',
   reigning: (season) => `${season} champion`,
   aheadOfSecond: (n) => (n === 0 ? 'level on points' : `${n} ahead of second`),
   linesTitle: 'Rank lines',

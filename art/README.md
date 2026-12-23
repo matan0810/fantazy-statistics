@@ -10,7 +10,7 @@ pip install -r art/requirements.txt
 export LD_LIBRARY_PATH=$(python -c "import importlib.util as u;print(u.find_spec('oidn').submodule_search_locations[0])")/lib.linux.x64
 python art/medals.py 10        # one player's medal, a few seconds
 SP=170 python art/trophies.py  # everything else, a few minutes
-node scripts/card.ts           # the link card, after the hero picture changed
+node scripts/brand.ts          # the link card, after the hero picture changed
 ```
 
 **A medal for a new player:** put their drawing in `art/masks/<id>.png` (white on black,

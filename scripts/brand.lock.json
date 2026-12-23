@@ -1,0 +1,22 @@
+{
+  "icons/icon-192.png": {
+    "source": "4ef34c20fccfc552",
+    "file": "8aae0073bca0ba45"
+  },
+  "icons/icon-512.png": {
+    "source": "4b8170ca1d535a8d",
+    "file": "66f5c8e9df954a33"
+  },
+  "icons/apple-touch-icon.png": {
+    "source": "a5eb22185fa00bf2",
+    "file": "e90de3d6767b2673"
+  },
+  "icons/maskable-512.png": {
+    "source": "c371c5a09e194f3a",
+    "file": "b2a0b75583111f48"
+  },
+  "icons/card.jpg": {
+    "source": "016cd45d029a98f9",
+    "file": "51964a2bb83c7828"
+  }
+}

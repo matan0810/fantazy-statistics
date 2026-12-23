@@ -11,6 +11,10 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Changed
+
+- The site's name and tagline are written once, in `brand.json`; the tab, the home screen, the link card and its tags all follow them, and a check fails when the card is out of date.
+
 ## [3.4.0] - 2026-12-23
 
 ### Added

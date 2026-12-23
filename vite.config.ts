@@ -2,6 +2,7 @@ import react from '@vitejs/plugin-react';
 import { readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { headTags } from './scripts/brandFacts.ts';
 
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 
@@ -18,8 +19,7 @@ export const CONTENT_SECURITY_POLICY = [
   "script-src 'self'",
   "style-src 'self'",
   "img-src 'self' data:",
-  // fontsource inlines its smallest subsets as data: URIs
-  "font-src 'self' data:",
+  "font-src 'self'",
   "connect-src 'self'",
   "worker-src 'self'",
   "manifest-src 'self'",
@@ -50,8 +50,13 @@ function securityHeaders(): Plugin {
   };
 }
 
+/** The title, description and link card, from the brand's facts. */
+function brandHead(): Plugin {
+  return { name: 'brand-head', transformIndexHtml: headTags };
+}
+
 export default defineConfig({
-  plugins: [react(), securityHeaders()],
+  plugins: [react(), securityHeaders(), brandHead()],
   define: {
     __APP_VERSION__: JSON.stringify(version),
   },

@@ -52,9 +52,13 @@ sparingly, hairlines instead of boxes, sharp corners and a great deal of space.
   [art/README.md](art/README.md).
 - **Mark.** A solid gold trophy in a laurel wreath, beside the brand in the header and as the
   app icon; the favicon shows the trophy alone. One drawing for all: `src/ui/mark.ts`;
-  `node scripts/icons.ts` writes the icons and favicon from it.
+  `node scripts/brand.ts` writes the icons and favicon from it.
 - **Link card.** What a chat shows for the site's address: `public/icons/card.jpg`, 1200 x 630,
-  drawn by `node scripts/card.ts`.
+  the opening picture with the name and the tagline.
+- **Brand facts.** The name and the tagline are in `brand.json`, the colours in the tokens, the
+  address in `package.json`. The build writes the page's title, description and link tags from
+  them, and `node scripts/brand.ts` draws the icons, the manifest and the link card. The
+  drawings are committed; a unit test fails when one no longer matches what it was drawn from.
 - **Actions.** Proof and download are icon buttons on the bar above the table they belong to,
   named for screen readers and in a tooltip, with no visible words. A proof screenshot shows a
   fine turning gold arc until it has loaded, and a short line if it fails.
