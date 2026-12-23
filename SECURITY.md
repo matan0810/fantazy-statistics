@@ -1,8 +1,8 @@
 # Security
 
 The site is static: HTML, a script, a stylesheet, fonts and images served by GitHub Pages. It
-asks one small server of ours for the latest results. There is no account, no login and no form
-that sends anything anywhere.
+asks one small server of ours for the latest results. Visitors have no account and send nothing
+anywhere; only the admins, who enter the results, sign in.
 What there is to protect is small but real: the visitors' browsers (no script but ours may
 run in the page), the league's record (only the owner changes it), and the path from the
 repository to the live site (only reviewed work reaches it).
@@ -11,14 +11,17 @@ repository to the live site (only reviewed work reaches it).
 
 In `localStorage`, all optional (the site works without storage):
 
-| Key                           | What                                                           |
-| ----------------------------- | -------------------------------------------------------------- |
-| `hall-of-fame:language`       | The language chosen in the header                              |
-| `hall-of-fame:season`         | The last season opened                                         |
-| `hall-of-fame:records-filter` | The competitions counted on Records and at home                |
-| `hall-of-fame:opened`         | The seasons already opened, so a new podium is revealed once   |
-| `hall-of-fame:quiz-best`      | The best score in the quiz                                     |
-| `hall-of-fame:league`         | The latest league from the server, to open at once and offline |
+| Key                           | What                                                                                    |
+| ----------------------------- | --------------------------------------------------------------------------------------- |
+| `hall-of-fame:language`       | The language chosen in the header                                                       |
+| `hall-of-fame:season`         | The last season opened                                                                  |
+| `hall-of-fame:records-filter` | The competitions counted on Records and at home                                         |
+| `hall-of-fame:opened`         | The seasons already opened, so a new podium is revealed once                            |
+| `hall-of-fame:quiz-best`      | The best score in the quiz                                                              |
+| `hall-of-fame:league`         | The latest league from the server, to open at once and offline                          |
+| `hall-of-fame:account`        | Admins only: the session's token                                                        |
+| `hall-of-fame:sign-in`        | Admins only, while signing in: a random secret that proves the same browser finished it |
+| `hall-of-fame:draft:<season>` | Admins only: a season being typed, until it is published                                |
 
 The service worker keeps a copy of the site's own files in the Cache Storage
 (`hall-of-fame-v2`). Scroll positions for the back button live in memory only, per tab.
@@ -26,26 +29,37 @@ The service worker keeps a copy of the site's own files in the Cache Storage
 ## Hosts
 
 The site talks to its own address and to one host more: its server,
-`pantheon-api.mey-apps.workers.dev` (`api` in `package.json`), for the latest results. The
-request carries no cookie, no identifier and no choice of the visitor's; as with any request,
+`pantheon-api.mey-apps.workers.dev` (`api` in `package.json`), for the latest results and the
+screenshots added since. The request carries no cookie, no identifier and no choice of the visitor's; as with any request,
 Cloudflare sees the internet address it came from. Fonts are bundled, there are no analytics and
 no third-party scripts. The browser test fails on a request to any other host. A new outside
-host needs a reason and a line here, and a change to the policy below.
+host needs a reason and a line here, and a change to the policy below. An admin who signs in is sent
+to Google's own page and back; no script of Google's runs here.
 
 ## The server
 
-The Worker
-`pantheon-api` (`worker/`, on Cloudflare) keeps the league in a D1 database: exactly what the
-site already shows to all, nothing about visitors, and no secret. So far it only reads (issue #5 has what comes next).
+The Worker `pantheon-api` (`worker/`, on Cloudflare) keeps the league in a D1 database, as the site
+shows it to all, with the screenshots, the log of changes and the admins' accounts. Nothing is kept
+about visitors.
 
 - **Closed by default.** Only the addresses in `worker/src/app.ts` are answered; any other
-  path or method is refused, and there is no address that writes.
+  path or method is refused.
+- **Admins.** Every `/admin/` address asks `adminOf` before it reads anything: 401 without a valid
+  session, 403 for an account that `ADMIN_USERS` does not name. A name taken off the list is out
+  at the next deploy.
+- **What an admin sends** is JSON of exactly the known fields, capped in size (32 KB, or a 500 KB
+  picture) and in every length and number, and checked with the whole league by `shared/parse.ts`.
+  Texts with control or direction marks are refused. It is written all or nothing, only over the revision it was made on,
+  logged, and can be undone.
+- **Screenshots** must be JPEG by their first bytes. They are served as `image/jpeg`, `nosniff`,
+  as an attachment and with a policy that runs nothing, so none can act as a page. The site draws
+  each picture anew before sending it, which drops where and when it was taken.
 - **Errors and logs name nothing.** An unexpected error is a plain 500. One line is logged per
   request (method, known path, status), with no address, header or body; Cloudflare's own
   per-request log is off.
 - **Too many requests.** Sixty reads a minute from one address, counted by Cloudflare's rate
   limiter, not in the database.
-- **SQL.** The Worker's queries hold no outside value. The first data is written with every
+- **SQL.** Outside values reach a query only as bound parameters. The first data is written with every
   quote escaped (`scripts/leagueSeed.ts`), from files that passed `shared/parse.ts`.
 - **Deploying.** `CLOUDFLARE_API_TOKEN` (this account's Workers Scripts and D1, edit) and the
   account id are repository secrets, used only by `deploy-worker.yml`, which runs from `master`
@@ -53,33 +67,57 @@ site already shows to all, nothing about visitors, and no secret. So far it only
 
 Checked by `worker/test/`.
 
+### Signing in
+
+The owner's one method for every site (`SERVER.md` in `project-template`, "Sign-in"), with less asked
+for: the scope is `openid` alone, so Google sends no name and no email.
+
+- **The flow** is OpenID Connect's code flow with PKCE, run by the Worker. The state works once and
+  for ten minutes; the ID token's issuer, audience, expiry and nonce are checked. People are sent
+  back to `SITE_URL` alone: no address can name another place.
+- **The session never travels in an address.** A sign-in comes back with a one-time code, good for
+  two minutes and only in the browser that began it, which trades it for a 256-bit token. The
+  token is sent as a header, not a cookie, so no other site can act with it. It lasts a year or
+  until signing out.
+- **What is kept**: the account as `HMAC-SHA256(ACCOUNT_PEPPER, Google's id)`, when it was made and
+  last used; sessions, states, codes and the address in a rate counter, each as such a hash too.
+  The pepper is made by the first deploy and lives only in Cloudflare.
+- **Deleted on time** by the Worker's schedule, every ten minutes: states, codes and counters when
+  their time ends, sessions after a year, accounts unused for 24 months, the log after a year.
+  "Delete the account" does it at once, and takes the account's code off the log.
+- **Limits**: 30 sign-ins and 60 code trades an hour from one address, 60 admin calls a minute.
+
 ## Threats and what answers them
 
-| Threat                                                               | Answer                                                                                                                                                                                                                                                                                                                                                                             | Checked by                                                                                       |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Script injection (XSS) through the data, an address or saved choices | Every text is rendered as React text, never as HTML; there is no `innerHTML` anywhere. A Content Security Policy allows only the site's own script, stylesheet, fonts and images, no inline script, no plugins, no forms, no `<base>`. Trusted Types make any write of HTML or of a script address from a string fail; the one policy admits only `sw.js`.                         | e2e: the policy is present, nothing is blocked in normal use, HTML and script writes are refused |
-| A hostile address (`#/season/<img onerror…>`)                        | Routes are parsed into numbers and known names; anything else opens home and is rewritten.                                                                                                                                                                                                                                                                                         | unit (`routes.test.ts`), e2e                                                                     |
-| Tampered saved choices                                               | Each value read from `localStorage` is parsed and checked (`src/hooks/storage.ts`), never cast; a bad value means the default.                                                                                                                                                                                                                                                     | unit (`storage.test.ts`), e2e with poisoned storage                                              |
-| Bad or hostile league data                                           | `shared/parse.ts` validates every record, whether built in, saved on the device or sent by the server, and in the tests: ids, ranks, points, colours (`#rrggbb` only) and proof paths (images under `/proofs/`, no `..`, no query, no other scheme). A bad edit fails the checks and never ships; a bad answer or saved copy is ignored whole, and the site shows the copy it had. | unit (`parse.test.ts`, `store.test.ts`), e2e                                                     |
-| Spreadsheet formulas in a downloaded CSV ("CSV injection")           | A text cell starting with `=`, `+`, `-`, `@`, a tab or a carriage return gets a leading apostrophe, so Excel shows it as text. Numbers stay numbers.                                                                                                                                                                                                                               | unit (`csv.test.ts`)                                                                             |
-| A download name that hides its type or climbs folders                | File names drop path separators, reserved characters, control and direction marks, and a leading dot.                                                                                                                                                                                                                                                                              | unit (`download.test.ts`)                                                                        |
-| Leaking where visitors come from                                     | `referrer` is `no-referrer`; the site links nowhere else anyway, only to its own licences file.                                                                                                                                                                                                                                                                                    | build                                                                                            |
-| A compromised dependency                                             | The site ships React and React DOM, nothing else; fonts and pictures are files in the repository. `npm audit` blocks high advisories in them on every run. No package runs code at install time (`.npmrc`: `ignore-scripts`). The lockfile pins every version (`npm ci`). Dependabot proposes updates monthly, and each is read and tested before it is merged.                    | CI                                                                                               |
-| A compromised workflow step stealing the token                       | Every workflow starts from read-only permissions; only the Pages deploy (`pages`, `id-token`) and the release job (`contents: write`, no `npm install`) get more. Checkouts do not leave the token on disk. No workflow runs on `pull_request_target`, and no untrusted text is put into a shell command.                                                                          | review                                                                                           |
-| A forged release                                                     | Releases are created only by the Deploy workflow, from `package.json`, `CHANGELOG.md` and `scripts/release-history.json`; each version, commit and date is checked for its exact form before it reaches `gh`.                                                                                                                                                                      | unit (`changelog.test.ts`)                                                                       |
-| A host error page replacing the saved copy                           | The service worker saves a page only if it is the site (its root element and script), caches only its own origin and only `GET`.                                                                                                                                                                                                                                                   | unit (`tests/sw.test.ts`)                                                                        |
-| Secrets in the repository                                            | There are none, and nothing in the site needs one.                                                                                                                                                                                                                                                                                                                                 | review; GitHub secret scanning (below)                                                           |
+| Threat                                                               | Answer                                                                                                                                                                                                                                                                                                                                                                             | Checked by                                                                                                                                                                                         |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Script injection (XSS) through the data, an address or saved choices | Every text is rendered as React text, never as HTML; there is no `innerHTML` anywhere. A Content Security Policy allows only the site's own script, stylesheet, fonts and images, no inline script, no plugins, no forms, no `<base>`. Trusted Types make any write of HTML or of a script address from a string fail; the one policy admits only `sw.js`.                         | e2e: the policy is present, nothing is blocked in normal use, HTML and script writes are refused                                                                                                   |
+| A hostile address (`#/season/<img onerror…>`)                        | Routes are parsed into numbers and known names; anything else opens home and is rewritten.                                                                                                                                                                                                                                                                                         | unit (`routes.test.ts`), e2e                                                                                                                                                                       |
+| Tampered saved choices                                               | Each value read from `localStorage` is parsed and checked (`src/hooks/storage.ts`), never cast; a bad value means the default.                                                                                                                                                                                                                                                     | unit (`storage.test.ts`), e2e with poisoned storage                                                                                                                                                |
+| Bad or hostile league data                                           | `shared/parse.ts` validates every record, whether built in, saved on the device or sent by the server, and in the tests: ids, ranks, points, colours (`#rrggbb` only) and proof paths (images under `/proofs/`, no `..`, no query, no other scheme). A bad edit fails the checks and never ships; a bad answer or saved copy is ignored whole, and the site shows the copy it had. | unit (`parse.test.ts`, `store.test.ts`), e2e                                                                                                                                                       |
+| Spreadsheet formulas in a downloaded CSV ("CSV injection")           | A text cell starting with `=`, `+`, `-`, `@`, a tab or a carriage return gets a leading apostrophe, so Excel shows it as text. Numbers stay numbers.                                                                                                                                                                                                                               | unit (`csv.test.ts`)                                                                                                                                                                               |
+| A download name that hides its type or climbs folders                | File names drop path separators, reserved characters, control and direction marks, and a leading dot.                                                                                                                                                                                                                                                                              | unit (`download.test.ts`)                                                                                                                                                                          |
+| Leaking where visitors come from                                     | `referrer` is `no-referrer`; the site links nowhere else anyway, only to its own licences file.                                                                                                                                                                                                                                                                                    | build                                                                                                                                                                                              |
+| A compromised dependency                                             | The site ships React and React DOM, nothing else; fonts and pictures are files in the repository. `npm audit` blocks high advisories in them on every run. No package runs code at install time (`.npmrc`: `ignore-scripts`). The lockfile pins every version (`npm ci`). Dependabot proposes updates monthly, and each is read and tested before it is merged.                    | CI                                                                                                                                                                                                 |
+| A compromised workflow step stealing the token                       | Every workflow starts from read-only permissions; only the Pages deploy (`pages`, `id-token`) and the release job (`contents: write`, no `npm install`) get more. Checkouts do not leave the token on disk. No workflow runs on `pull_request_target`, and no untrusted text is put into a shell command.                                                                          | review                                                                                                                                                                                             |
+| A forged release                                                     | Releases are created only by the Deploy workflow, from `package.json`, `CHANGELOG.md` and `scripts/release-history.json`; each version, commit and date is checked for its exact form before it reaches `gh`.                                                                                                                                                                      | unit (`changelog.test.ts`)                                                                                                                                                                         |
+| A host error page replacing the saved copy                           | The service worker saves a page only if it is the site (its root element and script), caches only its own origin and only `GET`.                                                                                                                                                                                                                                                   | unit (`tests/sw.test.ts`)                                                                                                                                                                          |
+| Someone else entering results                                        | Signing in and `ADMIN_USERS`, as above.                                                                                                                                                                                                                                                                                                                                            | unit (`worker/test/auth.test.ts`, `admin.test.ts`): each claim of the token wrong in turn, forged, replayed and late states and codes, every admin address without a session and without the right |
+| An admin's mistake, or a lost phone                                  | A preview, the log and undo; the league as a file. The owner takes the code off `ADMIN_USERS`, and the phone can do nothing.                                                                                                                                                                                                                                                       | unit, e2e                                                                                                                                                                                          |
+| An admin tricked by a page that frames the site                      | The admin's screens show nothing inside a frame.                                                                                                                                                                                                                                                                                                                                   | review                                                                                                                                                                                             |
+| Secrets in the repository                                            | None. The Cloudflare and Google keys are GitHub Actions secrets, handed to the steps that use them; the hashing key is made in Cloudflare and never leaves it.                                                                                                                                                                                                                     | review; GitHub secret scanning (below)                                                                                                                                                             |
 
 ## Known limits, accepted
 
 - **The origin is shared.** Every GitHub Pages project of this account is served from
   `matan0810.github.io`, so they share `localStorage` and the Cache Storage. Another
   project of the account could change the saved choices (they are validated, so the worst is
-  a default view), show a false league until the server's next answer replaces it, or change the saved copy of the site (shown only when the network is slow or
+  a default view), read an admin's session token and enter results until it is noticed and undone, show a false league until the server's next answer replaces it, or change the saved copy of the site (shown only when the network is slow or
   absent, and replaced on the next good visit). The answer is trust in the account's own
   projects; a custom domain would give the site an origin of its own.
 - **No `frame-ancestors`.** Pages cannot send headers and a `<meta>` policy cannot forbid
-  framing. The site has no action a framed page could be tricked into, so this is accepted.
+  framing. Visitors have no action a framed page could trick them into, and the admin's screens
+  refuse to show in a frame, so this is accepted.
 - **Trusted Types** are enforced by Chromium browsers; Safari and Firefox rely on the rest
   of the policy and on React.
 

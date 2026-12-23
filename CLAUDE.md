@@ -84,8 +84,8 @@ loads and in the tests, so a bad edit fails the checks and never ships:
   is made as `art/README.md` says; which drawing it carries is the owner's choice.
 - `proofs.json`: screenshots per season id, files in `public/proofs/`.
 
-The server's database is filled from these files once, on its first deploy (issue #5). From then
-on the server is the league's source and the files are the copy built into the site: they change
+The server's database is filled from these files once, on its first deploy. From then
+on results are entered at `#/admin` on the site (DESIGN.md, section 7), the server is the league's source and the files are the copy built into the site: they change
 only by `node scripts/pull-league.ts`, never by hand. `revision.json` is the server's count of
 changes. Until that first deploy, edit the files.
 
@@ -173,6 +173,7 @@ push tags, so never try.
       (`Bring the league from the server`), so a first visit and an offline one are up to date.
 - [ ] The first release with the server only: its Cloudflare secrets are set (README, Server).
       Without them the site works on its built-in copy, but asks a server that is not there.
+      Without the Google ones it works too, and only signing in is unavailable.
 - [ ] `## [Unreleased]` in `CHANGELOG.md` describes everything in
       `git log origin/master..origin/dev`, plus any lines marked live without a version. If it
       is empty there is nothing to release: say so.

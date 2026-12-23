@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium, devices } from 'playwright';
 import { preview } from 'vite';
+import { admin } from './admin.mjs';
 import { startApi } from './api.mjs';
 import { interactive } from './interactive.mjs';
 
@@ -20,15 +21,15 @@ const { version, api: API } = JSON.parse(
 async function main() {
   const server = await preview({ preview: { port: 0 }, logLevel: 'silent' });
   const url = server.resolvedUrls.local[0];
-  const api = await startApi(new URL(url).origin);
+  const api = await startApi(url);
   // The contexts whose requests are not answered here find no server at all, never the real one.
   const browser = await chromium.launch({
-    args: [`--host-resolver-rules=MAP ${new URL(API).hostname} 127.0.0.1:9`],
+    args: ['--no-proxy-server', `--host-resolver-rules=MAP ${new URL(API).hostname} 127.0.0.1:9`],
   });
   const problems = [];
   const step = (name) => console.log(`ok  ${name}`);
 
-  const open = async (options, tag) => {
+  const open = async (options, tag, server = api) => {
     const context = await browser.newContext({ acceptDownloads: true, ...options });
     // A broken step fails in seconds, not after Playwright's half-minute wait.
     context.setDefaultTimeout(15_000);
@@ -39,7 +40,7 @@ async function main() {
         return route.abort();
       },
     );
-    await context.route(`${API}/**`, api.answer);
+    await context.route(`${API}/**`, server.answer);
     // Anything the Content Security Policy blocks is a bug.
     await context.exposeFunction('__cspViolation', (what) =>
       problems.push(`${tag}: blocked by the CSP: ${what}`),
@@ -604,7 +605,7 @@ async function main() {
   // server's part changes the league everyone else reads, and runs alone.
   const play = { url, open, step, noOverflow, readDownload: async (f) => readFile(await f.path()) };
   await Promise.all([desktop(), phoneIn('he-IL'), phoneIn('en-US'), withoutNetwork()]);
-  await Promise.all([interactive(play), security()]);
+  await Promise.all([interactive(play), security(), admin(play)]);
   await theServer();
 
   await browser.close();

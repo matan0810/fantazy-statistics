@@ -1,0 +1,135 @@
+// The owner's area, on a phone: signing in, a new season with a screenshot, a correction, undo,
+// and another device that sees each change. A server of its own, since it changes the league.
+
+import assert from 'node:assert/strict';
+import { startApi } from './api.mjs';
+
+const SCREENSHOT = new URL('../../public/proofs/champions/', import.meta.url);
+
+export async function admin({ url, open, step, noOverflow, readDownload }) {
+  const api = await startApi(url);
+  const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
+  const { context, page } = await open({ ...phone, locale: 'he-IL' }, 'admin', api);
+  const fits = async (where) => {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await noOverflow(page, `admin ${width}: ${where}`);
+    }
+  };
+  const button = (name) => page.getByRole('button', { name, exact: true });
+  const title = (name) => page.getByRole('heading', { level: 1, name }).waitFor();
+
+  // ---- a visitor: another device, looking at the site
+  const { context: other, page: visitor } = await open(
+    { viewport: { width: 1280, height: 800 }, locale: 'en-US' },
+    'admin, visitor',
+    api,
+  );
+  const loaded = [];
+  visitor.on('request', (request) => loaded.push(request.url()));
+  await visitor.goto(url);
+  await visitor.getByRole('link', { name: 'Privacy' }).click();
+  await visitor.getByRole('heading', { level: 1, name: 'Privacy' }).waitFor();
+  assert.ok(!loaded.some((file) => /AdminScreen/.test(file)), 'visitors load nothing of the admin');
+
+  // ---- signing in
+  await page.goto(`${url}#/privacy`);
+  await fits('privacy');
+  await page.getByRole('link', { name: 'ניהול' }).click();
+  await title('ניהול');
+  await fits('sign in');
+  await button('כניסה עם Google').click();
+  await title('נכנסתם, אבל בלי הרשאת ניהול');
+  assert.match(page.url(), /#\/admin$/, 'the code left the address');
+  await fits('not an admin');
+  const code = await page.locator('main p[dir="ltr"]').innerText();
+  assert.match(code, /^[0-9a-f]{4}(-[0-9a-f]{4}){2}$/);
+  api.admit(code);
+  await page.reload();
+  await page.getByText('עוד לא היו שינויים.').waitFor();
+  await fits('home');
+  step('admin: signing in shows the account its code, and the owner is let in by it');
+
+  // ---- a new season, typed on a phone that closes the page in the middle
+  await page.getByRole('link', { name: 'עונה חדשה' }).click();
+  await title('עונה חדשה');
+  assert.equal(await page.getByLabel('שנת הסיום').inputValue(), '2027', 'the next year is ready');
+  await button('תצוגה מקדימה').click();
+  await page.getByText('עוד לא נכתבה אף תוצאה.').waitFor();
+  const type = (field, player, value) => page.getByLabel(`${field}, ${player}`).fill(value);
+  await type('נקודות', 'מתן', '900');
+  await type('נקודות', 'נתי', '950');
+  await type('נקודות', 'גבי', '900');
+  assert.equal(await page.getByLabel('מקום, נתי').inputValue(), '1', 'places follow the points');
+  await page.reload();
+  await title('עונה חדשה');
+  assert.equal(await page.getByLabel('נקודות, נתי').inputValue(), '950', 'kept on the device');
+  await type('קבוצה', 'נתי', 'E2E United');
+  await type('מקום', 'מתן', '1');
+  await button('תצוגה מקדימה').click();
+  await page.getByText('המקום הזה כבר תפוס.').waitFor();
+  await type('מקום', 'מתן', '2');
+  await type('מקום', 'גבי', '3');
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles(new URL('Screenshot_20180529-192920.png', SCREENSHOT).pathname);
+  const picture = page.locator('main figure img');
+  await picture.waitFor();
+  await page.waitForFunction((img) => img.naturalWidth > 0, await picture.elementHandle());
+  await fits('the form');
+  await button('תצוגה מקדימה').click();
+  await title('כך זה ייראה');
+  await page.getByRole('table').getByText('E2E United').waitFor();
+  await fits('the preview');
+  await button('פרסום').click();
+  await page.waitForURL(/#\/season\/24$/);
+  await title(/26\/27/);
+  step('admin: a new season is typed, kept through a reload, previewed and published');
+
+  // ---- everyone sees it, screenshot and all
+  await visitor.goto(`${url}#/season/24`);
+  await visitor.reload();
+  await visitor.getByRole('table').getByText('E2E United').waitFor();
+  await visitor.keyboard.press('Shift');
+  await visitor.getByRole('button', { name: 'Proof' }).click();
+  await visitor.locator('dialog img:not([data-loading])').waitFor();
+  assert.ok(await visitor.locator('dialog img').evaluate((img) => img.naturalWidth > 100));
+  step('admin: another device has the season and its screenshot at once');
+
+  // ---- a correction, then undo
+  const correct = page.getByLabel('תיקון עונה קיימת');
+  await page.goto(`${url}#/admin`);
+  await correct.selectOption({ label: 'ליגת האלופות 26/27' });
+  await title('תיקון עונה');
+  await type('קבוצה', 'נתי', 'E2E City');
+  await button('תצוגה מקדימה').click();
+  await button('פרסום').click();
+  await page.waitForURL(/#\/season\/24$/);
+  await page.getByRole('table').getByText('E2E City').waitFor();
+  await page.goto(`${url}#/admin`);
+  const log = page.getByRole('region', { name: 'יומן השינויים' }).getByRole('listitem');
+  await log.nth(1).waitFor();
+  assert.equal(await button('ביטול השינוי').count(), 1, 'only the last change can be undone');
+  await fits('the log');
+  await button('ביטול השינוי').click();
+  await log.nth(2).waitFor();
+  await page.goto(`${url}#/season/24`);
+  await page.getByRole('table').getByText('E2E United').waitFor();
+  step('admin: a season is corrected, and the change undone from the log');
+
+  // ---- a copy, and leaving
+  await page.goto(`${url}#/admin`);
+  const [file] = await Promise.all([page.waitForEvent('download'), button('הורדת הקובץ').click()]);
+  const copy = JSON.parse(await readDownload(file));
+  assert.equal(copy.seasons.length, 24);
+  await button('יציאה').click();
+  await button('כניסה עם Google').click();
+  await button('מחיקת החשבון').click();
+  await button('למחוק את החשבון').click();
+  await button('כניסה עם Google').waitFor();
+  assert.equal(await page.evaluate(() => localStorage.getItem('hall-of-fame:account')), null);
+  await page.goto(`${url}#/signed-in/${'x'.repeat(43)}`);
+  await page.getByText(/הכניסה לא הושלמה בזמן/).waitFor();
+  step('admin: the league can be saved, and signing out or deleting the account ends the session');
+  await Promise.all([context.close(), other.close()]);
+}

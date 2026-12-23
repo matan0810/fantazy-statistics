@@ -1,4 +1,5 @@
 import { COMPETITIONS } from '../domain/competitions';
+import { routeHash } from '../domain/routes';
 import { firstYear } from '../domain/stats';
 import { useLeague } from '../league';
 import { useI18n } from '../i18n/context';
@@ -20,6 +21,11 @@ export function Footer() {
           <a href={`${import.meta.env.BASE_URL}licenses.txt`} target="_blank" rel="noreferrer">
             {t.licenses}
           </a>
+        </p>
+        <p>
+          <a href={routeHash({ name: 'privacy' })}>{t.privacy.title}</a>
+          {' · '}
+          <a href={routeHash({ name: 'admin' })}>{t.admin.title}</a>
         </p>
       </div>
     </footer>

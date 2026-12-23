@@ -51,17 +51,24 @@ export function createLeagueStore({ builtIn, load, read, write }: Parts) {
     listeners.forEach((tell) => tell());
   };
 
+  /** Resolves when the server answered or could not; what is shown stays when it could not. */
+  const refresh = (): Promise<void> =>
+    (asking ??= load()
+      .then(take)
+      .catch(() => undefined)
+      .finally(() => (asking = undefined)));
+
   return {
     league: (): League => doc.league,
+    revision: () => doc.revision,
     subscribe: (listener: () => void) => {
       listeners.add(listener);
       return () => void listeners.delete(listener);
     },
-    /** Resolves when the server answered or could not; what is shown stays when it could not. */
-    refresh: (): Promise<void> =>
-      (asking ??= load()
-        .then(take)
-        .catch(() => undefined)
-        .finally(() => (asking = undefined))),
+    refresh,
+    /** After a change of our own: asks again if an answer on its way was from before it. */
+    reach: async (revision: number): Promise<void> => {
+      for (let i = 0; i < 2 && doc.revision < revision; i++) await refresh();
+    },
   };
 }

@@ -75,14 +75,24 @@ and [DESIGN.md](DESIGN.md) for which copy is shown when.
 ## Server
 
 A Cloudflare Worker with a D1 database, `worker/`. It answers `GET /league`, the whole league
-with its revision, and `GET /health`. Entering results from a phone comes next
-([issue #5](https://github.com/matan0810/fantazy-statistics/issues/5)). Its address is `api` in
+with its revision, `GET /health`, the screenshots added since it exists, and the admins' own calls
+(`worker/src/app.ts` lists every address). Its address is `api` in
 `package.json`; `API_URL=http://localhost:8787 npm run dev` uses one on this machine.
 
 `.github/workflows/deploy-worker.yml` deploys it from `master` once two repository secrets
 exist: `CLOUDFLARE_API_TOKEN` (an account token named after the site: the "Edit Cloudflare
 Workers" card plus D1 → Edit) and `CLOUDFLARE_ACCOUNT_ID`. The first run makes the database,
 applies `worker/migrations/` and brings `src/data/` in; later runs never touch the league.
+
+Results are entered at `#/admin` on the site. For signing in, set up once, in a browser:
+
+1. In the Google Cloud project of the owner's apps, a client for this site (Google Auth Platform →
+   Clients → Create client → Web application), with one redirect address:
+   `https://pantheon-api.mey-apps.workers.dev/auth/google/callback`.
+2. Its id and secret as two more repository secrets, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`,
+   then a run of the Deploy Worker workflow. Until then signing in says it is not set up.
+3. Sign in at `#/admin`: the page shows the account's code. Put it in the repository's Actions
+   **variable** `ADMIN_USERS` (several are separated by commas) and run the workflow again.
 
 To run it locally, with a database of its own:
 
@@ -92,6 +102,10 @@ node scripts/seed-league.ts league.local.sql
 npx wrangler d1 execute DB --local --file league.local.sql --config worker/wrangler.jsonc
 npm run worker:dev
 ```
+
+Signing in there needs `worker/.dev.vars` (ignored by git) with `GOOGLE_CLIENT_ID`,
+`GOOGLE_CLIENT_SECRET`, an `ACCOUNT_PEPPER` of 32 characters or more, `ADMIN_USERS` and `SITE_URL`. The tests use a
+stand-in for Google (`worker/test/google.ts`, `tests/e2e/api.mjs`) and need none of it.
 
 ## Layout
 

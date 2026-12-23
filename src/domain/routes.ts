@@ -1,3 +1,4 @@
+import { isSignInError, TOKEN } from '../../shared/account';
 import { COMPETITION_IDS, type CompetitionId, type League } from '../../shared/types';
 
 export type Route =
@@ -6,7 +7,12 @@ export type Route =
   | { name: 'player'; id: number; competition?: CompetitionId }
   | { name: 'records' }
   | { name: 'duel'; ids: [number, number] }
-  | { name: 'quiz' };
+  | { name: 'quiz' }
+  | { name: 'privacy' }
+  /** The owner's area: its home, a new season, or one being corrected. */
+  | { name: 'admin'; edit?: number | 'new' }
+  /** Where a sign-in comes back to: a one-time code, or why there is none. */
+  | { name: 'signed-in'; end: string };
 
 const isCompetition = (v: unknown): v is CompetitionId => COMPETITION_IDS.some((id) => id === v);
 
@@ -28,7 +34,13 @@ export function parseRoute(hash: string, league: League): Route {
   const rival = readId(rawMore);
   if (name === 'duel' && id !== rival && isPlayer(id) && isPlayer(rival))
     return { name, ids: [id, rival] };
-  if (name === 'quiz') return { name };
+  if (name === 'quiz' || name === 'privacy') return { name };
+  if (name === 'admin') {
+    if (rawId === 'new') return { name, edit: 'new' };
+    return league.seasons.some((s) => s.id === id) ? { name, edit: id } : { name };
+  }
+  if (name === 'signed-in' && rawId && (TOKEN.test(rawId) || isSignInError(rawId)))
+    return { name, end: rawId };
   if (name === 'records' || name === 'stats') return { name: 'records' };
   return { name: 'home' };
 }
@@ -48,7 +60,12 @@ export function routeHash(route: Route): string {
     case 'records':
       return '#/records';
     case 'quiz':
-      return '#/quiz';
+    case 'privacy':
+      return `#/${route.name}`;
+    case 'admin':
+      return route.edit === undefined ? '#/admin' : `#/admin/${route.edit}`;
+    case 'signed-in':
+      return `#/signed-in/${route.end}`;
     case 'duel':
       return `#/duel/${route.ids.join('/')}`;
     case 'season':

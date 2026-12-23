@@ -5,6 +5,7 @@ import { seasonById, summarize } from '../domain/stats';
 import { standingsCsv } from '../export/tables';
 import { usePodiumReveal } from '../hooks/usePodiumReveal';
 import { useLeague } from '../league';
+import { proofUrl } from '../league/proofUrl';
 import { useI18n } from '../i18n/context';
 import { isolate } from '../i18n/isolate';
 import { medalOf } from '../ui/art';
@@ -15,8 +16,6 @@ import { ProofDialog } from './season/ProofDialog';
 import { SeasonNav } from './season/SeasonNav';
 import { Standings } from './season/Standings';
 import styles from './Season.module.css';
-
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 export function SeasonScreen({ id }: { id: number }) {
   const { t, name, language } = useI18n();
@@ -33,7 +32,7 @@ export function SeasonScreen({ id }: { id: number }) {
   const comp = competition(season.competition);
   const label = seasonLabel(season.year, season.competition);
   const title = `${t.competition[season.competition]} ${label}`;
-  const proofs = (league.proofs.get(season.id) ?? []).map((p) => base + p);
+  const proofs = (league.proofs.get(season.id) ?? []).map(proofUrl);
   const { standings: table, margin, average } = summary;
   const top = table[0]?.result.points ?? 0;
   const facts = [

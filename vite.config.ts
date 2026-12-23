@@ -15,7 +15,8 @@ if (!API_ORIGIN) throw new Error('The server address must be https, or local');
  * What the built page may load and run. GitHub Pages cannot send headers, so the policy is
  * a <meta> tag (which cannot carry frame-ancestors). Everything comes from the site itself:
  * its script, its stylesheet, its fonts and images; no inline script, no plugin, no form.
- * The one other host is the site's own server, asked for the league and nothing else.
+ * The one other host is the site's own server: the league, screenshots added since, and the
+ * owner's own calls.
  * React sets styles through the CSSOM, which `style-src 'self'` allows. Trusted Types make
  * any write of HTML into the page from script fail. Only in the build: the dev server
  * injects inline scripts of its own.
@@ -24,7 +25,7 @@ export const CONTENT_SECURITY_POLICY = [
   "default-src 'none'",
   "script-src 'self'",
   "style-src 'self'",
-  "img-src 'self' data:",
+  `img-src 'self' data: ${API_ORIGIN}`,
   "font-src 'self'",
   `connect-src 'self' ${API_ORIGIN}`,
   "worker-src 'self'",

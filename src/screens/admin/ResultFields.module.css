@@ -1,0 +1,53 @@
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px 84px;
+  gap: 10px;
+  padding-block: 16px;
+  border-block-end: 1px solid var(--line);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  color: var(--faint);
+  font-family: var(--label);
+  font-size: 1.25rem;
+}
+
+.row[data-played] .who {
+  color: var(--text);
+}
+
+.who > :first-child {
+  opacity: 0.45;
+  transition: opacity var(--fast);
+}
+
+.row[data-played] .who > :first-child {
+  opacity: 1;
+}
+
+.points,
+.rank {
+  text-align: center;
+}
+
+.rank {
+  grid-column: 3;
+}
+
+.team {
+  grid-column: 1;
+}
+
+.coach {
+  grid-column: 2 / -1;
+}
+
+@media (max-width: 420px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) 88px 72px;
+  }
+}

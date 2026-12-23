@@ -1,0 +1,218 @@
+/* The owner's area and the privacy page: plain, quiet pages made for a phone in one hand. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: 760px;
+  min-height: calc(100svh - var(--header) - 120px);
+  margin-inline: auto;
+  padding: 48px var(--gutter) 90px;
+}
+
+.page [role='alert'] {
+  color: var(--gold-text);
+}
+
+.title {
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+}
+
+.gate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  max-width: 460px;
+  margin: 8vh auto 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.gate .title {
+  color: var(--text);
+}
+
+.link {
+  color: var(--faint);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.code {
+  padding: 12px 20px;
+  border: 1px solid var(--gold-line);
+  color: var(--gold-text);
+  font-size: 1.4rem;
+  user-select: all;
+}
+
+.tasks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 20px;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding-block-start: 28px;
+  border-block-start: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.block h2 {
+  color: var(--text);
+  font-family: var(--label);
+  font-size: 1.5rem;
+}
+
+.actions,
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.actions {
+  justify-content: center;
+}
+
+.ask {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+}
+
+.log {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.log li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 68px;
+  padding-block: 10px;
+  border-block-end: 1px solid var(--line);
+  color: var(--text);
+}
+
+.log time {
+  display: block;
+  color: var(--faint);
+}
+
+/* ---- the form ---- */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.fields > :last-child {
+  grid-column: 1 / -1;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: var(--muted);
+}
+
+/* 16px at least, or a phone zooms in on every box it enters. */
+.page :is(select, input:not([type='checkbox'], [type='file'])) {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap);
+  padding-inline: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: max(1rem, 16px);
+}
+
+.page input::placeholder {
+  color: var(--faint);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tap);
+  cursor: pointer;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--gold);
+}
+
+.hint {
+  color: var(--muted);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  border-block-start: 1px solid var(--line);
+  list-style: none;
+}
+
+/* The way on, and what is in its way, stay in sight however long the form is. */
+.bar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 2;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 14px var(--gutter) calc(14px + env(safe-area-inset-bottom));
+  border-block-start: 1px solid var(--line);
+  background: var(--ink);
+}
+
+.bar p {
+  flex-basis: 100%;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  overflow-x: clip;
+  text-align: center;
+}
+
+.preview table {
+  text-align: start;
+}
+
+.preview h2 {
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding-block-start: 28px;
+  }
+}

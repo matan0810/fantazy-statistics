@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { routeHash } from './domain/routes';
 import { latestSeason, playerById, seasonById } from './domain/stats';
 import { seasonLabel } from './domain/competitions';
@@ -11,10 +11,18 @@ import { Footer } from './layout/Footer';
 import { Header } from './layout/Header';
 import { DuelScreen } from './screens/DuelScreen';
 import { Home } from './screens/Home';
+import { NoConnection } from './screens/NoConnection';
 import { PlayerScreen } from './screens/PlayerScreen';
+import { PrivacyScreen } from './screens/PrivacyScreen';
 import { QuizScreen } from './screens/QuizScreen';
 import { RecordsScreen } from './screens/RecordsScreen';
 import { SeasonScreen } from './screens/SeasonScreen';
+
+// A file of its own, so visitors do not load the owner's screens. It is not kept offline, and a
+// page left open over a release asks for one that is gone: both say so instead of breaking.
+const AdminScreen = lazy(() =>
+  import('./screens/AdminScreen').catch(() => ({ default: NoConnection })),
+);
 
 // Keys keep the site's first name, so visitors' saved choices survive the rename.
 const LAST_SEASON_KEY = 'hall-of-fame:season';
@@ -51,6 +59,8 @@ export function App() {
       if (a && b) page = t.duelOpen(name(a), name(b));
     } else if (route.name === 'records') page = t.recordsTitle;
     else if (route.name === 'quiz') page = t.quizTitle;
+    else if (route.name === 'privacy') page = t.privacy.title;
+    else if (route.name === 'admin' || route.name === 'signed-in') page = t.admin.title;
     document.title = page ? `${page} · ${t.brand}` : `${t.brand} · ${t.league}`;
   }, [league, route, t, name]);
 
@@ -65,6 +75,12 @@ export function App() {
       {route.name === 'records' && <RecordsScreen />}
       {route.name === 'duel' && <DuelScreen key={route.ids.join()} ids={route.ids} />}
       {route.name === 'quiz' && <QuizScreen />}
+      {route.name === 'privacy' && <PrivacyScreen />}
+      {(route.name === 'admin' || route.name === 'signed-in') && (
+        <Suspense fallback={null}>
+          <AdminScreen route={route} />
+        </Suspense>
+      )}
       <Footer />
     </>
   );

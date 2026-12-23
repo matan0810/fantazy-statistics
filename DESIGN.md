@@ -186,7 +186,8 @@ Across competitions the site uses titles, podiums and per-competition averages.
 ## 5. Addresses
 
 `#/` home, `#/season/<id>`, `#/player/<id>` (with `/<competition>` to open their career on
-it, for example `#/player/4/ucl`), `#/records`, `#/duel/<id>/<id>`, `#/quiz`. `#/stats` (the old statistics
+it, for example `#/player/4/ucl`), `#/records`, `#/duel/<id>/<id>`, `#/quiz`, `#/privacy`,
+`#/admin` (with `/new` or a season's id to edit it), `#/signed-in/<code>` (where a sign-in comes back to). `#/stats` (the old statistics
 address) opens records. Unknown addresses show home and are rewritten. The last season seen
 is where "Seasons" leads.
 
@@ -215,6 +216,28 @@ seconds for the server, and opens home if it does not know it either.
 
 Every change raises the league's `revision`, so a device that has the latest gets a bare "not
 modified". A player new to the league shows with their initial until a release brings their medal.
+
+### Entering results
+
+- **Who.** Admins alone, by the account codes in `ADMIN_USERS`; visitors have no accounts. The
+  admin's screens are a file of their own, loaded only when opened.
+- **A season** is entered whole (`shared/seasonDoc.ts`): competition, year, an optional name, the
+  results and the screenshots. Every player has a line, and an empty line did not play. Places
+  follow the points as they are typed; a tie keeps the order it was given by hand. When the points
+  were lost only the places are asked for.
+- **What is typed is kept on the device** at every key, one draft per season, since a phone may
+  close the page while its owner looks up a result. A draft of a season that was changed
+  meanwhile cannot be published, only started over.
+- **A preview** with the site's own podium and table comes before every publish.
+- **Publishing** checks the season with the whole league on the server, by the rules of
+  `shared/parse.ts`, and only over the revision it was made on: two admins at once get one change
+  and one "changed meanwhile". A new season gets the next id, never one used before.
+- **The log** keeps each change with the season before and after it, for a year or the last
+  thousand. A change can be undone while its season is still as it left it; undoing is a change
+  too, and can be undone.
+- **Screenshots** are shrunk on the device to 1800 pixels at most and under 500 KB, as JPEG, up to
+  ten a season. One that no season and no change in the log holds is deleted after a day.
+- **A new player** is still added in the repository, because of the medal (`art/README.md`).
 
 ## 8. Offline copy
 
