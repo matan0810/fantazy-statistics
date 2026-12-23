@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { COMPETITIONS } from '../domain/competitions';
-import type { CompetitionId } from '../domain/types';
+import type { CompetitionId } from '../../shared/types';
 import { useI18n } from '../i18n/context';
 import styles from './CompetitionChips.module.css';
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, type ReactNode } from 'react';
-import type { Player } from '../domain/types';
+import type { Player } from '../../shared/types';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { I18nContext } from './context';
 import { defaultLanguage, isLanguage, STRINGS, type Language } from './strings';

@@ -3,7 +3,7 @@ import { seasonLabel } from '../../domain/competitions';
 import { league } from '../../domain/league';
 import { routeHash } from '../../domain/routes';
 import { champions, records } from '../../domain/stats';
-import type { CompetitionId } from '../../domain/types';
+import type { CompetitionId } from '../../../shared/types';
 import { useI18n } from '../../i18n/context';
 import { Medal } from '../../ui/Medal';
 import { Segmented } from '../../ui/Segmented';

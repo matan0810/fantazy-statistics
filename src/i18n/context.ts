@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { Player } from '../domain/types';
+import type { Player } from '../../shared/types';
 import { STRINGS, type Language, type Strings } from './strings';
 
 export interface I18n {

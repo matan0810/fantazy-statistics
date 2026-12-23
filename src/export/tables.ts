@@ -1,7 +1,7 @@
 import { seasonLabel } from '../domain/competitions';
 import { toCsv } from '../domain/csv';
 import { standings, type Career, type Placing } from '../domain/stats';
-import type { League, Player } from '../domain/types';
+import type { League, Player } from '../../shared/types';
 import type { Strings } from '../i18n/strings';
 
 type Name = (p: Player) => string;

@@ -1,6 +1,6 @@
 import { rankedTables } from './feats';
 import { ALL_COMPETITIONS, type CompetitionFilter } from './stats';
-import type { League, Player } from './types';
+import type { League, Player } from '../../shared/types';
 
 export interface Meeting {
   rival: Player;

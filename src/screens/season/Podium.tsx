@@ -1,7 +1,7 @@
 import { Podium, type PodiumEntry } from '../../components/Podium';
 import { routeHash } from '../../domain/routes';
 import type { Placing } from '../../domain/stats';
-import type { CompetitionId } from '../../domain/types';
+import type { CompetitionId } from '../../../shared/types';
 import { useI18n } from '../../i18n/context';
 
 /** The season's first three on the podium, with their team and points. */

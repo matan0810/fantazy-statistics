@@ -16,7 +16,7 @@ import trophyEuro from '../assets/art/trophy-euro.webp';
 import trophyLeague from '../assets/art/trophy-ligat-haal.webp';
 import trophyUcl from '../assets/art/trophy-ucl.webp';
 import trophyWorldCup from '../assets/art/trophy-world-cup.webp';
-import type { CompetitionId } from '../domain/types';
+import type { CompetitionId } from '../../shared/types';
 
 /** The rendered pictures (see art/README.md). Each is drawn on the page's own black. */
 export const HERO = { wide: hero, phone: heroPhone };

@@ -6,7 +6,7 @@ import { MedalTable } from '../components/MedalTable';
 import { COMPETITIONS } from '../domain/competitions';
 import { league } from '../domain/league';
 import { champions, medalTable, rankChart } from '../domain/stats';
-import type { CompetitionId } from '../domain/types';
+import type { CompetitionId } from '../../shared/types';
 import { useCompetitionFilter } from '../hooks/useCompetitionFilter';
 import { useI18n } from '../i18n/context';
 import { ChevronIcon } from '../ui/icons';

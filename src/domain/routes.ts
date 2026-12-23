@@ -1,4 +1,4 @@
-import { COMPETITION_IDS, type CompetitionId, type League } from './types';
+import { COMPETITION_IDS, type CompetitionId, type League } from '../../shared/types';
 
 export type Route =
   | { name: 'home' }

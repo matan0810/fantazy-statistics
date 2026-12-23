@@ -3,7 +3,7 @@ import { feats } from '../../domain/feats';
 import { league } from '../../domain/league';
 import { records } from '../../domain/stats';
 import { stories } from '../../domain/stories';
-import type { CompetitionId } from '../../domain/types';
+import type { CompetitionId } from '../../../shared/types';
 import { STRINGS } from '../../i18n/strings';
 import { arrange } from './chapters';
 import { recordCards } from './recordCards';

@@ -1,5 +1,5 @@
 import { COMPETITIONS, competition } from './competitions';
-import type { CompetitionId, League, Player, Result, Season } from './types';
+import type { CompetitionId, League, Player, Result, Season } from '../../shared/types';
 
 /**
  * Everything the site shows is derived here, from the League alone: no React, no DOM.

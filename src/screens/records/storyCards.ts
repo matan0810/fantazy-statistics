@@ -1,8 +1,8 @@
 import { seasonLabel } from '../../domain/competitions';
 import { routeHash } from '../../domain/routes';
-import type { Season } from '../../domain/types';
+import type { Season } from '../../../shared/types';
 import type { Stories } from '../../domain/stories';
-import type { Player } from '../../domain/types';
+import type { Player } from '../../../shared/types';
 import type { Strings } from '../../i18n/strings';
 import type { RecordCardData } from './recordCards';
 

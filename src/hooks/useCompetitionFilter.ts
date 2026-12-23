@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { COMPETITION_IDS, type CompetitionId } from '../domain/types';
+import { COMPETITION_IDS, type CompetitionId } from '../../shared/types';
 import { useLocalStorage } from './useLocalStorage';
 
 // Keys keep the site's first name, so visitors' saved choices survive the rename.

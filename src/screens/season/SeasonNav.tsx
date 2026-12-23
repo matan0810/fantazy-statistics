@@ -4,7 +4,7 @@ import { league } from '../../domain/league';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { navigate } from '../../hooks/useRoute';
 import { latestSeason, seasonsOf } from '../../domain/stats';
-import type { Season } from '../../domain/types';
+import type { Season } from '../../../shared/types';
 import { useI18n } from '../../i18n/context';
 import { Button } from '../../ui/Button';
 import { ChevronIcon } from '../../ui/icons';

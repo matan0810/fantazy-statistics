@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { league } from '../../domain/league';
 import { stories } from '../../domain/stories';
-import type { CompetitionId } from '../../domain/types';
+import type { CompetitionId } from '../../../shared/types';
 import { STRINGS } from '../../i18n/strings';
 import { storyCards } from './storyCards';
 

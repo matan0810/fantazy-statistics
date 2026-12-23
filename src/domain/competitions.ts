@@ -1,4 +1,4 @@
-import type { CompetitionId } from './types';
+import type { CompetitionId } from '../../shared/types';
 
 export interface Competition {
   id: CompetitionId;

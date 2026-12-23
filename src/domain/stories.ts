@@ -6,7 +6,7 @@ import {
   type Placing,
   type PlayerValue,
 } from './stats';
-import type { CompetitionId, League, Player } from './types';
+import type { CompetitionId, League, Player } from '../../shared/types';
 
 /**
  * More of the league's stories: the near misses, the steady and the patient. Each is

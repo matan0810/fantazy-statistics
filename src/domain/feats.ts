@@ -8,7 +8,7 @@ import {
   type Placing,
   type PlayerValue,
 } from './stats';
-import type { League, Player } from './types';
+import type { League, Player } from '../../shared/types';
 
 /**
  * Records beyond the leaders: the runner-up, the leap and the rivalry.

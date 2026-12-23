@@ -5,7 +5,7 @@ import {
   type Player,
   type Result,
   type Season,
-} from './types';
+} from './types.ts';
 
 /**
  * Turns the raw JSON files into a League, checking every rule the site relies on. Any

@@ -2,7 +2,7 @@ import { seasonLabel } from '../../domain/competitions';
 import { routeHash } from '../../domain/routes';
 import type { Feats } from '../../domain/feats';
 import type { Records } from '../../domain/stats';
-import type { CompetitionId, Player } from '../../domain/types';
+import type { CompetitionId, Player } from '../../../shared/types';
 import type { Strings } from '../../i18n/strings';
 
 export interface RecordCardData {

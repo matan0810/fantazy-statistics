@@ -4,7 +4,7 @@ import { seasonLabel } from '../domain/competitions';
 import { league } from '../domain/league';
 import { routeHash } from '../domain/routes';
 import { career as careerOf, playerById, rankChart } from '../domain/stats';
-import type { CompetitionId } from '../domain/types';
+import type { CompetitionId } from '../../shared/types';
 import { replaceAddress } from '../hooks/useRoute';
 import { useI18n } from '../i18n/context';
 import { isolate } from '../i18n/isolate';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { league } from './league';
+import { league } from '../src/domain/league';
 import { parseLeague } from './parse';
 
 type Rec = Record<string, unknown>;

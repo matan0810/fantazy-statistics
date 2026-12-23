@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import type { Player } from '../domain/types';
+import type { Player } from '../../shared/types';
 import { useI18n } from '../i18n/context';
 import { medalOf } from './art';
 import styles from './Badges.module.css';

@@ -11,7 +11,7 @@ import {
   standings,
   summarize,
 } from './stats';
-import type { CompetitionId } from './types';
+import type { CompetitionId } from '../../shared/types';
 
 const season = (id: number) => {
   const s = seasonById(league, id);

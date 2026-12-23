@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { CompetitionId, Player } from '../domain/types';
+import type { CompetitionId, Player } from '../../shared/types';
 import { useI18n } from '../i18n/context';
 import { PODIUM } from '../ui/art';
 import styles from './Podium.module.css';

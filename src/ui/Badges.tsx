@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { competition } from '../domain/competitions';
-import type { CompetitionId, Player } from '../domain/types';
+import type { CompetitionId, Player } from '../../shared/types';
 import { useI18n } from '../i18n/context';
 import styles from './Badges.module.css';
 

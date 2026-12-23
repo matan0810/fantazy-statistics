@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { league } from '../../domain/league';
 import { feats } from '../../domain/feats';
 import { records } from '../../domain/stats';
-import type { CompetitionId } from '../../domain/types';
+import type { CompetitionId } from '../../../shared/types';
 import { STRINGS } from '../../i18n/strings';
 import { recordCards } from './recordCards';
 

@@ -1,5 +1,5 @@
 import brand from '../../brand.json' with { type: 'json' };
-import type { CompetitionId } from '../domain/types';
+import type { CompetitionId } from '../../shared/types';
 import { isolate } from './isolate.ts';
 import type { ChapterId } from '../screens/records/chapters';
 
