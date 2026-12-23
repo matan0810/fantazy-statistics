@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { RankLines } from '../charts/RankLines';
 import { seasonLabel } from '../domain/competitions';
-import { league } from '../domain/league';
 import { routeHash } from '../domain/routes';
 import { career as careerOf, playerById, rankChart } from '../domain/stats';
 import type { CompetitionId } from '../../shared/types';
 import { replaceAddress } from '../hooks/useRoute';
+import { useLeague } from '../league';
 import { useI18n } from '../i18n/context';
 import { isolate } from '../i18n/isolate';
 import { CompetitionTag, MetalDot, RankBadge } from '../ui/Badges';
@@ -28,8 +28,9 @@ interface Props {
 
 export function PlayerScreen({ id, competition: fromAddress }: Props) {
   const { t, name } = useI18n();
+  const league = useLeague();
   const player = playerById(league, id);
-  const c = useMemo(() => (player ? careerOf(league, player) : null), [player]);
+  const c = useMemo(() => (player ? careerOf(league, player) : null), [league, player]);
   const [picked, setPicked] = useState<CompetitionId>(fromAddress ?? 'ucl');
   // A tab writes itself into the address without a navigation, so the view can be shared.
   const pick = (competition: CompetitionId) => {

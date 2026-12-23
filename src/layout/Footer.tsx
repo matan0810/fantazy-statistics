@@ -1,12 +1,13 @@
 import { COMPETITIONS } from '../domain/competitions';
-import { league } from '../domain/league';
 import { firstYear } from '../domain/stats';
+import { useLeague } from '../league';
 import { useI18n } from '../i18n/context';
 import styles from './Footer.module.css';
 
 /** What the site is, how much it holds, and who made the fonts and drawings it uses. */
 export function Footer() {
   const { t } = useI18n();
+  const league = useLeague();
   return (
     <footer className={styles.footer}>
       <div className={styles.inner}>

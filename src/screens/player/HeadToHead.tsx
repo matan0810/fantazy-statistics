@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { headToHead } from '../../domain/headToHead';
-import { league } from '../../domain/league';
 import { routeHash } from '../../domain/routes';
+import { useLeague } from '../../league';
 import { useI18n } from '../../i18n/context';
 import { Medal } from '../../ui/Medal';
 import styles from './HeadToHead.module.css';
@@ -9,6 +9,7 @@ import styles from './HeadToHead.module.css';
 /** How a player fared against each rival: seasons above, seasons below, as one split rule. */
 export function HeadToHead({ playerId }: { playerId: number }) {
   const { t, name } = useI18n();
+  const league = useLeague();
   const meetings = headToHead(league, playerId);
   return (
     <ul className={styles.list}>

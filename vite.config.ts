@@ -3,13 +3,19 @@ import { readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { headTags } from './scripts/brandFacts.ts';
+import { serverOrigin } from './shared/origin.ts';
 
-const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+const { version, api } = JSON.parse(
+  readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
+);
+const API_ORIGIN = serverOrigin(process.env.API_URL ?? api);
+if (!API_ORIGIN) throw new Error('The server address must be https, or local');
 
 /**
  * What the built page may load and run. GitHub Pages cannot send headers, so the policy is
  * a <meta> tag (which cannot carry frame-ancestors). Everything comes from the site itself:
  * its script, its stylesheet, its fonts and images; no inline script, no plugin, no form.
+ * The one other host is the site's own server, asked for the league and nothing else.
  * React sets styles through the CSSOM, which `style-src 'self'` allows. Trusted Types make
  * any write of HTML into the page from script fail. Only in the build: the dev server
  * injects inline scripts of its own.
@@ -20,7 +26,7 @@ export const CONTENT_SECURITY_POLICY = [
   "style-src 'self'",
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'self'",
+  `connect-src 'self' ${API_ORIGIN}`,
   "worker-src 'self'",
   "manifest-src 'self'",
   "base-uri 'none'",
@@ -59,6 +65,7 @@ export default defineConfig({
   plugins: [react(), securityHeaders(), brandHead()],
   define: {
     __APP_VERSION__: JSON.stringify(version),
+    __API_ORIGIN__: JSON.stringify(API_ORIGIN),
   },
   base: '/fantazy-statistics/',
   test: {

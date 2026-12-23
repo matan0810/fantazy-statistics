@@ -1,6 +1,6 @@
 import { beforeEach, vi } from 'vitest';
 import { leagueSeed } from '../../scripts/leagueSeed';
-import { league } from '../../src/domain/league';
+import { builtIn } from '../../src/domain/league';
 import { handle } from '../src/app';
 import type { Env } from '../src/env';
 import { testDatabase } from './sqlite';
@@ -16,7 +16,7 @@ export const env: Env & { DB: ReturnType<typeof testDatabase> } = {
 
 beforeEach(() => {
   env.DB = testDatabase();
-  env.DB.raw.exec(leagueSeed(league));
+  env.DB.raw.exec(leagueSeed(builtIn));
   env.READ_LIMITER = { limit: async () => ({ success: true }) };
   vi.spyOn(console, 'log').mockImplementation(() => undefined);
 });

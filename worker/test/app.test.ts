@@ -1,10 +1,8 @@
 import { expect, it, vi } from 'vitest';
-import { parseLeague } from '../../shared/parse';
+import { parseLeagueDoc } from '../../shared/leagueDoc';
 import { SERVICE } from '../src/app';
 import * as entry from '../src/index';
 import { call, env, SITE } from './client';
-
-const NOTHING = { players: [], seasons: [], results: [], proofs: {} };
 
 it('says it is well', async () => {
   const answer = await call('/health');
@@ -16,10 +14,7 @@ it('gives the league to anyone, in a form the site accepts', async () => {
   expect(answer.status).toBe(200);
   expect(answer.headers.get('Access-Control-Allow-Origin')).toBe(SITE);
   expect(answer.headers.get('Cache-Control')).toBe('no-cache');
-  const body: unknown = await answer.json();
-  if (typeof body !== 'object' || body === null) throw new Error('no body');
-  const { players, seasons, results, proofs } = { ...NOTHING, ...body };
-  expect(parseLeague({ players, seasons, results, proofs }).seasons.length).toBeGreaterThan(0);
+  expect(parseLeagueDoc(await answer.json())).toMatchObject({ revision: 1 });
 });
 
 it('answers a device that is up to date with no body, until something changes', async () => {

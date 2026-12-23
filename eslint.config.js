@@ -17,6 +17,16 @@ export default tseslint.config(
     },
   },
   {
+    // A screen that read the built-in league would miss every result entered since.
+    files: ['src/**/*.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ group: ['**/domain/league'], message: 'Use useLeague (src/league).' }] },
+      ],
+    },
+  },
+  {
     files: ['scripts/**', 'tests/**', 'worker/test/**', '*.config.*', 'public/sw.js'],
     languageOptions: {
       globals: { ...globals.node, ...globals.serviceworker },

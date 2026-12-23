@@ -67,16 +67,17 @@ npm run dev
 
 ## Data
 
-The league lives in four JSON files in [`src/data/`](src/data), checked by
-[`shared/parse.ts`](shared/parse.ts) on every load and in the tests. See
-[CLAUDE.md](CLAUDE.md#updating-results) for the fields and how to add a season.
+The league is on the server (below). The site has a copy built in, five JSON files in
+[`src/data/`](src/data), and every device keeps the latest it got. All of them pass
+[`shared/parse.ts`](shared/parse.ts). See [CLAUDE.md](CLAUDE.md#updating-results) for the fields
+and [DESIGN.md](DESIGN.md) for which copy is shown when.
 
 ## Server
 
-A Cloudflare Worker with a D1 database, `worker/`, is being built so results can be entered
-from a phone ([issue #5](https://github.com/matan0810/fantazy-statistics/issues/5) has the
-plan and its state). The site does not read from it yet. It answers `GET /league`, the whole
-league in the form of the files above, and `GET /health`.
+A Cloudflare Worker with a D1 database, `worker/`. It answers `GET /league`, the whole league
+with its revision, and `GET /health`. Entering results from a phone comes next
+([issue #5](https://github.com/matan0810/fantazy-statistics/issues/5)). Its address is `api` in
+`package.json`; `API_URL=http://localhost:8787 npm run dev` uses one on this machine.
 
 `.github/workflows/deploy-worker.yml` deploys it from `master` once two repository secrets
 exist: `CLOUDFLARE_API_TOKEN` (an account token named after the site: the "Edit Cloudflare
@@ -100,6 +101,7 @@ public/                      icons, manifest, service worker (sw.js), proofs/ sc
 brand.json                   the site's name and tagline, in both languages
 src/data/                    players, seasons, results, proofs (JSON)
 src/domain/                  pure logic, no React: statistics, records, routes, CSV
+src/league/                  which copy of the league is shown, and asking the server
 src/i18n/                    Hebrew and English strings, language provider
 src/charts/                  the rank lines chart (SVG) and its geometry
 src/screens/                 Home, Season, Player and Records screens
@@ -113,8 +115,9 @@ shared/                      what the site and the server both use: the league's
 worker/                      the server: src/, migrations/ (append-only), test/
 art/                         how those pictures are made, and how to add a player's medal
 scripts/                     version bump, release plan, app icons and link card (brand.ts), the server's
-                             database and first data (ensure-d1.ts, seed-league.ts)
-tests/                       service worker tests; e2e/ browser smoke test
+                             database, first data and the way back (ensure-d1.ts, seed-league.ts,
+                             pull-league.ts)
+tests/                       service worker tests; e2e/ browser smoke test, on the real server code
 .github/workflows/           checks.yml (shared), ci.yml, deploy.yml, deploy-worker.yml
 ```
 

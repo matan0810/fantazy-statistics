@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react';
-import { league } from '../domain/league';
 import { downloadBlob, fileName, canShareFiles, shareFile } from '../export/download';
 import { renderImage, type ImageSpec } from '../export/shareImage';
 import { archiveCsv } from '../export/tables';
+import { useLeague } from '../league';
 import { useI18n } from '../i18n/context';
 import { Button } from '../ui/Button';
 import { ArchiveIcon, DownloadIcon, ImageIcon, ShareIcon, TableIcon } from '../ui/icons';
@@ -23,6 +23,7 @@ const csvBlob = (text: string) => new Blob([text], { type: 'text/csv;charset=utf
 /** "Download": a share image, the table as CSV, or the full archive. */
 export function DownloadMenu({ title, image, csv, compact = false }: Props) {
   const { t, name } = useI18n();
+  const league = useLeague();
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const clearToast = useCallback(() => setToast(null), []);

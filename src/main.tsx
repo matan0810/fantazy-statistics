@@ -1,20 +1,36 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { isMissing } from './domain/routes';
 import { LanguageProvider } from './i18n/LanguageProvider';
+import { leagueStore } from './league';
 import { serviceWorkerUrl } from './security/scriptUrl';
 import './styles/global.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
 
-createRoot(root).render(
-  <StrictMode>
-    <LanguageProvider>
-      <App />
-    </LanguageProvider>
-  </StrictMode>,
-);
+const show = () =>
+  createRoot(root).render(
+    <StrictMode>
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>
+    </StrictMode>,
+  );
+
+const latest = leagueStore.refresh();
+// The page opens at once with the copy it has. Only the address of a season entered since
+// waits for the server, a moment: the old copy would send it home.
+const PATIENCE_MS = 4000;
+if (isMissing(window.location.hash, leagueStore.league()))
+  void Promise.race([latest, new Promise((done) => setTimeout(done, PATIENCE_MS))]).then(show);
+else show();
+
+// An installed site stays open for days: coming back to it looks for new results.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') void leagueStore.refresh();
+});
 
 // Offline copy and "install from the browser" (no install button: the browser offers it).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

@@ -13,7 +13,7 @@ old `gh-pages` branch), dated by that deploy.
 
 ### Added
 
-- The league's own server and database, holding every season exactly as the site has it. The site does not read from it yet.
+- New results show on the site as soon as they are entered, with no new version: the league now has a server of its own. With no connection, the site shows the last results the device got.
 
 ## [3.5.0] - 2026-12-23
 

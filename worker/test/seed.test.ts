@@ -5,7 +5,7 @@ import type { League } from '../../shared/types';
 import { COMPETITIONS } from '../../src/domain/competitions';
 import { feats } from '../../src/domain/feats';
 import { headToHead } from '../../src/domain/headToHead';
-import { league } from '../../src/domain/league';
+import { builtIn, league } from '../../src/domain/league';
 import {
   ALL_COMPETITIONS,
   career,
@@ -47,7 +47,7 @@ it('works once: a later deploy never overwrites what was changed on the server',
   env.DB.raw.exec("UPDATE results SET team = 'Changed' WHERE season_id = 22 AND rank = 1");
   env.DB.raw.exec('UPDATE state SET revision = 2');
   const before = await readLeague(env.DB);
-  env.DB.raw.exec(leagueSeed(league));
+  env.DB.raw.exec(leagueSeed(builtIn));
   expect(await readLeague(env.DB)).toEqual(before);
 });
 

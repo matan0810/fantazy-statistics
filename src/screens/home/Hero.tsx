@@ -1,7 +1,7 @@
 import { seasonLabel } from '../../domain/competitions';
-import { league } from '../../domain/league';
 import { routeHash } from '../../domain/routes';
 import { champions } from '../../domain/stats';
+import { useLeague } from '../../league';
 import { useI18n } from '../../i18n/context';
 import { isolate } from '../../i18n/isolate';
 import { HERO } from '../../ui/art';
@@ -10,6 +10,7 @@ import styles from './Hero.module.css';
 /** The entrance: the trophies, the site's name and who holds the Champions League. */
 export function Hero() {
   const { t, name } = useI18n();
+  const league = useLeague();
   const holder = champions(league, 'ucl')[0];
   const { team = null, points = null } = holder?.champion.result ?? {};
   return (

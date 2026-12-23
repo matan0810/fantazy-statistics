@@ -172,7 +172,20 @@ opens at the top, except a step from one season to another, which keeps the plac
 - **CSV**: UTF-8 with a byte order mark, so Excel opens Hebrew correctly.
 - **Full archive**: every result of every season in one CSV.
 
-## 7. Offline copy
+## 7. Where the results come from
+
+The server holds the league, and the site shows it from three places in turn
+(`src/league/store.ts`): the copy saved on the device, or the one built into the site when that
+is newer; then the server's, as soon as it answers. So the site opens at once, works with no
+connection, and shows a new result with no release. There is no sign of loading and no message
+when the server is down: the page is right as of the last visit. It asks again whenever the
+reader comes back to it. The address of a season newer than the copy on the device waits up to 4
+seconds for the server, and opens home if it does not know it either.
+
+Every change raises the league's `revision`, so a device that has the latest gets a bare "not
+modified". A player new to the league shows with their initial until a release brings their medal.
+
+## 8. Offline copy
 
 `public/sw.js` saves the page, its script, its stylesheet and every font and picture they name,
 so screens not yet opened are complete offline too. A new release fetches only the files that

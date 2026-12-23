@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { league } from './league';
-import { parseRoute, routeHash, type Route } from './routes';
+import { isMissing, parseRoute, routeHash, type Route } from './routes';
 
 describe('routes', () => {
   it.each<[string, Route]>([
@@ -24,6 +24,13 @@ describe('routes', () => {
     ['#/player/4/constructor', { name: 'player', id: 4 }],
   ])('%s', (hash, route) => {
     expect(parseRoute(hash, league)).toEqual(route);
+  });
+
+  it('knows an address of something newer than this copy from a wrong one', () => {
+    expect(isMissing('#/season/999', league)).toBe(true);
+    expect(isMissing('#/player/999/euro', league)).toBe(true);
+    for (const hash of ['', '#/', '#/season/12', '#/season/abc', '#/nowhere', '#/season/1e9'])
+      expect(isMissing(hash, league)).toBe(false);
   });
 
   it('round-trips every route', () => {

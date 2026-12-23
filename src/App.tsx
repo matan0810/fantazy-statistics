@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
-import { league } from './domain/league';
 import { routeHash } from './domain/routes';
 import { latestSeason, playerById, seasonById } from './domain/stats';
 import { seasonLabel } from './domain/competitions';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { useRoute } from './hooks/useRoute';
+import { useLeague } from './league';
 import { useI18n } from './i18n/context';
 import { Footer } from './layout/Footer';
 import { Header } from './layout/Header';
@@ -17,7 +17,8 @@ import { SeasonScreen } from './screens/SeasonScreen';
 const LAST_SEASON_KEY = 'hall-of-fame:season';
 
 export function App() {
-  const route = useRoute();
+  const league = useLeague();
+  const route = useRoute(league);
   const { t, name } = useI18n();
   const [lastSeason, setLastSeason] = useLocalStorage<number | null>(LAST_SEASON_KEY, null, (v) =>
     typeof v === 'number' && Number.isInteger(v) ? v : undefined,
@@ -43,7 +44,7 @@ export function App() {
       if (p) page = name(p);
     } else if (route.name === 'records') page = t.recordsTitle;
     document.title = page ? `${page} · ${t.brand}` : `${t.brand} · ${t.league}`;
-  }, [route, t, name]);
+  }, [league, route, t, name]);
 
   return (
     <>

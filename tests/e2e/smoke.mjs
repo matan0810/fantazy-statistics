@@ -3,20 +3,27 @@
 //
 //   npm run build && npm run e2e
 //
-// Every request that leaves localhost is refused and reported: the site must not depend
-// on any other host (fonts are bundled).
+// Requests to the site's server are answered by the real Worker, run here (api.mjs). Any
+// other request that leaves localhost is refused and reported.
 
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium, devices } from 'playwright';
 import { preview } from 'vite';
+import { startApi } from './api.mjs';
 
-const { version } = JSON.parse(await readFile(new URL('../../package.json', import.meta.url)));
+const { version, api: API } = JSON.parse(
+  await readFile(new URL('../../package.json', import.meta.url)),
+);
 
 async function main() {
   const server = await preview({ preview: { port: 0 }, logLevel: 'silent' });
   const url = server.resolvedUrls.local[0];
-  const browser = await chromium.launch();
+  const api = await startApi(new URL(url).origin);
+  // The contexts whose requests are not answered here find no server at all, never the real one.
+  const browser = await chromium.launch({
+    args: [`--host-resolver-rules=MAP ${new URL(API).hostname} 127.0.0.1:9`],
+  });
   const problems = [];
   const step = (name) => console.log(`ok  ${name}`);
 
@@ -31,6 +38,7 @@ async function main() {
         return route.abort();
       },
     );
+    await context.route(`${API}/**`, api.answer);
     // Anything the Content Security Policy blocks is a bug.
     await context.exposeFunction('__cspViolation', (what) =>
       problems.push(`${tag}: blocked by the CSP: ${what}`),
@@ -327,6 +335,42 @@ async function main() {
 
   await desk.close();
 
+  // ---------- The server ----------
+  const { context: live, page: fresh } = await open({ locale: 'he-IL' }, 'server');
+  await fresh.goto(`${url}#/season/22`);
+  const champion = fresh.locator('tbody tr').first();
+  await champion.getByText('Shark Tank').waitFor();
+  api.sql("UPDATE results SET team = 'Whale Tank' WHERE season_id = 22 AND rank = 1");
+  // The site was in the background and comes back: the new result shows with no reload.
+  await fresh.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await champion.getByText('Whale Tank').waitFor();
+  step('server: a change on the server shows when the reader comes back to the page');
+
+  // The address of a season entered after the copy on this device.
+  api.sql(
+    "INSERT INTO seasons (id, competition, year) VALUES (77, 'euro', 2028)",
+    "INSERT INTO results VALUES (77, 4, 1, 300, 'FC Later', NULL)",
+  );
+  const { context: old, page: late } = await open({ locale: 'he-IL' }, 'server, new season');
+  await late.goto(`${url}#/season/77`);
+  await late.getByRole('heading', { level: 1, name: /2028/ }).waitFor();
+  assert.match(late.url(), /#\/season\/77$/);
+  await noBrokenPictures(late, 'a season from the server');
+  await old.close();
+  step('server: the address of a new season opens on a device that has an older copy');
+
+  // The server is down: the last copy this device got, not the one built into the site.
+  await live.unroute(`${API}/**`);
+  await live.route(`${API}/**`, (route) => route.fulfill({ status: 503, body: '{}' }));
+  const reported = problems.length;
+  await fresh.reload();
+  await champion.getByText('Whale Tank').waitFor();
+  // The browser itself reports the failed request; nothing else may go wrong.
+  assert.ok(problems.splice(reported).every((p) => /Failed to load resource/.test(p)));
+  await live.close();
+  api.reset();
+  step('server: when it is down, the last copy this device got is shown');
+
   // ---------- Offline ----------
   // A context of its own: request interception would bypass the service worker.
   const offline = await browser.newContext({ locale: 'en-US' });
@@ -336,6 +380,10 @@ async function main() {
   await off.evaluate(() => navigator.serviceWorker.ready);
   await off.reload();
   await off.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  // What the server sent before the connection was lost: the league with one name changed.
+  await off.evaluate(async (league) => {
+    localStorage.setItem('hall-of-fame:league', JSON.stringify(league));
+  }, api.changed('Offline Tank'));
   await offline.setOffline(true);
   await off.reload();
   await off.getByRole('heading', { level: 1, name: 'The Pantheon' }).waitFor();
@@ -350,6 +398,7 @@ async function main() {
     await off.goto(url + hash);
     await off.locator('h1').first().waitFor();
     await noBrokenPictures(off, `offline ${hash || 'home'}`);
+    if (hash === '#/season/22') await off.getByText('Offline Tank').first().waitFor();
   }
   await offline.close();
   step('offline: opens from the saved copy, fonts and pictures included');
@@ -372,6 +421,10 @@ async function main() {
     localStorage.setItem('hall-of-fame:language', '"<img src=x onerror=alert(1)>"');
     localStorage.setItem('hall-of-fame:season', '{"__proto__":{"polluted":true}}');
     localStorage.setItem('hall-of-fame:records-filter', '"not a list"');
+    localStorage.setItem(
+      'hall-of-fame:league',
+      '{"revision":99,"players":[{"id":1,"name":{"he":"<img src=x onerror=alert(1)>"}}]}',
+    );
   });
   await evil.goto(url);
   await evil.getByRole('heading', { level: 1, name: 'הפנתיאון' }).waitFor();

@@ -24,6 +24,13 @@ export function parseRoute(hash: string, league: League): Route {
   return { name: 'home' };
 }
 
+/** The address names a season or a player this league does not have (yet). */
+export function isMissing(hash: string, league: League): boolean {
+  return (
+    /^#\/(?:season|player)\/\d{1,6}(?:\/|$)/.test(hash) && parseRoute(hash, league).name === 'home'
+  );
+}
+
 export function routeHash(route: Route): string {
   switch (route.name) {
     case 'home':

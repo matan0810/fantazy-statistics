@@ -4,10 +4,10 @@ import { DownloadMenu } from '../components/DownloadMenu';
 import { MedalTable } from '../components/MedalTable';
 import { feats } from '../domain/feats';
 import { stories } from '../domain/stories';
-import { league } from '../domain/league';
 import { medalTable, records } from '../domain/stats';
 import { medalCsv } from '../export/tables';
 import { useCompetitionFilter } from '../hooks/useCompetitionFilter';
+import { useLeague } from '../league';
 import { useI18n } from '../i18n/context';
 import { medalOf } from '../ui/art';
 import { Section } from '../ui/Section';
@@ -22,6 +22,7 @@ import styles from './Records.module.css';
 
 export function RecordsScreen() {
   const { t, name, language } = useI18n();
+  const league = useLeague();
   const { active, filter, toggle } = useCompetitionFilter();
   // Everything below is derived from the chosen competitions alone.
   const { table, r, f, s } = useMemo(
@@ -31,7 +32,7 @@ export function RecordsScreen() {
       f: feats(league, filter),
       s: stories(league, filter),
     }),
-    [filter],
+    [league, filter],
   );
   const { hero, features, chapters } = arrange([
     ...recordCards(r, f, t, name),

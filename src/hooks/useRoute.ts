@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
-import { league } from '../domain/league';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import type { League } from '../../shared/types';
 import { parseRoute, routeHash, type Route } from '../domain/routes';
 import { entryOf, withEntry } from './historyEntry';
 
@@ -21,28 +21,27 @@ export function replaceAddress(hash: string) {
   window.history.replaceState(window.history.state, '', hash);
 }
 
-/** Reads the address; an unknown or old one is shown as its screen and written back as such. */
-function current(): Route {
-  const route = parseRoute(window.location.hash, league);
-  const canonical = routeHash(route);
-  if (window.location.hash !== canonical) replaceAddress(canonical);
-  return route;
-}
-
 /**
  * The current screen, from the address hash. Links are plain `<a href="#/...">`.
  *
  * Going back or forward returns to the place on the page where the reader left it; a new
  * page starts at the top, except a step from season to season, which keeps the place.
  */
-export function useRoute(): Route {
-  const [route, setRoute] = useState(current);
+export function useRoute(league: League): Route {
+  const [hash, setHash] = useState(() => window.location.hash);
+  const route = useMemo(() => parseRoute(hash, league), [hash, league]);
   const [target, setTarget] = useState<{ top: number } | null>(null);
+
+  // An unknown or old address is shown as its screen, and written back as such.
+  useLayoutEffect(() => {
+    const canonical = routeHash(parseRoute(window.location.hash, league));
+    if (window.location.hash !== canonical) replaceAddress(canonical);
+  }, [hash, league]);
 
   useEffect(() => {
     window.history.scrollRestoration = 'manual';
     let entry = currentEntry();
-    let shown = current().name;
+    let shown = parseRoute(window.location.hash, league).name;
     // The entry is read at every scroll, not remembered: an entry can be added without a
     // hashchange (opening the address already shown), and its place belongs to it.
     const onScroll = () => positions.set(currentEntry(), window.scrollY);
@@ -52,11 +51,11 @@ export function useRoute(): Route {
       const next = currentEntry();
       if (next === entry) return;
       entry = next;
-      const route = current();
+      const route = parseRoute(window.location.hash, league);
       const saved = positions.get(entry);
       const fromSeason = shown === 'season';
       shown = route.name;
-      setRoute(route);
+      setHash(window.location.hash);
       if (saved !== undefined) setTarget({ top: saved });
       else if (!(fromSeason && route.name === 'season')) setTarget({ top: 0 });
     };
@@ -68,7 +67,7 @@ export function useRoute(): Route {
       window.removeEventListener('hashchange', onMove);
       window.removeEventListener('popstate', onMove);
     };
-  }, []);
+  }, [league]);
 
   // After the new screen is laid out; its parts may still be growing, so try for a moment.
   useLayoutEffect(() => {

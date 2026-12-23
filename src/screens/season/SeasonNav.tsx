@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { COMPETITIONS, seasonLabel } from '../../domain/competitions';
-import { league } from '../../domain/league';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { navigate } from '../../hooks/useRoute';
 import { latestSeason, seasonsOf } from '../../domain/stats';
 import type { Season } from '../../../shared/types';
+import { useLeague } from '../../league';
 import { useI18n } from '../../i18n/context';
 import { Button } from '../../ui/Button';
 import { ChevronIcon } from '../../ui/icons';
@@ -17,6 +17,7 @@ import styles from './SeasonNav.module.css';
  */
 export function SeasonNav({ season }: { season: Season }) {
   const { t, language } = useI18n();
+  const league = useLeague();
   const rail = useRef<HTMLDivElement>(null);
   const narrow = useMediaQuery('(max-width: 640px)');
   const seasons = seasonsOf(league, season.competition).reverse();

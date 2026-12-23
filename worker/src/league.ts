@@ -51,7 +51,7 @@ export async function readLeague(sql: Sql): Promise<RawLeague> {
 const names = (header: string | null, tag: string) =>
   (header ?? '').split(',').some((entry) => entry.trim().replace(/^W\//, '') === tag);
 
-/** GET /league: open to all, as the site is. A device that has the latest gets a bare 304. */
+/** GET /league (`shared/leagueDoc.ts`): open to all, as the site is. A device that has the latest gets a bare 304. */
 export async function getLeague(request: Request, env: Env): Promise<Response> {
   const address = request.headers.get('CF-Connecting-IP') ?? 'local';
   if (!(await env.READ_LIMITER.limit({ key: address })).success)
@@ -66,5 +66,5 @@ export async function getLeague(request: Request, env: Env): Promise<Response> {
   // Kept by the browser, but asked about every time, so a new result shows at once.
   const headers = { ETag: tag, 'Cache-Control': 'no-cache' };
   if (names(request.headers.get('If-None-Match'), tag)) return notModified(headers);
-  return json(await readLeague(env.DB), 200, headers);
+  return json({ revision, ...(await readLeague(env.DB)) }, 200, headers);
 }

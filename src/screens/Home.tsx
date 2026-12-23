@@ -4,10 +4,10 @@ import { ChampionCup } from '../components/ChampionCup';
 import { CompetitionChips } from '../components/CompetitionChips';
 import { MedalTable } from '../components/MedalTable';
 import { COMPETITIONS } from '../domain/competitions';
-import { league } from '../domain/league';
 import { champions, medalTable, rankChart } from '../domain/stats';
 import type { CompetitionId } from '../../shared/types';
 import { useCompetitionFilter } from '../hooks/useCompetitionFilter';
+import { useLeague } from '../league';
 import { useI18n } from '../i18n/context';
 import { ChevronIcon } from '../ui/icons';
 import { Section } from '../ui/Section';
@@ -17,12 +17,13 @@ import styles from './Home.module.css';
 
 export function Home() {
   const { t } = useI18n();
+  const league = useLeague();
   const [comp, setComp] = useState<CompetitionId>('ucl');
-  const chart = useMemo(() => rankChart(league, comp), [comp]);
+  const chart = useMemo(() => rankChart(league, comp), [league, comp]);
   const latest = COMPETITIONS.flatMap((c) => champions(league, c.id).slice(0, 1));
   // the table follows the competitions chosen below it (and on the records page)
   const { active, filter, toggle } = useCompetitionFilter();
-  const table = useMemo(() => medalTable(league, filter), [filter]);
+  const table = useMemo(() => medalTable(league, filter), [league, filter]);
 
   return (
     <main>

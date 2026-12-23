@@ -1,8 +1,8 @@
 /**
- * The site's data files as SQL that fills the server's empty database, once. Pure: a League
- * in, SQL out, so a test can run it against the real migrations (worker/test/seed.test.ts).
+ * The site's data files as SQL that fills the server's empty database, once. The revision
+ * comes along, so a database made again goes on from it. Pure: the league in, SQL out, so a test can run it against the real migrations (worker/test/seed.test.ts).
  */
-import type { League } from '../shared/types.ts';
+import type { LeagueDoc } from '../shared/leagueDoc.ts';
 
 const value = (v: string | number | null) =>
   v === null ? 'NULL' : typeof v === 'number' ? String(v) : `'${v.replaceAll("'", "''")}'`;
@@ -13,7 +13,8 @@ const EMPTY = '(SELECT revision FROM state WHERE id = 1) = 0';
 const insert = (into: string, values: (string | number | null)[]) =>
   `INSERT INTO ${into} SELECT ${values.map(value).join(', ')} WHERE ${EMPTY};`;
 
-export function leagueSeed({ players, seasons, results, proofs }: League): string {
+export function leagueSeed({ revision, league }: LeagueDoc): string {
+  const { players, seasons, results, proofs } = league;
   return [
     ...players.map((p) =>
       insert('players (id, name_he, name_en, color)', [p.id, p.name.he, p.name.en, p.color]),
@@ -40,7 +41,7 @@ export function leagueSeed({ players, seasons, results, proofs }: League): strin
     ...[...proofs].flatMap(([season, paths]) =>
       paths.map((path, i) => insert('proofs (season_id, position, path)', [season, i, path])),
     ),
-    `UPDATE state SET revision = 1 WHERE revision = 0;`,
+    `UPDATE state SET revision = ${revision} WHERE revision = 0;`,
     '',
   ].join('\n');
 }

@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { DownloadMenu } from '../components/DownloadMenu';
 import { competition, seasonLabel } from '../domain/competitions';
-import { league } from '../domain/league';
 import { seasonById, summarize } from '../domain/stats';
 import { standingsCsv } from '../export/tables';
+import { useLeague } from '../league';
 import { useI18n } from '../i18n/context';
 import { isolate } from '../i18n/isolate';
 import { medalOf } from '../ui/art';
@@ -19,9 +19,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 export function SeasonScreen({ id }: { id: number }) {
   const { t, name, language } = useI18n();
+  const league = useLeague();
   const [proofOpen, setProofOpen] = useState(false);
   const season = seasonById(league, id);
-  const summary = useMemo(() => (season ? summarize(league, season) : null), [season]);
+  const summary = useMemo(() => (season ? summarize(league, season) : null), [league, season]);
   if (!season || !summary) return null;
 
   const comp = competition(season.competition);
