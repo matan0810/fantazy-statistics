@@ -29,10 +29,11 @@ function assetsOf(html) {
   return [...html.matchAll(pattern)].map((m) => m[1]);
 }
 
-// Fonts and images a stylesheet points at, so the saved copy keeps its look offline.
-function urlsInCss(css) {
-  const pattern = new RegExp(`url\\(["']?(${SCOPE}assets/[^"')]+)["']?\\)`, 'g');
-  return [...css.matchAll(pattern)].map((m) => m[1]);
+// Fonts a stylesheet points at and pictures a script names, so the saved copy keeps its
+// look offline.
+function filesNamedIn(source) {
+  const pattern = new RegExp(`${SCOPE}assets/[\\w.-]+\\.(?:woff2|webp)`, 'g');
+  return [...new Set(source.match(pattern))];
 }
 
 function isSitePage(html) {
@@ -42,12 +43,18 @@ function isSitePage(html) {
 // Save a fresh page with everything it needs, and drop assets no page uses any more.
 async function savePage(response, html) {
   const cache = await caches.open(CACHE);
-  const assets = assetsOf(html);
-  await cache.addAll([...EXTRAS, ...assets]);
-  for (const sheet of assets.filter((a) => a.endsWith('.css'))) {
-    const saved = await cache.match(sheet, MATCH);
-    const extra = saved ? urlsInCss(await saved.text()) : [];
-    await cache.addAll(extra);
+  // A saved asset never changes, so only the ones not here yet are fetched.
+  const saveMissing = async (files) => {
+    const have = await Promise.all(files.map((file) => cache.match(file, MATCH)));
+    await cache.addAll(files.filter((_, i) => !have[i]));
+  };
+  const assets = [...new Set(assetsOf(html))];
+  await Promise.all([cache.addAll(EXTRAS), saveMissing(assets)]);
+  for (const source of assets.filter((a) => /\.(?:css|js)$/.test(a))) {
+    const saved = await cache.match(source, MATCH);
+    const named = saved ? filesNamedIn(await saved.text()) : [];
+    const extra = named.filter((file) => !assets.includes(file));
+    await saveMissing(extra);
     assets.push(...extra);
   }
   await cache.put(PAGE, response);
@@ -106,7 +113,7 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
-  if (request.mode === 'navigate' || url.pathname === PAGE) event.respondWith(page());
+  if (url.pathname === PAGE) event.respondWith(page());
   else if (url.pathname.startsWith(`${SCOPE}assets/`) || EXTRAS.includes(url.pathname))
     event.respondWith(savedFirst(request, false));
   else if (url.pathname.startsWith(`${SCOPE}proofs/`)) event.respondWith(savedFirst(request, true));

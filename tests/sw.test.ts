@@ -27,7 +27,9 @@ function sandbox() {
   const store = new Map<string, Response>();
   const handlers: Record<string, Handler> = {};
   const abs = (r: Req) => new URL(typeof r === 'string' ? r : r.url, ORIGIN).href;
+  const fetched: string[] = [];
   const fetch = async (r: Req) => {
+    fetched.push(new URL(abs(r)).pathname);
     const body = routes.get(new URL(abs(r)).pathname);
     if (body === undefined) throw new TypeError('network down');
     return new Response(body, { status: 200 });
@@ -71,6 +73,7 @@ function sandbox() {
 
   return {
     routes,
+    fetched,
     stored: () => [...store.keys()].map((u) => new URL(u).pathname).sort(),
     install() {
       let done: Promise<unknown> = Promise.resolve();
@@ -110,6 +113,29 @@ describe('service worker', () => {
     sw.routes.set(`${SCOPE}assets/two.js`, 'new');
     await sw.open();
     expect(sw.stored()).not.toContain(`${SCOPE}assets/font-a.woff2`);
+  });
+
+  it('saves the pictures the script names, and fetches each only once', async () => {
+    const sw = sandbox();
+    const picture = `${SCOPE}assets/hero-a1_b-2.webp`;
+    sw.routes.set(SCOPE, sitePage('one'));
+    sw.routes.set(`${SCOPE}assets/one.js`, `const hero="${picture}",other='/elsewhere/x.webp'`);
+    sw.routes.set(picture, 'picture');
+    await sw.install();
+    expect(sw.stored()).toContain(picture);
+    await sw.open();
+    await sw.open();
+    expect(sw.fetched.filter((f) => f === picture)).toHaveLength(1);
+    sw.routes.clear();
+    expect(await sw.get(picture)).toBe('picture');
+  });
+
+  it('leaves other pages of the site, such as the licences, to the network', async () => {
+    const sw = sandbox();
+    sw.routes.set(SCOPE, sitePage('one'));
+    sw.routes.set(`${SCOPE}assets/one.js`, 'code');
+    await sw.install();
+    expect(await sw.open(`${SCOPE}licenses.txt`)).toBeUndefined();
   });
 
   it('an error page from the host never replaces the saved site', async () => {
