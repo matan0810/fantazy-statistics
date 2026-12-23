@@ -11,6 +11,8 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-23
+
 ### Added
 
 - Silver and bronze medals for second and third place, in the trophy cabinet and on the podium.
