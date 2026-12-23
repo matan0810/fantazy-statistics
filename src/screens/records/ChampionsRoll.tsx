@@ -5,6 +5,7 @@ import { champions, records } from '../../domain/stats';
 import type { CompetitionId } from '../../../shared/types';
 import { useLeague } from '../../league';
 import { useI18n } from '../../i18n/context';
+import { Go } from '../../ui/Go';
 import { Medal } from '../../ui/Medal';
 import { Segmented } from '../../ui/Segmented';
 import styles from '../Records.module.css';
@@ -37,7 +38,7 @@ export function ChampionsRoll({ competitions }: { competitions: CompetitionId[] 
         {champions(league, current).map((entry) => (
           <li key={entry.season.id}>
             <a
-              className={styles.rollItem}
+              className={`${styles.rollItem} lit`}
               href={routeHash({ name: 'season', id: entry.season.id })}
             >
               <span className={`${styles.rollYear} num`}>
@@ -51,6 +52,7 @@ export function ChampionsRoll({ competitions }: { competitions: CompetitionId[] 
               <span className={`${styles.rollPoints} num`}>
                 {entry.champion.result.points ?? '—'}
               </span>
+              <Go />
             </a>
           </li>
         ))}

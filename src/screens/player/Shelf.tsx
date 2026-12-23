@@ -16,18 +16,20 @@ export function Shelf({ entries, kind }: { entries: HistoryEntry[]; kind: 'troph
         const place = result.rank === 2 || result.rank === 3 ? result.rank : 1;
         return (
           <li key={season.id}>
-            <a href={routeHash({ name: 'season', id: season.id })}>
-              {place === 1 ? (
-                <img src={TROPHY[competition]} width={520} height={585} alt="" loading="lazy" />
-              ) : (
-                <img
-                  src={PLACE_MEDAL[competition][place]}
-                  width={320}
-                  height={480}
-                  alt={place === 2 ? t.seconds : t.thirds}
-                  loading="lazy"
-                />
-              )}
+            <a className="shine" href={routeHash({ name: 'season', id: season.id })}>
+              <span className="metal">
+                {place === 1 ? (
+                  <img src={TROPHY[competition]} width={520} height={585} alt="" loading="lazy" />
+                ) : (
+                  <img
+                    src={PLACE_MEDAL[competition][place]}
+                    width={320}
+                    height={480}
+                    alt={place === 2 ? t.seconds : t.thirds}
+                    loading="lazy"
+                  />
+                )}
+              </span>
               <span className={styles.caption}>
                 {(place === 1 ? t.competition : t.competitionShort)[competition]}{' '}
                 {seasonLabel(season.year, competition)}

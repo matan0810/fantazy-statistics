@@ -11,8 +11,10 @@ export function ChampionCup({ entry }: { entry: ChampionEntry }) {
   const { season, champion, margin } = entry;
   const { points, team } = champion.result;
   return (
-    <a className={styles.cup} href={routeHash({ name: 'season', id: season.id })}>
-      <img src={TROPHY[season.competition]} width={520} height={585} alt="" loading="lazy" />
+    <a className={`${styles.cup} shine`} href={routeHash({ name: 'season', id: season.id })}>
+      <span className="metal">
+        <img src={TROPHY[season.competition]} width={520} height={585} alt="" loading="lazy" />
+      </span>
       <span className={styles.season}>
         {t.competition[season.competition]} {seasonLabel(season.year, season.competition)}
       </span>

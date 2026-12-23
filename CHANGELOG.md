@@ -14,6 +14,12 @@ old `gh-pages` branch), dated by that deploy.
 ### Added
 
 - New results show on the site as soon as they are entered, with no new version: the league now has a server of its own. With no connection, the site shows the last results the device got.
+- What can be pressed looks it: lines that open a page end in a small gold arrow, and trophies and medals turn toward the pointer and catch the light, or light up under a finger.
+- The trophy and the medals on the podium can be pressed too, and open the player.
+
+### Changed
+
+- The line under the site's name, also on the link card: "Eternal glory (bragging rights)".
 
 ## [3.5.0] - 2026-12-23
 

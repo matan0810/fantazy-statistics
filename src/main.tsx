@@ -6,6 +6,7 @@ import { LanguageProvider } from './i18n/LanguageProvider';
 import { leagueStore } from './league';
 import { serviceWorkerUrl } from './security/scriptUrl';
 import './styles/global.css';
+import './styles/interaction.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');

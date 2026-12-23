@@ -20,6 +20,19 @@
   transform: scaleX(-1);
 }
 
+/* The light the pointer casts on the trophies; on a phone they are a picture to scroll past. */
+.glint {
+  --light-size: 300px;
+
+  mask-image: none !important;
+}
+
+@media (hover: hover) {
+  .hero:hover .glint {
+    opacity: 0.8;
+  }
+}
+
 .hero::after {
   content: '';
   position: absolute;

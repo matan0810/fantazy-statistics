@@ -173,6 +173,18 @@ async function main() {
   assert.match(await legends.first().innerText(), /מתן/, 'the leader comes first');
   step('desktop: four reigning champions and the legends table');
 
+  // what can be pressed says so: an arrow on every line, and light where the pointer is
+  assert.equal(await legends.locator('.go').count(), await legends.count(), 'an arrow on each row');
+  const cup = page.getByRole('region', { name: 'האלופים המכהנים' }).locator('a.shine').first();
+  await cup.hover();
+  await page.waitForFunction(
+    (el) =>
+      el?.style.getPropertyValue('--light-x') !== '' &&
+      getComputedStyle(el.querySelector('.metal') ?? el).transform !== 'none',
+    await cup.elementHandle(),
+  );
+  step('desktop: rows carry an arrow, and a trophy turns to the pointer and catches light');
+
   await page.getByRole('navigation').getByRole('link', { name: 'עונות' }).click();
   await page.getByRole('heading', { level: 1, name: /ליגת האלופות\s*25\/26/ }).waitFor();
   assert.match(page.url(), /#\/season\/22$/);
@@ -192,15 +204,21 @@ async function main() {
     const podium = page.getByRole('group', { name: 'פודיום' });
     await podium.waitFor();
     await page.waitForFunction(
-      (n) => document.querySelectorAll('[role="group"][aria-label="פודיום"] a').length === n,
+      (n) =>
+        document.querySelectorAll('[role="group"][aria-label="פודיום"] a:not([aria-hidden])')
+          .length === n,
       people,
     );
     assert.equal(await podium.locator('span[data-place]').count(), 3 - people, 'cups covered');
     await noBrokenPictures(page, `season ${id}`);
   }
   await page.goto(`${url}#/season/22`);
+  await page.locator('a.shine[data-place="1"]').click();
+  await page.waitForURL(/#\/player\/\d+/);
+  await page.goBack();
+  await page.waitForURL(/#\/season\/22/);
   await page.getByRole('heading', { level: 1, name: /25\/26/ }).waitFor();
-  step('desktop: the podium shows a trophy only for a place on record');
+  step('desktop: the podium shows a trophy only for a place on record, and it opens the champion');
 
   await page.getByRole('button', { name: 'הוכחה' }).click();
   const dialog = page.getByRole('dialog');

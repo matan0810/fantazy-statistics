@@ -15,7 +15,7 @@
   text-align: start;
 }
 
-.table td {
+.table tbody td {
   padding: 13px 8px;
   border-block: 1px solid var(--line);
   text-align: center;
@@ -25,13 +25,10 @@
   width: 48px;
 }
 
-.row {
-  cursor: pointer;
-  transition: background var(--fast);
-}
-
-.row:hover {
-  background: var(--gold-soft);
+.table tr > .go {
+  width: 30px;
+  padding-inline: 0;
+  text-align: end;
 }
 
 .who {
@@ -72,7 +69,7 @@
   }
 
   .table th,
-  .table td {
+  .table tbody td {
     padding-inline: 4px;
   }
 

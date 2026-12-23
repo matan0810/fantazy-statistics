@@ -15,13 +15,10 @@
   text-align: center;
 }
 
-.row {
-  cursor: pointer;
-  transition: background var(--fast);
-}
-
-.row:hover {
-  background: var(--gold-soft);
+.table .go {
+  width: 30px;
+  padding-inline: 0;
+  text-align: end;
 }
 
 .who {
@@ -82,6 +79,15 @@
   .coachInline {
     display: block;
     color: var(--faint);
+  }
+
+  .team,
+  .coachInline {
+    overflow-wrap: anywhere;
+  }
+
+  .table .go {
+    width: 22px;
   }
 
   .table .rank {

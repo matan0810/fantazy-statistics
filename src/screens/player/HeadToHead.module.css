@@ -11,16 +11,11 @@
    above: gold from the reading start, then the rival's colour. */
 .row {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 4px 16px;
   padding: 14px 0;
   border-block-start: 1px solid var(--line);
-  transition: background var(--fast);
-}
-
-.row:hover {
-  background: var(--gold-soft);
 }
 
 .row > img {

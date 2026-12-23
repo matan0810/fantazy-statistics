@@ -54,9 +54,9 @@ const he = {
   legendsHint: 'כל השחקנים: אליפויות, ואחריהן מקומות שניים ושלישיים',
   memberSince: (season: string) => `בליגה מאז ${season}`,
   trophyCabinet: 'ארון הגביעים',
-  trophyHint: 'גביע לכל אליפות, מדליה לכל מקום שני ושלישי',
+  trophyHint: 'גביע לאליפות, מדליה למקום שני ושלישי. לחיצה פותחת עונה',
   teamNames: 'כל השמות',
-  teamNamesHint: 'ככל שהקבוצה סיימה גבוה יותר, השם גדול יותר',
+  teamNamesHint: 'ככל שהמקום גבוה יותר, השם גדול יותר. לחיצה פותחת עונה',
   noTrophies: 'הגביע הראשון עוד מחכה.',
   podiumShare: (podiums: number, rate: number) =>
     `${podiums === 1 ? 'פודיום אחד' : `${podiums} פודיומים`}, ${rate}% מהעונות`,
@@ -257,9 +257,10 @@ const en: Strings = {
   legendsHint: 'Every player: titles first, then seconds and thirds',
   memberSince: (season) => `In the league since ${season}`,
   trophyCabinet: 'Trophy cabinet',
-  trophyHint: 'A trophy for every title, a medal for every second and third place',
+  trophyHint:
+    'A trophy for every title, a medal for second and third. Press one to open its season',
   teamNames: 'Every name',
-  teamNamesHint: 'The higher the team finished, the larger its name',
+  teamNamesHint: 'The higher the team finished, the larger its name. Press one to open its season',
   noTrophies: 'The first trophy is still to come.',
   podiumShare: (podiums, rate) =>
     `${podiums} ${podiums === 1 ? 'podium' : 'podiums'}, ${rate}% of seasons`,

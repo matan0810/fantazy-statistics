@@ -98,16 +98,11 @@
 
 .entry {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) auto;
+  grid-template-columns: 40px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 12px;
   padding: 12px 0;
   border-block-end: 1px solid var(--line);
-  transition: background var(--fast);
-}
-
-.entry:hover {
-  background: var(--gold-soft);
 }
 
 .entryMain {

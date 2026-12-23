@@ -23,7 +23,7 @@
   color: var(--muted);
   text-decoration: none;
   overflow-wrap: anywhere;
-  transition: color var(--fast);
+  transition: opacity 260ms ease;
 }
 
 .names a[data-place='3'] {
@@ -42,8 +42,11 @@
   color: var(--gold-text);
 }
 
-.names a:hover {
-  color: var(--gold);
+/* The name under the pointer stays in the light, and the others step back. */
+@media (hover: hover) {
+  .names:has(a:hover) a:not(:hover) {
+    opacity: 0.35;
+  }
 }
 
 @media (max-width: 720px) {

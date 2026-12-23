@@ -12,16 +12,11 @@
 
 .row {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 14px;
   padding-block: 13px;
   border-block-start: 1px solid var(--line);
-  transition: background var(--fast);
-}
-
-.row:hover {
-  background: var(--gold-soft);
 }
 
 .label,

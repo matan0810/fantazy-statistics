@@ -12,11 +12,10 @@
   height: auto;
   aspect-ratio: 8 / 9;
   object-fit: cover;
-  transition: filter 400ms ease;
 }
 
-.cup:hover img {
-  filter: brightness(1.18);
+.cup > :first-child {
+  width: 100%;
 }
 
 .season {

@@ -10,6 +10,7 @@ import { useI18n } from '../i18n/context';
 import { isolate } from '../i18n/isolate';
 import { CompetitionTag, MetalDot, RankBadge } from '../ui/Badges';
 import { Button } from '../ui/Button';
+import { Go } from '../ui/Go';
 import { Medal } from '../ui/Medal';
 import { Section } from '../ui/Section';
 import { Segmented } from '../ui/Segmented';
@@ -136,7 +137,10 @@ export function PlayerScreen({ id, competition: fromAddress }: Props) {
         <ul className={styles.history}>
           {(showAll ? c.history : c.history.slice(0, HISTORY_PREVIEW)).map((h) => (
             <li key={h.season.id}>
-              <a className={styles.entry} href={routeHash({ name: 'season', id: h.season.id })}>
+              <a
+                className={`${styles.entry} lit`}
+                href={routeHash({ name: 'season', id: h.season.id })}
+              >
                 <RankBadge rank={h.result.rank} />
                 <span className={styles.entryMain}>
                   <span className={styles.entryTitle}>
@@ -152,6 +156,7 @@ export function PlayerScreen({ id, competition: fromAddress }: Props) {
                 >
                   {h.result.points ?? '—'}
                 </span>
+                <Go />
               </a>
             </li>
           ))}

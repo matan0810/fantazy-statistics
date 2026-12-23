@@ -59,6 +59,15 @@
   color: var(--gold-text);
 }
 
+.trophy {
+  transition: filter 500ms ease;
+}
+
+.hero:has(.record:hover) .trophy {
+  /* The contrast puts the picture's black back at the page's. */
+  filter: brightness(1.25) contrast(1.02);
+}
+
 @media (max-width: 800px) {
   .hero {
     min-height: 0;

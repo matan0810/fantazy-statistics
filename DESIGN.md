@@ -70,6 +70,14 @@ sparingly, hairlines instead of boxes, sharp corners and a great deal of space.
 - **Actions.** Proof and download are icon buttons on the bar above the table they belong to,
   named for screen readers and in a tooltip, with no visible words. A proof screenshot shows a
   fine turning gold arc until it has loaded, and a short line if it fails.
+- **What can be pressed.** Said in two ways, both in `src/styles/interaction.css`. A line that
+  opens a page (tables, records, a player's seasons, rivals, the champions archive) ends in a
+  small gold arrow; under the pointer a soft light follows along it. A trophy or a medal has no
+  arrow, which would clutter the shelf: it turns toward the pointer and catches the light where
+  the pointer is, and the line above the shelf says that pressing opens the season. On the
+  podium the trophy and the name are one: either lights both. Among the team names the one
+  under the pointer stays lit and the rest step back. A finger gets the same light while it
+  presses. With reduced motion there is light and no movement.
 - **Restraint.** Each page shows one thing at a time: a player's career and the champions
   archive show one competition, behind tabs; a player's history shows eight seasons until
   asked for all.

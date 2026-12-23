@@ -1,0 +1,128 @@
+/*
+ * What can be pressed, everywhere on the site:
+ *
+ * - `.lit`: a line that opens a page. A soft light follows the pointer along it, its picture
+ *   comes forward and its arrow (`.go`) steps ahead.
+ * - `.metal`: a trophy or a medal inside a `.shine` link. It turns a little toward the pointer
+ *   and catches the light where the pointer is.
+ *
+ * On a touch screen the same answers to the finger. src/hooks/usePointerLight.ts says where
+ * the pointer is; without it the light simply falls on the middle.
+ */
+
+@property --lit {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.lit {
+  cursor: pointer;
+  background: radial-gradient(
+    circle 340px at var(--light-x, 50%) var(--light-y, 50%),
+    rgb(200 169 106 / calc(var(--lit) * 0.2)),
+    rgb(200 169 106 / calc(var(--lit) * 0.04))
+  );
+  transition: --lit 260ms ease;
+}
+
+.lit img {
+  transition: scale 320ms var(--slow);
+}
+
+/* The arrow that says a line opens something. */
+.go {
+  display: inline-grid;
+  flex: none;
+  vertical-align: middle;
+  color: var(--gold);
+  opacity: 0.7;
+  transition:
+    translate 260ms var(--slow),
+    opacity 260ms ease;
+}
+
+.go svg {
+  width: 18px;
+  height: 18px;
+}
+
+.metal {
+  display: block;
+  position: relative;
+  /* The picture's black must not cover the caption or the next trophy when it grows. */
+  mix-blend-mode: lighten;
+  transition: transform 500ms var(--slow);
+}
+
+/* Overlay brightens by what is already there: the metal flares, the black stays black. */
+.metal::after,
+.glint {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle var(--light-size, 110px) at var(--light-x, 50%) var(--light-y, 40%),
+    rgb(255 248 232 / 90%),
+    transparent
+  );
+  /* Fades before the edge, so the light never shows the picture's corners. */
+  mask-image: radial-gradient(closest-side, #000 70%, transparent);
+  mix-blend-mode: overlay;
+  opacity: 0;
+  transition: opacity 320ms ease;
+  pointer-events: none;
+}
+
+:is(.shine, .lit):active {
+  --lit: 1;
+}
+
+.shine:is(:active, :focus-visible) .metal::after {
+  opacity: 1;
+}
+
+.shine:active .metal {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) {
+  .lit:hover {
+    --lit: 1;
+  }
+
+  .lit:hover img {
+    scale: 1.08;
+  }
+
+  a:hover .go,
+  .lit:hover .go {
+    opacity: 1;
+    translate: 5px 0;
+  }
+
+  [dir='rtl'] a:hover .go,
+  [dir='rtl'] .lit:hover .go {
+    translate: -5px 0;
+  }
+
+  .shine:hover .metal::after {
+    opacity: 1;
+  }
+
+  .shine:hover .metal {
+    transform: perspective(700px) rotateY(calc(var(--turn-x, 0) * 16deg))
+      rotateX(calc(var(--turn-y, 0) * -10deg)) scale(1.06);
+    transition-duration: 140ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shine .metal.metal {
+    transform: none;
+  }
+
+  .lit.lit img {
+    scale: none;
+  }
+}

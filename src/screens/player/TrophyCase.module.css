@@ -34,7 +34,6 @@
   height: auto;
   aspect-ratio: 8 / 9;
   object-fit: cover;
-  transition: filter 400ms ease;
 }
 
 .shelf[data-kind='medals'] img {
@@ -44,10 +43,6 @@
 
 .shelf[data-kind='medals'] .caption {
   font-size: 0.95rem;
-}
-
-.shelf a:hover img {
-  filter: brightness(1.18);
 }
 
 /* The shelf itself: each caption's top line, meeting its neighbours'. */

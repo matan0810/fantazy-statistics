@@ -9,16 +9,11 @@
   flex-direction: column;
   align-items: flex-start;
   padding-block: 34px;
-  transition: background var(--fast);
 }
 
 .feature + .feature {
   padding-inline-start: 40px;
   border-inline-start: 1px solid var(--line);
-}
-
-.feature:hover {
-  background: var(--gold-soft);
 }
 
 .value {

@@ -38,9 +38,22 @@ export function Podium({ competition, entries, label }: Props) {
           height={920}
           alt=""
         />
-        {slots.map(
-          ({ place, entry }) =>
-            !entry && <span key={place} className={styles.missing} data-place={place} />,
+        {slots.map(({ place, entry }) =>
+          entry ? (
+            // The trophy opens what the name below it does, which is the link that is announced.
+            <a
+              key={place}
+              className={`${styles.spot} shine`}
+              data-place={place}
+              href={entry.href}
+              tabIndex={-1}
+              aria-hidden="true"
+            >
+              <span className="glint" />
+            </a>
+          ) : (
+            <span key={place} className={styles.missing} data-place={place} />
+          ),
         )}
       </div>
       <div className={styles.names}>

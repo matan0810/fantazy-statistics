@@ -35,6 +35,43 @@
   height: 77%;
 }
 
+/* Each trophy and medal can be pressed too; it and its name light up together. */
+.spot {
+  --light-size: min(170px, 34vw);
+
+  position: absolute;
+  top: 0;
+  width: 33%;
+}
+
+.spot[data-place='1'] {
+  left: 33.5%;
+  height: 60%;
+}
+
+.spot[data-place='2'] {
+  left: 0;
+  height: 70%;
+}
+
+.spot[data-place='3'] {
+  right: 0;
+  height: 77%;
+}
+
+.spot:active > span,
+.podium:has(.slot[data-place='1'] a:is(:hover, :active)) .spot[data-place='1'] > span,
+.podium:has(.slot[data-place='2'] a:is(:hover, :active)) .spot[data-place='2'] > span,
+.podium:has(.slot[data-place='3'] a:is(:hover, :active)) .spot[data-place='3'] > span {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .spot:hover > span {
+    opacity: 1;
+  }
+}
+
 /* On a wide screen each name is set on the front of its block. */
 .slot {
   position: absolute;
@@ -75,6 +112,9 @@
   transition: color var(--fast);
 }
 
+.podium:has(.spot[data-place='1']:hover) .slot[data-place='1'] .name,
+.podium:has(.spot[data-place='2']:hover) .slot[data-place='2'] .name,
+.podium:has(.spot[data-place='3']:hover) .slot[data-place='3'] .name,
 .slot a:hover .name {
   color: var(--gold-text);
 }

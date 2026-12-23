@@ -3,6 +3,7 @@ import { routeHash } from './domain/routes';
 import { latestSeason, playerById, seasonById } from './domain/stats';
 import { seasonLabel } from './domain/competitions';
 import { useLocalStorage } from './hooks/useLocalStorage';
+import { usePointerLight } from './hooks/usePointerLight';
 import { useRoute } from './hooks/useRoute';
 import { useLeague } from './league';
 import { useI18n } from './i18n/context';
@@ -17,6 +18,7 @@ import { SeasonScreen } from './screens/SeasonScreen';
 const LAST_SEASON_KEY = 'hall-of-fame:season';
 
 export function App() {
+  usePointerLight();
   const league = useLeague();
   const route = useRoute(league);
   const { t, name } = useI18n();

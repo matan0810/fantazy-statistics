@@ -4,6 +4,7 @@ import { goTo } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
 import { isolate } from '../../i18n/isolate';
 import { RankBadge } from '../../ui/Badges';
+import { Go } from '../../ui/Go';
 import { Medal } from '../../ui/Medal';
 import styles from './Standings.module.css';
 
@@ -20,13 +21,14 @@ export function Standings({ table }: { table: Placing[] }) {
           </th>
           <th scope="col">{t.coach}</th>
           <th scope="col">{t.points}</th>
+          <td className={styles.go} />
         </tr>
       </thead>
       <tbody>
         {table.map((p) => {
           const href = routeHash({ name: 'player', id: p.player.id });
           return (
-            <tr key={p.player.id} className={styles.row} onClick={() => goTo(href)}>
+            <tr key={p.player.id} className={`${styles.row} lit`} onClick={() => goTo(href)}>
               <td className={styles.rank}>
                 <RankBadge rank={p.result.rank} />
               </td>
@@ -52,6 +54,9 @@ export function Standings({ table }: { table: Placing[] }) {
                 <span className={styles.gap}>
                   {p.gap !== null && <bdi dir="ltr">{p.gap === 0 ? '0' : `-${p.gap}`}</bdi>}
                 </span>
+              </td>
+              <td className={styles.go}>
+                <Go />
               </td>
             </tr>
           );

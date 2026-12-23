@@ -1,5 +1,6 @@
 import { useI18n } from '../../i18n/context';
 import { TROPHY } from '../../ui/art';
+import { Go } from '../../ui/Go';
 import { Medal } from '../../ui/Medal';
 import styles from './RecordHero.module.css';
 import type { RecordCardData } from './recordCards';
@@ -18,6 +19,7 @@ export function RecordHero({ card }: { card: RecordCardData | undefined }) {
           <span className={styles.who}>
             <Medal player={card.player} size={56} />
             {name(card.player)}
+            <Go />
           </span>
         </a>
       )}

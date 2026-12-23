@@ -3,6 +3,7 @@ import { headToHead } from '../../domain/headToHead';
 import { routeHash } from '../../domain/routes';
 import { useLeague } from '../../league';
 import { useI18n } from '../../i18n/context';
+import { Go } from '../../ui/Go';
 import { Medal } from '../../ui/Medal';
 import styles from './HeadToHead.module.css';
 
@@ -18,7 +19,7 @@ export function HeadToHead({ playerId }: { playerId: number }) {
         return (
           <li key={rival.id}>
             <a
-              className={styles.row}
+              className={`${styles.row} lit`}
               href={routeHash({ name: 'player', id: rival.id })}
               style={{ '--share': share, '--color': rival.color } as CSSProperties}
             >
@@ -31,6 +32,7 @@ export function HeadToHead({ playerId }: { playerId: number }) {
                 <span className={styles.dash}>-</span>
                 <span title={t.below}>{below}</span>
               </span>
+              <Go />
               <span className={styles.bar} aria-hidden="true" />
               <span className="visually-hidden">
                 {t.above} {above}, {t.below} {below}, {t.together} {above + below}

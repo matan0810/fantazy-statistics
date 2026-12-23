@@ -1,4 +1,5 @@
 import { useI18n } from '../../i18n/context';
+import { Go } from '../../ui/Go';
 import { Medal } from '../../ui/Medal';
 import styles from './RecordChapter.module.css';
 import type { RecordCardData } from './recordCards';
@@ -13,7 +14,7 @@ export function RecordChapter({ title, cards }: { title: string; cards: RecordCa
       <ul className={styles.list}>
         {cards.map((c) => (
           <li key={c.id}>
-            <a className={styles.row} href={c.href}>
+            <a className={`${styles.row} lit`} href={c.href}>
               <Medal player={c.player} size={48} />
               <span className={styles.text}>
                 <span className={styles.label}>{c.label}</span>
@@ -24,6 +25,7 @@ export function RecordChapter({ title, cards }: { title: string; cards: RecordCa
               <span className={`${styles.value} num`}>
                 {c.signed ? <bdi dir="ltr">{c.value}</bdi> : c.value}
               </span>
+              <Go />
             </a>
           </li>
         ))}

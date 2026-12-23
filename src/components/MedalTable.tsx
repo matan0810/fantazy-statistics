@@ -3,6 +3,7 @@ import type { Career } from '../domain/stats';
 import { goTo } from '../hooks/useRoute';
 import { useI18n } from '../i18n/context';
 import { MedalPips, MetalDot, RankBadge } from '../ui/Badges';
+import { Go } from '../ui/Go';
 import { Medal } from '../ui/Medal';
 import styles from './MedalTable.module.css';
 
@@ -32,13 +33,14 @@ export function MedalTable({ rows }: { rows: Career[] }) {
           <th scope="col" className={styles.hideSmall}>
             {t.seasons}
           </th>
+          <td className={styles.go} />
         </tr>
       </thead>
       <tbody>
         {rows.map((row, i) => {
           const href = routeHash({ name: 'player', id: row.player.id });
           return (
-            <tr key={row.player.id} className={styles.row} onClick={() => goTo(href)}>
+            <tr key={row.player.id} className={`${styles.row} lit`} onClick={() => goTo(href)}>
               <td>
                 <RankBadge rank={i + 1} />
               </td>
@@ -57,6 +59,9 @@ export function MedalTable({ rows }: { rows: Career[] }) {
                 </td>
               ))}
               <td className={`${styles.hideSmall} ${styles.seasons} num`}>{row.appearances}</td>
+              <td className={styles.go}>
+                <Go />
+              </td>
             </tr>
           );
         })}
