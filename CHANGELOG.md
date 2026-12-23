@@ -17,6 +17,7 @@ old `gh-pages` branch), dated by that deploy.
 
 ### Changed
 
+- A new logo: a pantheon with the trophy standing in it, in gold relief, in the header, on the home screen and in the browser tab.
 - The trophy on the podium keeps its own metal instead of being painted gold.
 - The site's name and tagline are written once, in `brand.json`; the tab, the home screen, the link card and its tags all follow them, and a check fails when the card is out of date.
 

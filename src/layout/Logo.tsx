@@ -1,13 +1,13 @@
 import { useI18n } from '../i18n/context';
-import { Emblem } from '../ui/Emblem';
+import logo from '../assets/logo.webp';
 import styles from './Header.module.css';
 
-/** The mark and wordmark: the wreathed trophy and the site's name. */
+/** The logo, a temple with the trophy in it, and the site's name. */
 export function Logo() {
   const { t } = useI18n();
   return (
     <span className={styles.wordmark}>
-      <Emblem size={46} className={styles.mark} />
+      <img className={styles.mark} src={logo} width={50} height={50} alt="" />
       <span className={styles.name}>{t.brand}</span>
     </span>
   );

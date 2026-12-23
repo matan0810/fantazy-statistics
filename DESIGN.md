@@ -54,9 +54,10 @@ sparingly, hairlines instead of boxes, sharp corners and a great deal of space.
   Used for seasons only; the home page's hall of legends is the full medal table.
 - **The pictures** are rendered in 3D; their sources and how to make another medal are in
   [art/README.md](art/README.md).
-- **Mark.** A solid gold trophy in a laurel wreath, beside the brand in the header and as the
-  app icon; the favicon shows the trophy alone. One drawing for all: `src/ui/mark.ts`;
-  `node scripts/brand.ts` writes the icons and favicon from it.
+- **Logo.** A pantheon, a temple, with the trophy standing in it, in the gold relief of the
+  medals. It stands beside the brand in the header and is the app icon. A browser tab shows a
+  simpler flat drawing of it, since the fine lines run together at 16 pixels. Rendered by
+  `art/logo.py`; `node scripts/brand.ts` writes the icons and the favicon.
 - **Link card.** What a chat shows for the site's address: `public/icons/card.jpg`, 1200 x 630,
   the opening picture with the name and the tagline.
 - **Brand facts.** The name and the tagline are in `brand.json`, the colours in the tokens, the
