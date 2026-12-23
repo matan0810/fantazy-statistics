@@ -42,6 +42,9 @@ sparingly, hairlines instead of boxes, sharp corners and a great deal of space.
   silver or bronze disc with the competition's trophy in relief, on a ribbon in the
   competition's colour. They stand on the podium and, once per finish, on the second shelf of
   the trophy cabinet.
+- **Every name.** A player's page shows every team name they have used, once each and newest
+  first, sized by its best finish: champions in gold and the title font, then second, third and
+  the rest. A name leads to that season.
 - **Player medals.** Every player has an enamel medal in their colour with a drawing of their own:
   gabi a shark fin, nati a trident, david a slingshot, matan a cook, ori a thunderbolt, omer a
   crown, guy a juggler (black onyx, since a grey medal would look unfinished), rotem a galaxy, noa a tiger.

@@ -225,6 +225,12 @@ async function main() {
   const medalsOf = (place) => trophies.getByRole('img', { name: place }).count();
   assert.deepEqual([await medalsOf('מקום שני'), await medalsOf('מקום שלישי')], [8, 2]);
   await noBrokenPictures(page, 'player');
+  const teams = page.getByRole('region', { name: 'כל השמות' }).getByRole('link');
+  assert.equal(await teams.count(), 23, 'every team name once');
+  await teams.filter({ hasText: 'FC Omelette' }).click();
+  await page.getByRole('heading', { level: 1, name: /25\/26/ }).waitFor();
+  await page.goBack();
+  await page.getByRole('heading', { level: 1, name: 'מתן' }).waitFor();
   await page
     .getByRole('group', { name: 'תחרות' })
     .getByRole('button', { name: 'ליגת העל' })

@@ -14,6 +14,7 @@ import { Medal } from '../ui/Medal';
 import { Section } from '../ui/Section';
 import { Segmented } from '../ui/Segmented';
 import { HeadToHead } from './player/HeadToHead';
+import { TeamNames } from './player/TeamNames';
 import { TrophyCase } from './player/TrophyCase';
 import styles from './Player.module.css';
 
@@ -84,6 +85,10 @@ export function PlayerScreen({ id, competition: fromAddress }: Props) {
 
       <Section title={t.trophyCabinet} hint={t.trophyHint} id="trophies">
         <TrophyCase history={c.history} />
+      </Section>
+
+      <Section title={t.teamNames} hint={t.teamNamesHint} id="names">
+        <TeamNames history={c.history} />
       </Section>
 
       <Section title={t.career} hint={t.careerHint} id="career">

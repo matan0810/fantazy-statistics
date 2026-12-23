@@ -14,6 +14,7 @@ old `gh-pages` branch), dated by that deploy.
 ### Added
 
 - Silver and bronze medals for second and third place, in the trophy cabinet and on the podium.
+- Every team name a player has used, on their page: the higher the team finished, the larger the name, with champions in gold. A name opens its season.
 
 ### Changed
 
