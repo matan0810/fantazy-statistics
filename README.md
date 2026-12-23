@@ -61,14 +61,36 @@ npm run dev
 | `npm run build`         | Type check, then build into `dist/`                             |
 | `npm run check`         | Types, ESLint, Prettier and unit tests; must pass before a push |
 | `npm run e2e`           | Browser smoke test (needs a prior `npm run build`)              |
+| `npm run worker:dev`    | The server on this machine (see Server below)                   |
 | `npm run format`        | Rewrite files with Prettier                                     |
 | `npm run bump -- minor` | Prepare a release: version and CHANGELOG (see CLAUDE.md)        |
 
 ## Data
 
 The league lives in four JSON files in [`src/data/`](src/data), checked by
-[`src/domain/parse.ts`](src/domain/parse.ts) on every load and in the tests. See
+[`shared/parse.ts`](shared/parse.ts) on every load and in the tests. See
 [CLAUDE.md](CLAUDE.md#updating-results) for the fields and how to add a season.
+
+## Server
+
+A Cloudflare Worker with a D1 database, `worker/`, is being built so results can be entered
+from a phone ([issue #5](https://github.com/matan0810/fantazy-statistics/issues/5) has the
+plan and its state). The site does not read from it yet. It answers `GET /league`, the whole
+league in the form of the files above, and `GET /health`.
+
+`.github/workflows/deploy-worker.yml` deploys it from `master` once two repository secrets
+exist: `CLOUDFLARE_API_TOKEN` (an account token named after the site: the "Edit Cloudflare
+Workers" card plus D1 → Edit) and `CLOUDFLARE_ACCOUNT_ID`. The first run makes the database,
+applies `worker/migrations/` and brings `src/data/` in; later runs never touch the league.
+
+To run it locally, with a database of its own:
+
+```bash
+npx wrangler d1 migrations apply DB --local --config worker/wrangler.jsonc
+node scripts/seed-league.ts league.local.sql
+npx wrangler d1 execute DB --local --file league.local.sql --config worker/wrangler.jsonc
+npm run worker:dev
+```
 
 ## Layout
 
@@ -77,7 +99,7 @@ index.html, vite.config.ts   Vite entry page and build settings
 public/                      icons, manifest, service worker (sw.js), proofs/ screenshots, licences
 brand.json                   the site's name and tagline, in both languages
 src/data/                    players, seasons, results, proofs (JSON)
-src/domain/                  pure logic, no React: parsing, statistics, records, routes, CSV
+src/domain/                  pure logic, no React: statistics, records, routes, CSV
 src/i18n/                    Hebrew and English strings, language provider
 src/charts/                  the rank lines chart (SVG) and its geometry
 src/screens/                 Home, Season, Player and Records screens
@@ -87,10 +109,13 @@ src/export/                  share image (canvas), CSV tables, file download
 src/security/                Trusted Types policy for the one script loaded by hand
 src/styles/                  design tokens and base rules (global.css), typefaces (fonts.css)
 src/assets/                  fonts and the rendered trophies, podiums and medals
+shared/                      what the site and the server both use: the league's types and checks
+worker/                      the server: src/, migrations/ (append-only), test/
 art/                         how those pictures are made, and how to add a player's medal
-scripts/                     version bump, release plan, app icons and link card (brand.ts)
+scripts/                     version bump, release plan, app icons and link card (brand.ts), the server's
+                             database and first data (ensure-d1.ts, seed-league.ts)
 tests/                       service worker tests; e2e/ browser smoke test
-.github/workflows/           checks.yml (shared), ci.yml, deploy.yml
+.github/workflows/           checks.yml (shared), ci.yml, deploy.yml, deploy-worker.yml
 ```
 
 ## Credits

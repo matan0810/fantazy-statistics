@@ -5,3 +5,4 @@ CHANGELOG.md
 public/proofs
 # written by scripts/brand.ts
 public/manifest.webmanifest
+.wrangler

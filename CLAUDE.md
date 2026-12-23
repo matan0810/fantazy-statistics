@@ -73,7 +73,7 @@ If `master` has commits that `dev` lacks, stop and tell the owner; that should n
 
 ### Updating results
 
-League data lives in `src/data/` and is validated by `src/domain/parse.ts` when the site
+League data lives in `src/data/` and is validated by `shared/parse.ts` when the site
 loads and in the tests, so a bad edit fails the checks and never ships:
 
 - `seasons.json`: one line per season: `id` (permanent, used in addresses), `competition`,
@@ -83,6 +83,9 @@ loads and in the tests, so a bad edit fails the checks and never ships:
 - `players.json`: names in Hebrew and English, and the player's colour. A new player's medal
   is made as `art/README.md` says; which drawing it carries is the owner's choice.
 - `proofs.json`: screenshots per season id, files in `public/proofs/`.
+
+Until the server of issue #5 is live and the site reads from it, these files are the league's
+only source: the server's database is filled from them once, on its first deploy.
 
 A new season is a new `id`; never renumber one, since addresses (`#/season/12`) use it.
 
@@ -109,12 +112,17 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
 - Code layout is whatever Prettier produces. Comments say why, not what.
 - One component per file, named like the file. Split a component that grows past about 150
   lines. Logic lives in `src/domain/` (pure, no React, no DOM) and in hooks, not in components.
+- `shared/` is what the site and the server both use; it stays free of DOM and Worker APIs.
 - Styles are CSS Modules using the tokens in `src/styles/global.css`, with logical properties
   (`inline-start`, not `left`) so right-to-left works without special cases.
 - Every text a visitor reads is in `src/i18n/strings.ts`, in both languages; a test checks
   that English has every Hebrew key.
 - Buttons have a visible label or an `aria-label`; interactive elements are real `<button>`s
   and `<a>`s. Every screen has its own address.
+- The server (`worker/`) follows `SERVER.md` in `project-template`. `worker/src/index.ts`
+  exports only the handlers, the logic is in `app.ts`; every address is in its `ROUTES`, and
+  anything else is refused, with a test. Migrations are numbered and never edited once on
+  `master`. A change is tried in the real runtime (`npm run worker:dev`) before a release.
 - No new runtime dependency without a reason in the commit body: the site ships React,
   nothing else.
 
@@ -123,10 +131,10 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
 `.github/workflows/checks.yml`, on every push to `dev` (and any working branch), every pull
 request, and again on `master` before a deploy (`ci.yml` and `deploy.yml` both call it):
 
-| Job                                    | What it proves                                               |
-| -------------------------------------- | ------------------------------------------------------------ |
-| Types, lint, format, audit, unit tests | `npm audit --omit=dev` (high and up), `npm run check`        |
-| Browser smoke test                     | `npm run e2e` in Chromium: desktop and phone, he/en, offline |
+| Job                                    | What it proves                                                           |
+| -------------------------------------- | ------------------------------------------------------------------------ |
+| Types, lint, format, audit, unit tests | `npm audit --omit=dev` (high and up), `npm run check`, the Worker builds |
+| Browser smoke test                     | `npm run e2e` in Chromium: desktop and phone, he/en, offline             |
 
 A new check belongs in `checks.yml`, so `dev` and `master` can never drift apart.
 

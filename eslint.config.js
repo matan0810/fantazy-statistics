@@ -5,7 +5,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules'] },
+  { ignores: ['dist', 'node_modules', '**/.wrangler'] },
   js.configs.recommended,
   tseslint.configs.strict,
   tseslint.configs.stylistic,
@@ -17,7 +17,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['scripts/**', 'tests/**', '*.config.*', 'public/sw.js'],
+    files: ['scripts/**', 'tests/**', 'worker/test/**', '*.config.*', 'public/sw.js'],
     languageOptions: {
       globals: { ...globals.node, ...globals.serviceworker },
     },

@@ -25,6 +25,27 @@ The site talks to no host but its own: fonts are bundled, there are no analytics
 third-party scripts. The browser test fails if any request leaves the site's own address.
 A new outside host needs a reason and a line here, and a change to the policy below.
 
+## The server (being built, issue #5)
+
+The site does not talk to it yet, so what is above holds for every visitor. The Worker
+`pantheon-api` (`worker/`, on Cloudflare) keeps the league in a D1 database: exactly what the
+site already shows to all, nothing about visitors, and no secret. So far it only reads.
+
+- **Closed by default.** Only the addresses in `worker/src/app.ts` are answered; any other
+  path or method is refused, and there is no address that writes.
+- **Errors and logs name nothing.** An unexpected error is a plain 500. One line is logged per
+  request (method, known path, status), with no address, header or body; Cloudflare's own
+  per-request log is off.
+- **Too many requests.** Sixty reads a minute from one address, counted by Cloudflare's rate
+  limiter, not in the database.
+- **SQL.** The Worker's queries hold no outside value. The first data is written with every
+  quote escaped (`scripts/leagueSeed.ts`), from files that passed `shared/parse.ts`.
+- **Deploying.** `CLOUDFLARE_API_TOKEN` (this account's Workers Scripts and D1, edit) and the
+  account id are repository secrets, used only by `deploy-worker.yml`, which runs from `master`
+  with read-only access to the repository.
+
+Checked by `worker/test/`.
+
 ## Threats and what answers them
 
 | Threat                                                               | Answer                                                                                                                                                                                                                                                                                                                                                          | Checked by                                                                                       |
@@ -32,7 +53,7 @@ A new outside host needs a reason and a line here, and a change to the policy be
 | Script injection (XSS) through the data, an address or saved choices | Every text is rendered as React text, never as HTML; there is no `innerHTML` anywhere. A Content Security Policy allows only the site's own script, stylesheet, fonts and images, no inline script, no plugins, no forms, no `<base>`. Trusted Types make any write of HTML or of a script address from a string fail; the one policy admits only `sw.js`.      | e2e: the policy is present, nothing is blocked in normal use, HTML and script writes are refused |
 | A hostile address (`#/season/<img onerror…>`)                        | Routes are parsed into numbers and known names; anything else opens home and is rewritten.                                                                                                                                                                                                                                                                      | unit (`routes.test.ts`), e2e                                                                     |
 | Tampered saved choices                                               | Each value read from `localStorage` is parsed and checked (`src/hooks/storage.ts`), never cast; a bad value means the default.                                                                                                                                                                                                                                  | unit (`storage.test.ts`), e2e with poisoned storage                                              |
-| Bad or hostile league data                                           | `src/domain/parse.ts` validates every record when the site loads and in the tests: ids, ranks, points, colours (`#rrggbb` only) and proof paths (images under `/proofs/`, no `..`, no query, no other scheme). A bad edit fails the checks and never ships.                                                                                                     | unit (`parse.test.ts`)                                                                           |
+| Bad or hostile league data                                           | `shared/parse.ts` validates every record when the site loads and in the tests: ids, ranks, points, colours (`#rrggbb` only) and proof paths (images under `/proofs/`, no `..`, no query, no other scheme). A bad edit fails the checks and never ships.                                                                                                         | unit (`parse.test.ts`)                                                                           |
 | Spreadsheet formulas in a downloaded CSV ("CSV injection")           | A text cell starting with `=`, `+`, `-`, `@`, a tab or a carriage return gets a leading apostrophe, so Excel shows it as text. Numbers stay numbers.                                                                                                                                                                                                            | unit (`csv.test.ts`)                                                                             |
 | A download name that hides its type or climbs folders                | File names drop path separators, reserved characters, control and direction marks, and a leading dot.                                                                                                                                                                                                                                                           | unit (`download.test.ts`)                                                                        |
 | Leaking where visitors come from                                     | `referrer` is `no-referrer`; the site links nowhere else anyway, only to its own licences file.                                                                                                                                                                                                                                                                 | build                                                                                            |

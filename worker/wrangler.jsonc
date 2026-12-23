@@ -1,0 +1,32 @@
+// The Cloudflare Worker behind The Pantheon: the league's data (issue #5).
+// The standard it follows is SERVER.md in project-template.
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "pantheon-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  // Keeps the Worker's own log lines (Workers Logs, free). Cloudflare's automatic per-request
+  // log is off: it would store request headers. The Worker logs one line per request itself,
+  // without addresses or bodies.
+  "observability": {
+    "enabled": true,
+    "logs": { "invocation_logs": false },
+  },
+  // Cloudflare's rate limiter: per address, per minute, free, and it writes nothing to the
+  // database. The namespace id is an arbitrary number, unique in the account.
+  "ratelimits": [
+    { "name": "READ_LIMITER", "namespace_id": "5001", "simple": { "limit": 60, "period": 60 } },
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pantheon",
+      // Filled in at deploy time by scripts/ensure-d1.ts; leave the placeholder here.
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://matan0810.github.io,http://localhost:5173",
+  },
+}

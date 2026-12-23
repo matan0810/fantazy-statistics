@@ -11,6 +11,10 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Added
+
+- The league's own server and database, holding every season exactly as the site has it. The site does not read from it yet.
+
 ## [3.5.0] - 2026-12-23
 
 ### Added

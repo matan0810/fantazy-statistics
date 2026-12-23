@@ -1,0 +1,60 @@
+import type { Env } from './env';
+
+/** An error that is the caller's to see: its status and its (safe) message. */
+export class HttpError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+    readonly headers: Record<string, string> = {},
+  ) {
+    super(message);
+  }
+}
+
+/** Sent with every answer: no sniffing, no caching unless a handler says so, no referrer. */
+const BASE_HEADERS: Record<string, string> = {
+  'X-Content-Type-Options': 'nosniff',
+  'Cache-Control': 'no-store',
+  'Referrer-Policy': 'no-referrer',
+};
+
+/** CORS headers for an allowed origin (the site's own); none at all for any other. */
+export function corsHeaders(request: Request, env: Env): Record<string, string> {
+  const origin = request.headers.get('Origin');
+  const allowed = env.ALLOWED_ORIGINS.split(',').map((entry) => entry.trim());
+  if (!origin || !allowed.includes(origin)) return { Vary: 'Origin' };
+  return {
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Max-Age': '86400',
+    Vary: 'Origin',
+  };
+}
+
+export function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...BASE_HEADERS, 'Content-Type': 'application/json; charset=utf-8', ...headers },
+  });
+}
+
+/** The caller's copy, named by its ETag, is still the latest: no body. */
+export function notModified(headers: Record<string, string>): Response {
+  return new Response(null, { status: 304, headers: { ...BASE_HEADERS, ...headers } });
+}
+
+/**
+ * Runs a handler and turns what it throws into an answer. An `HttpError` says what it chose
+ * to say; anything else is a plain 500 that names nothing: no message, no stack, no data.
+ */
+export async function guard(run: () => Promise<Response>): Promise<Response> {
+  try {
+    return await run();
+  } catch (error) {
+    if (error instanceof HttpError)
+      return json({ error: error.message }, error.status, error.headers);
+    // Only the kind of error is logged, never its message, which may hold data.
+    console.error('unhandled', error instanceof Error ? error.name : typeof error);
+    return json({ error: 'Something went wrong' }, 500);
+  }
+}
