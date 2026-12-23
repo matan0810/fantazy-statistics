@@ -82,7 +82,7 @@ export function PlayerScreen({ id, competition: fromAddress }: Props) {
         </div>
       </header>
 
-      <Section title={t.trophyCabinet} hint={c.titles ? t.trophyHint : undefined} id="trophies">
+      <Section title={t.trophyCabinet} hint={t.trophyHint} id="trophies">
         <TrophyCase history={c.history} />
       </Section>
 

@@ -1,3 +1,9 @@
+.cabinet {
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+}
+
 .shelf {
   display: flex;
   flex-wrap: wrap;
@@ -14,6 +20,10 @@
   min-width: 0;
 }
 
+.shelf[data-kind='medals'] li {
+  flex-basis: calc(100% / 8);
+}
+
 .shelf a {
   display: block;
   height: 100%;
@@ -25,6 +35,15 @@
   aspect-ratio: 8 / 9;
   object-fit: cover;
   transition: filter 400ms ease;
+}
+
+.shelf[data-kind='medals'] img {
+  width: 82%;
+  aspect-ratio: 2 / 3;
+}
+
+.shelf[data-kind='medals'] .caption {
+  font-size: 0.95rem;
 }
 
 .shelf a:hover img {
@@ -51,6 +70,10 @@
 @media (max-width: 800px) {
   .shelf li {
     flex-basis: calc(100% / 3);
+  }
+
+  .shelf[data-kind='medals'] li {
+    flex-basis: calc(100% / 4);
   }
 
   .caption {

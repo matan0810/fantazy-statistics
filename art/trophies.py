@@ -1,6 +1,6 @@
-"""Renders the trophies, the hero picture and the podiums, then writes them as WebP.
+"""Renders the trophies, the place medals, the hero picture and the podiums, then writes them as WebP.
 
-    python art/trophies.py [trophies] [hero] [hero-phone] [podiums]     (all by default)
+    python art/trophies.py [trophies] [medals] [hero] [hero-phone] [podiums]     (all by default)
 
 The four trophies are the league's own designs, each in the spirit of its competition and
 deliberately not a copy of any federation's trophy. SP is the samples per pixel and Q the
@@ -13,6 +13,7 @@ import numpy as np
 from PIL import Image
 from studio import *
 from finish import finish
+from placemedals import place_medal
 
 BR = [0.72, 0.42, 0.25]
 
@@ -74,6 +75,8 @@ FL = {
 }
 q = float(os.environ.get("Q", "1"))
 N = lambda n: int(n * q)
+# competitions to draw, comma separated; all by default
+ONLY = [c for c in os.environ.get("ONLY", "").split(",") if c]
 SP = int(os.environ.get("SP", "160"))
 KEY = [
     area([-4.6, -3.0, 4.2], [0, 0, 1.7], 0.75, 2.4, 13),
@@ -332,6 +335,29 @@ def hero_phone():
     )
 
 
+# a soft light where a flat disc mirrors it to the camera, or its face would be black
+FACE = area([-1.5, -9.4, 0.9], [0, 0, 1.2], 1.5, 1.3, 0.85)
+
+
+def medals():
+    for n, f, _ in NEW:
+        if ONLY and n not in ONLY:
+            continue
+        for place, rgb in ((2, SILVER), (3, BR)):
+            render(
+                [place_medal(n, f, rgb)],
+                [0, -8.4, 2.0],
+                [0, 0, 1.56],
+                22.4,
+                N(480),
+                N(720),
+                SP,
+                os.path.join(WORK, f"medal-{n}-{place}"),
+                HK + [FACE],
+                floorm=FL,
+            )
+
+
 def podiums():
     H = (1.95, 1.38, 1.02)
     LP = [
@@ -342,12 +368,14 @@ def podiums():
         area([4.4, 4.8, 4.6], [0, 0, 3], 0.5, 2.4, 12, (1, 0.93, 0.84)),
     ]
     for n, f, r in NEW:
+        if ONLY and n not in ONLY:
+            continue
         o = []
         for i, (x, h, rgb, sc, hw) in enumerate(
             (
                 (0, H[0], GOLD, 0.80, 1.22),
-                (-2.36, H[1], SILVER, 0.47, 1.12),
-                (2.36, H[2], BR, 0.42, 1.12),
+                (-2.36, H[1], SILVER, 0.56, 1.12),
+                (2.36, H[2], BR, 0.53, 1.12),
             )
         ):
             y = 0.0 if i == 0 else 0.16
@@ -355,11 +383,11 @@ def podiums():
                 box(x, y, 0, h - 0.05, hw, 1.0, stone(3 + i)),
                 box(x, y, h - 0.05, h, hw + 0.012, 1.012, twos(metal(rgb, 0.12))),
             ]
-            c = f(x=x, y=y, z=h, sc=sc, rot=r)
-            c.m = twos(metal(rgb, 0.065))
-            for q_ in c.o:
-                if q_["bsdf"] is not STONE:
-                    q_["bsdf"] = c.m
+            # the champion's trophy keeps its own metal; the others get a medal
+            if i == 0:
+                c = f(x=x, y=y, z=h, sc=sc, rot=r)
+            else:
+                c = place_medal(n, f, rgb, x=x, y=y, z=h, sc=sc)
             o.append(c)
         render(
             o,
@@ -376,7 +404,13 @@ def podiums():
 
 
 if __name__ == "__main__":
-    scenes = {"trophies": trophies, "hero": hero, "hero-phone": hero_phone, "podiums": podiums}
+    scenes = {
+        "trophies": trophies,
+        "medals": medals,
+        "hero": hero,
+        "hero-phone": hero_phone,
+        "podiums": podiums,
+    }
     for name in sys.argv[1:] or scenes:
         scenes[name]()
     finish(WORK)

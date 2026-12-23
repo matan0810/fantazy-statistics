@@ -215,9 +215,15 @@ async function main() {
   await page.locator('tbody tr').nth(1).click();
   await page.getByRole('heading', { level: 1, name: 'מתן' }).waitFor();
   assert.match(page.url(), /#\/player\/4$/);
-  assert.equal(await page.getByRole('img').count(), 1, 'one chart, for the competition chosen');
+  assert.equal(
+    await page.locator('svg[role="img"]').count(),
+    1,
+    'one chart, for the competition chosen',
+  );
   const trophies = page.getByRole('region', { name: 'ארון הגביעים' }).getByRole('listitem');
-  assert.equal(await trophies.count(), 11, 'a trophy for every title');
+  assert.equal(await trophies.count(), 21, 'a trophy or a medal for every podium');
+  const medalsOf = (place) => trophies.getByRole('img', { name: place }).count();
+  assert.deepEqual([await medalsOf('מקום שני'), await medalsOf('מקום שלישי')], [8, 2]);
   await noBrokenPictures(page, 'player');
   await page
     .getByRole('group', { name: 'תחרות' })

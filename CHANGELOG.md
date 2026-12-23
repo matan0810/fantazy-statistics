@@ -11,8 +11,13 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Added
+
+- Silver and bronze medals for second and third place, in the trophy cabinet and on the podium.
+
 ### Changed
 
+- The trophy on the podium keeps its own metal instead of being painted gold.
 - The site's name and tagline are written once, in `brand.json`; the tab, the home screen, the link card and its tags all follow them, and a check fails when the card is out of date.
 
 ## [3.4.0] - 2026-12-23

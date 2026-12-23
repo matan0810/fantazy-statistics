@@ -37,16 +37,20 @@ sparingly, hairlines instead of boxes, sharp corners and a great deal of space.
   golden plate for the Israeli league. They are the league's own designs, in the spirit of
   each competition and deliberately not a copy of any federation's trophy. A trophy stands
   for a title: on the home page for each reigning champion, in the trophy cabinet of a
-  player's page once per title, and on the podium.
-- **Medals.** Every player has an enamel medal in their colour with a drawing of their own:
+  player's page once per title, and on the podium. It always keeps its own metal.
+- **Place medals.** Second and third place get a medal, not a trophy, as in the real finals: a
+  silver or bronze disc with the competition's trophy in relief, on a ribbon in the
+  competition's colour. They stand on the podium and, once per finish, on the second shelf of
+  the trophy cabinet.
+- **Player medals.** Every player has an enamel medal in their colour with a drawing of their own:
   gabi a shark fin, nati a trident, david a slingshot, matan a cook, ori a thunderbolt, omer a
   crown, guy a juggler (black onyx, since a grey medal would look unfinished), rotem a galaxy, noa a tiger.
   It appears wherever the player is listed. A new player shows their initial in a ring until
   a medal is made.
-- **Podium.** Each season's first three: the competition's trophy in gold, silver and bronze
-  on blocks of black marble with gold veins, laid out second, first, third (it is a picture,
+- **Podium.** Each season's first three: the champion's trophy between the silver and the
+  bronze medal, on blocks of black marble with gold veins, laid out second, first, third (it is a picture,
   so it does not mirror in Hebrew). Names are on the blocks, or under them on a phone. Old
-  seasons with only a champion or only the first two on record hide the other trophies.
+  seasons with only a champion or only the first two on record hide the missing medals.
   Used for seasons only; the home page's hall of legends is the full medal table.
 - **The pictures** are rendered in 3D; their sources and how to make another medal are in
   [art/README.md](art/README.md).

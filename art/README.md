@@ -19,10 +19,11 @@ their initial. The drawings used so far are from [game-icons.net](https://game-i
 (CC BY 3.0, credited in `public/licenses.txt`): shark-fin, trident, slingshot, cook,
 thunder-struck, crown, juggler, galaxy and tiger-head, by player id.
 
-| File          | What                                                          |
-| ------------- | ------------------------------------------------------------- |
-| `trophies.py` | The four trophies, the hero picture and the podiums           |
-| `medals.py`   | Gold relief on enamel, in the player's colour                 |
-| `studio.py`   | Meshes, metals, lights and the camera                         |
-| `denoise.py`  | Removes the render's grain                                    |
-| `finish.py`   | Melts the floor into the page's black and writes the pictures |
+| File             | What                                                                  |
+| ---------------- | --------------------------------------------------------------------- |
+| `trophies.py`    | The four trophies, the place medals, the hero picture and the podiums |
+| `placemedals.py` | The silver and bronze medals of second and third place                |
+| `medals.py`      | Gold relief on enamel, in the player's colour                         |
+| `studio.py`      | Meshes, metals, lights and the camera                                 |
+| `denoise.py`     | Removes the render's grain                                            |
+| `finish.py`      | Melts the floor into the page's black and writes the pictures         |

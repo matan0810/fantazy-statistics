@@ -1,28 +1,22 @@
-import { seasonLabel } from '../../domain/competitions';
-import { routeHash } from '../../domain/routes';
 import type { HistoryEntry } from '../../domain/stats';
 import { useI18n } from '../../i18n/context';
-import { TROPHY } from '../../ui/art';
+import { Shelf } from './Shelf';
 import styles from './TrophyCase.module.css';
 
-/** A trophy on the shelf for every title, newest first. Each opens its season. */
+/** The trophy of every title, then a silver or bronze medal for every second and third place. */
 export function TrophyCase({ history }: { history: HistoryEntry[] }) {
   const { t } = useI18n();
-  const titles = history.filter((h) => h.result.rank === 1);
-  if (!titles.length) return <p className={styles.empty}>{t.noTrophies}</p>;
+  const finished = (rank: number) => history.filter((h) => h.result.rank === rank);
+  const titles = finished(1);
+  const medals = [...finished(2), ...finished(3)];
   return (
-    <ul className={styles.shelf}>
-      {titles.map(({ season, result }) => (
-        <li key={season.id}>
-          <a href={routeHash({ name: 'season', id: season.id })}>
-            <img src={TROPHY[season.competition]} width={520} height={585} alt="" loading="lazy" />
-            <span className={styles.caption}>
-              {t.competition[season.competition]} {seasonLabel(season.year, season.competition)}
-              <span className={styles.team}>{result.team ?? ' '}</span>
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
+    <div className={styles.cabinet}>
+      {titles.length ? (
+        <Shelf entries={titles} kind="trophies" />
+      ) : (
+        <p className={styles.empty}>{t.noTrophies}</p>
+      )}
+      {medals.length > 0 && <Shelf entries={medals} kind="medals" />}
+    </div>
   );
 }

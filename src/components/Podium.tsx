@@ -20,8 +20,9 @@ interface Props {
 }
 
 /**
- * The first three under their trophies on a marble podium. It is a picture, so it is built
- * the same way in any language; a place nobody is on record for loses its trophy.
+ * The first three on a marble podium: the champion under the trophy, the others under their
+ * medals. It is a picture, so it is built the same way in any language; a place nobody is on
+ * record for loses its medal.
  */
 export function Podium({ competition, entries, label }: Props) {
   const { t, name } = useI18n();

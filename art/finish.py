@@ -13,6 +13,7 @@ WIDTH = {
     "trophy-world-cup": 520,
     "trophy-euro": 520,
     "trophy-ligat-haal": 520,
+    **{f"medal-{c}-{p}": 320 for c in ("ucl", "world-cup", "euro", "ligat-haal") for p in (2, 3)},
     "podium-ucl": 1500,
     "podium-world-cup": 1400,
     "podium-euro": 1400,

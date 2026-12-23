@@ -16,7 +16,7 @@
   animation: reveal 900ms var(--slow) both;
 }
 
-/* Covers a trophy nobody won, down to the top of its block. The picture's background is the
+/* Covers a medal nobody is on record for, down to the top of its block. The picture's background is the
    page's black, so nothing shows; the shares are of the picture. */
 .missing {
   position: absolute;
