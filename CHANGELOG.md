@@ -17,6 +17,7 @@ old `gh-pages` branch), dated by that deploy.
 - My medal is clear about what is missing: an account that is not a player yet is told what to open, and the owner simply says which player they are, with no link to themselves.
 - Choosing a player in Head to head opens everyone's medals instead of the browser's plain list, and choosing a competition on a player's page opens in place.
 - Head to head is calmer: one line a season with each player's place, the latest six first, and the rest a press away.
+- In the light look, the gold, silver and bronze discs are deeper and warmer.
 - The line above the records and under the medal table names the competitions that are counted, instead of the one that is not.
 
 ## [3.7.1] - 2026-12-24

@@ -37,7 +37,7 @@
   appearance: none;
   border: 0;
   border-radius: 50%;
-  background: linear-gradient(150deg, #f1d798, #b48a42);
+  background: var(--coin-gold);
 }
 
 .line::-moz-range-track {
@@ -49,7 +49,7 @@
   height: 15px;
   border: 0;
   border-radius: 50%;
-  background: linear-gradient(150deg, #f1d798, #b48a42);
+  background: var(--coin-gold);
 }
 
 @media (max-width: 800px) {
