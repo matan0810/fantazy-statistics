@@ -5,7 +5,7 @@ import type { League } from '../../shared/types';
 import { COMPETITIONS } from '../../src/domain/competitions';
 import { feats } from '../../src/domain/feats';
 import { headToHead } from '../../src/domain/headToHead';
-import { builtIn, league } from '../../src/domain/league';
+import { builtIn } from '../../src/domain/league';
 import {
   ALL_COMPETITIONS,
   career,
@@ -19,6 +19,9 @@ import {
 import { stories } from '../../src/domain/stories';
 import { readLeague } from '../src/league';
 import { env } from './client';
+import { knownLeague } from './knownLeague';
+
+const { league } = knownLeague(builtIn);
 
 /** Everything the site shows of a league, by each competition alone and by all together. */
 const everything = (of: League) => ({

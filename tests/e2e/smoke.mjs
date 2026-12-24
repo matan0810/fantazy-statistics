@@ -488,6 +488,13 @@ async function main() {
     await off.evaluate(async (league) => {
       localStorage.setItem('hall-of-fame:league', JSON.stringify(league));
     }, api.changed('Offline Tank'));
+    // Players change their medals: one not seen before is saved when it is first shown.
+    await off.reload();
+    await off.waitForFunction(async () => {
+      const shown = [...document.querySelectorAll('img[src*="/medals/"]')].map((img) => img.src);
+      const saved = await Promise.all(shown.map((src) => caches.match(src)));
+      return shown.length >= 9 && saved.every(Boolean);
+    });
     await offline.setOffline(true);
     await off.reload();
     await off.getByRole('heading', { level: 1, name: 'The Pantheon' }).waitFor();

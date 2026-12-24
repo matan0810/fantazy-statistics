@@ -4,6 +4,7 @@ import { SERVICE } from '../src/app';
 import * as entry from '../src/index';
 import { builtIn } from '../../src/domain/league';
 import { call, env, SITE } from './client';
+import { knownLeague } from './knownLeague';
 
 it('says it is well', async () => {
   const answer = await call('/health');
@@ -15,7 +16,10 @@ it('gives the league to anyone, in a form the site accepts', async () => {
   expect(answer.status).toBe(200);
   expect(answer.headers.get('Access-Control-Allow-Origin')).toBe(SITE);
   expect(answer.headers.get('Cache-Control')).toBe('no-cache');
-  expect(parseLeagueDoc(await answer.json())).toEqual({ ...builtIn, revision: expect.any(Number) });
+  expect(parseLeagueDoc(await answer.json())).toEqual({
+    ...knownLeague(builtIn),
+    revision: expect.any(Number),
+  });
 });
 
 it('answers a device that is up to date with no body, until something changes', async () => {

@@ -3,6 +3,7 @@ import { leagueSeed } from '../../scripts/leagueSeed';
 import { builtIn } from '../../src/domain/league';
 import { handle } from '../src/app';
 import type { Env } from '../src/env';
+import { knownLeague } from './knownLeague';
 import { testDatabase } from './sqlite';
 
 export const SITE = 'https://site.test';
@@ -20,7 +21,7 @@ export const env: Env & { DB: ReturnType<typeof testDatabase> } = {
 
 beforeEach(() => {
   env.DB = testDatabase();
-  env.DB.raw.exec(leagueSeed(builtIn));
+  env.DB.raw.exec(leagueSeed(knownLeague(builtIn)));
   env.READ_LIMITER = { limit: async () => ({ success: true }) };
   vi.spyOn(console, 'log').mockImplementation(() => undefined);
 });

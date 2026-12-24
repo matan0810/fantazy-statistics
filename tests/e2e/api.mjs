@@ -35,16 +35,23 @@ export async function startApi(site) {
     appType: 'custom',
     logLevel: 'silent',
   });
-  const [{ handle }, { testDatabase }, { leagueSeed }, { builtIn }, { readLeague }] =
-    await Promise.all(
-      [
-        '/worker/src/app.ts',
-        '/worker/test/sqlite.ts',
-        '/scripts/leagueSeed.ts',
-        '/src/domain/league.ts',
-        '/worker/src/league.ts',
-      ].map((file) => vite.ssrLoadModule(file)),
-    );
+  const [
+    { handle },
+    { testDatabase },
+    { leagueSeed },
+    { builtIn },
+    { readLeague },
+    { knownLeague },
+  ] = await Promise.all(
+    [
+      '/worker/src/app.ts',
+      '/worker/test/sqlite.ts',
+      '/scripts/leagueSeed.ts',
+      '/src/domain/league.ts',
+      '/worker/src/league.ts',
+      '/worker/test/knownLeague.ts',
+    ].map((file) => vite.ssrLoadModule(file)),
+  );
   const env = {
     ALLOWED_ORIGINS: new URL(site).origin,
     SITE_URL: site,
@@ -56,7 +63,7 @@ export async function startApi(site) {
   let sub = 'the owner';
   const reset = () => {
     env.DB = testDatabase();
-    env.DB.raw.exec(leagueSeed(builtIn));
+    env.DB.raw.exec(leagueSeed(knownLeague(builtIn)));
   };
   reset();
   const original = await readLeague(env.DB);
