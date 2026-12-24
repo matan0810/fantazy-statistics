@@ -4,12 +4,15 @@
 import assert from 'node:assert/strict';
 import { startApi } from './api.mjs';
 
+/** The glass of a medal in the colour called חלודה (src/ui/enamel.ts). */
+const RUST = '#540200';
+
 export async function players({ url, open, step, noOverflow, noBrokenPictures, shot }) {
   const api = await startApi(url);
   const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
   // Opening a link that was used is refused, and the browser says so in its console.
   const owner = await open({ ...phone, locale: 'he-IL' }, 'players, owner', api, /status of 404/);
-  const guest = await open({ ...phone, locale: 'he-IL' }, 'players, player', api);
+  const guest = await open({ ...phone, locale: 'he-IL' }, 'players, player', api, /status of 404/);
   const look = async ({ page }, name) => {
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 844 });
@@ -84,12 +87,21 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
   assert.match(guest.page.url(), /#\/my-medal$/);
   assert.equal(await medal(guest, 'קלשון').getAttribute('aria-pressed'), 'true');
   assert.equal(await medal(guest, 'אריה').count(), 0, 'taken by the new player');
-  assert.equal(await button(guest, 'לענוד את המדליה').count(), 0, 'nothing to save yet');
+  assert.equal(await button(guest, 'שמירה').count(), 0, 'nothing to save yet');
   await medal(guest, 'דרקון').click();
+  assert.equal(await medal(guest, 'כחול').count(), 0, 'a colour someone has is not offered');
+  await medal(guest, 'חלודה').click();
   await look(guest, 'choosing');
-  await button(guest, 'לענוד את המדליה').click();
+  await button(guest, 'שמירה').click();
   await guest.page.waitForURL(/#\/player\/2$/);
   await guest.page.locator('header img[src$="medals/dragon-head.webp"]').waitFor();
+  assert.equal(
+    await guest.page
+      .locator('header img[src$="medals/dragon-head.webp"]')
+      .evaluate((img) => img.style.getPropertyValue('--enamel')),
+    RUST,
+    'the medal is in the colour that was chosen',
+  );
   await look(guest, 'worn');
   // Nothing of the owner's opens for them, and the way back to the medals is in the menu.
   await guest.page.goto(`${url}#/admin/players`);
@@ -103,7 +115,7 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
     0,
   );
   await guest.page.keyboard.press('Escape');
-  step('players: a personal link connects a player, who changes their own medal and no more');
+  step('players: a personal link connects a player, who changes their own look and no more');
 
   // ---- everyone sees it, and the link is spent
   await owner.page.reload();
@@ -112,9 +124,9 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
   await owner.page.goto(`${url}#/admin/players`);
   await list.locator('img[src$="medals/dragon-head.webp"]').waitFor();
   await list.getByText('מחובר', { exact: true }).waitFor();
-  await act('נעה', 'החלפת מדליה');
+  await act('נעה', 'מדליה וצבע');
   await medal(owner, 'קלשון').click();
-  await button(owner, 'לענוד את המדליה').click();
+  await button(owner, 'שמירה').click();
   await list.locator('img[src$="medals/trident.webp"]').waitFor();
   await act('נתי', 'ניתוק החשבון');
   await list.getByText('מחובר', { exact: true }).waitFor({ state: 'detached' });
@@ -134,5 +146,67 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
   await title(owner, 'המדליה שלי');
   await medal(owner, 'שף').waitFor();
   step('players: the owner gives a medal, disconnects an account and removes who never played');
-  await Promise.all([owner.context.close(), guest.context.close()]);
+
+  // ---- one link for everyone
+  await owner.page.goto(`${url}#/admin/players`);
+  await button(owner, 'קישור לכולם').click();
+  const everyone = await dialog.locator('p[dir="ltr"]').innerText();
+  assert.ok(everyone.startsWith(`${url}#/join/group/`), everyone);
+  await look(owner, 'the link for everyone');
+  await owner.page.keyboard.press('Escape');
+  await owner.page.getByText('יש קישור לכולם שעדיין עובד').waitFor();
+  const cousin = await open({ ...phone, locale: 'he-IL' }, 'players, cousin', api);
+  api.signsIn('noa');
+  await cousin.page.goto(everyone);
+  await title(cousin, 'איזה שחקן אתם?');
+  await look(cousin, 'the link for everyone, opened');
+  await button(cousin, 'כניסה עם Google').click();
+  const who = cousin.page.getByRole('list', { name: 'איזה שחקן אתם?' });
+  await who.getByRole('button', { name: 'נעה' }).click();
+  assert.equal(await who.getByRole('button', { name: 'מתן' }).count(), 0, 'the owner is in');
+  assert.equal(await who.getByRole('listitem').count(), 8);
+  await look(cousin, 'who am I, of the free');
+  await button(cousin, 'כן, אני נעה').click();
+  await title(cousin, 'המדליה שלי');
+  // It goes on working for the others, and says so to whoever is in.
+  await cousin.page.goto(everyone);
+  await title(cousin, 'שלום נעה');
+  step('players: one link for the group, and each says which player they are');
+
+  // ---- a manager
+  await owner.page.reload();
+  await act('נעה', 'מינוי לניהול השחקנים');
+  await look(owner, 'naming a manager');
+  await button(owner, 'למנות את נעה').click();
+  await list.getByText('מחובר, בניהול השחקנים').waitFor();
+  await look(owner, 'the list with a manager');
+  await cousin.page.goto(`${url}#/my-medal`);
+  await cousin.page.reload();
+  await title(cousin, 'המדליה שלי');
+  await cousin.page.getByRole('button', { name: 'תפריט' }).click();
+  await cousin.page.getByRole('dialog').getByRole('link', { name: 'שחקנים ומדליות' }).click();
+  await title(cousin, 'שחקנים ומדליות');
+  await cousin.page.getByText('לא מחובר').first().waitFor();
+  await look(cousin, 'the list, to a manager');
+  await cousin.page.getByRole('button', { name: 'פעולות: מתן' }).click();
+  assert.equal(
+    await cousin.page.getByRole('menuitem', { name: 'מינוי לניהול השחקנים' }).count(),
+    0,
+    'a manager names nobody',
+  );
+  await cousin.page.keyboard.press('Escape');
+  await button(cousin, 'לבטל אותו').click();
+  await button(cousin, 'לבטל אותו').waitFor({ state: 'detached' });
+  // The results stay the admin's: every address of theirs shows a manager the players.
+  await cousin.page.goto(`${url}#/admin/new`);
+  await title(cousin, 'שחקנים ומדליות');
+  await act('נעה', 'סיום הניהול');
+  await list.getByText('מחובר, בניהול השחקנים').waitFor({ state: 'detached' });
+  await cousin.page.reload();
+  await title(cousin, 'נכנסתם, אבל בלי הרשאת ניהול');
+  // The link that was cancelled lets nobody in: the guest was disconnected above.
+  await guest.page.goto(everyone);
+  await guest.page.getByText(/^הקישור כבר לא בתוקף/).waitFor();
+  step('players: the owner names a manager, who has the players and never the results');
+  await Promise.all([owner, guest, cousin].map(({ context }) => context.close()));
 }

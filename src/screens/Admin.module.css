@@ -34,9 +34,14 @@
 }
 
 .link {
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--faint);
   text-decoration: underline;
   text-underline-offset: 4px;
+  font: inherit;
+  cursor: pointer;
 }
 
 .code {

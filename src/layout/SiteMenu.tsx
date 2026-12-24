@@ -35,6 +35,9 @@ export function SiteMenu() {
   const pages: { route: Route; label: string; note?: string }[] = [
     ...(role === 'none' ? [] : [{ route: mine, label: t.mine.title }]),
     ...(role === 'admin' ? [{ route: { name: 'admin' } as const, label: t.admin.title }] : []),
+    ...(role === 'manager'
+      ? [{ route: { name: 'admin', edit: 'players' } as const, label: t.admin.players }]
+      : []),
     { route: { name: 'about' }, label: t.about, note: t.aboutEntry },
   ];
   return (

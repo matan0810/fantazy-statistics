@@ -107,9 +107,11 @@ describe('a personal link', () => {
     const nati = await member(2, 'nati');
     const token = await admin();
     expect((await send('/admin/invite', { player: 2 }, token)).status).toBe(409);
-    expect(await (await as(token, '/admin/overview')).json()).toMatchObject({
+    expect(await (await as(token, '/admin/people')).json()).toEqual({
       members: [2],
+      managers: [],
       invited: [],
+      group: false,
     });
     expect((await send('/admin/disconnect', { player: 2 }, token)).status).toBe(204);
     expect((await send('/me/medal', { medal: 'lion' }, nati)).status).toBe(403);
@@ -158,6 +160,30 @@ describe('choosing a medal', () => {
       [nati, gabi].map((token) => send('/me/medal', { medal: 'lion' }, token)),
     );
     expect(answers.map((a) => a.status).sort()).toEqual([200, 409]);
+  });
+
+  it('comes with a colour nobody else has', async () => {
+    const nati = await member(2, 'nati');
+    const look = (color: unknown) => send('/me/medal', { medal: 'trident', color }, nati);
+    expect((await look(COLOURS[0])).status).toBe(200);
+    expect(await player(2)).toMatchObject({ medal: 'trident', color: COLOURS[0] });
+    // the one they left is free again, and theirs can be sent again
+    expect((await look(COLOURS[0])).status).toBe(200);
+    expect((await look('#d9566b')).status).toBe(200);
+    expect((await look('#6f93e6')).status).toBe(409);
+    for (const colour of ['#000000', 'red', 7, null, '#D9566B;'])
+      expect((await look(colour)).status).toBe(400);
+    expect(await player(2)).toMatchObject({ color: '#d9566b' });
+  });
+
+  it('gives a colour to one of two who want it at the same moment', async () => {
+    const [nati, gabi] = [await member(2, 'nati'), await member(1, 'gabi')];
+    await Promise.all([
+      send('/me/medal', { medal: 'lion', color: COLOURS[0] }, nati),
+      send('/me/medal', { medal: 'owl', color: COLOURS[0] }, gabi),
+    ]);
+    const colours = (await players()).map((p) => p.color);
+    expect(new Set(colours).size).toBe(colours.length);
   });
 
   it('can be done by the admin for a player who does not sign in', async () => {

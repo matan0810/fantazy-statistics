@@ -51,30 +51,46 @@ export const MEDALS = [
 export type MedalName = (typeof MEDALS)[number];
 export const isMedal = (v: unknown): v is MedalName => MEDALS.some((name) => name === v);
 
-/** How long a personal link connects whoever opens it to their player. */
+/** How long a link connects whoever opens it to a player: a personal one, or the group's. */
 export const INVITE_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** More would not fit a season's form, or a screen. */
 export const MAX_PLAYERS = 40;
 
-/** Colours for players to come, apart from those of the first nine. */
+/**
+ * The colours there are: first those of players to come, then those the first nine began with. Any two
+ * are told apart on the light page and on the dark one (a test measures it).
+ */
 export const COLOURS = [
-  '#e58bb5',
-  '#b98468',
-  '#8fd9bd',
-  '#f0806a',
-  '#8790e8',
-  '#a9b85a',
-  '#d0a3e8',
-  '#5f9ea8',
-  '#e8b48c',
-  '#7fb8e8',
-  '#c97fa0',
-  '#9fae8f',
+  '#a73ab2',
+  '#6558e0',
+  '#87604c',
+  '#0172a8',
+  '#168021',
+  '#f06dd5',
+  '#7d6597',
+  '#d88caa',
+  '#f6600c',
+  '#437668',
+  '#c22879',
+  '#c43b10',
+  '#6f93e6',
+  '#d9566b',
+  '#9cc463',
+  '#a785e0',
+  '#e09a52',
+  '#45b48a',
+  '#c3cad4',
+  '#dcc25e',
+  '#5fbfd0',
 ] as const;
+export type Colour = (typeof COLOURS)[number];
+export const isColour = (v: unknown): v is Colour => COLOURS.some((c) => c === v);
+
+/** The colours nobody has. */
+export const freeColours = (taken: readonly string[]): Colour[] =>
+  COLOURS.filter((c) => !taken.some((t) => t.toLowerCase() === c));
 
 /** The first colour nobody has; when all are taken they go round again. */
-export function nextColour(taken: readonly string[]): string {
-  const free = COLOURS.find((c) => !taken.some((t) => t.toLowerCase() === c));
-  return free ?? COLOURS[taken.length % COLOURS.length] ?? COLOURS[0];
-}
+export const nextColour = (taken: readonly string[]): string =>
+  freeColours(taken)[0] ?? COLOURS[taken.length % COLOURS.length] ?? COLOURS[0];

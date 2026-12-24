@@ -12,10 +12,14 @@ import { SeasonEditor } from './admin/SeasonEditor';
 import { SignedIn } from './admin/SignedIn';
 import { SignIn } from './admin/SignIn';
 import { Join } from './mine/Join';
+import { JoinGroup } from './mine/JoinGroup';
 import { MyMedal } from './mine/MyMedal';
 import styles from './Admin.module.css';
 
-type AdminRoute = Extract<Route, { name: 'admin' | 'signed-in' | 'join' | 'my-medal' }>;
+type AdminRoute = Extract<
+  Route,
+  { name: 'admin' | 'signed-in' | 'join' | 'join-group' | 'my-medal' }
+>;
 
 /** Everything behind a sign-in, loaded only when it is opened: visitors never need its code. */
 export default function AdminScreen({ route }: { route: AdminRoute }) {
@@ -34,7 +38,7 @@ function Inside({ route }: { route: Exclude<AdminRoute, { name: 'signed-in' }> }
   const { state, retry, leave } = useAccount();
   if (state.is === 'out') {
     const player = route.name === 'join' ? playerById(league, route.id) : undefined;
-    return <SignIn back={routeHash(route)} player={player} />;
+    return <SignIn back={routeHash(route)} player={player} group={route.name === 'join-group'} />;
   }
   if (state.is === 'asking') return <p role="status">{t.loading}</p>;
   if (state.is === 'unreachable')
@@ -51,10 +55,13 @@ function Inside({ route }: { route: Exclude<AdminRoute, { name: 'signed-in' }> }
     );
   if (route.name === 'join')
     return <Join id={route.id} code={route.code} token={token} me={me.player} onJoined={retry} />;
+  if (route.name === 'join-group')
+    return <JoinGroup code={route.code} token={token} me={me.player} onJoined={retry} />;
   const { edit } = route;
+  if (!me.admin && me.manager) return <Players token={token} admin={false} />;
   if (!me.admin) return <NotAdmin token={token} code={me.code} onLeave={leave} />;
   if (edit === undefined) return <AdminHome token={token} code={me.code} onLeave={leave} />;
-  if (edit === 'players') return <Players token={token} />;
+  if (edit === 'players') return <Players token={token} admin />;
   if (edit === 'new') return <SeasonEditor key={edit} token={token} id={null} />;
   return <Correction key={edit} token={token} id={edit} />;
 }

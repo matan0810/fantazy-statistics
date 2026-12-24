@@ -132,6 +132,7 @@ describe('an account', () => {
       code,
       admin: false,
       player: null,
+      manager: false,
     });
     await signIn();
     expect(count('users')).toBe(1);

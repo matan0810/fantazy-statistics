@@ -36,6 +36,8 @@ describe('routes', () => {
     ['#/admin/players', { name: 'admin', edit: 'players' }],
     ['#/my-medal', { name: 'my-medal' }],
     [`#/join/2/${'a'.repeat(43)}`, { name: 'join', id: 2, code: 'a'.repeat(43) }],
+    [`#/join/group/${'a'.repeat(43)}`, { name: 'join-group', code: 'a'.repeat(43) }],
+    ['#/join/group/short', { name: 'home' }],
     ['#/join/2/<svg onload=alert(1)>', { name: 'home' }],
     ['#/join/2', { name: 'home' }],
     ['#/admin/12', { name: 'admin', edit: 12 }],
@@ -84,6 +86,7 @@ describe('routes', () => {
       { name: 'my-medal' },
       { name: 'admin', edit: 'players' },
       { name: 'join', id: 9, code: 'a'.repeat(43) },
+      { name: 'join-group', code: 'a'.repeat(43) },
       { name: 'player', id: 9, view: 'ligat-haal' },
       { name: 'player', id: 9, view: 'seasons' },
     ];

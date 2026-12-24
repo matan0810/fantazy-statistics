@@ -1,0 +1,48 @@
+.title {
+  font-family: var(--label);
+  font-size: 1.5rem;
+}
+
+.title small {
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.colours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.colours button {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.colours button::before {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--color);
+  content: '';
+}
+
+.colours button[aria-pressed='true'] {
+  border-color: var(--gold);
+}
+
+@media (hover: hover) {
+  .colours button:hover {
+    border-color: var(--gold-line);
+  }
+}

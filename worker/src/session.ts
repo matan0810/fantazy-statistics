@@ -93,7 +93,7 @@ export async function signOut(request: Request, env: Env): Promise<Response> {
 }
 
 /** Whether `ADMIN_USERS` names this account by its code. */
-const isAdmin = (env: Env, user: string) =>
+export const isAdmin = (env: Env, user: string) =>
   (env.ADMIN_USERS ?? '')
     .split(',')
     .map((code) => code.toLowerCase().replace(/[\s-]/g, ''))
@@ -105,6 +105,21 @@ export async function adminOf(request: Request, env: Env): Promise<string> {
   if (!isAdmin(env, user)) throw new HttpError(403, 'Not allowed');
   await hit(env, 'admin', user, 60, 60);
   return user;
+}
+
+/**
+ * Whoever may manage the players: an admin, or a player the admin named (people.ts). Every
+ * address of theirs asks this before anything else.
+ */
+export async function managerOf(
+  request: Request,
+  env: Env,
+): Promise<{ user: string; admin: boolean }> {
+  const user = await userOf(request, env);
+  const admin = isAdmin(env, user);
+  if (!admin && !(await memberOf(env, user))?.manager) throw new HttpError(403, 'Not allowed');
+  await hit(env, 'admin', user, 60, 60);
+  return { user, admin };
 }
 
 /**
@@ -125,21 +140,26 @@ export const spendConfirmation = async (request: Request, env: Env) =>
     await keyed(env, bearer(request) ?? ''),
   );
 
-/** The player an account is connected to, if any (players.ts). */
-export async function playerOf(env: Env, user: string): Promise<number | null> {
+/** The player an account is connected to, if any (people.ts), and whether they manage the others. */
+export async function memberOf(
+  env: Env,
+  user: string,
+): Promise<{ player: number; manager: boolean } | null> {
   const row = await first(
-    env.DB.prepare('SELECT player_id FROM members WHERE user = ?1').bind(user),
+    env.DB.prepare('SELECT player_id, manager FROM members WHERE user = ?1').bind(user),
   );
-  return row ? int(row, 'player_id') : null;
+  return row ? { player: int(row, 'player_id'), manager: int(row, 'manager') === 1 } : null;
 }
 
-/** GET /me: the account's code, which an admin gives the owner, whether it is one already, and which player it is. */
+/** GET /me: the account's code, which an admin gives the owner, whether it is one already, which player it is and whether they manage the players. */
 export async function me(request: Request, env: Env): Promise<Response> {
   const user = await userOf(request, env);
+  const member = await memberOf(env, user);
   return json({
     code: accountCode(user),
     admin: isAdmin(env, user),
-    player: await playerOf(env, user),
+    player: member?.player ?? null,
+    manager: member?.manager ?? false,
   });
 }
 

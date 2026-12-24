@@ -28,11 +28,14 @@ export interface Me {
   admin: boolean;
   /** The player the account is connected to. */
   player: number | null;
+  /** Whether that player manages the players: all but the results, and naming managers. */
+  manager: boolean;
 }
 
 export function parseMe(raw: unknown): Me {
   if (!isObject(raw) || typeof raw.code !== 'string' || !ACCOUNT_CODE.test(raw.code))
     throw new Error('Invalid account');
   const player = typeof raw.player === 'number' ? raw.player : null;
-  return { code: raw.code, admin: raw.admin === true, player };
+  const manager = player !== null && raw.manager === true;
+  return { code: raw.code, admin: raw.admin === true, player, manager };
 }

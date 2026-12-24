@@ -5,14 +5,16 @@ import { correct, overview, saveSeason, undo } from './changes';
 import { getLeague } from './league';
 import { addPicture, getPicture } from './pictures';
 import {
-  addPlayer,
-  chooseMedal,
+  closeGroup,
   disconnect,
-  giveMedal,
   invite,
+  inviteGroup,
   join,
-  removePlayer,
-} from './players';
+  nameManager,
+  openGroup,
+  people,
+} from './people';
+import { addPlayer, chooseLook, giveMedal, removePlayer } from './players';
 import { deleteMe, me, signOut, startSession } from './session';
 
 /** The service's name, as the health address reports it. */
@@ -34,17 +36,23 @@ const ROUTES: [method: string, path: string, run: Handler][] = [
   ['DELETE', '/me', deleteMe],
   // for the player an account is connected to
   ['POST', '/me/player', join],
-  ['POST', '/me/medal', chooseMedal],
+  ['POST', '/me/group', openGroup],
+  ['POST', '/me/medal', chooseLook],
   // for admins alone: each asks `adminOf` first
   ['POST', '/admin/season', saveSeason],
   ['POST', '/admin/undo', undo],
   ['POST', '/admin/correct', correct],
   ['GET', '/admin/overview', overview],
   ['POST', '/admin/pictures', addPicture],
+  ['POST', '/admin/manager', nameManager],
+  // for admins and the managers they named: each asks `managerOf` first
+  ['GET', '/admin/people', people],
   ['POST', '/admin/player', addPlayer],
   ['POST', '/admin/player/remove', removePlayer],
   ['POST', '/admin/medal', giveMedal],
   ['POST', '/admin/invite', invite],
+  ['POST', '/admin/group', inviteGroup],
+  ['DELETE', '/admin/group', closeGroup],
   ['POST', '/admin/disconnect', disconnect],
 ];
 

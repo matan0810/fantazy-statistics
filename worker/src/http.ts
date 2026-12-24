@@ -60,10 +60,14 @@ export async function readJson(request: Request, maxBytes: number): Promise<unkn
 
 const BODY_BYTES = 32_000;
 
-/** The body, holding exactly these fields: an unknown one is refused, not ignored. */
-export async function fieldsOf(request: Request, names: string[]) {
+/** The body, holding these fields and no other: an unknown one is refused, not ignored. */
+export async function fieldsOf(request: Request, names: string[], optional: string[] = []) {
   const body = await readJson(request, BODY_BYTES);
-  if (!isObject(body) || Object.keys(body).sort().join() !== names.sort().join())
+  if (
+    !isObject(body) ||
+    names.some((name) => !(name in body)) ||
+    Object.keys(body).some((name) => !names.includes(name) && !optional.includes(name))
+  )
     throw new HttpError(400, 'Invalid request');
   return body;
 }

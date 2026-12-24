@@ -11,6 +11,20 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Added
+
+- Players choose their colour too, next to their medal: it is the medal's enamel and their line in the charts. Only colours nobody has are offered, and any two are easy to tell apart.
+- One link for the whole group: the admin sends it once, and each person signs in and says which player they are. It works for a week and can be cancelled.
+- The admin can name a player to manage the players: to add them, send links, change medals and colours, and disconnect accounts. Results stay with the admin alone.
+
+### Changed
+
+- Colours for new players are deeper and further apart from each other.
+
+### Fixed
+
+- The check after a server deploy looks at the server's address, not at the first address in the deploy's log.
+
 ## [3.9.0] - 2026-12-24
 
 ### Changed

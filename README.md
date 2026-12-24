@@ -16,7 +16,7 @@ Live at https://pantheon.mey-apps.workers.dev
 - **Seasons**: the champions of each competition as a list, and a page for every season: a marble
   podium with the competition's trophy, title margin and average, and the final table with the gap
   to first (the arrow keys step through seasons).
-- **Players**: a medal of their own, which they can change with a personal link from the admin, a trophy cabinet with every title, podium rate, every season and team name, their line in every competition, and head to head against
+- **Players**: a medal and a colour of their own, which they can change with a link from the admin, a trophy cabinet with every title, podium rate, every season and team name, their line in every competition, and head to head against
   every rival.
 - **Rank lines**: every player is a line through the seasons, by final rank. Pick a player to
   follow their path, zoom in on a stretch of seasons, and open a season from its dot.

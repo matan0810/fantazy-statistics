@@ -28,7 +28,9 @@ export type Route =
   | { name: 'admin'; edit?: number | 'new' | 'players' }
   /** A player's personal link, which connects whoever opens it to them, once. */
   | { name: 'join'; id: number; code: string }
-  /** Where a player chooses their medal. */
+  /** The group's link: whoever opens it says which player they are. */
+  | { name: 'join-group'; code: string }
+  /** Where a player chooses their medal and colour. */
   | { name: 'my-medal' }
   /** Where a sign-in comes back to: a one-time code, or why there is none. */
   | { name: 'signed-in'; end: string };
@@ -69,6 +71,8 @@ export function parseRoute(hash: string, league: League): Route {
     if (rawId === 'new' || rawId === 'players') return { name, edit: rawId };
     return league.seasons.some((s) => s.id === id) ? { name, edit: id } : { name };
   }
+  if (name === 'join' && rawId === 'group' && rawMore && TOKEN.test(rawMore))
+    return { name: 'join-group', code: rawMore };
   if (name === 'join' && isPlayer(id) && rawMore && TOKEN.test(rawMore))
     return { name, id, code: rawMore };
   if (name === 'signed-in' && rawId && (TOKEN.test(rawId) || isSignInError(rawId)))
@@ -107,6 +111,8 @@ export function routeHash(route: Route): string {
       return route.edit === undefined ? '#/admin' : `#/admin/${route.edit}`;
     case 'join':
       return `#/join/${route.id}/${route.code}`;
+    case 'join-group':
+      return `#/join/group/${route.code}`;
     case 'signed-in':
       return `#/signed-in/${route.end}`;
     case 'duel':

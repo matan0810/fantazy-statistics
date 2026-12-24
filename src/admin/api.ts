@@ -84,7 +84,7 @@ export async function sendPicture(token: string, jpeg: string): Promise<string> 
   return answer.path;
 }
 
-interface PlayerSaved {
+export interface PlayerSaved {
   player: number;
   revision: number;
 }
@@ -101,23 +101,61 @@ export const addPlayer = (token: string, player: { he: string; en: string; medal
   change(token, '/admin/player', player);
 export const removePlayer = (token: string, player: number) =>
   change(token, '/admin/player/remove', { player });
-export const giveMedal = (token: string, player: number, medal: MedalName) =>
-  change(token, '/admin/medal', { player, medal });
-/** The signed-in player's own medal: the server knows which player that is. */
-export const chooseMedal = (token: string, medal: MedalName) =>
-  change(token, '/me/medal', { medal });
+export const giveMedal = (token: string, player: number, medal: MedalName, color: string) =>
+  change(token, '/admin/medal', { player, medal, color });
+/** The signed-in player's own medal and colour: the server knows which player that is. */
+export const chooseMedal = (token: string, medal: MedalName, color: string) =>
+  change(token, '/me/medal', { medal, color });
 
-/** The code of a personal link for a player. */
-export async function invitePlayer(token: string, player: number): Promise<string> {
-  const answer = await ask(token, 'POST', '/admin/invite', { player });
+async function newLink(token: string, path: string, body: object): Promise<string> {
+  const answer = await ask(token, 'POST', path, body);
   if (!isObject(answer) || typeof answer.code !== 'string' || !TOKEN.test(answer.code))
     throw new ApiError(500);
   return answer.code;
 }
+/** The code of a personal link for a player, and of the link for the whole group. */
+export const invitePlayer = (token: string, player: number) =>
+  newLink(token, '/admin/invite', { player });
+export const inviteGroup = (token: string) => newLink(token, '/admin/group', {});
+export const closeGroup = (token: string) => ask(token, 'DELETE', '/admin/group');
 export const disconnectPlayer = (token: string, player: number) =>
   ask(token, 'POST', '/admin/disconnect', { player });
-export const joinPlayer = (token: string, player: number, code: string) =>
-  ask(token, 'POST', '/me/player', { player, code });
+export const nameManager = (token: string, player: number, manager: boolean) =>
+  ask(token, 'POST', '/admin/manager', { player, manager });
+
+/** The signed-in account is this player from now on, by a personal link or the group's. */
+export const joinPlayer = (token: string, player: number, code: string, group = false) =>
+  ask(token, 'POST', '/me/player', { player, code, ...(group && { group }) });
+
+const numbers = (raw: unknown): number[] =>
+  Array.isArray(raw) ? raw.filter((v) => typeof v === 'number') : [];
+
+/** The players someone is already, for whoever opened the group's link. */
+export async function openGroup(token: string, code: string): Promise<number[]> {
+  const answer = await ask(token, 'POST', '/me/group', { code });
+  if (!isObject(answer)) throw new ApiError(500);
+  return numbers(answer.members);
+}
+
+export interface People {
+  /** Players connected to an account, those of them who manage, and those with a personal link out. */
+  members: number[];
+  managers: number[];
+  invited: number[];
+  /** The group's link still works. */
+  group: boolean;
+}
+
+export async function askPeople(token: string): Promise<People> {
+  const answer = await ask(token, 'GET', '/admin/people');
+  if (!isObject(answer)) throw new ApiError(500);
+  return {
+    members: numbers(answer.members),
+    managers: numbers(answer.managers),
+    invited: numbers(answer.invited),
+    group: answer.group === true,
+  };
+}
 
 export interface Change {
   id: number;
@@ -140,14 +178,8 @@ export interface Overview {
   open: Open[];
   /** Until when this session may make one correction to a locked season; null when it may not. */
   confirmed: number | null;
-  /** Players connected to an account, and those with a personal link that still works. */
-  members: number[];
-  invited: number[];
   changes: Change[];
 }
-
-const numbers = (raw: unknown): number[] =>
-  Array.isArray(raw) ? raw.filter((v) => typeof v === 'number') : [];
 
 const docOrNull = (raw: unknown) => (raw === null ? null : parseSeasonDoc(raw));
 
@@ -183,8 +215,6 @@ export async function askOverview(token: string): Promise<Overview> {
   return {
     open: parseOpen(answer),
     confirmed,
-    members: numbers(answer.members),
-    invited: numbers(answer.invited),
     changes: answer.changes.map(parseChange),
   };
 }

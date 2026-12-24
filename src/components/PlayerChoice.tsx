@@ -5,14 +5,16 @@ import styles from './PlayerChoice.module.css';
 
 interface Props {
   label: string;
+  /** Players who are not to be chosen. */
+  without?: readonly number[];
   chosen: number | null;
   onChoose: (id: number) => void;
 }
 
-/** Every player by their medal, to choose one. */
-export function PlayerChoice({ label, chosen, onChoose }: Props) {
+/** The players by their medals, to choose one. */
+export function PlayerChoice({ label, without = [], chosen, onChoose }: Props) {
   const { name } = useI18n();
-  const { players } = useLeague();
+  const players = useLeague().players.filter((p) => !without.includes(p.id));
   return (
     <ul className={styles.players} aria-label={label}>
       {players.map((player) => (

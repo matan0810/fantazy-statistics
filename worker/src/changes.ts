@@ -12,7 +12,6 @@ import {
 import type { League } from '../../shared/types';
 import type { Env } from './env';
 import { fieldsOf, HttpError, json } from './http';
-import { connections } from './players';
 import { readLeague } from './league';
 import { isOpen, openSeasons } from './locks';
 import { adminOf, confirmedUntil, spendConfirmation } from './session';
@@ -206,7 +205,7 @@ export async function correct(request: Request, env: Env): Promise<Response> {
   return write(env, user, revision, change, [await spendConfirmation(request, env)]);
 }
 
-/** GET /admin/overview: the seasons that are open, until when one correction may be made, who is connected, and the latest changes, newest first. */
+/** GET /admin/overview: the seasons that are open, until when one correction may be made, and the latest changes, newest first. */
 export async function overview(request: Request, env: Env): Promise<Response> {
   await adminOf(request, env);
   const confirmed = await confirmedUntil(request, env);
@@ -216,7 +215,6 @@ export async function overview(request: Request, env: Env): Promise<Response> {
   return json({
     open: await openSeasons(env.DB),
     confirmed,
-    ...(await connections(env)),
     changes: found.map((row) => ({
       id: int(row, 'id'),
       at: int(row, 'at'),

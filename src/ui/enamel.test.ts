@@ -18,6 +18,8 @@ describe('medals', () => {
     expect(files('art/masks')).toEqual(names);
     for (const { medals } of Object.values(STRINGS))
       expect(new Set(Object.values(medals)).size).toBe(MEDALS.length);
+    for (const { colours } of Object.values(STRINGS))
+      expect(new Set(Object.values(colours)).size).toBe(COLOURS.length);
   });
 
   it('every player has one of their own, and a colour of their own', () => {
@@ -25,7 +27,9 @@ describe('medals', () => {
     expect(worn).not.toContain(undefined);
     expect(new Set(worn).size).toBe(league.players.length);
     const colours = league.players.map((p) => p.color.toLowerCase());
-    expect(new Set([...colours, ...COLOURS]).size).toBe(colours.length + COLOURS.length);
+    expect(new Set(colours).size).toBe(colours.length);
+    // One from outside the palette could never be chosen again once it is left.
+    for (const colour of colours) expect(COLOURS).toContain(colour);
   });
 
   it('a player with no medal yet is not an error', () => {

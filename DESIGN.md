@@ -217,7 +217,7 @@ Across competitions the site uses titles, podiums and per-competition averages.
 - Records: `#/records`, or `#/records/<chapter>`. `#/stats` (the old statistics address) opens it.
 - From the menu: `#/about`, `#/privacy`, `#/my-medal`, `#/admin` (with `/new`, `/players` or a
   season's id to edit it). `#/signed-in/<code>` is where a sign-in comes back to, and
-  `#/join/<id>/<code>` a personal link.
+  `#/join/<id>/<code>` a personal link, `#/join/group/<code>` the one for everyone.
 
 The site's first address (GitHub Pages) sends every link on with its `#/…`, and a device that
 keeps an offline copy from there is moved on its next visit with a connection.
@@ -282,20 +282,31 @@ A medal this copy of the site does not have yet shows as the player's initial.
 - **Screenshots** are shrunk on the device to 1800 pixels at most and under 500 KB, as JPEG, up to
   ten a season. One that no season and no change in the log holds is deleted after a day.
 
-### Players and their medals
+### Players, their medals and colours
 
-- **A new player** is added by an admin (`#/admin/players`): a name in both languages and a free
-  medal. Their colour is the first one nobody has. From then on they have a line in every season
-  being entered. Up to 40 players. One with no result can be removed; one with a result is part of
-  the league's history and cannot. Names are not changed on the site.
-- **A personal link** connects a player to a Google account. The admin makes it and sends it; it
-  works once, for a week, and a new one replaces it. Opening it is not enough: the player signs in
-  and confirms it is them, so the admin can look at it first. One account is one player. The admin
-  can disconnect them. The admin needs no link: at `#/my-medal` they say which player they are.
-- **What a connected player can do** is change their own medal (`#/my-medal`), to one nobody else
-  wears; the change shows for everyone at once. Nothing else is theirs to change. The way there is
-  in the menu.
-- **The admin** can give a medal to a player who does not sign in.
+- **A new player** is added at `#/admin/players`: a name in both languages and a free medal. Their
+  colour is the first one nobody has. From then on they have a line in every season being entered.
+  Up to 40 players. One with no result can be removed; one with a result is part of the league's
+  history and cannot. Names are not changed on the site.
+- **The link for everyone** (`#/join/group/<code>`) is sent once, to the group. Whoever opens it signs
+  in with Google and says which player they are, of those nobody is yet. It works for a week, for
+  any number of people; a new one replaces it, and it can be cancelled. Whoever chose a wrong name
+  is disconnected from the list and chooses again.
+- **A personal link** (`#/join/<id>/<code>`) is for one player. It works once, for a week, and a new one
+  replaces it. Opening it is not enough: the player signs in and confirms it is them, so whoever
+  sends it can look at it first.
+- One account is one player, and one player one account. The admin needs no link: at `#/my-medal`
+  they say which player they are.
+- **What a connected player can do** is change their own medal and colour (`#/my-medal`), to ones
+  nobody else has; the change shows for everyone at once. Nothing else is theirs to change. The way
+  there is in the menu.
+- **The colours** are a closed list (`shared/medals.ts`), any two of them told apart on both pages, so
+  two lines of a chart never look the same. The colour is the medal's enamel, the line and the dot.
+- **A manager** is a connected player whom an admin named. A manager does everything on the players'
+  page: adds players, sends and cancels links, gives medals and colours to whoever does not sign
+  in, and disconnects accounts. Never the results, the log or naming managers, and never
+  disconnecting an admin or another manager. Disconnecting a manager, or their account's
+  deletion, ends it.
 
 ## 8. Offline copy
 

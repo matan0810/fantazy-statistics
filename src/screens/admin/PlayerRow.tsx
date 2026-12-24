@@ -11,23 +11,44 @@ interface Props {
   /** To an account; null until the server says. */
   connected: boolean | null;
   invited: boolean;
+  manages: boolean;
+  /** Whoever is looking may name managers. */
+  canName: boolean;
   /** Has results, and so is part of the league's history for good. */
   played: boolean;
   onInvite: () => void;
   onMedal: () => void;
   onDisconnect: () => void;
   onRemove: () => void;
+  onManager: () => void;
 }
 
 /** A player in the admin's list: who they are, whether they are connected, and what can be done. */
-export function PlayerRow({ player, connected, invited, played, ...on }: Props) {
+export function PlayerRow({ player, connected, invited, manages, canName, played, ...on }: Props) {
   const { t, name } = useI18n();
-  const about = connected ? t.admin.connected : invited ? t.admin.invited : t.admin.notConnected;
+  const about = manages
+    ? t.admin.manages
+    : connected
+      ? t.admin.connected
+      : invited
+        ? t.admin.invited
+        : t.admin.notConnected;
   const items = [
-    ...(connected
-      ? [{ key: 'disconnect', label: t.admin.disconnect, onSelect: on.onDisconnect }]
-      : [{ key: 'invite', label: t.admin.invite, onSelect: on.onInvite }]),
+    ...(connected ? [] : [{ key: 'invite', label: t.admin.invite, onSelect: on.onInvite }]),
     { key: 'medal', label: t.admin.changeMedal, onSelect: on.onMedal },
+    ...(connected && canName
+      ? [
+          {
+            key: 'manager',
+            label: manages ? t.admin.endManager : t.admin.nameManager,
+            onSelect: on.onManager,
+          },
+        ]
+      : []),
+    // A manager cannot disconnect another one: the server refuses it too.
+    ...(connected && (canName || !manages)
+      ? [{ key: 'disconnect', label: t.admin.disconnect, onSelect: on.onDisconnect }]
+      : []),
     ...(played ? [] : [{ key: 'remove', label: t.admin.removePlayer, onSelect: on.onRemove }]),
   ];
   return (
