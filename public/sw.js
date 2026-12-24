@@ -9,7 +9,10 @@
 // - A page is saved only if it really is the site (it has the app's root element and
 //   script), so an error page from the host never replaces it.
 
-const CACHE = 'hall-of-fame-v2';
+// Every copy this site ever saved is named so. The account's other sites share the origin,
+// and with it the list of copies: theirs are never searched or deleted.
+const OURS = 'hall-of-fame-';
+const CACHE = `${OURS}v2`;
 const SCOPE = new URL(self.registration.scope).pathname; // e.g. /fantazy-statistics/
 const PAGE = SCOPE;
 const EXTRAS = [
@@ -79,10 +82,12 @@ function fetchPage() {
   return { network, saved };
 }
 
+const savedCopy = async (request) => (await caches.open(CACHE)).match(request, MATCH);
+
 // The fresh page if it comes in time, the saved one otherwise.
 async function page() {
   const { network, saved: fresh } = fetchPage();
-  const saved = await caches.match(PAGE, MATCH);
+  const saved = await savedCopy(PAGE);
   if (!saved) return fresh.catch(() => network);
   fresh.catch(() => undefined);
   const late = new Promise((resolve) => setTimeout(() => resolve(saved), PAGE_WAIT_MS));
@@ -90,7 +95,7 @@ async function page() {
 }
 
 async function savedFirst(request, keep) {
-  const hit = await caches.match(request, MATCH);
+  const hit = await savedCopy(request);
   if (hit) return hit;
   const response = await fetch(request);
   if (keep && response.ok) {
@@ -108,7 +113,8 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((names) => Promise.all(names.filter((n) => n !== CACHE).map((n) => caches.delete(n))))
+      .then((names) => names.filter((n) => n.startsWith(OURS) && n !== CACHE))
+      .then((old) => Promise.all(old.map((n) => caches.delete(n))))
       .then(() => self.clients.claim()),
   );
 });

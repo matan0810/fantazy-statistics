@@ -11,6 +11,10 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Fixed
+
+- A new version of the site no longer deletes the offline copies of the other sites at the same address.
+
 ## [3.7.0] - 2026-12-24
 
 ### Added

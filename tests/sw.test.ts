@@ -23,7 +23,7 @@ const ERROR_PAGE = '<!doctype html><html><body><h1>Site not found</h1></body></h
 type Handler = (event: Record<string, unknown>) => void;
 type Req = string | { url: string };
 
-function sandbox() {
+function sandbox(names = ['hall-of-fame-v2']) {
   const routes = new Map<string, string>();
   const store = new Map<string, Response>();
   const handlers: Record<string, Handler> = {};
@@ -46,9 +46,10 @@ function sandbox() {
   };
   const caches = {
     open: async () => cache,
-    keys: async () => ['hall-of-fame-v2'],
-    delete: async () => true,
-    match: async (r: Req) => store.get(abs(r))?.clone(),
+    keys: async () => [...names],
+    delete: async (name: string) => names.splice(names.indexOf(name), 1).length > 0,
+    // Searching every cache of the origin would find another site's files.
+    match: async () => new Response('from another site'),
   };
   const self = {
     location: new URL(ORIGIN),
@@ -80,6 +81,12 @@ function sandbox() {
       let done: Promise<unknown> = Promise.resolve();
       handlers.install?.({ waitUntil: (p: Promise<unknown>) => (done = p) });
       return done;
+    },
+    async activate() {
+      let done: Promise<unknown> = Promise.resolve();
+      handlers.activate?.({ waitUntil: (p: Promise<unknown>) => (done = p) });
+      await done;
+      return names;
     },
     open: (path = SCOPE) => respond(path, 'navigate'),
     get: (path: string) => respond(path, 'no-cors'),
@@ -175,6 +182,11 @@ describe('service worker', () => {
     expect(await sw.get(`${SCOPE}proofs/a.png`)).toBe('image');
     sw.routes.clear();
     expect(await sw.get(`${SCOPE}proofs/a.png`)).toBe('image');
+  });
+
+  it("deletes its own old copies, and never another site's of the same origin", async () => {
+    const sw = sandbox(['hall-of-fame-v1', 'hall-of-fame-v2', 'onair-v3', 'hall-of-fame']);
+    expect(await sw.activate()).toEqual(['hall-of-fame-v2', 'onair-v3', 'hall-of-fame']);
   });
 
   it('leaves other sites alone', async () => {
