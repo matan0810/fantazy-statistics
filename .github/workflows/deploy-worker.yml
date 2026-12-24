@@ -90,7 +90,7 @@ jobs:
             fi
             ADMIN_USERS=""
           fi
-          npx wrangler deploy --config worker/wrangler.jsonc --var "ADMIN_USERS:$ADMIN_USERS" | tee deploy.log
+          npx wrangler deploy --config worker/wrangler.jsonc --var "ADMIN_USERS:$ADMIN_USERS"
 
       # After the deploy: the first time, there is no Worker to hold a secret before it.
       - name: Hand the Google sign-in secrets to the Worker
@@ -133,11 +133,7 @@ jobs:
       - name: Check the Worker answers
         if: steps.ready.outputs.ok == 'true'
         run: |
-          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -n 1)
-          if [ -z "$url" ]; then
-            echo "::error::The deploy log has no workers.dev address."
-            exit 1
-          fi
+          url=$(node -p "require('./package.json').api")
           for attempt in 1 2 3 4 5 6; do
             if curl -fsS "$url/health" | grep -q '"ok":true' &&
               curl -fsS "$url/league" | grep -q '"seasons":\[{'; then
