@@ -5,7 +5,7 @@ import { stories } from '../../domain/stories';
 import type { League, Player } from '../../../shared/types';
 import type { BragSpec } from '../../export/bragCard';
 import type { Language, Strings } from '../../i18n/strings';
-import { medalOf, PLACE_MEDAL, TROPHY } from '../../ui/art';
+import { ART, medalOf } from '../../ui/art';
 import { recordCards, type RecordCardData } from '../records/recordCards';
 import { storyCards } from '../records/storyCards';
 
@@ -55,9 +55,11 @@ export function bragSpec(
 ): BragSpec {
   const c = career(league, player);
   const record = bestRecord(league, player, t, name);
+  // the card is always the dark gallery, whatever the visitor's look
+  const { trophy, placeMedal } = ART.dark;
   const pictures = c.history.flatMap(({ season, result: { rank } }) => {
-    if (c.titles > 0) return rank === 1 ? [TROPHY[season.competition]] : [];
-    return rank === 2 || rank === 3 ? [PLACE_MEDAL[season.competition][rank]] : [];
+    if (c.titles > 0) return rank === 1 ? [trophy[season.competition]] : [];
+    return rank === 2 || rank === 3 ? [placeMedal[season.competition][rank]] : [];
   });
   return {
     brand: t.brand,

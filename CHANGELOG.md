@@ -11,6 +11,14 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Added
+
+- A light look, ivory marble in daylight, which is now what everyone sees first. The trophies, medals and podiums were photographed again for it, on white marble. The dark look is one press away, in the menu, and the site remembers the choice.
+
+### Changed
+
+- The header has one menu button, with the look and the language, instead of the language button.
+
 ## [3.6.1] - 2026-12-24
 
 ### Security

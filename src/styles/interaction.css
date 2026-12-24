@@ -51,7 +51,8 @@
   display: block;
   position: relative;
   /* The picture's black must not cover the caption or the next trophy when it grows. */
-  mix-blend-mode: lighten;
+  mix-blend-mode: var(--picture-blend);
+  isolation: isolate;
   transition: transform 500ms var(--slow);
 }
 

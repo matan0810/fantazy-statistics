@@ -12,8 +12,9 @@ import { readFileSync } from 'node:fs';
 import { STRINGS } from '../src/i18n/strings.ts';
 import { CARD, name, tagline, token } from './brandFacts.ts';
 
-const INK = token('ink');
-const GOLD = token('gold');
+// the pictures and the logo are drawn for the dark gallery
+const INK = token('ink', 'dark');
+const GOLD = token('gold', 'dark');
 
 /**
  * The logo for a browser tab: the roof, the columns and the trophy as flat shapes, since the
@@ -33,11 +34,11 @@ const embed = (file: string, type: string) =>
 const cardHtml = () => `<html dir="rtl"><style>
 @font-face{font-family:T;src:url(${embed('src/assets/fonts/DorianCLM-Book.woff2', 'font/woff2')})}
 @font-face{font-family:B;src:url(${embed('src/assets/fonts/HillelCLM-Medium.woff2', 'font/woff2')})}
-body{margin:0;height:${CARD.height}px;overflow:hidden;background:${INK};color:${token('text')}}
+body{margin:0;height:${CARD.height}px;overflow:hidden;background:${INK};color:${token('text', 'dark')}}
 img{position:absolute;left:0;top:-26px;width:1210px}
 div{position:absolute;right:64px;top:196px;width:500px;text-align:right}
 h1{margin:0;font:112px/1 T}
-p{text-wrap:balance;margin:52px 0 0;padding-top:24px;border-top:1px solid ${GOLD};font:31px/1.3 B;color:${token('gold-text')}}
+p{text-wrap:balance;margin:52px 0 0;padding-top:24px;border-top:1px solid ${GOLD};font:31px/1.3 B;color:${token('gold-text', 'dark')}}
 </style><body><img src="${embed('src/assets/art/hero.webp', 'image/webp')}"><div><h1>${name.he}</h1><p>${tagline.he}</p></div></body></html>`;
 
 const iconHtml = (size: number, share: number) =>
@@ -54,8 +55,8 @@ const manifest = () => ({
   start_url: './',
   scope: './',
   display: 'standalone',
-  background_color: INK,
-  theme_color: INK,
+  background_color: token('ink', 'light'),
+  theme_color: token('ink', 'light'),
   categories: ['sports', 'entertainment'],
   icons: [
     { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import type { Player } from '../../../shared/types';
 import type { DuelSide } from '../../domain/duel';
 import { useI18n } from '../../i18n/context';
+import { useTint } from '../../look/tint';
 import styles from './DuelHead.module.css';
 import { PlayerPick } from './PlayerPick';
 
@@ -14,11 +15,12 @@ interface Props {
 /** The two medals facing each other, the score between them and a rule split by it. */
 export function DuelHead({ players: [a, b], sides, onPick }: Props) {
   const { t, name } = useI18n();
+  const tint = useTint();
   const [wins, losses] = [sides[0].wins, sides[1].wins];
   const total = wins + losses;
   const colours = {
-    '--a': a.color,
-    '--b': b.color,
+    '--a': tint(a.color),
+    '--b': tint(b.color),
     '--share': total ? wins / total : 0.5,
   } as CSSProperties;
   return (

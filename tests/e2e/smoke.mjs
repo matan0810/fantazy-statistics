@@ -361,7 +361,31 @@ async function main() {
     await page.goto(`${url}#/records`);
     await page.getByRole('heading', { level: 1, name: 'ספר השיאים' }).waitFor();
 
-    await page.getByRole('button', { name: 'Switch to English' }).click();
+    // The light look is everyone's first; the dark one is chosen in the menu and remembered,
+    // from before the page is drawn.
+    const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const picture = page.locator('main img').first();
+    assert.equal(await paper(), 'rgb(246, 242, 233)');
+    const inDaylight = await picture.getAttribute('src');
+    await page.getByRole('button', { name: 'תפריט' }).click();
+    await page.getByRole('menuitem', { name: 'מראה כהה' }).click();
+    assert.equal(await paper(), 'rgb(9, 9, 9)');
+    assert.notEqual(await picture.getAttribute('src'), inDaylight, 'the pictures follow the look');
+    assert.equal(
+      await page.locator('meta[name="theme-color"]').getAttribute('content'),
+      '#090909',
+      'and so do the browser bars',
+    );
+    await page.reload({ waitUntil: 'commit' });
+    await page.waitForFunction(() => document.body);
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.look), 'dark');
+    await page.getByRole('button', { name: 'תפריט' }).click();
+    await page.getByRole('menuitem', { name: 'מראה בהיר' }).click();
+    assert.equal(await paper(), 'rgb(246, 242, 233)');
+    step('desktop: light at first, dark by choice, remembered');
+
+    await page.getByRole('button', { name: 'תפריט' }).click();
+    await page.getByRole('menuitem', { name: 'English' }).click();
     assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');
     await page.getByRole('heading', { level: 1, name: 'Book of records' }).waitFor();
     await page.reload();

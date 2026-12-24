@@ -9,6 +9,7 @@ const SCOPE = '/fantazy-statistics/';
 const SOURCE = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
 const EXTRAS = [
   'favicon.svg',
+  'look.js',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',

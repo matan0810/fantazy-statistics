@@ -4,23 +4,24 @@ import { champions } from '../../domain/stats';
 import { useLeague } from '../../league';
 import { useI18n } from '../../i18n/context';
 import { isolate } from '../../i18n/isolate';
-import { HERO } from '../../ui/art';
+import { useArt } from '../../ui/art';
 import { Go } from '../../ui/Go';
 import styles from './Hero.module.css';
 
 /** The entrance: the trophies, the site's name and who holds the Champions League. */
 export function Hero() {
   const { t, name } = useI18n();
+  const { hero } = useArt();
   const league = useLeague();
   const holder = champions(league, 'ucl')[0];
   const { team = null, points = null } = holder?.champion.result ?? {};
   return (
     <section className={`${styles.hero} shine`}>
       <picture>
-        <source media="(max-width: 800px)" srcSet={HERO.phone} width={1000} height={960} />
+        <source media="(max-width: 800px)" srcSet={hero.phone} width={1000} height={960} />
         <img
           className={styles.picture}
-          src={HERO.wide}
+          src={hero.wide}
           width={1600}
           height={900}
           alt=""

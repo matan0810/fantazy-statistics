@@ -11,9 +11,12 @@ export const CARD = { path: 'icons/card.jpg', width: 1200, height: 630 } as cons
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
-/** A colour from the design tokens, such as `ink`. */
-export function token(name: string): string {
-  const found = new RegExp(`--${name}:\\s*(#[0-9a-f]{6});`).exec(read('src/styles/global.css'));
+/** A colour from the design tokens, such as `ink`: the light look's, or the dark one's. */
+export function token(name: string, look: 'light' | 'dark'): string {
+  const rule = look === 'light' ? ':root' : ":root\\[data-look='dark'\\]";
+  const found = new RegExp(`^${rule} \\{[^}]*--${name}:\\s*(#[0-9a-f]{6});`, 'm').exec(
+    read('src/styles/global.css'),
+  );
   if (!found?.[1]) throw new Error(`src/styles/global.css: --${name} must be a #rrggbb colour`);
   return found[1];
 }
@@ -51,7 +54,7 @@ export function headTags(): Tag[] {
   return [
     { tag: 'title', children: `${name.he} · ${STRINGS.he.league}`, injectTo: 'head' },
     named('description', tagline.he),
-    named('theme-color', token('ink')),
+    named('theme-color', token('ink', 'light')),
     named('apple-mobile-web-app-title', name.en),
     property('og:type', 'website'),
     property('og:url', `${address}/`),

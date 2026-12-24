@@ -13,6 +13,7 @@ const SCOPE = new URL(self.registration.scope).pathname; // e.g. /fantazy-statis
 const PAGE = SCOPE;
 const EXTRAS = [
   'favicon.svg',
+  'look.js',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',

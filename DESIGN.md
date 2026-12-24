@@ -12,10 +12,16 @@
 
 ## 2. Look
 
-A hall of fame: a dark gallery in which the trophies and the medals are the only things that
-shine. Around them everything is quiet: one black, ivory type, one champagne gold used
-sparingly, hairlines instead of boxes, sharp corners and a great deal of space.
+A hall of fame in which the trophies and the medals are the only things that shine. Around
+them everything is quiet: one ground, one gold used sparingly, hairlines instead of boxes,
+sharp corners and a great deal of space.
 
+- **Two looks.** _Light_, ivory marble in daylight, is what everyone sees first; _dark_, the
+  gallery of warm black, is a choice in the menu, remembered on the device (`src/look/`). The
+  choice is read before the page is drawn (`public/look.js`), so nobody sees the other look
+  flash by. The light look is not the dark one inverted: its trophies, medals and podiums are
+  rendered again in daylight, with white marble and shadows of their own. The app icons, the
+  link card and the pictures a visitor shares are always the dark gallery.
 - **Type.** Four faces with clear roles, one weight each, so the browser never fakes a bold;
   the roles are the tokens `--title`, `--label` and `--body`, the faces are in
   `src/styles/fonts.css`.
@@ -28,10 +34,11 @@ sparingly, hairlines instead of boxes, sharp corners and a great deal of space.
   here as narrow as the digits. A name that may be in the other direction (an English team in
   a Hebrew line) is isolated, so the text around it keeps its order (`src/i18n/isolate.ts`).
 
-- **Colour.** The tokens are in `src/styles/global.css`. The page's black is exactly the
-  pictures' background, so a picture has no visible edge; change one and the other must be
-  rendered again. Gold is for the champion, the active tab and the key figures. Each player
-  has their own colour, used for their medal, their line and their dot.
+- **Colour.** The tokens are in `src/styles/global.css`, once per look. The dark page's black is
+  exactly the dark pictures' background, so a picture has no visible edge; change one and the
+  other must be rendered again. The light pictures have a transparent ground. Gold is for the champion, the active tab and the key figures. Each player
+  has their own colour, used for their medal, their line and their dot. On the light page a
+  line or a dot is deepened just enough to be seen (`src/look/tint.ts`).
 - **Trophies.** One per competition: a large-eared silver cup for the Champions League, a
   golden ball on a twisted column for the World Cup, a slender silver amphora for the Euro, a
   golden plate for the Israeli league. They are the league's own designs, in the spirit of
@@ -51,7 +58,7 @@ sparingly, hairlines instead of boxes, sharp corners and a great deal of space.
   It appears wherever the player is listed. A new player shows their initial in a ring until
   a medal is made.
 - **Podium.** Each season's first three: the champion's trophy between the silver and the
-  bronze medal, on blocks of black marble with gold veins, laid out second, first, third (it is a picture,
+  bronze medal, on blocks of marble with gold veins (white by day, black in the dark), laid out second, first, third (it is a picture,
   so it does not mirror in Hebrew). Names are on the blocks, or under them on a phone. Old
   seasons with only a champion or only the first two on record hide the missing medals.
   Used for seasons only; the home page's hall of legends is the full medal table.
@@ -67,6 +74,8 @@ sparingly, hairlines instead of boxes, sharp corners and a great deal of space.
   address in `package.json`. The build writes the page's title, description and link tags from
   them, and `node scripts/brand.ts` draws the icons, the manifest and the link card. The
   drawings are committed; a unit test fails when one no longer matches what it was drawn from.
+- **Menu.** The header's one button holds what is not the league itself: the look and the
+  language.
 - **Actions.** Proof and download are icon buttons on the bar above the table they belong to,
   named for screen readers and in a tooltip, with no visible words. A proof screenshot shows a
   fine turning gold arc until it has loaded, and a short line if it fails.

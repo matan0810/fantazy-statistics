@@ -5,11 +5,13 @@ import { useLeague } from '../../league';
 import { useI18n } from '../../i18n/context';
 import { Go } from '../../ui/Go';
 import { Medal } from '../../ui/Medal';
+import { useTint } from '../../look/tint';
 import styles from './HeadToHead.module.css';
 
 /** How a player fared against each rival: seasons above, seasons below, as one split rule. */
 export function HeadToHead({ playerId }: { playerId: number }) {
   const { t, name } = useI18n();
+  const tint = useTint();
   const league = useLeague();
   const meetings = headToHead(league, playerId);
   return (
@@ -21,7 +23,7 @@ export function HeadToHead({ playerId }: { playerId: number }) {
             <a
               className={`${styles.row} lit`}
               href={routeHash({ name: 'duel', ids: [playerId, rival.id] })}
-              style={{ '--share': share, '--color': rival.color } as CSSProperties}
+              style={{ '--share': share, '--color': tint(rival.color) } as CSSProperties}
             >
               <Medal player={rival} size={50} />
               <span className={styles.name}>{name(rival)}</span>

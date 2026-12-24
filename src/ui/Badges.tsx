@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { competition } from '../domain/competitions';
 import type { CompetitionId, Player } from '../../shared/types';
 import { useI18n } from '../i18n/context';
+import { useTint } from '../look/tint';
 import styles from './Badges.module.css';
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
@@ -21,16 +22,22 @@ export function RankBadge({ rank }: { rank: number | null }) {
 
 export function CompetitionTag({ id }: { id: CompetitionId }) {
   const { t } = useI18n();
+  const tint = useTint();
   return (
-    <span className={styles.tag} style={vars({ '--color': competition(id).color })}>
+    <span className={styles.tag} style={vars({ '--color': tint(competition(id).color) })}>
       {t.competition[id]}
     </span>
   );
 }
 
 export function PlayerDot({ player }: { player: Player }) {
+  const tint = useTint();
   return (
-    <span className={styles.dot} style={vars({ '--color': player.color })} aria-hidden="true" />
+    <span
+      className={styles.dot}
+      style={vars({ '--color': tint(player.color) })}
+      aria-hidden="true"
+    />
   );
 }
 

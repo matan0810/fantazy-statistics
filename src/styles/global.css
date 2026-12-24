@@ -1,12 +1,57 @@
 /* Design tokens and base rules.
-   A dark gallery: warm black, ivory type, one champagne gold used sparingly, and the
-   trophies and medals as the only things that shine. Hairlines instead of boxes, sharp
+   Two looks of one gallery, chosen in src/look: ivory marble in daylight, and a dark one of
+   warm black and ivory type. In both, one gold used sparingly, and the trophies and medals
+   as the only things that shine. Hairlines instead of boxes, sharp
    corners, and space. The three typefaces and their roles are in fonts.css; each has one
    weight, so nothing asks for a bolder one. Logical properties throughout, so Hebrew (RTL)
    and English (LTR) share every rule. */
 @import './fonts.css';
 
 :root {
+  color-scheme: light;
+
+  /* the picture of a page in daylight: ivory marble, deep ink, a gold dark enough to read */
+  --ink: #f6f2e9;
+  --surface: #fffdf8;
+  --surface-raised: #ffffff;
+  --surface-hover: #efe8d9;
+  --line: #e0d7c4;
+  --line-strong: #c6b99e;
+  --text: #221d15;
+  --muted: #5d5445;
+  --faint: #766b59;
+
+  --gold: #a57c2c;
+  --gold-text: #7f5b14;
+  --gold-line: rgb(165 124 44 / 45%);
+  --gold-soft: rgb(165 124 44 / 8%);
+  --silver: #8b9097;
+  --bronze: #9a6237;
+
+  /* what lies under a menu or a window, and over the page behind one */
+  --shade: rgb(74 56 24 / 20%);
+  --veil: rgb(60 48 28 / 45%);
+  /* the pictures have a transparent ground and a shadow of their own */
+  --picture-blend: normal;
+  --logo-filter: brightness(0.72) saturate(1.25);
+
+  --title: 'Pantheon Title', serif;
+  --label: 'Pantheon Label', 'Pantheon Text', sans-serif;
+  --body: 'Pantheon Text', sans-serif;
+
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-pill: 999px;
+  --tap: 40px;
+  --gutter: 32px;
+  --page: 1160px;
+  --header: 76px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --slow: cubic-bezier(0.16, 1, 0.3, 1);
+  --fast: 180ms ease;
+}
+
+:root[data-look='dark'] {
   color-scheme: dark;
 
   /* exactly the pictures' background, so they have no visible edge */
@@ -27,20 +72,11 @@
   --silver: #bfc3c9;
   --bronze: #b98a62;
 
-  --title: 'Pantheon Title', serif;
-  --label: 'Pantheon Label', 'Pantheon Text', sans-serif;
-  --body: 'Pantheon Text', sans-serif;
-
-  --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-pill: 999px;
-  --tap: 40px;
-  --gutter: 32px;
-  --page: 1160px;
-  --header: 76px;
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --slow: cubic-bezier(0.16, 1, 0.3, 1);
-  --fast: 180ms ease;
+  --shade: rgb(0 0 0 / 62%);
+  --veil: rgb(5 5 4 / 80%);
+  /* the pictures are drawn on the page's black, which must not cover what is beside them */
+  --picture-blend: lighten;
+  --logo-filter: none;
 }
 
 @media (pointer: coarse) {

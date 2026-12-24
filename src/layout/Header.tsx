@@ -1,8 +1,8 @@
 import type { Route } from '../domain/routes';
 import { useI18n } from '../i18n/context';
-import { Button } from '../ui/Button';
 import styles from './Header.module.css';
 import { Logo } from './Logo';
+import { SiteMenu } from './SiteMenu';
 
 interface Props {
   route: Route;
@@ -11,7 +11,7 @@ interface Props {
 }
 
 export function Header({ route, seasonsHref }: Props) {
-  const { t, language, setLanguage } = useI18n();
+  const { t } = useI18n();
   const links = [
     { key: 'home', href: '#/', label: t.nav.home },
     { key: 'season', href: seasonsHref, label: t.nav.seasons },
@@ -40,13 +40,7 @@ export function Header({ route, seasonsHref }: Props) {
           <span className={`${styles.version} num`} title={t.version(__APP_VERSION__)}>
             v{__APP_VERSION__}
           </span>
-          <Button
-            onClick={() => setLanguage(language === 'he' ? 'en' : 'he')}
-            aria-label={t.switchLanguageLabel}
-            lang={language === 'he' ? 'en' : 'he'}
-          >
-            {t.switchLanguage}
-          </Button>
+          <SiteMenu />
         </div>
       </div>
     </header>

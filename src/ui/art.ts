@@ -1,48 +1,50 @@
-import heroPhone from '../assets/art/hero-phone.webp';
-import hero from '../assets/art/hero.webp';
-import bronzeUcl from '../assets/art/medal-ucl-3.webp';
-import silverUcl from '../assets/art/medal-ucl-2.webp';
-import bronzeWorldCup from '../assets/art/medal-world-cup-3.webp';
-import silverWorldCup from '../assets/art/medal-world-cup-2.webp';
-import bronzeEuro from '../assets/art/medal-euro-3.webp';
-import silverEuro from '../assets/art/medal-euro-2.webp';
-import bronzeLeague from '../assets/art/medal-ligat-haal-3.webp';
-import silverLeague from '../assets/art/medal-ligat-haal-2.webp';
-import podiumEuro from '../assets/art/podium-euro.webp';
-import podiumLeague from '../assets/art/podium-ligat-haal.webp';
-import podiumUcl from '../assets/art/podium-ucl.webp';
-import podiumWorldCup from '../assets/art/podium-world-cup.webp';
-import trophyEuro from '../assets/art/trophy-euro.webp';
-import trophyLeague from '../assets/art/trophy-ligat-haal.webp';
-import trophyUcl from '../assets/art/trophy-ucl.webp';
-import trophyWorldCup from '../assets/art/trophy-world-cup.webp';
 import type { CompetitionId } from '../../shared/types';
+import { useLook, type Look } from '../look/look';
 
-/** The rendered pictures (see art/README.md). Each is drawn on the page's own black. */
-export const HERO = { wide: hero, phone: heroPhone };
+const pictures = import.meta.glob<string>('../assets/art/**/*.webp', {
+  eager: true,
+  import: 'default',
+  query: '?url',
+});
 
-export const TROPHY: Record<CompetitionId, string> = {
-  ucl: trophyUcl,
-  'world-cup': trophyWorldCup,
-  euro: trophyEuro,
-  'ligat-haal': trophyLeague,
+const FOLDER: Record<Look, string> = { dark: '', light: 'light/' };
+
+function picture(look: Look, name: string): string {
+  const src = pictures[`../assets/art/${FOLDER[look]}${name}.webp`];
+  if (!src) throw new Error(`No ${look} picture named ${name}`);
+  return src;
+}
+
+/**
+ * The rendered pictures (see art/README.md), once per look: the dark ones are drawn on the
+ * page's own black, the light ones on nothing, with a shadow of their own.
+ */
+function artOf(look: Look) {
+  const each = <T>(make: (id: CompetitionId) => T): Record<CompetitionId, T> => ({
+    ucl: make('ucl'),
+    'world-cup': make('world-cup'),
+    euro: make('euro'),
+    'ligat-haal': make('ligat-haal'),
+  });
+  return {
+    hero: { wide: picture(look, 'hero'), phone: picture(look, 'hero-phone') },
+    trophy: each((id) => picture(look, `trophy-${id}`)),
+    /** The medal for second (silver) and third place (bronze): the trophy in relief. */
+    placeMedal: each((id) => ({
+      2: picture(look, `medal-${id}-2`),
+      3: picture(look, `medal-${id}-3`),
+    })),
+    /** The trophy on the first of three marble blocks, and the two medals on the others. */
+    podium: each((id) => picture(look, `podium-${id}`)),
+  };
+}
+
+export const ART: Record<Look, ReturnType<typeof artOf>> = {
+  light: artOf('light'),
+  dark: artOf('dark'),
 };
 
-/** The medal for second (silver) and third place (bronze): the trophy in relief. */
-export const PLACE_MEDAL: Record<CompetitionId, Record<2 | 3, string>> = {
-  ucl: { 2: silverUcl, 3: bronzeUcl },
-  'world-cup': { 2: silverWorldCup, 3: bronzeWorldCup },
-  euro: { 2: silverEuro, 3: bronzeEuro },
-  'ligat-haal': { 2: silverLeague, 3: bronzeLeague },
-};
-
-/** The trophy on the first of three marble blocks, and the two medals on the others. */
-export const PODIUM: Record<CompetitionId, string> = {
-  ucl: podiumUcl,
-  'world-cup': podiumWorldCup,
-  euro: podiumEuro,
-  'ligat-haal': podiumLeague,
-};
+export const useArt = () => ART[useLook()];
 
 const medals = import.meta.glob<string>('../assets/medals/*.webp', {
   eager: true,

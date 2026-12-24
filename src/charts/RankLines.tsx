@@ -8,6 +8,7 @@ import { navigate } from '../hooks/useRoute';
 import { useI18n } from '../i18n/context';
 import { PlayerDot } from '../ui/Badges';
 import { indexAt, labelStep, linePaths, xOf, yOf, type Frame } from './geometry';
+import { useTint } from '../look/tint';
 import styles from './RankLines.module.css';
 import { fullView, isZoomed, panView, zoomView, type View } from './zoom';
 
@@ -37,6 +38,7 @@ const STEP = 0.6; // zoom factor of one button press
  */
 export function RankLines({ chart, focus, compact = false }: Props) {
   const { t, name } = useI18n();
+  const tint = useTint();
   const [ref, width] = useElementWidth<HTMLDivElement>();
   const svgRef = useRef<SVGSVGElement>(null);
   // the lines draw themselves when the chart comes into view, not when the page loads
@@ -285,7 +287,7 @@ export function RankLines({ chart, focus, compact = false }: Props) {
                         key={`b${i}`}
                         d={d}
                         className={styles.bridge}
-                        stroke={line.player.color}
+                        stroke={tint(line.player.color)}
                       />
                     ))}
                     {solid.map((d, i) => (
@@ -293,7 +295,7 @@ export function RankLines({ chart, focus, compact = false }: Props) {
                         key={`s${i}`}
                         d={d}
                         className={styles.line}
-                        stroke={line.player.color}
+                        stroke={tint(line.player.color)}
                         pathLength={1}
                       />
                     ))}
@@ -309,8 +311,8 @@ export function RankLines({ chart, focus, compact = false }: Props) {
                         cx={xOf(frame, p.index)}
                         cy={yOf(frame, p.rank)}
                         r={p.rank === 1 ? (compact ? 4.5 : 5.5) : compact ? 3 : 3.5}
-                        fill={line.player.color}
-                        stroke={p.rank === 1 ? line.player.color : undefined}
+                        fill={tint(line.player.color)}
+                        stroke={p.rank === 1 ? tint(line.player.color) : undefined}
                         style={vars({ '--delay': `${900 + li * 70}ms` })}
                         onPointerEnter={() => setProbe({ line, point: p, pinned: false })}
                         onClick={() => onDot(line, p)}
@@ -375,7 +377,7 @@ export function RankLines({ chart, focus, compact = false }: Props) {
               key={line.player.id}
               type="button"
               className={styles.chip}
-              style={vars({ '--color': line.player.color })}
+              style={vars({ '--color': tint(line.player.color) })}
               aria-pressed={selected.includes(line.player.id)}
               onClick={() => {
                 setProbe(null);

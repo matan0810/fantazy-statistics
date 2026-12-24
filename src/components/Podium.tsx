@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { CompetitionId, Player } from '../../shared/types';
 import { useI18n } from '../i18n/context';
-import { PODIUM } from '../ui/art';
+import { useArt } from '../ui/art';
 import styles from './Podium.module.css';
 import { podiumSlots, type Place } from './podiumSlots';
 
@@ -28,6 +28,7 @@ interface Props {
  */
 export function Podium({ competition, entries, label, revealing = false }: Props) {
   const { t, name } = useI18n();
+  const art = useArt();
   const slots = podiumSlots(entries);
   const podium = useRef<HTMLDivElement>(null);
   // The names are on the blocks: the whole podium has to be on the screen to be announced.
@@ -47,7 +48,7 @@ export function Podium({ competition, entries, label, revealing = false }: Props
         <img
           key={competition}
           className={styles.picture}
-          src={PODIUM[competition]}
+          src={art.podium[competition]}
           width={1500}
           height={920}
           alt=""

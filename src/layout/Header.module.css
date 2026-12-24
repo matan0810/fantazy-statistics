@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgb(9 9 9 / 92%);
+  background: color-mix(in srgb, var(--ink) 92%, transparent);
   backdrop-filter: blur(12px);
   border-block-end: 1px solid var(--line);
   padding-top: env(safe-area-inset-top);
@@ -31,6 +31,7 @@
 }
 
 .mark {
+  filter: var(--logo-filter);
   flex-shrink: 0;
   margin-block: -6px;
   margin-inline-end: -6px;
@@ -88,6 +89,12 @@
   font-size: 0.95rem;
 }
 
+/* The menu's button, a little larger than a page's icons: it is the only one here. */
+.end button[aria-haspopup] > svg {
+  width: 26px;
+  height: 26px;
+}
+
 /* Phone: the three tabs move to a row of their own under the wordmark. */
 @media (max-width: 760px) {
   .bar {
@@ -106,7 +113,7 @@
     justify-content: space-around;
     gap: 0;
     padding-inline: var(--gutter);
-    background: rgb(9 9 9 / 96%);
+    background: color-mix(in srgb, var(--ink) 96%, transparent);
     border-block-end: 1px solid var(--line);
   }
 

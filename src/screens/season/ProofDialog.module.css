@@ -4,7 +4,7 @@
   place-items: center;
   min-height: 280px;
   padding: 12px;
-  background: #050609;
+  background: var(--ink);
 }
 
 .stage > * {
@@ -47,7 +47,7 @@
   position: absolute;
   top: 50%;
   translate: 0 -50%;
-  background: rgb(9 10 15 / 75%);
+  background: color-mix(in srgb, var(--ink) 75%, transparent);
   backdrop-filter: blur(6px);
 }
 
