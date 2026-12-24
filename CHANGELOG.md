@@ -11,6 +11,8 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+## [3.8.0] - 2026-12-24
+
 ### Changed
 
 - The menu shows each person only their own pages: Admin to an admin, My medal to whoever signed in on the device. Visitors see neither, and players sign in from About.
