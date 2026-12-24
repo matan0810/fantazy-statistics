@@ -82,10 +82,11 @@ sharp corners and a great deal of space.
   A season's page keeps Seasons lit; a player's, a duel's, the rank lines' and the quiz's keep
   Players lit (`roomOf` in `src/domain/routes.ts`). Nothing is shown in two rooms.
 - **Menu.** The header's one button holds everything that is not the league itself: the look, the
-  language, a player's own medal, the admin area, and the page about the site (what it holds, the
-  whole archive as a file, privacy, the credits the fonts and drawings require, with their full
+  language, and the page about the site (what it holds, signing in, the whole archive as a file, privacy, the credits the fonts and drawings require, with their full
   texts in `public/licenses.txt`, and the version). It is a sheet from the bottom on a phone, where
-  the thumb is, and a panel under its button on a wide screen.
+  the thumb is, and a panel under its button on a wide screen. Whoever signed in on the device
+  finds their own pages there too: My medal, and for an admin the admin area (`src/admin/role.ts`).
+  That is only what is shown; the server asks who it is at every request.
 - **Actions.** A table has one button, Share: send it as a picture, or save it as a picture or a
   spreadsheet. What stands behind a season's table, the proof and the reveal of the podium, comes
   quietly after it. A proof screenshot shows a fine turning gold arc until it has loaded, and a
@@ -186,7 +187,8 @@ Across competitions the site uses titles, podiums and per-competition averages.
 - **Duel** (`src/domain/duel.ts`). Two players over every season in which both have a known
   place, all competitions included. The winner of a season is whoever finished higher. The
   biggest win is in points, only from seasons whose points were kept; a streak runs over shared
-  seasons in the order they ended (`src/domain/timeline.ts`). Choosing the rival's name for
+  seasons in the order they ended (`src/domain/timeline.ts`). The list of seasons says each
+  one's place and nothing more; the points are on the season's page. Choosing the rival's name for
   one's own side swaps the two.
 - **Whose team is it?** (`src/domain/quiz.ts`). Ten team names, four players each. A name used
   by two players, or that contains its owner's name, is never asked; a player is the answer at
@@ -286,7 +288,7 @@ A medal this copy of the site does not have yet shows as the player's initial.
 - **A personal link** connects a player to a Google account. The admin makes it and sends it; it
   works once, for a week, and a new one replaces it. Opening it is not enough: the player signs in
   and confirms it is them, so the admin can look at it first. One account is one player. The admin
-  can disconnect them.
+  can disconnect them. The admin needs no link: at `#/my-medal` they say which player they are.
 - **What a connected player can do** is change their own medal (`#/my-medal`), to one nobody else
   wears; the change shows for everyone at once. Nothing else is theirs to change. The way there is
   in the menu.

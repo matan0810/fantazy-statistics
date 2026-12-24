@@ -21,12 +21,19 @@ async function desktop({ url, open, step, readDownload }) {
   await page.getByRole('region', { name: 'היריבים' }).getByRole('link').first().click();
   await page.waitForURL(/#\/duel\/4\/2$/);
   await page.getByRole('heading', { level: 1, name: 'מתן מול נתי' }).waitFor();
-  const meetings = page.getByRole('region', { name: 'כל המפגשים' }).getByRole('listitem');
+  const meetings = page.getByRole('region', { name: 'המפגשים' }).getByRole('listitem');
+  assert.equal(await meetings.count(), 6, 'the latest few first');
+  await page.getByRole('button', { name: 'כל 22 המפגשים' }).click();
   assert.equal(await meetings.count(), 22, 'a line for every season they shared');
-  await page.getByLabel('השחקן השני').selectOption({ label: 'גבי' });
+  const pick = async (player) => {
+    await page.getByRole('button', { name: /^השחקן השני/ }).click();
+    const choice = page.getByRole('dialog').getByRole('button', { name: player, exact: true });
+    await choice.click();
+  };
+  await pick('גבי');
   await page.getByRole('heading', { level: 1, name: 'מתן מול גבי' }).waitFor();
   assert.match(page.url(), /#\/duel\/4\/1$/, 'the choice is in the address');
-  await page.getByLabel('השחקן השני').selectOption({ label: 'מתן' });
+  await pick('מתן');
   await page.getByRole('heading', { level: 1, name: 'גבי מול מתן' }).waitFor();
   await meetings.first().getByRole('link').click();
   await page.waitForURL(/#\/season\/\d+$/);

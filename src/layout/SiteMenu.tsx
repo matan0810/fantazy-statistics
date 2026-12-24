@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { readRole } from '../admin/role';
 import { routeHash, type Route } from '../domain/routes';
 import { useI18n } from '../i18n/context';
 import type { Language } from '../i18n/strings';
@@ -13,7 +14,8 @@ const LANGUAGES: Record<Language, string> = { he: 'עברית', en: 'English' };
 
 /**
  * The header's one button, for everything that is not the league itself: how the site looks,
- * its language, and the ways to the pages of those who sign in and about the site.
+ * its language, and the page about it. Whoever signed in on this device finds their own pages
+ * here too; a visitor is shown neither, and signs in from About.
  */
 export function SiteMenu() {
   const { t, language, setLanguage } = useI18n();
@@ -28,9 +30,11 @@ export function SiteMenu() {
     if (!open && dialog?.open) dialog.close();
   }, [open]);
 
-  const pages: { route: Route; label: string; note: string }[] = [
-    { route: { name: 'my-medal' }, label: t.mine.title, note: t.medalEntry },
-    { route: { name: 'admin' }, label: t.admin.title, note: t.adminEntry },
+  const role = readRole();
+  const mine: Route = { name: 'my-medal' };
+  const pages: { route: Route; label: string; note?: string }[] = [
+    ...(role === 'none' ? [] : [{ route: mine, label: t.mine.title }]),
+    ...(role === 'admin' ? [{ route: { name: 'admin' } as const, label: t.admin.title }] : []),
     { route: { name: 'about' }, label: t.about, note: t.aboutEntry },
   ];
   return (
@@ -74,7 +78,7 @@ export function SiteMenu() {
           {pages.map(({ route, label, note }) => (
             <a key={label} className={styles.row} href={routeHash(route)} onClick={close}>
               {label}
-              <span className={styles.note}>{note}</span>
+              {note && <span className={styles.note}>{note}</span>}
             </a>
           ))}
         </div>

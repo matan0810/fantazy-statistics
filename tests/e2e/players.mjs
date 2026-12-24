@@ -97,6 +97,12 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
   await guest.page.getByRole('button', { name: 'תפריט' }).click();
   await guest.page.getByRole('dialog').getByRole('link', { name: 'המדליה שלי' }).click();
   await title(guest, 'המדליה שלי');
+  await guest.page.getByRole('button', { name: 'תפריט' }).click();
+  assert.equal(
+    await guest.page.getByRole('dialog').getByRole('link', { name: 'ניהול' }).count(),
+    0,
+  );
+  await guest.page.keyboard.press('Escape');
   step('players: a personal link connects a player, who changes their own medal and no more');
 
   // ---- everyone sees it, and the link is spent
@@ -115,7 +121,18 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
   await act('תמר', 'הסרת השחקן');
   await list.getByText('תמר').waitFor({ state: 'detached' });
   await guest.page.reload();
-  await guest.page.getByText(/^החשבון הזה עוד לא מחובר לשחקן/).waitFor();
+  await title(guest, 'רק עוד צעד אחד');
+  // The owner needs no link of their own.
+  await owner.page.goto(`${url}#/my-medal`);
+  await title(owner, 'איזה שחקן אתם?');
+  await look(owner, 'who am I');
+  await owner.page
+    .getByRole('list', { name: 'איזה שחקן אתם?' })
+    .getByRole('button', { name: 'מתן' })
+    .click();
+  await button(owner, 'כן, אני מתן').click();
+  await title(owner, 'המדליה שלי');
+  await medal(owner, 'שף').waitFor();
   step('players: the owner gives a medal, disconnects an account and removes who never played');
   await Promise.all([owner.context.close(), guest.context.close()]);
 }

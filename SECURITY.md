@@ -21,6 +21,7 @@ In `localStorage`, all optional (the site works without storage):
 | `hall-of-fame:quiz-best`      | The best score in the quiz                                                                        |
 | `hall-of-fame:league`         | The latest league from the server, to open at once and offline                                    |
 | `hall-of-fame:account`        | Whoever signed in: the session's token                                                            |
+| `hall-of-fame:role`           | What whoever signed in is (admin, player, neither), so the menu shows only their pages            |
 | `hall-of-fame:sign-in`        | Only while signing in: a random secret that proves the same browser finished it                   |
 | `hall-of-fame:sign-in-for`    | Only while signing in: the page to come back to, one of a closed list; a personal link among them |
 | `hall-of-fame:draft:<season>` | Admins only: a season being typed, until it is published                                          |

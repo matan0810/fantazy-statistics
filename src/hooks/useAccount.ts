@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Me } from '../../shared/account';
 import { forgetToken, readToken } from '../admin/token';
+import { forgetRole, rememberRole } from '../admin/role';
 import { ApiError, askMe } from '../admin/api';
 
 type State =
@@ -17,7 +18,10 @@ export function useAccount() {
     let gone = false;
     const show = (next: State) => gone || setState(next);
     askMe(token)
-      .then((me) => show({ is: 'in', token, me }))
+      .then((me) => {
+        rememberRole(me);
+        show({ is: 'in', token, me });
+      })
       .catch((error: unknown) => {
         // The session ended: signing in again is all there is to do.
         const ended = error instanceof ApiError && error.status === 401;
@@ -35,6 +39,7 @@ export function useAccount() {
   }, []);
   const leave = useCallback(() => {
     forgetToken();
+    forgetRole();
     setState({ is: 'out' });
   }, []);
   return { state, retry, leave };

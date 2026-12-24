@@ -314,7 +314,9 @@ async function main() {
     await page.getByRole('heading', { level: 1, name: /25\/26/ }).waitFor();
     await page.goBack();
     await page.getByRole('region', { name: 'כל השמות' }).waitFor();
-    await page.getByLabel('תחרות').selectOption({ label: 'ליגת העל' });
+    await page.getByRole('button', { name: /^תחרות/ }).click();
+    const competitions = page.getByRole('group', { name: 'תחרות' });
+    await competitions.getByRole('button', { name: 'ליגת העל' }).click();
     await page.getByRole('img', { name: /ליגת העל/ }).waitFor();
     assert.match(page.url(), /#\/player\/4\/ligat-haal$/);
     await page.getByRole('button', { name: 'היריבים' }).click();
@@ -338,7 +340,7 @@ async function main() {
     const figure = () => page.locator('main a.shine .num').first().innerText();
     assert.equal(await figure(), '9');
     const counted = page.getByRole('button', { name: /תחרויות בחישוב/ });
-    assert.match(await counted.innerText(), /הכול, בלי ליגת העל/);
+    assert.match(await counted.innerText(), /אלופות · מונדיאל · יורו/);
     await counted.click();
     const chip = (name) =>
       page.getByRole('group', { name: 'תחרויות בחישוב' }).getByRole('button', { name });

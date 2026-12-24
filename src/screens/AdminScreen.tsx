@@ -46,7 +46,9 @@ function Inside({ route }: { route: Exclude<AdminRoute, { name: 'signed-in' }> }
     );
   const { token, me } = state;
   if (route.name === 'my-medal')
-    return <MyMedal token={token} player={me.player} onLeave={leave} />;
+    return (
+      <MyMedal token={token} player={me.player} admin={me.admin} onJoined={retry} onLeave={leave} />
+    );
   if (route.name === 'join')
     return <Join id={route.id} code={route.code} token={token} me={me.player} onJoined={retry} />;
   const { edit } = route;

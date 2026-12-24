@@ -2,7 +2,7 @@
   overflow-x: clip;
   display: flex;
   flex-direction: column;
-  gap: 72px;
+  gap: 56px;
   max-width: 920px;
   margin-inline: auto;
   padding: 56px var(--gutter) 110px;
@@ -15,16 +15,14 @@
 
 .facts {
   margin: 0;
-  border-block-start: 1px solid var(--line);
 }
 
 /* The figure of each player on their own side, and what it counts between them. */
 .fact {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 9em minmax(0, 1fr);
   align-items: center;
-  padding-block: 16px;
-  border-block-end: 1px solid var(--line);
+  padding-block: 9px;
   text-align: center;
 }
 
@@ -37,20 +35,13 @@
   grid-row: 1;
   margin: 0;
   font-family: var(--label);
-  font-size: 1.9rem;
+  font-size: 1.6rem;
   line-height: 1.15;
-}
-
-.fact small {
-  display: block;
-  color: var(--faint);
-  font-family: var(--body);
-  font-size: 1rem;
 }
 
 @media (max-width: 800px) {
   .page {
-    gap: 48px;
+    gap: 40px;
     padding-block: 32px 84px;
   }
 }

@@ -5,7 +5,7 @@ import { STRINGS } from './strings';
 describe('the competitions counted, in words', () => {
   it.each([
     [['ucl', 'world-cup', 'euro', 'ligat-haal'], 'הכול'],
-    [['euro', 'world-cup', 'ucl'], 'הכול, בלי ליגת העל'],
+    [['euro', 'world-cup', 'ucl'], 'אלופות · מונדיאל · יורו'],
     [['euro', 'ucl'], 'אלופות · יורו'],
     [['ligat-haal'], 'ליגת העל'],
     [[], 'לא נבחרו'],

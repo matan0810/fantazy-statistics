@@ -11,6 +11,14 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Changed
+
+- The menu shows each person only their own pages: Admin to an admin, My medal to whoever signed in on the device. Visitors see neither, and players sign in from About.
+- My medal is clear about what is missing: an account that is not a player yet is told what to open, and the owner simply says which player they are, with no link to themselves.
+- Choosing a player in Head to head opens everyone's medals instead of the browser's plain list, and choosing a competition on a player's page opens in place.
+- Head to head is calmer: one line a season with each player's place, the latest six first, and the rest a press away.
+- The line above the records and under the medal table names the competitions that are counted, instead of the one that is not.
+
 ## [3.7.1] - 2026-12-24
 
 ### Fixed

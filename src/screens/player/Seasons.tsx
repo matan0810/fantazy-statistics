@@ -1,8 +1,9 @@
 import type { CompetitionId } from '../../../shared/types';
+import { FilterLine } from '../../components/FilterLine';
+import type { PlayerView } from '../../domain/routes';
 import type { Career } from '../../domain/stats';
 import { replaceRoute } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
-import { DownIcon } from '../../ui/icons';
 import styles from '../Player.module.css';
 import { CompetitionCareer } from './CompetitionCareer';
 import { History } from './History';
@@ -16,27 +17,22 @@ export function Seasons({ career, competition }: { career: Career; competition?:
   const text = one ? t.competition[one.competition] : t.counted.all;
   return (
     <>
-      <label className={styles.filter}>
-        <span>{t.pickCompetition}</span>
-        <span className={styles.filterValue}>
-          {text}
-          <DownIcon />
-        </span>
-        <select
-          value={one?.competition ?? ''}
-          onChange={(e) => {
-            const id = career.byCompetition.find((c) => c.competition === e.target.value);
-            replaceRoute({ name: 'player', id: player.id, view: id?.competition ?? 'seasons' });
-          }}
-        >
-          <option value="">{t.counted.all}</option>
-          {career.byCompetition.map((c) => (
-            <option key={c.competition} value={c.competition}>
-              {t.competition[c.competition]}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className={styles.filter}>
+        <FilterLine<PlayerView>
+          single
+          label={t.pickCompetition}
+          text={text}
+          options={[
+            { value: 'seasons', label: t.counted.all, on: !one },
+            ...career.byCompetition.map((c) => ({
+              value: c.competition,
+              label: t.competition[c.competition],
+              on: c === one,
+            })),
+          ]}
+          onPress={(view) => replaceRoute({ name: 'player', id: player.id, view })}
+        />
+      </div>
       {one && <CompetitionCareer career={one} playerId={player.id} />}
       <History
         key={one?.competition}

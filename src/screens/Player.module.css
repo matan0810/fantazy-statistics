@@ -111,43 +111,10 @@
 }
 
 /* The closed face is ours, the list is the browser's own. */
-.filter {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  min-height: 44px;
+/* The tabs above already draw a line. */
+.filter > * {
   margin-block: -12px -24px;
-  color: var(--muted);
-  font-family: var(--label);
-}
-
-.filterValue {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--gold-text);
-}
-
-.filterValue svg {
-  width: 14px;
-  height: 14px;
-}
-
-.filter select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-  font-size: 1rem;
-}
-
-.filter:has(select:focus-visible) {
-  outline: 1px solid var(--gold);
-  outline-offset: 2px;
+  border: 0;
 }
 
 .names {

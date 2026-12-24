@@ -33,6 +33,14 @@ export function AboutScreen() {
         </Button>
       </section>
       <section className={styles.block}>
+        <h2>{t.members}</h2>
+        <p>
+          <a className={styles.link} href={routeHash({ name: 'my-medal' })}>
+            {t.membersText}
+          </a>
+        </p>
+      </section>
+      <section className={styles.block}>
         <h2>{t.privacy.title}</h2>
         <p>
           <a className={styles.link} href={routeHash({ name: 'privacy' })}>

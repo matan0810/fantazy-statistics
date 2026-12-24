@@ -29,7 +29,9 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   visitor.on('request', (request) => loaded.push(request.url()));
   await visitor.goto(url);
   await visitor.getByRole('button', { name: 'Menu' }).click();
-  await visitor.getByRole('link', { name: /^About/ }).click();
+  const theirs = visitor.getByRole('dialog').getByRole('link');
+  assert.equal(await theirs.count(), 1, 'a visitor is shown About alone');
+  await theirs.click();
   await visitor.getByRole('link', { name: /What is kept/ }).click();
   await visitor.getByRole('heading', { level: 1, name: 'Privacy' }).waitFor();
   assert.ok(!loaded.some((file) => /AdminScreen/.test(file)), 'visitors load nothing of the admin');
@@ -37,8 +39,7 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   // ---- signing in
   await page.goto(`${url}#/privacy`);
   await fits('privacy');
-  await page.getByRole('button', { name: 'תפריט' }).click();
-  await page.getByRole('dialog').getByRole('link', { name: 'ניהול' }).click();
+  await page.goto(`${url}#/admin`);
   await title('ניהול');
   await fits('sign in');
   await button('כניסה עם Google').click();
@@ -50,6 +51,8 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   api.admit(code);
   await page.reload();
   await page.getByText('עוד לא היו שינויים.').waitFor();
+  await page.getByRole('button', { name: 'תפריט' }).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'ניהול' }).click();
   await fits('home');
   step('admin: signing in shows the account its code, and the owner is let in by it');
 

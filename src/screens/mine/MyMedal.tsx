@@ -12,31 +12,36 @@ import { Medal } from '../../ui/Medal';
 import { AccountActions } from '../admin/AccountActions';
 import { errorText } from '../admin/errorText';
 import { MedalPicker } from './MedalPicker';
+import { WhoAmI } from './WhoAmI';
 import styles from '../Admin.module.css';
 
 interface Props {
   token: string;
   /** Which player the account is connected to, as the server says. */
   player: number | null;
+  /** The owner needs no link: they say which player they are. */
+  admin: boolean;
+  onJoined: () => void;
   onLeave: () => void;
 }
 
 /** A player's own corner: the one thing on the site that is theirs to change. */
-export function MyMedal({ token, player: id, onLeave }: Props) {
+export function MyMedal({ token, player: id, admin, onJoined, onLeave }: Props) {
   const { t } = useI18n();
   const league = useLeague();
   const player = id === null ? undefined : playerById(league, id);
   if (player) return <Choose token={token} player={player} onLeave={onLeave} />;
+  if (admin) return <WhoAmI token={token} onJoined={onJoined} />;
   return (
     <div className={styles.gate}>
-      <h1 className={styles.title}>{t.mine.title}</h1>
+      <h1 className={styles.title}>{t.mine.notPlayerTitle}</h1>
       <p>{t.mine.notPlayer}</p>
       <AccountActions token={token} onLeave={onLeave} />
     </div>
   );
 }
 
-function Choose({ token, player, onLeave }: Omit<Props, 'player'> & { player: Player }) {
+function Choose({ token, player, onLeave }: Pick<Props, 'token' | 'onLeave'> & { player: Player }) {
   const { t, name } = useI18n();
   const [chosen, setChosen] = useState<MedalName | null>(player.medal);
   const [problem, setProblem] = useState<string | null>(null);

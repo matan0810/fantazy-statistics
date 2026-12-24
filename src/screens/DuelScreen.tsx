@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { seasonLabel } from '../domain/competitions';
 import { duel, type DuelSide } from '../domain/duel';
 import { routeHash } from '../domain/routes';
 import { playerById } from '../domain/stats';
@@ -30,15 +29,10 @@ export function DuelScreen({ ids: fromAddress }: { ids: [number, number] }) {
     replaceAddress(routeHash({ name: 'duel', ids: next }));
   };
 
-  const biggest = ({ biggest: e }: DuelSide) =>
-    e && {
-      value: `+${e.gap ?? 0}`,
-      note: `${t.competitionShort[e.season.competition]} ${seasonLabel(e.season.year, e.season.competition)}`,
-    };
   const rows = [
-    { label: t.duelTitles, of: (s: DuelSide) => ({ value: String(s.titles), note: '' }) },
-    { label: t.duelStreak, of: (s: DuelSide) => ({ value: String(s.streak), note: '' }) },
-    { label: t.duelBiggest, of: (s: DuelSide) => biggest(s) ?? { value: '–', note: '' } },
+    { label: t.duelTitles, of: (s: DuelSide) => s.titles },
+    { label: t.duelStreak, of: (s: DuelSide) => s.streak },
+    { label: t.duelBiggest, of: ({ biggest: e }: DuelSide) => (e?.gap ? `+${e.gap}` : '–') },
   ];
 
   return (
@@ -52,19 +46,15 @@ export function DuelScreen({ ids: fromAddress }: { ids: [number, number] }) {
             {rows.map(({ label, of }) => (
               <div key={label} className={styles.fact}>
                 <dt>{label}</dt>
-                {result.sides.map((side, i) => {
-                  const { value, note } = of(side);
-                  return (
-                    <dd key={i} className="num">
-                      <bdi dir="ltr">{value}</bdi>
-                      {note && <small>{note}</small>}
-                    </dd>
-                  );
-                })}
+                {result.sides.map((side, i) => (
+                  <dd key={i} className="num">
+                    <bdi dir="ltr">{of(side)}</bdi>
+                  </dd>
+                ))}
               </div>
             ))}
           </dl>
-          <Section title={t.duelMeetings} id="meetings">
+          <Section title={t.duelMeetings} hint={t.duelMeetingsHint} id="meetings">
             <Encounters list={result.encounters} />
           </Section>
         </>

@@ -4,7 +4,9 @@
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  cursor: pointer;
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
 .medal {
@@ -34,18 +36,6 @@
   color: var(--gold);
 }
 
-/* The list itself is the browser's; its closed face is the medal and the name. */
-.pick select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-  font-size: 1rem;
-}
-
-.pick:has(select:focus-visible) {
-  outline: 1px solid var(--gold);
-  outline-offset: 6px;
+.choice {
+  padding: 16px;
 }

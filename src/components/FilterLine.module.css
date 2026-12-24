@@ -77,3 +77,7 @@
   border-color: var(--gold);
   background: var(--gold);
 }
+
+.choices[data-single] .choice::before {
+  border-radius: 50%;
+}
