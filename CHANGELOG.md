@@ -11,6 +11,8 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+## [3.6.0] - 2026-12-24
+
 ### Added
 
 - New results show on the site as soon as they are entered, with no new version: the league now has a server of its own. With no connection, the site shows the last results the device got.
