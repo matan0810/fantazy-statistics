@@ -1,0 +1,40 @@
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 36px;
+  margin: 32px 0 48px;
+  padding: 0;
+  list-style: none;
+}
+
+.grid li {
+  flex: 0 0 calc(100% / 3);
+  min-width: 0;
+}
+
+.player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.medal {
+  margin-block-end: 10px;
+  border-radius: 50%;
+}
+
+.player .medal > * {
+  --size: clamp(80px, 24vw, 150px) !important;
+}
+
+.name {
+  font-family: var(--label);
+  font-size: 1.35rem;
+  line-height: 1.3;
+}
+
+.titles {
+  color: var(--muted);
+}

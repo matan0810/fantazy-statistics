@@ -2,7 +2,7 @@
   overflow-x: clip;
   display: flex;
   flex-direction: column;
-  gap: 96px;
+  gap: 40px;
   max-width: var(--page);
   margin-inline: auto;
   padding: 56px var(--gutter) 110px;
@@ -55,7 +55,7 @@
 
 .totals dd {
   margin: 0;
-  font-family: var(--label);
+  font-family: var(--title);
   font-size: 2.7rem;
   line-height: 1.15;
 }
@@ -66,12 +66,6 @@
   gap: 7px;
   color: var(--muted);
   white-space: nowrap;
-}
-
-.career {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
 }
 
 .careerStats {
@@ -93,79 +87,83 @@
   justify-content: center;
 }
 
-.history {
-  border-block-start: 1px solid var(--line);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.entry {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 0;
-  border-block-end: 1px solid var(--line);
-}
-
-.entryMain {
+.tab {
   display: flex;
   flex-direction: column;
-  min-width: 0;
+  gap: 32px;
 }
 
-.entryTitle {
+/* A list is read across: narrow enough for the eye to keep the line. */
+.tab[data-tab='seasons'] > :not(.names) {
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.place {
+  min-width: 30px;
+  color: var(--muted);
+  font-size: 1.2rem;
+}
+
+.place[data-first] > * {
+  color: var(--gold-text);
+}
+
+/* The closed face is ours, the list is the browser's own. */
+.filter {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-family: var(--label);
-  font-size: 1.15rem;
-}
-
-.entryTeam {
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 44px;
+  margin-block: -12px -24px;
   color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.entryPoints {
   font-family: var(--label);
-  font-size: 1.5rem;
 }
 
-.faint {
-  color: var(--faint);
-}
-
-.others {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-
-.other {
+.filterValue {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 48px;
-  padding-inline: 6px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  font-family: var(--label);
-  font-size: 1.1rem;
-  transition: border-color var(--fast);
+  color: var(--gold-text);
 }
 
-.other:hover {
-  border-color: var(--gold-line);
+.filterValue svg {
+  width: 14px;
+  height: 14px;
+}
+
+.filter select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.filter:has(select:focus-visible) {
+  outline: 1px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.names {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 40px;
+}
+
+.names h2 {
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
 }
 
 @media (max-width: 800px) {
   .page {
-    gap: 76px;
+    gap: 28px;
     padding-block: 28px 84px;
   }
 
@@ -188,6 +186,7 @@
 
   .record {
     width: 100%;
+    text-align: start;
   }
 
   .totals {

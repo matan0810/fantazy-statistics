@@ -25,8 +25,9 @@ sharp corners and a great deal of space.
 - **Type.** Four faces with clear roles, one weight each, so the browser never fakes a bold;
   the roles are the tokens `--title`, `--label` and `--body`, the faces are in
   `src/styles/fonts.css`.
-  - _Dorian_: the brand, page and main section titles, and the player's name on their page.
-  - _Hillel_: names in lists, menus, sub-headings and every figure that counts.
+  - _Dorian_: the brand, page and main section titles, the player's name on their page, and the
+    figures that head a page.
+  - _Hillel_: names in lists, menus, sub-headings and every other figure that counts.
   - _Yehuda Light_: sentences, team names and small text.
   - _Josefin Sans Light_: everything in Latin letters, in both languages.
 
@@ -74,27 +75,36 @@ sharp corners and a great deal of space.
   address in `package.json`. The build writes the page's title, description and link tags from
   them, and `node scripts/brand.ts` draws the icons, the manifest and the link card. The
   drawings are committed; a unit test fails when one no longer matches what it was drawn from.
-- **Menu.** The header's one button holds what is not the league itself: the look and the
-  language.
-- **Actions.** Proof and download are icon buttons on the bar above the table they belong to,
-  named for screen readers and in a tooltip, with no visible words. A proof screenshot shows a
-  fine turning gold arc until it has loaded, and a short line if it fails.
+- **Four rooms.** The header leads to four rooms, each with one question. _Home_: who holds the
+  trophies now, and everyone who ever did. _Seasons_: what happened, the champions of one
+  competition as a list. _Players_: who is who, every medal, and under them the ways to set
+  players against each other (head to head, the rank lines, the quiz). _Records_: who is the most.
+  A season's page keeps Seasons lit; a player's, a duel's, the rank lines' and the quiz's keep
+  Players lit (`roomOf` in `src/domain/routes.ts`). Nothing is shown in two rooms.
+- **Menu.** The header's one button holds everything that is not the league itself: the look, the
+  language, a player's own medal, the admin area, and the page about the site (what it holds, the
+  whole archive as a file, privacy, the credits the fonts and drawings require, with their full
+  texts in `public/licenses.txt`, and the version). It is a sheet from the bottom on a phone, where
+  the thumb is, and a panel under its button on a wide screen.
+- **Actions.** A table has one button, Share: send it as a picture, or save it as a picture or a
+  spreadsheet. What stands behind a season's table, the proof and the reveal of the podium, comes
+  quietly after it. A proof screenshot shows a fine turning gold arc until it has loaded, and a
+  short line if it fails.
 - **What can be pressed.** Said in two ways, both in `src/styles/interaction.css`. A line that
-  opens a page (tables, records, a player's seasons, rivals, the champions archive) ends in a
+  opens a page (tables, records, seasons, rivals) ends in a
   small gold arrow; under the pointer a soft light follows along it. A trophy or a medal has no
   arrow, which would clutter the shelf: it turns toward the pointer and catches the light where
   the pointer is, and the line above the shelf says that pressing opens the season. On the
   podium the trophy and the name are one: either lights both. Among the team names the one
   under the pointer stays lit and the rest step back. A finger gets the same light while it
   presses. With reduced motion there is light and no movement.
-- **Restraint.** Each page shows one thing at a time: a player's career and the champions
-  archive show one competition, behind tabs; a player's history shows eight seasons until
-  asked for all.
+- **Restraint.** Each page shows one thing at a time, behind tabs that are in its address: the
+  seasons of one competition, a chapter of the records, a player's trophies, seasons or rivals. A
+  player's seasons show eight until asked for all.
 - **Motion.** Quiet, and only to guide the eye: the opening picture fades in, each section
   rises a few pixels as it scrolls into view, and the rank lines draw themselves. All of it is
   off with reduced motion.
-- **Footer.** How much the record holds, and the credits the fonts and drawings require, with
-  a link to the full texts (`public/licenses.txt`).
+- **Footer.** One line: the name, since when, and the version, which opens the page about the site.
 
 Layout follows the reading direction through logical CSS properties. Charts are the
 exception: time runs left to right in both languages, as on any chart. The home page's opening picture mirrors in
@@ -102,7 +112,8 @@ English, so the title always has the quiet side.
 
 ## 3. Rank lines
 
-The home page's chart, and the player page's, show one competition at a time:
+The chart at `#/lines`, and the one of a player in one competition, show one competition at a
+time:
 
 - x: the competition's seasons in time order, oldest on the left, in both languages.
 - y: final rank, first at the top. The axis ends at the largest field of that competition.
@@ -136,9 +147,10 @@ Across competitions the site uses titles, podiums and per-competition averages.
 - Seasons whose points were lost keep their order, medals and appearances, and are left out
   of everything based on points.
 - **Which competitions count.** The records page and the home page's legends share one
-  choice, made with chips under them and remembered. By default the Israeli league is left
-  out (a full-year season); nothing on the page says so. Every chip may be turned off, and
-  then the page shows only a prompt to choose one.
+  choice, remembered, and one line says it in words ("All but Israel"); pressing the line opens it to
+  change. By default the Israeli league is left out (a full-year season). A player's own page and
+  the Players room count all four, and say so. Every competition may be turned off, and then the
+  page shows only a prompt to choose one.
 - **Records of the rest of the league**, so the page tells more than the leader's story:
   - _Eternal runner-up_: most second places (fewer seasons first on a tie).
   - _Biggest leap_: most places gained between a player's two consecutive seasons of one
@@ -158,9 +170,9 @@ Across competitions the site uses titles, podiums and per-competition averages.
     played. Within a year the club seasons (May) come before the summer tournaments.
   - _The long wait_: most seasons played before a first title (the later on a tie).
   - _Loyal to the name_: the same team name for the most seasons, at least two.
-- **The order of the records**: most titles opens the page, the rivalry and the leap are
-  featured under it, and the rest are three chapters: the leaders, the near misses and the
-  league's stories (`src/screens/records/chapters.ts`). A record nobody holds is left out.
+- **The order of the records**: most titles opens the page, and the rest are three chapters, one at
+  a time: the leaders, the near misses and the league's stories
+  (`src/screens/records/chapters.ts`). A record nobody holds is left out.
 - **Head to head**, on each player's page: for every rival they shared a ranked season
   with, the seasons above and below, as "above - below" and a hairline split in gold from
   the reading start. All competitions count, as on the rest of the player's page.
@@ -194,11 +206,20 @@ Across competitions the site uses titles, podiums and per-competition averages.
 
 ## 5. Addresses
 
-`#/` home, `#/season/<id>`, `#/player/<id>` (with `/<competition>` to open their career on
-it, for example `#/player/4/ucl`), `#/records`, `#/duel/<id>/<id>`, `#/quiz`, `#/privacy`,
-`#/admin` (with `/new` or a season's id to edit it), `#/signed-in/<code>` (where a sign-in comes back to). `#/stats` (the old statistics
-address) opens records. Unknown addresses show home and are rewritten. The last season seen
-is where "Seasons" leads.
+- Home: `#/`.
+- Seasons: `#/seasons`, or `#/seasons/<competition>`; a season is `#/season/<id>`.
+- Players: `#/players`; a player is `#/player/<id>`, open on `/trophies` (the seasons while there is
+  no podium yet), `/seasons`, `/rivals` or the seasons of
+  one competition (`#/player/4/ucl`); `#/duel/<id>/<id>`, `#/lines` or `#/lines/<competition>`,
+  `#/quiz`.
+- Records: `#/records`, or `#/records/<chapter>`. `#/stats` (the old statistics address) opens it.
+- From the menu: `#/about`, `#/privacy`, `#/my-medal`, `#/admin` (with `/new`, `/players` or a
+  season's id to edit it). `#/signed-in/<code>` is where a sign-in comes back to, and
+  `#/join/<id>/<code>` a personal link.
+
+Unknown addresses show home and are rewritten. A tab writes itself into the address in place, so
+back leaves the page rather than walking through its tabs. On a season's page the seasons beside it
+are in the list's order, newest first, and the arrow keys point the way the arrows there do.
 
 Back and forward return to the place on the page where the reader left it: each history
 entry gets an id in its state, and the scroll position is kept per id for the tab. A new page
@@ -268,7 +289,7 @@ A medal this copy of the site does not have yet shows as the player's initial.
   can disconnect them.
 - **What a connected player can do** is change their own medal (`#/my-medal`), to one nobody else
   wears; the change shows for everyone at once. Nothing else is theirs to change. The way there is
-  in the menu, on a device someone signed in on; for all others the menu does not mention it.
+  in the menu.
 - **The admin** can give a medal to a player who does not sign in.
 
 ## 8. Offline copy

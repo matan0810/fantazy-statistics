@@ -1,47 +1,25 @@
-import { useEffect, useRef } from 'react';
-import { COMPETITIONS, seasonLabel } from '../../domain/competitions';
-import { useMediaQuery } from '../../hooks/useMediaQuery';
-import { navigate } from '../../hooks/useRoute';
-import { latestSeason, seasonsOf } from '../../domain/stats';
+import { useEffect } from 'react';
 import type { Season } from '../../../shared/types';
-import { useLeague } from '../../league';
+import { seasonLabel } from '../../domain/competitions';
+import { routeHash } from '../../domain/routes';
+import { seasonsOf } from '../../domain/stats';
+import { navigate } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
-import { Button } from '../../ui/Button';
+import { useLeague } from '../../league';
 import { ChevronIcon } from '../../ui/icons';
-import { Segmented } from '../../ui/Segmented';
 import styles from './SeasonNav.module.css';
 
 /**
- * Competition switch, then every season of it in time order with earlier / later
- * buttons. The arrow keys step through seasons in the reading direction.
+ * Back to the list, and the seasons beside this one in its order: the newer one before, the
+ * older one after. The arrow keys point the same way.
  */
 export function SeasonNav({ season }: { season: Season }) {
   const { t, language } = useI18n();
   const league = useLeague();
-  const rail = useRef<HTMLDivElement>(null);
-  const narrow = useMediaQuery('(max-width: 640px)');
-  const seasons = seasonsOf(league, season.competition).reverse();
+  const seasons = seasonsOf(league, season.competition);
   const at = seasons.findIndex((s) => s.id === season.id);
-  const earlier = seasons[at - 1];
-  const later = seasons[at + 1];
-
-  // Keep the season shown in the middle of the rail: at once when the page opens (and again
-  // when the typeface arrives and changes the widths), gliding from one season to the next.
-  const settled = useRef(false);
-  useEffect(() => {
-    const centre = (behavior: ScrollBehavior) => {
-      const box = rail.current;
-      const current = box?.querySelector<HTMLElement>('[aria-current="true"]');
-      if (!box || !current) return;
-      const a = box.getBoundingClientRect();
-      const b = current.getBoundingClientRect();
-      box.scrollBy({ left: b.left + b.width / 2 - (a.left + a.width / 2), behavior });
-    };
-    centre(settled.current ? 'smooth' : 'instant');
-    if (settled.current) return;
-    settled.current = true;
-    void document.fonts.ready.then(() => centre('instant'));
-  }, [season.id]);
+  const later = seasons[at - 1];
+  const earlier = seasons[at + 1];
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -52,9 +30,9 @@ export function SeasonNav({ season }: { season: Season }) {
         (e.target as HTMLElement).closest('input, textarea, dialog')
       )
         return;
-      const forward = language === 'he' ? 'ArrowLeft' : 'ArrowRight';
-      const back = language === 'he' ? 'ArrowRight' : 'ArrowLeft';
-      const next = e.key === forward ? later : e.key === back ? earlier : undefined;
+      const [before, after] =
+        language === 'he' ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
+      const next = e.key === after ? earlier : e.key === before ? later : undefined;
       if (next) {
         e.preventDefault();
         navigate({ name: 'season', id: next.id });
@@ -64,55 +42,33 @@ export function SeasonNav({ season }: { season: Season }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [earlier, later, language]);
 
+  const label = (s: Season) => seasonLabel(s.year, s.competition);
   return (
-    <div className={styles.nav}>
-      <Segmented
-        label={t.pickCompetition}
-        value={season.competition}
-        onChange={(id) => {
-          const latest = latestSeason(league, id);
-          if (latest) navigate({ name: 'season', id: latest.id });
-        }}
-        options={COMPETITIONS.map((c) => ({
-          value: c.id,
-          label: narrow ? t.competitionShort[c.id] : t.competition[c.id],
-        }))}
-      />
-      <div className={styles.rail}>
-        <Button
-          icon
-          aria-label={t.earlier}
-          title={t.earlier}
-          disabled={!earlier}
-          onClick={() => earlier && navigate({ name: 'season', id: earlier.id })}
-        >
-          <ChevronIcon back />
-        </Button>
-        <div className={styles.years} ref={rail} role="group" aria-label={t.pickSeason}>
-          {seasons.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className={`${styles.year} num`}
-              aria-current={s.id === season.id}
-              data-lost={s.pointsLost ? '' : undefined}
-              title={s.pointsLost ? t.pointsLost : undefined}
-              onClick={() => navigate({ name: 'season', id: s.id })}
-            >
-              {seasonLabel(s.year, s.competition)}
-            </button>
-          ))}
-        </div>
-        <Button
-          icon
-          aria-label={t.later}
-          title={t.later}
-          disabled={!later}
-          onClick={() => later && navigate({ name: 'season', id: later.id })}
-        >
-          <ChevronIcon />
-        </Button>
-      </div>
-    </div>
+    <nav className={styles.nav} aria-label={t.nav.seasons}>
+      <a href={routeHash({ name: 'seasons', competition: season.competition })}>
+        <ChevronIcon back />
+        {t.allSeasons}
+      </a>
+      <span className={styles.beside}>
+        {later && (
+          <a
+            href={routeHash({ name: 'season', id: later.id })}
+            aria-label={`${t.later}: ${label(later)}`}
+          >
+            <ChevronIcon back />
+            <span className="num">{label(later)}</span>
+          </a>
+        )}
+        {earlier && (
+          <a
+            href={routeHash({ name: 'season', id: earlier.id })}
+            aria-label={`${t.earlier}: ${label(earlier)}`}
+          >
+            <span className="num">{label(earlier)}</span>
+            <ChevronIcon />
+          </a>
+        )}
+      </span>
+    </nav>
   );
 }

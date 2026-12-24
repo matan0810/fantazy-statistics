@@ -11,17 +11,18 @@ Live at https://matan0810.github.io/fantazy-statistics
 
 ## Features
 
-- **Rank lines** on the home page: every player is a line through the seasons, by final
-  rank. Pick a player to follow their path, zoom in on a stretch of seasons, and open a
-  season from its dot.
-- **Seasons**: competition and season pickers (the arrow keys step through seasons), the
-  champion, title margin and average, a marble podium with the competition's trophy, and the final table with the gap to first.
-- **Players**: a medal of their own, which they can change with a personal link from the admin, a trophy cabinet with every title, podium rate, their line in every competition, head to head against
-  every rival, and every season.
+- **Home**: the reigning champions with their trophies, and the hall of legends, the medal table,
+  which plays its history season by season.
+- **Seasons**: the champions of each competition as a list, and a page for every season: a marble
+  podium with the competition's trophy, title margin and average, and the final table with the gap
+  to first (the arrow keys step through seasons).
+- **Players**: a medal of their own, which they can change with a personal link from the admin, a trophy cabinet with every title, podium rate, every season and team name, their line in every competition, and head to head against
+  every rival.
+- **Rank lines**: every player is a line through the seasons, by final rank. Pick a player to
+  follow their path, zoom in on a stretch of seasons, and open a season from its dot.
 - **Records**: most titles, title streaks, closest and most one-sided titles, best average,
   the eternal runner-up and bronze, heartbreak, the biggest leap, the greatest rivalry,
-  the steadiest, current form, the long wait,
-  the medal table, season high scores and every champion. Choose which competitions count
+  the steadiest, current form and the long wait. Choose which competitions count
   (the Israeli league is off by default); the home page's legends follow the same choice.
 - **Downloads**: any table as an image to share or a spreadsheet (CSV), the full archive,
   and the proof screenshots.
@@ -119,8 +120,8 @@ src/domain/                  pure logic, no React: statistics, records, routes, 
 src/league/                  which copy of the league is shown, and asking the server
 src/i18n/                    Hebrew and English strings, language provider
 src/charts/                  the rank lines chart (SVG) and its geometry
-src/screens/                 Home, Season, Player and Records screens
-src/components/              podium, medal table, champion's trophy, competition chips, download menu
+src/screens/                 one file per screen, its parts in a folder of its name
+src/components/              podium, medal table, champion's trophy, competition filter, share menu
 src/ui/                      buttons, segmented control, dialog, menu, badges, icons
 src/export/                  share image (canvas), CSV tables, file download
 src/security/                Trusted Types policy for the one script loaded by hand
@@ -150,7 +151,7 @@ Medal drawings: game-icons.net (CC BY 3.0). The full texts are in
 Every push to `master` runs all checks and publishes the site to GitHub Pages
 (`.github/workflows/deploy.yml`). When the version in `package.json` is new, the same run
 tags the commit and publishes a GitHub release with its CHANGELOG notes. The version is
-shown in the site's header. In the repository settings, under Pages, the source must be
+shown at the foot of the site. In the repository settings, under Pages, the source must be
 **GitHub Actions**.
 
 See [CLAUDE.md](CLAUDE.md) for the working procedure, [DESIGN.md](DESIGN.md) for how the

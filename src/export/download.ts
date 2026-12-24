@@ -64,3 +64,5 @@ export async function shareText(
     return 'failed';
   }
 }
+
+export const csvBlob = (text: string) => new Blob([text], { type: 'text/csv;charset=utf-8' });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { league } from './league';
-import { isMissing, parseRoute, routeHash, type Route } from './routes';
+import { isMissing, parseRoute, roomOf, routeHash, type Route } from './routes';
 
 describe('routes', () => {
   it.each<[string, Route]>([
@@ -8,7 +8,17 @@ describe('routes', () => {
     ['#/', { name: 'home' }],
     ['#/season/12', { name: 'season', id: 12 }],
     ['#/player/4', { name: 'player', id: 4 }],
-    ['#/player/4/euro', { name: 'player', id: 4, competition: 'euro' }],
+    ['#/player/4/euro', { name: 'player', id: 4, view: 'euro' }],
+    ['#/player/4/rivals', { name: 'player', id: 4, view: 'rivals' }],
+    ['#/player/9/trophies', { name: 'player', id: 9, view: 'trophies' }],
+    ['#/seasons', { name: 'seasons' }],
+    ['#/seasons/euro', { name: 'seasons', competition: 'euro' }],
+    ['#/seasons/<svg onload=alert(1)>', { name: 'seasons' }],
+    ['#/players', { name: 'players' }],
+    ['#/lines/ucl', { name: 'lines', competition: 'ucl' }],
+    ['#/about', { name: 'about' }],
+    ['#/records/stories', { name: 'records', chapter: 'stories' }],
+    ['#/records/constructor', { name: 'records' }],
     ['#/player/4/nba', { name: 'player', id: 4 }],
     ['#/records', { name: 'records' }],
     ['#/stats', { name: 'records' }],
@@ -60,6 +70,13 @@ describe('routes', () => {
     const all: Route[] = [
       { name: 'home' },
       { name: 'records' },
+      { name: 'records', chapter: 'margins' },
+      { name: 'seasons' },
+      { name: 'seasons', competition: 'world-cup' },
+      { name: 'players' },
+      { name: 'lines' },
+      { name: 'lines', competition: 'euro' },
+      { name: 'about' },
       { name: 'quiz' },
       { name: 'duel', ids: [9, 1] },
       { name: 'season', id: 1 },
@@ -67,8 +84,22 @@ describe('routes', () => {
       { name: 'my-medal' },
       { name: 'admin', edit: 'players' },
       { name: 'join', id: 9, code: 'a'.repeat(43) },
-      { name: 'player', id: 9, competition: 'ligat-haal' },
+      { name: 'player', id: 9, view: 'ligat-haal' },
+      { name: 'player', id: 9, view: 'seasons' },
     ];
     for (const r of all) expect(parseRoute(routeHash(r), league)).toEqual(r);
+  });
+
+  it('puts every screen of the league in one of the four rooms', () => {
+    const room = (hash: string) => roomOf(parseRoute(hash, league));
+    expect(['#/', '#/seasons/euro', '#/season/3'].map(room)).toEqual([
+      'home',
+      'seasons',
+      'seasons',
+    ]);
+    for (const hash of ['#/players', '#/player/4', '#/duel/4/2', '#/lines', '#/quiz'])
+      expect(room(hash)).toBe('players');
+    expect(room('#/records/stories')).toBe('records');
+    expect(room('#/admin')).toBeUndefined();
   });
 });

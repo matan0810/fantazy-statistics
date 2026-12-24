@@ -1,0 +1,51 @@
+/* The rooms made of a title and one thing under it: seasons, players, records, rank lines. */
+.page,
+.list {
+  overflow-x: clip;
+  max-width: var(--page);
+  min-height: calc(100svh - var(--header) - 90px);
+  margin-inline: auto;
+  padding: 56px var(--gutter) 110px;
+}
+
+/* A list is read across: narrow enough for the eye to keep the line. */
+.list {
+  max-width: calc(760px + 2 * var(--gutter));
+}
+
+.title {
+  margin-block-end: 18px;
+  font-size: clamp(2.6rem, 5vw, 3.9rem);
+  animation: reveal 900ms var(--slow) both;
+}
+
+.note {
+  color: var(--muted);
+}
+
+.empty {
+  padding-block: 40px;
+  color: var(--faint);
+  text-align: center;
+}
+
+.season {
+  min-width: 56px;
+  color: var(--muted);
+  font-family: var(--label);
+  font-size: 1.1rem;
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin-block-start: 24px;
+}
+
+@media (max-width: 800px) {
+  .page,
+  .list {
+    padding-block: 28px 72px;
+  }
+}

@@ -1,24 +1,22 @@
 import { useMemo, useState } from 'react';
-import { DownloadMenu } from '../components/DownloadMenu';
-import { competition, seasonLabel } from '../domain/competitions';
+import { seasonLabel } from '../domain/competitions';
 import { seasonById, summarize } from '../domain/stats';
-import { standingsCsv } from '../export/tables';
 import { usePodiumReveal } from '../hooks/usePodiumReveal';
-import { useLeague } from '../league';
-import { proofUrl } from '../league/proofUrl';
 import { useI18n } from '../i18n/context';
 import { isolate } from '../i18n/isolate';
-import { medalOf } from '../ui/enamel';
+import { useLeague } from '../league';
+import { proofUrl } from '../league/proofUrl';
 import { Button } from '../ui/Button';
 import { PlayIcon, ProofIcon } from '../ui/icons';
 import { SeasonPodium } from './season/Podium';
 import { ProofDialog } from './season/ProofDialog';
 import { SeasonNav } from './season/SeasonNav';
+import { ShareSeason } from './season/ShareSeason';
 import { Standings } from './season/Standings';
 import styles from './Season.module.css';
 
 export function SeasonScreen({ id }: { id: number }) {
-  const { t, name, language } = useI18n();
+  const { t } = useI18n();
   const league = useLeague();
   const [proofOpen, setProofOpen] = useState(false);
   const season = seasonById(league, id);
@@ -29,12 +27,9 @@ export function SeasonScreen({ id }: { id: number }) {
   const { canReveal, revealing, reveal } = usePodiumReveal(id, places.size);
   if (!season || !summary) return null;
 
-  const comp = competition(season.competition);
-  const label = seasonLabel(season.year, season.competition);
-  const title = `${t.competition[season.competition]} ${label}`;
+  const title = `${t.competition[season.competition]} ${seasonLabel(season.year, season.competition)}`;
   const proofs = (league.proofs.get(season.id) ?? []).map(proofUrl);
   const { standings: table, margin, average } = summary;
-  const top = table[0]?.result.points ?? 0;
   const facts = [
     t.fieldCount(table.length),
     margin !== null && t.titleMargin(margin),
@@ -58,59 +53,24 @@ export function SeasonScreen({ id }: { id: number }) {
             <h2 className={styles.boardTitle}>{t.finalStandings}</h2>
             <p className={styles.facts}>{facts.join(' · ')}</p>
           </div>
-          <div className={styles.actions}>
-            {canReveal && (
-              <Button
-                icon
-                variant="quiet"
-                onClick={reveal}
-                aria-label={t.revealAgain}
-                title={t.revealAgain}
-              >
-                <PlayIcon />
-              </Button>
-            )}
-            {proofs.length > 0 && (
-              <Button
-                icon
-                variant="quiet"
-                onClick={() => setProofOpen(true)}
-                aria-label={t.proof}
-                title={t.proof}
-              >
-                <ProofIcon />
-              </Button>
-            )}
-            <DownloadMenu
-              compact
-              title={`${title} · ${t.finalStandings}`}
-              csv={() => standingsCsv(table, t, name)}
-              image={() => ({
-                eyebrow: `${t.brand} · ${t.finalStandings}`,
-                title,
-                subtitle: [season.name, t.fieldCount(table.length)].filter(Boolean).join(' · '),
-                accent: comp.color,
-                rtl: language === 'he',
-                footer: t.brand,
-                rows: table.map((p) => ({
-                  rank: p.result.rank,
-                  name: name(p.player),
-                  color: p.player.color,
-                  medal: medalOf(p.player),
-                  sub: [p.result.team, p.result.coach && `${t.coach}: ${p.result.coach}`]
-                    .filter((part) => part !== null)
-                    .map(isolate)
-                    .join(' · '),
-                  value: p.result.points,
-                  valueLabel: p.result.points === null ? '' : t.pointsShort,
-                  note: p.gap ? `-${p.gap}` : null,
-                  ratio: p.result.points !== null && top ? p.result.points / top : null,
-                })),
-              })}
-            />
-          </div>
+          <ShareSeason season={season} table={table} title={title} />
         </div>
         <Standings table={table} />
+        {/* What stands behind the table comes after it, for whoever looks for it. */}
+        <div className={styles.after}>
+          {proofs.length > 0 && (
+            <Button variant="quiet" onClick={() => setProofOpen(true)}>
+              <ProofIcon />
+              {t.proof}
+            </Button>
+          )}
+          {canReveal && (
+            <Button variant="quiet" onClick={reveal}>
+              <PlayIcon />
+              {t.revealAgain}
+            </Button>
+          )}
+        </div>
       </div>
 
       {season.pointsLost && <p className={styles.note}>{t.pointsLostNote}</p>}

@@ -21,6 +21,14 @@ export function replaceAddress(hash: string) {
   window.history.replaceState(window.history.state, '', hash);
 }
 
+const REPLACED = 'pantheon:replaced';
+
+/** Shows another tab of the same screen: its address takes this entry's, and the place is kept. */
+export function replaceRoute(route: Route) {
+  replaceAddress(routeHash(route));
+  window.dispatchEvent(new Event(REPLACED));
+}
+
 /**
  * The current screen, from the address hash. Links are plain `<a href="#/...">`.
  *
@@ -59,11 +67,14 @@ export function useRoute(league: League): Route {
       if (saved !== undefined) setTarget({ top: saved });
       else if (!(fromSeason && route.name === 'season')) setTarget({ top: 0 });
     };
+    const onReplace = () => setHash(window.location.hash);
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener(REPLACED, onReplace);
     window.addEventListener('hashchange', onMove);
     window.addEventListener('popstate', onMove);
     return () => {
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener(REPLACED, onReplace);
       window.removeEventListener('hashchange', onMove);
       window.removeEventListener('popstate', onMove);
     };

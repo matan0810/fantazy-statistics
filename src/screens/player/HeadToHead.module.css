@@ -15,7 +15,7 @@
   align-items: center;
   gap: 4px 16px;
   padding: 14px 0;
-  border-block-start: 1px solid var(--line);
+  border-block-end: 1px solid var(--line);
 }
 
 .row > img {

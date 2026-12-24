@@ -16,10 +16,22 @@ old `gh-pages` branch), dated by that deploy.
 - A light look, ivory marble in daylight, which is now what everyone sees first. The trophies, medals and podiums were photographed again for it, on white marble. The dark look is one press away, in the menu, and the site remembers the choice.
 - A gallery of 47 medals, and players can choose theirs: with a personal link from the admin, a player signs in with Google and changes their own medal whenever they like. Nobody else's, and never the results. Their colour stays with them on any medal.
 - New players are added from the admin area, with a name and a medal, and appear at once in every list and in the season being entered.
+- A Players page: everyone by their medal and titles, and from it head to head, the rank lines and the quiz.
+- An About page, from the menu: what the site holds, the whole archive as one file, privacy, credits and the version.
 
 ### Changed
 
-- The header has one menu button, with the look and the language, instead of the language button. On a device a player signed in on, it also leads to their medal.
+- The site is arranged anew, in four rooms with one question each: Home (who holds the trophies), Seasons (what happened), Players (who is who) and Records (who is the most). Nothing is repeated between them, and there are far fewer buttons.
+- Seasons opens as a list of champions, one line a season. A season's page has a way back to the list and to the seasons beside it, instead of the rows of competitions and years.
+- A player's page shows one thing at a time: the trophy cabinet, the seasons with every team name, or the rivals.
+- Records show one chapter at a time, and one line says which competitions are counted, here and on the home page.
+- Every table has one Share button: send a picture, or save it as a picture or a spreadsheet.
+- The header has one menu button for everything that is not the league: the look, the language, a player's medal, the admin area and About. The foot of the page is one line.
+
+### Fixed
+
+- On a phone, the trophy at the top of the records is no longer cut off at the edge.
+- The gold line under the chosen tab is visible again.
 
 ## [3.6.1] - 2026-12-24
 

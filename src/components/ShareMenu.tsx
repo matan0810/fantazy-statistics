@@ -1,11 +1,9 @@
 import { useCallback, useState } from 'react';
-import { downloadBlob, fileName, canShareFiles, shareFile } from '../export/download';
+import { canShareFiles, csvBlob, downloadBlob, fileName, shareFile } from '../export/download';
 import { renderImage, type ImageSpec } from '../export/shareImage';
-import { archiveCsv } from '../export/tables';
-import { useLeague } from '../league';
 import { useI18n } from '../i18n/context';
 import { Button } from '../ui/Button';
-import { ArchiveIcon, DownloadIcon, ImageIcon, ShareIcon, TableIcon } from '../ui/icons';
+import { ImageIcon, ShareIcon, TableIcon } from '../ui/icons';
 import { Menu, type MenuItem } from '../ui/Menu';
 import { Toast } from '../ui/Toast';
 
@@ -14,16 +12,11 @@ interface Props {
   title: string;
   image: () => ImageSpec;
   csv: () => string;
-  /** Icon only: no word, a tooltip and an accessible name instead. */
-  compact?: boolean;
 }
 
-const csvBlob = (text: string) => new Blob([text], { type: 'text/csv;charset=utf-8' });
-
-/** "Download": a share image, the table as CSV, or the full archive. */
-export function DownloadMenu({ title, image, csv, compact = false }: Props) {
-  const { t, name } = useI18n();
-  const league = useLeague();
+/** A table's one button: send it as a picture, or save it as a picture or a spreadsheet. */
+export function ShareMenu({ title, image, csv }: Props) {
+  const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const clearToast = useCallback(() => setToast(null), []);
@@ -40,6 +33,20 @@ export function DownloadMenu({ title, image, csv, compact = false }: Props) {
   };
 
   const items: MenuItem[] = [
+    ...(canShareFiles()
+      ? [
+          {
+            key: 'share',
+            label: t.send,
+            hint: t.sendHint,
+            icon: <ShareIcon />,
+            onSelect: () =>
+              void withImage(async (blob, file) => {
+                if (!(await shareFile(blob, file, title))) downloadBlob(blob, file);
+              }),
+          },
+        ]
+      : []),
     {
       key: 'png',
       label: t.downloadPng,
@@ -51,20 +58,6 @@ export function DownloadMenu({ title, image, csv, compact = false }: Props) {
           setToast(t.downloaded);
         }),
     },
-    ...(canShareFiles()
-      ? [
-          {
-            key: 'share',
-            label: t.share,
-            hint: t.shareHint,
-            icon: <ShareIcon />,
-            onSelect: () =>
-              void withImage(async (blob, file) => {
-                if (!(await shareFile(blob, file, title))) downloadBlob(blob, file);
-              }),
-          },
-        ]
-      : []),
     {
       key: 'csv',
       label: t.downloadCsv,
@@ -75,38 +68,17 @@ export function DownloadMenu({ title, image, csv, compact = false }: Props) {
         setToast(t.downloaded);
       },
     },
-    {
-      key: 'archive',
-      label: t.downloadArchive,
-      hint: t.downloadArchiveHint,
-      icon: <ArchiveIcon />,
-      divider: true,
-      onSelect: () => {
-        downloadBlob(
-          csvBlob(archiveCsv(league, t, name)),
-          fileName(`${t.brand} ${t.downloadArchive}`, 'csv'),
-        );
-        setToast(t.downloaded);
-      },
-    },
   ];
 
   return (
     <>
       <Menu
-        label={t.download}
+        label={t.share}
         items={items}
         trigger={(props) => (
-          <Button
-            {...props}
-            disabled={busy}
-            icon={compact}
-            variant={compact ? 'quiet' : 'default'}
-            aria-label={t.download}
-            title={t.download}
-          >
-            <DownloadIcon />
-            {!compact && t.download}
+          <Button {...props} disabled={busy}>
+            <ShareIcon />
+            {t.share}
           </Button>
         )}
       />

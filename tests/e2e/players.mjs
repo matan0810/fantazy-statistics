@@ -95,7 +95,7 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
   await guest.page.goto(`${url}#/admin/players`);
   await title(guest, 'נכנסתם, אבל בלי הרשאת ניהול');
   await guest.page.getByRole('button', { name: 'תפריט' }).click();
-  await guest.page.getByRole('menuitem', { name: 'המדליה שלי' }).click();
+  await guest.page.getByRole('dialog').getByRole('link', { name: 'המדליה שלי' }).click();
   await title(guest, 'המדליה שלי');
   step('players: a personal link connects a player, who changes their own medal and no more');
 

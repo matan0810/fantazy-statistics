@@ -64,11 +64,11 @@
   color: var(--text);
 }
 
-.link[aria-current='page'] {
+.link[aria-current] {
   color: var(--text);
 }
 
-.link[aria-current='page']::after {
+.link[aria-current]::after {
   content: '';
   position: absolute;
   inset-inline: 0;
@@ -84,25 +84,16 @@
   margin-inline-start: auto;
 }
 
-.version {
-  color: var(--faint);
-  font-size: 0.95rem;
-}
-
 /* The menu's button, a little larger than a page's icons: it is the only one here. */
 .end button[aria-haspopup] > svg {
   width: 26px;
   height: 26px;
 }
 
-/* Phone: the three tabs move to a row of their own under the wordmark. */
+/* Phone: the four rooms move to a row of their own under the wordmark. */
 @media (max-width: 760px) {
   .bar {
     gap: 12px;
-  }
-
-  .version {
-    display: none;
   }
 
   .nav {

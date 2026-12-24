@@ -55,9 +55,3 @@
   color: var(--muted);
   font-size: 0.95rem;
 }
-
-.divider {
-  height: 1px;
-  margin: 6px 4px;
-  background: var(--line);
-}

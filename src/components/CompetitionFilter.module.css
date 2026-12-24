@@ -1,0 +1,79 @@
+.filter {
+  border-block: 1px solid var(--line);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--label);
+  font-size: 1.05rem;
+  text-align: start;
+}
+
+.value {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--gold-text);
+  text-align: end;
+}
+
+.value svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  transition: rotate var(--fast);
+}
+
+.line[aria-expanded='true'] .value svg {
+  rotate: 180deg;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  padding-block-end: 10px;
+}
+
+.choices[hidden] {
+  display: none;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--faint);
+  font-family: var(--label);
+  font-size: 1.05rem;
+  text-align: start;
+}
+
+.choice::before {
+  content: '';
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--line-strong);
+}
+
+.choice[aria-pressed='true'] {
+  color: var(--text);
+}
+
+.choice[aria-pressed='true']::before {
+  border-color: var(--gold);
+  background: var(--gold);
+}

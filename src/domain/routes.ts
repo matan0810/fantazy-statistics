@@ -1,13 +1,28 @@
 import { isSignInError, TOKEN } from '../../shared/account';
 import { COMPETITION_IDS, type CompetitionId, type League } from '../../shared/types';
 
+/** The records page shows one chapter at a time; the first is the page's own address. */
+export const RECORD_CHAPTERS = ['leaders', 'margins', 'stories'] as const;
+export type RecordChapterId = (typeof RECORD_CHAPTERS)[number];
+
+/**
+ * What a player's page is open on: their trophies, every season, the seasons of one competition,
+ * or their rivals. Unsaid, it is the trophies, or the seasons while there is no trophy yet.
+ */
+export type PlayerView = 'trophies' | 'seasons' | 'rivals' | CompetitionId;
+
 export type Route =
   | { name: 'home' }
+  /** The champions of one competition, season by season. */
+  | { name: 'seasons'; competition?: CompetitionId }
   | { name: 'season'; id: number }
-  | { name: 'player'; id: number; competition?: CompetitionId }
-  | { name: 'records' }
+  | { name: 'players' }
+  | { name: 'player'; id: number; view?: PlayerView }
+  | { name: 'lines'; competition?: CompetitionId }
+  | { name: 'records'; chapter?: RecordChapterId }
   | { name: 'duel'; ids: [number, number] }
   | { name: 'quiz' }
+  | { name: 'about' }
   | { name: 'privacy' }
   /** The owner's area: its home, the players, a new season, or one being corrected. */
   | { name: 'admin'; edit?: number | 'new' | 'players' }
@@ -19,13 +34,15 @@ export type Route =
   | { name: 'signed-in'; end: string };
 
 const isCompetition = (v: unknown): v is CompetitionId => COMPETITION_IDS.some((id) => id === v);
+const isView = (v: unknown): v is PlayerView =>
+  v === 'trophies' || v === 'seasons' || v === 'rivals' || isCompetition(v);
 
 /** Digits only: Number() would also read '1e1', ' 4' or '0x4'. */
 const readId = (raw = '') => (/^\d{1,6}$/.test(raw) ? Number(raw) : NaN);
 
 /**
  * Every screen has its own address in the hash, so it can be shared and survives a
- * reload. A player's address may name a competition, to open their career on it.
+ * reload, and so has every tab of a screen.
  * Unknown addresses fall back to home. `#/stats` is the old address of records.
  */
 export function parseRoute(hash: string, league: League): Route {
@@ -34,11 +51,20 @@ export function parseRoute(hash: string, league: League): Route {
   const isPlayer = (player: number) => league.players.some((p) => p.id === player);
   if (name === 'season' && league.seasons.some((s) => s.id === id)) return { name, id };
   if (name === 'player' && isPlayer(id))
-    return isCompetition(rawMore) ? { name, id, competition: rawMore } : { name, id };
+    return isView(rawMore) ? { name, id, view: rawMore } : { name, id };
+  if (name === 'seasons' || name === 'lines')
+    return isCompetition(rawId) ? { name, competition: rawId } : { name };
   const rival = readId(rawMore);
   if (name === 'duel' && id !== rival && isPlayer(id) && isPlayer(rival))
     return { name, ids: [id, rival] };
-  if (name === 'quiz' || name === 'privacy' || name === 'my-medal') return { name };
+  if (
+    name === 'players' ||
+    name === 'quiz' ||
+    name === 'about' ||
+    name === 'privacy' ||
+    name === 'my-medal'
+  )
+    return { name };
   if (name === 'admin') {
     if (rawId === 'new' || rawId === 'players') return { name, edit: rawId };
     return league.seasons.some((s) => s.id === id) ? { name, edit: id } : { name };
@@ -47,7 +73,10 @@ export function parseRoute(hash: string, league: League): Route {
     return { name, id, code: rawMore };
   if (name === 'signed-in' && rawId && (TOKEN.test(rawId) || isSignInError(rawId)))
     return { name, end: rawId };
-  if (name === 'records' || name === 'stats') return { name: 'records' };
+  if (name === 'records' || name === 'stats') {
+    const chapter = RECORD_CHAPTERS.find((c) => c === rawId);
+    return chapter ? { name: 'records', chapter } : { name: 'records' };
+  }
   return { name: 'home' };
 }
 
@@ -64,8 +93,13 @@ export function routeHash(route: Route): string {
     case 'home':
       return '#/';
     case 'records':
-      return '#/records';
+      return route.chapter ? `#/records/${route.chapter}` : '#/records';
+    case 'seasons':
+    case 'lines':
+      return route.competition ? `#/${route.name}/${route.competition}` : `#/${route.name}`;
+    case 'players':
     case 'quiz':
+    case 'about':
     case 'privacy':
     case 'my-medal':
       return `#/${route.name}`;
@@ -80,8 +114,28 @@ export function routeHash(route: Route): string {
     case 'season':
       return `#/season/${route.id}`;
     case 'player':
-      return route.competition
-        ? `#/player/${route.id}/${route.competition}`
-        : `#/player/${route.id}`;
+      return route.view ? `#/player/${route.id}/${route.view}` : `#/player/${route.id}`;
+  }
+}
+
+export type Room = 'home' | 'seasons' | 'players' | 'records';
+
+/** The room of the site a screen belongs to, lit in the header; the rest belong to none. */
+export function roomOf(route: Route): Room | undefined {
+  switch (route.name) {
+    case 'home':
+    case 'records':
+      return route.name;
+    case 'seasons':
+    case 'season':
+      return 'seasons';
+    case 'players':
+    case 'player':
+    case 'duel':
+    case 'lines':
+    case 'quiz':
+      return 'players';
+    default:
+      return undefined;
   }
 }

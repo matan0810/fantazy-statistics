@@ -1,33 +1,39 @@
-.title {
-  margin-bottom: 16px;
-  font-family: var(--label);
-  font-size: 1.75rem;
-}
-
-.list {
+.rows {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  display: flex;
   align-items: center;
   gap: 14px;
-  padding-block: 13px;
-  border-block-start: 1px solid var(--line);
+  min-height: 72px;
+  padding-block: 11px;
+  border-block-end: 1px solid var(--line);
 }
 
-.label,
+.lead {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.title,
 .sub {
   display: block;
   line-height: 1.35;
 }
 
-.label {
+.title {
   font-family: var(--label);
-  font-size: 1.1rem;
+  font-size: 1.2rem;
 }
 
 .sub {
@@ -36,8 +42,9 @@
 }
 
 .value {
+  flex: none;
   color: var(--gold-text);
   font-family: var(--label);
-  font-size: 1.75rem;
+  font-size: 1.35rem;
   line-height: 1;
 }

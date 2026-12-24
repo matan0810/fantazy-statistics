@@ -17,8 +17,8 @@ async function desktop({ url, open, step, readDownload }) {
   );
 
   // ---- the duel, from a player's page
-  await page.goto(`${url}#/player/4`);
-  await page.getByRole('region', { name: 'ראש בראש' }).getByRole('link').first().click();
+  await page.goto(`${url}#/player/4/rivals`);
+  await page.getByRole('region', { name: 'היריבים' }).getByRole('link').first().click();
   await page.waitForURL(/#\/duel\/4\/2$/);
   await page.getByRole('heading', { level: 1, name: 'מתן מול נתי' }).waitFor();
   const meetings = page.getByRole('region', { name: 'כל המפגשים' }).getByRole('listitem');
@@ -34,9 +34,9 @@ async function desktop({ url, open, step, readDownload }) {
   await page.getByRole('heading', { level: 1, name: 'גבי מול מתן' }).waitFor();
   step('interactive: a duel opens from a player, either side can be changed, and it is shareable');
 
-  // ---- the quiz, from the home page
-  await page.goto(url);
-  await page.getByRole('link', { name: 'לחידון' }).click();
+  // ---- the quiz, from the players
+  await page.goto(`${url}#/players`);
+  await page.getByRole('link', { name: /של מי הקבוצה/ }).click();
   await page.waitForURL(/#\/quiz$/);
   const names = new Set();
   let right = 0;

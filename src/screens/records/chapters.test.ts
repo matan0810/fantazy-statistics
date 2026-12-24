@@ -20,8 +20,8 @@ const all = (ids: CompetitionId[]) => {
 
 describe('the records page', () => {
   const cards = all(['ucl', 'world-cup', 'euro']);
-  const { hero, features, chapters } = arrange(cards);
-  const shown = [hero, ...features, ...chapters.flatMap((c) => c.cards)];
+  const { hero, chapters } = arrange(cards);
+  const shown = [hero, ...chapters.flatMap((c) => c.cards)];
 
   it('shows every record exactly once', () => {
     expect(shown.map((c) => c?.id).sort()).toEqual(cards.map((c) => c.id).sort());
@@ -38,7 +38,7 @@ describe('the records page', () => {
 
   it('leaves out records that a single short competition cannot give', () => {
     const cards = all(['euro']);
-    const { features, chapters } = arrange(cards);
-    expect(1 + features.length + chapters.flatMap((c) => c.cards).length).toBe(cards.length);
+    const { chapters } = arrange(cards);
+    expect(1 + chapters.flatMap((c) => c.cards).length).toBe(cards.length);
   });
 });

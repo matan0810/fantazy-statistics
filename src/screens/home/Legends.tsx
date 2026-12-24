@@ -1,5 +1,6 @@
-import { CompetitionChips } from '../../components/CompetitionChips';
+import { CompetitionFilter } from '../../components/CompetitionFilter';
 import { MedalTable } from '../../components/MedalTable';
+import { medalTable } from '../../domain/stats';
 import { useCompetitionFilter } from '../../hooks/useCompetitionFilter';
 import { useMedalHistory } from '../../hooks/useMedalHistory';
 import { useI18n } from '../../i18n/context';
@@ -8,10 +9,11 @@ import { ChevronIcon } from '../../ui/icons';
 import { Section } from '../../ui/Section';
 import styles from '../Home.module.css';
 import { HistoryPlayer } from './HistoryPlayer';
+import { ShareMedals } from './ShareMedals';
 
 /**
  * The hall of legends: the medal table, played back from the first season on demand. It counts
- * the competitions chosen below it, here and on the records page.
+ * the competitions named under it, here and on the records page.
  */
 export function Legends() {
   const { t } = useI18n();
@@ -43,7 +45,12 @@ export function Legends() {
       ) : (
         <p className={styles.empty}>{t.noCompetitions}</p>
       )}
-      <CompetitionChips active={active} onToggle={toggle} />
+      <CompetitionFilter active={active} onToggle={toggle} />
+      {frame && (
+        <div className={styles.share}>
+          <ShareMedals table={medalTable(league, filter)} active={active} />
+        </div>
+      )}
     </Section>
   );
 }

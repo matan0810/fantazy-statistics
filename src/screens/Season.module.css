@@ -22,7 +22,7 @@
   color: var(--muted);
 }
 
-/* The table's own bar: its name, and the proof and download beside what they act on. */
+/* The table's own bar: its name, and the one button that sends it on. */
 .board {
   display: flex;
   flex-direction: column;
@@ -54,9 +54,11 @@
   color: var(--muted);
 }
 
-.actions {
+.after {
   display: flex;
-  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
 }
 
 .note {

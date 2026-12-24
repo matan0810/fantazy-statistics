@@ -26,7 +26,7 @@ export function HeadToHead({ playerId }: { playerId: number }) {
               style={{ '--share': share, '--color': tint(rival.color) } as CSSProperties}
             >
               <Medal player={rival} size={50} />
-              <span className={styles.name}>{name(rival)}</span>
+              <span className={styles.name}>{t.against(name(rival))}</span>
               <span className={`${styles.score} num`}>
                 <span className={styles.above} title={t.above}>
                   {above}

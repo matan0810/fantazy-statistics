@@ -34,12 +34,6 @@ export const TableIcon = () => (
     <path d="M3.5 10h17M3.5 15h17M10 4.5v15" />
   </Icon>
 );
-export const ArchiveIcon = () => (
-  <Icon>
-    <rect x="3" y="4" width="18" height="5" rx="1.5" />
-    <path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4" />
-  </Icon>
-);
 export const ShareIcon = () => (
   <Icon>
     <path d="M12 15V4m0 0L8 8m4-4 4 4M6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12" />
@@ -84,29 +78,6 @@ export const ChevronIcon = ({ back = false }: { back?: boolean }) => (
 export const MenuIcon = () => (
   <Icon strokeWidth={1.6}>
     <path d="M4 8.5h16M4 15.5h16" />
-  </Icon>
-);
-export const SunIcon = () => (
-  <Icon>
-    <circle cx="12" cy="12" r="4" />
-    <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" />
-  </Icon>
-);
-export const MoonIcon = () => (
-  <Icon>
-    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
-  </Icon>
-);
-export const GlobeIcon = () => (
-  <Icon>
-    <circle cx="12" cy="12" r="8.5" />
-    <path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17" />
-  </Icon>
-);
-export const MedalIcon = () => (
-  <Icon>
-    <circle cx="12" cy="15" r="5.5" />
-    <path d="m9 10.2-3.5-7M15 10.2l3.5-7M12 9.5 9 3.2M12 13v4" />
   </Icon>
 );
 export const MoreIcon = () => (

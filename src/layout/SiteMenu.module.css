@@ -1,0 +1,95 @@
+/* On a phone a sheet that rises from the bottom, where the thumb is; on a wide screen a panel
+   under its button. */
+.sheet {
+  width: 380px;
+  max-width: none;
+  margin: calc(var(--header) + 6px) auto auto;
+  margin-inline: auto max(var(--gutter), calc((100vw - var(--page)) / 2 + var(--gutter)));
+  padding: 6px 24px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: 0 24px 60px var(--shade);
+}
+
+.sheet[open] {
+  animation: rise 220ms var(--ease);
+}
+
+.sheet::backdrop {
+  background: transparent;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 60px;
+  font-family: var(--label);
+  font-size: 1.15rem;
+}
+
+.row + .row {
+  border-block-start: 1px solid var(--line);
+}
+
+.note {
+  color: var(--muted);
+  font-family: var(--body);
+  font-size: 1rem;
+}
+
+a.row:hover {
+  color: var(--gold-text);
+}
+
+.options {
+  display: flex;
+  gap: 20px;
+}
+
+.options button {
+  position: relative;
+  min-height: var(--tap);
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--faint);
+  font-family: var(--label);
+  font-size: 1.05rem;
+}
+
+.options button:hover,
+.options button[aria-pressed='true'] {
+  color: var(--text);
+}
+
+.options button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 5px;
+  height: 1px;
+  background: var(--gold);
+}
+
+@media (max-width: 760px) {
+  .sheet {
+    width: 100%;
+    margin: auto 0 0;
+    padding: 10px var(--gutter) calc(14px + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+
+  .sheet::backdrop {
+    background: var(--veil);
+  }
+}

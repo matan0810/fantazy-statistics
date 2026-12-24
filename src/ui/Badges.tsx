@@ -1,6 +1,5 @@
 import type { CSSProperties } from 'react';
-import { competition } from '../domain/competitions';
-import type { CompetitionId, Player } from '../../shared/types';
+import type { Player } from '../../shared/types';
 import { useI18n } from '../i18n/context';
 import { useTint } from '../look/tint';
 import styles from './Badges.module.css';
@@ -16,16 +15,6 @@ export function RankBadge({ rank }: { rank: number | null }) {
       title={rank === null ? t.unknownRank : t.rankValue(rank)}
     >
       {rank ?? '–'}
-    </span>
-  );
-}
-
-export function CompetitionTag({ id }: { id: CompetitionId }) {
-  const { t } = useI18n();
-  const tint = useTint();
-  return (
-    <span className={styles.tag} style={vars({ '--color': tint(competition(id).color) })}>
-      {t.competition[id]}
     </span>
   );
 }

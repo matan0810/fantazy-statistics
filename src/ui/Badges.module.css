@@ -27,22 +27,6 @@
   text-align: center;
 }
 
-.tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  font-family: var(--label);
-  white-space: nowrap;
-}
-
-.tag::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  background: var(--color);
-  transform: rotate(45deg);
-}
-
 .dot {
   display: inline-block;
   flex-shrink: 0;

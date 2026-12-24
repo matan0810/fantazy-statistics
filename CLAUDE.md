@@ -151,7 +151,7 @@ Semantic versioning, `MAJOR.MINOR.PATCH`:
 | `major` | A break with the past                        | old addresses stop working       |
 
 The version lives in `package.json` and `package-lock.json` (kept in step by `npm run bump`
-and checked by a test) and is shown in the site's header.
+and checked by a test) and is shown at the foot of the site.
 
 Versions before 3.0.0 were reconstructed from the git history (see the note at the top of
 `CHANGELOG.md`); `scripts/release-history.json` lists them with the commit each one was. A
@@ -198,7 +198,7 @@ git push origin dev:master            # must fast-forward; if it is refused, sto
 
 - [ ] The Deploy run on `master` passed every job, including `release`.
 - [ ] https://github.com/matan0810/fantazy-statistics/releases shows `vX.Y.Z` as the latest.
-- [ ] The live site shows `vX.Y.Z` in its header. Cloud sessions may not reach it: ask the owner.
+- [ ] The live site shows `vX.Y.Z` at its foot. Cloud sessions may not reach it: ask the owner.
 - [ ] Tell the owner: the version, the release link, what is in it, and what to check by hand.
 
 ### Changes with nothing for visitors

@@ -1,51 +1,84 @@
-import { readToken } from '../admin/token';
-import { routeHash } from '../domain/routes';
-import { goTo } from '../hooks/useRoute';
+import { useEffect, useRef, useState } from 'react';
+import { routeHash, type Route } from '../domain/routes';
 import { useI18n } from '../i18n/context';
-import { setLook, useLook } from '../look/look';
+import type { Language } from '../i18n/strings';
+import { setLook, useLook, type Look } from '../look/look';
 import { Button } from '../ui/Button';
-import { GlobeIcon, MedalIcon, MenuIcon, MoonIcon, SunIcon } from '../ui/icons';
-import { Menu } from '../ui/Menu';
+import { MenuIcon } from '../ui/icons';
+import { Choice } from './Choice';
+import styles from './SiteMenu.module.css';
 
-/** The header's one button: how the site looks, its language, and a player's own medal. */
+// Each language is written in its own name, so whoever needs it can find it.
+const LANGUAGES: Record<Language, string> = { he: 'עברית', en: 'English' };
+
+/**
+ * The header's one button, for everything that is not the league itself: how the site looks,
+ * its language, and the ways to the pages of those who sign in and about the site.
+ */
 export function SiteMenu() {
   const { t, language, setLanguage } = useI18n();
   const look = useLook();
-  const other = look === 'light' ? 'dark' : 'light';
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDialogElement>(null);
+  const close = () => setOpen(false);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (open && !dialog?.open) dialog?.showModal();
+    if (!open && dialog?.open) dialog.close();
+  }, [open]);
+
+  const pages: { route: Route; label: string; note: string }[] = [
+    { route: { name: 'my-medal' }, label: t.mine.title, note: t.medalEntry },
+    { route: { name: 'admin' }, label: t.admin.title, note: t.adminEntry },
+    { route: { name: 'about' }, label: t.about, note: t.aboutEntry },
+  ];
   return (
-    <Menu
-      label={t.menu}
-      items={[
-        {
-          key: 'look',
-          label: t.switchLook[other],
-          icon: other === 'dark' ? <MoonIcon /> : <SunIcon />,
-          onSelect: () => setLook(other),
-        },
-        {
-          key: 'language',
-          label: t.switchLanguage,
-          icon: <GlobeIcon />,
-          onSelect: () => setLanguage(language === 'he' ? 'en' : 'he'),
-        },
-        // Only on a device someone signed in on: to all others it would lead nowhere.
-        ...(readToken()
-          ? [
-              {
-                key: 'medal',
-                label: t.mine.title,
-                icon: <MedalIcon />,
-                onSelect: () => goTo(routeHash({ name: 'my-medal' })),
-                divider: true,
-              },
-            ]
-          : []),
-      ]}
-      trigger={(props) => (
-        <Button {...props} icon variant="quiet" aria-label={t.menu} title={t.menu}>
-          <MenuIcon />
-        </Button>
-      )}
-    />
+    <>
+      <Button
+        icon
+        variant="quiet"
+        aria-haspopup="dialog"
+        aria-label={t.menu}
+        title={t.menu}
+        onClick={() => setOpen(true)}
+      >
+        <MenuIcon />
+      </Button>
+      <dialog
+        ref={ref}
+        className={styles.sheet}
+        aria-label={t.menu}
+        onClose={close}
+        onClick={(e) => e.target === ref.current && close()}
+      >
+        <div className={styles.rows}>
+          <Choice<Look>
+            label={t.look}
+            value={look}
+            options={[
+              { value: 'light', label: t.looks.light },
+              { value: 'dark', label: t.looks.dark },
+            ]}
+            onChange={setLook}
+          />
+          <Choice<Language>
+            label={t.languageLabel}
+            value={language}
+            options={[
+              { value: 'he', label: LANGUAGES.he },
+              { value: 'en', label: LANGUAGES.en },
+            ]}
+            onChange={setLanguage}
+          />
+          {pages.map(({ route, label, note }) => (
+            <a key={label} className={styles.row} href={routeHash(route)} onClick={close}>
+              {label}
+              <span className={styles.note}>{note}</span>
+            </a>
+          ))}
+        </div>
+      </dialog>
+    </>
   );
 }

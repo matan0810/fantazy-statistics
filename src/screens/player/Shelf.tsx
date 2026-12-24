@@ -2,7 +2,6 @@ import { seasonLabel } from '../../domain/competitions';
 import { routeHash } from '../../domain/routes';
 import type { HistoryEntry } from '../../domain/stats';
 import { useI18n } from '../../i18n/context';
-import { isolate } from '../../i18n/isolate';
 import { useArt } from '../../ui/art';
 import styles from './TrophyCase.module.css';
 
@@ -32,9 +31,8 @@ export function Shelf({ entries, kind }: { entries: HistoryEntry[]; kind: 'troph
                 )}
               </span>
               <span className={styles.caption}>
-                {(place === 1 ? t.competition : t.competitionShort)[competition]}{' '}
-                {seasonLabel(season.year, competition)}
-                <span className={styles.team}>{result.team ? isolate(result.team) : ' '}</span>
+                {t.competitionShort[competition]}
+                <span className="num">{seasonLabel(season.year, competition)}</span>
               </span>
             </a>
           </li>

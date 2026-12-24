@@ -28,10 +28,8 @@ export function recordCards(
   name: (p: Player) => string,
 ): RecordCardData[] {
   const comp = (id: CompetitionId) => t.competition[id];
-  const player = (p: Player, competition?: CompetitionId) =>
-    routeHash(
-      competition ? { name: 'player', id: p.id, competition } : { name: 'player', id: p.id },
-    );
+  const player = (p: Player, view?: CompetitionId) =>
+    routeHash(view ? { name: 'player', id: p.id, view } : { name: 'player', id: p.id });
   const cards: RecordCardData[] = [];
 
   if (r.mostTitles)

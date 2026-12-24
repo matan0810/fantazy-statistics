@@ -11,6 +11,7 @@ export function TrophyCase({ history }: { history: HistoryEntry[] }) {
   const medals = [...finished(2), ...finished(3)];
   return (
     <div className={styles.cabinet}>
+      {titles.length + medals.length > 0 && <p className={styles.hint}>{t.trophyHint}</p>}
       {titles.length ? (
         <Shelf entries={titles} kind="trophies" />
       ) : (

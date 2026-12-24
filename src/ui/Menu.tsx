@@ -8,8 +8,6 @@ export interface MenuItem {
   hint?: string;
   icon?: ReactNode;
   onSelect: () => void;
-  /** Draw a line above this item. */
-  divider?: boolean;
 }
 
 interface Props {
@@ -71,7 +69,6 @@ export function Menu({ trigger, items, label }: Props) {
         <div className={styles.menu} ref={menu} role="menu" id={id} aria-label={label}>
           {items.map((item) => (
             <div key={item.key}>
-              {item.divider && <div className={styles.divider} role="separator" />}
               <button
                 type="button"
                 role="menuitem"

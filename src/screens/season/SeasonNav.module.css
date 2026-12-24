@@ -1,73 +1,35 @@
-.nav {
+.nav,
+.beside {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 18px;
 }
 
-.nav > * {
-  max-width: 100%;
+.nav {
+  justify-content: space-between;
+  gap: 16px;
 }
 
-.rail {
-  display: flex;
+.beside {
+  gap: 26px;
+}
+
+.nav a {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  width: 100%;
-  justify-content: center;
-}
-
-.years {
-  display: flex;
-  gap: 6px;
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-block: 2px;
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 20px,
-    #000 calc(100% - 20px),
-    transparent
-  );
-}
-
-.years::-webkit-scrollbar {
-  display: none;
-}
-
-.year {
-  position: relative;
-  flex-shrink: 0;
-  min-height: 38px;
-  padding-inline: 12px;
-  border: 0;
-  background: transparent;
-  color: var(--faint);
+  min-height: var(--tap);
+  color: var(--muted);
   font-family: var(--label);
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   transition: color var(--fast);
 }
 
-.year:hover {
-  color: var(--text);
-}
-
-.year[aria-current='true'] {
+.nav a:hover {
   color: var(--gold-text);
 }
 
-.year[aria-current='true']::after {
-  content: '';
-  position: absolute;
-  inset-inline: 12px;
-  bottom: 4px;
-  height: 1px;
-  background: var(--gold);
-}
-
-.year[data-lost] {
-  opacity: 0.6;
+.nav svg {
+  width: 13px;
+  height: 13px;
+  color: var(--gold);
 }

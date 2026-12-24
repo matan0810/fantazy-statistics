@@ -28,14 +28,17 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   const loaded = [];
   visitor.on('request', (request) => loaded.push(request.url()));
   await visitor.goto(url);
-  await visitor.getByRole('link', { name: 'Privacy' }).click();
+  await visitor.getByRole('button', { name: 'Menu' }).click();
+  await visitor.getByRole('link', { name: /^About/ }).click();
+  await visitor.getByRole('link', { name: /What is kept/ }).click();
   await visitor.getByRole('heading', { level: 1, name: 'Privacy' }).waitFor();
   assert.ok(!loaded.some((file) => /AdminScreen/.test(file)), 'visitors load nothing of the admin');
 
   // ---- signing in
   await page.goto(`${url}#/privacy`);
   await fits('privacy');
-  await page.getByRole('link', { name: 'ניהול' }).click();
+  await page.getByRole('button', { name: 'תפריט' }).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'ניהול' }).click();
   await title('ניהול');
   await fits('sign in');
   await button('כניסה עם Google').click();

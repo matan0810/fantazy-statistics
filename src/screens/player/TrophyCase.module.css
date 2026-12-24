@@ -1,7 +1,7 @@
 .cabinet {
   display: flex;
   flex-direction: column;
-  gap: 44px;
+  gap: 32px;
 }
 
 .shelf {
@@ -48,14 +48,18 @@
 /* The shelf itself: each caption's top line, meeting its neighbours'. */
 .caption {
   display: block;
-  padding: 12px 4px 0;
+  padding: 10px 2px 0;
+  color: var(--muted);
   border-block-start: 1px solid color-mix(in srgb, var(--gold) 50%, var(--ink));
   line-height: 1.35;
 }
 
-.team {
+.caption > span {
   display: block;
-  color: var(--muted);
+}
+
+.hint {
+  color: var(--faint);
 }
 
 .empty {
@@ -64,11 +68,11 @@
 
 @media (max-width: 800px) {
   .shelf li {
-    flex-basis: calc(100% / 3);
+    flex-basis: calc(100% / 4);
   }
 
   .shelf[data-kind='medals'] li {
-    flex-basis: calc(100% / 4);
+    flex-basis: calc(100% / 5);
   }
 
   .caption {
