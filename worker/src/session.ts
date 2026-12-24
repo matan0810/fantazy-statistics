@@ -1,11 +1,12 @@
 import { accountCode, DEVICE_SECRET, TOKEN } from '../../shared/account';
+import { CONFIRM_MS } from '../../shared/lock';
 import { sha256 } from '../../shared/hash';
 import { isObject } from '../../shared/parse';
 import type { Env } from './env';
 import { HttpError, json, noContent, readJson } from './http';
 import { hasPepper, keyed } from './pepper';
 import { address, hit } from './rate';
-import { first, text } from './sql';
+import { first, int, text } from './sql';
 import { newToken } from './tokens';
 
 // A session: begun with the one-time code of a finished sign-in, named by a Bearer token on
@@ -51,8 +52,10 @@ export async function startSession(request: Request, env: Env): Promise<Response
   );
   if (!row) throw new HttpError(401, 'The code was used, has expired or is of another browser');
   const token = newToken();
-  await env.DB.prepare('INSERT INTO sessions (token_hash, user, expires_at) VALUES (?1, ?2, ?3)')
-    .bind(await keyed(env, token), text(row, 'user'), now + SESSION_MS)
+  await env.DB.prepare(
+    'INSERT INTO sessions (token_hash, user, expires_at, confirmed_until) VALUES (?1, ?2, ?3, ?4)',
+  )
+    .bind(await keyed(env, token), text(row, 'user'), now + SESSION_MS, now + CONFIRM_MS)
     .run();
   return json({ token });
 }
@@ -103,6 +106,24 @@ export async function adminOf(request: Request, env: Env): Promise<string> {
   await hit(env, 'admin', user, 60, 60);
   return user;
 }
+
+/**
+ * Until when this session may make one correction to a locked season: a few minutes from its
+ * sign-in with Google, so an old session, or a stolen one, cannot. Null when it may not.
+ */
+export async function confirmedUntil(request: Request, env: Env): Promise<number | null> {
+  const row = await first(
+    env.DB.prepare(
+      'SELECT confirmed_until FROM sessions WHERE token_hash = ?1 AND confirmed_until > ?2',
+    ).bind(await keyed(env, bearer(request) ?? ''), Date.now()),
+  );
+  return row ? int(row, 'confirmed_until') : null;
+}
+
+export const spendConfirmation = async (request: Request, env: Env) =>
+  env.DB.prepare('UPDATE sessions SET confirmed_until = 0 WHERE token_hash = ?1').bind(
+    await keyed(env, bearer(request) ?? ''),
+  );
 
 /** GET /me: the account's code, which an admin gives the owner, and whether it is one already. */
 export async function me(request: Request, env: Env): Promise<Response> {

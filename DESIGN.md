@@ -233,12 +233,14 @@ modified". A player new to the league shows with their initial until a release b
   `shared/parse.ts`, and only over the revision it was made on: two admins at once get one change
   and one "changed meanwhile". A new season gets the next id, never one used before.
 - **The lock** (`shared/lock.ts`, enforced by the server). A new season is open for corrections for
-  14 days and then locks by itself; the seasons the league came with are locked from the start.
-  Correcting an open one does not lengthen its time. Opening a locked season is an exception: it
-  takes a reason of 3 to 120 characters, lasts an hour, and is a line in the log. Undo is a change
-  like any other, so it needs the season open too.
+  14 days and then locks for good; the seasons the league came with are locked from the start. A
+  locked season is never opened. What can be corrected in it (`shared/correction.ts`) is one value
+  at a time, of those on record: the points, team or coach of one player. New points move the
+  places by themselves. Each correction takes signing in with Google again, up to ten minutes
+  before, and shows exactly what will change before it is made. It can be taken back for a day, and
+  that is final. The log says what changed, value by value; nobody types a reason.
 - **The log** keeps each change with the season before and after it, for a year or the last
-  thousand. A change can be undone while its season is open and still as it left it; undoing is a change
+  thousand. A change can be undone while its season is open (or as above) and still as it left it; undoing is a change
   too, and can be undone.
 - **Screenshots** are shrunk on the device to 1800 pixels at most and under 500 KB, as JPEG, up to
   ten a season. One that no season and no change in the log holds is deleted after a day.

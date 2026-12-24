@@ -11,6 +11,10 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Security
+
+- Past seasons can no longer be opened for editing. One wrong value at a time can be corrected (the points, team or coach of one player), only after confirming with Google again, and the record of changes says exactly what changed instead of a typed reason.
+
 ## [3.6.0] - 2026-12-24
 
 ### Added

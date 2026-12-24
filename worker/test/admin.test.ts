@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { NEW_OPEN_MS, UNLOCK_MS } from '../../shared/lock';
+import { CONFIRM_MS, NEW_OPEN_MS, TAKE_BACK_MS } from '../../shared/lock';
 import { parseLeague } from '../../shared/parse';
 import { parseSeasonDoc, seasonDoc, type SeasonDoc } from '../../shared/seasonDoc';
 import { readLeague } from '../src/league';
@@ -41,7 +41,7 @@ describe('admin addresses', () => {
     ['POST', '/admin/season'],
     ['POST', '/admin/undo'],
     ['GET', '/admin/overview'],
-    ['POST', '/admin/unlock'],
+    ['POST', '/admin/correct'],
     ['POST', '/admin/pictures'],
   ])('%s %s refuses anyone but an admin, before reading anything', async (method, path) => {
     const body = method === 'POST' ? '{' : undefined;
@@ -223,8 +223,9 @@ describe('undo', () => {
 describe('the lock', () => {
   afterEach(() => vi.useRealTimers());
   const later = (ms: number) => vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + ms });
-  const unlock = (token: string, id: unknown, reason: unknown = 'טעות בנקודות של נתי') =>
-    send('/admin/unlock', { season: id, reason }, token);
+  const FIX = { season: 22, player: 2, field: 'points', from: 799, to: 860 };
+  const correct = (token: string, fix: object = {}, at = revision()) =>
+    send('/admin/correct', { revision: at, ...FIX, ...fix }, token);
   const overview = async (token: string) => (await as(token, '/admin/overview')).json();
   const renamed = async (id: number, name: string) => ({ ...(await season(id)), name });
 
@@ -237,22 +238,81 @@ describe('the lock', () => {
     expect([revision(), count('changes')]).toEqual([at, 0]);
   });
 
-  it('opens one season for an hour, for a reason the log keeps', async () => {
+  it('has no way to open a season: the old address is gone', async () => {
     const token = await admin();
-    const at = revision();
-    const { open } = await (await unlock(token, 22)).json();
-    expect(open).toEqual([{ season: 22, until: expect.any(Number) }]);
-    expect(revision()).toBe(at);
-    expect((await save(token, await renamed(22, 'א'), 22)).status).toBe(200);
-    expect((await save(token, await renamed(21, 'א'), 21)).status).toBe(423);
-    const { changes } = await overview(token);
-    expect(changes[1]).toMatchObject({ season: 22, reason: 'טעות בנקודות של נתי' });
-    expect(changes[1].before).toEqual(changes[1].after);
-    expect(changes[0].reason).toBeNull();
-    later(UNLOCK_MS + 1000);
-    expect((await save(token, await renamed(22, 'ב'), 22)).status).toBe(423);
-    expect((await send('/admin/undo', { change: 2 }, token)).status).toBe(423);
+    const answer = await send('/admin/unlock', { season: 22, reason: 'ץתצנמנימצ' }, token);
+    expect(answer.status).toBe(404);
     expect((await overview(token)).open).toEqual([]);
+  });
+
+  it('lets one value be corrected, once for every sign-in', async () => {
+    const token = await admin();
+    const before = await league();
+    expect((await correct(token)).status).toBe(200);
+    const after = await league();
+    expect(
+      seasonDoc(after, 22)
+        ?.results.slice(0, 3)
+        .map((r) => [r.player, r.points]),
+    ).toEqual([
+      [1, 876],
+      [2, 860],
+      [4, 859],
+    ]);
+    const others = (of: typeof before) => of.results.filter((r) => r.season !== 22);
+    expect(others(after)).toEqual(others(before));
+    const { confirmed, changes } = await overview(token);
+    expect(confirmed).toBeNull();
+    expect(changes).toHaveLength(1);
+    // A second one needs Google again; the season itself never opened.
+    expect((await correct(token, { from: 860, to: 861 })).status).toBe(428);
+    expect((await save(token, await renamed(22, 'א'), 22)).status).toBe(423);
+    const again = await admin();
+    expect((await correct(again, { from: 860, to: 861 })).status).toBe(200);
+  });
+
+  it('is not opened by a session that signed in a while ago', async () => {
+    const token = await admin();
+    expect((await overview(token)).confirmed).toBeGreaterThan(Date.now());
+    later(CONFIRM_MS + 1000);
+    expect((await overview(token)).confirmed).toBeNull();
+    expect((await correct(token)).status).toBe(428);
+    expect(count('changes')).toBe(0);
+  });
+
+  it('lets a correction be taken back for a day, and that is final', async () => {
+    const token = await admin();
+    const before = await seasonNow(22);
+    await correct(token);
+    expect((await send('/admin/undo', { change: 1 }, token)).status).toBe(200);
+    expect(await seasonNow(22)).toEqual(before);
+    expect((await send('/admin/undo', { change: 2 }, token)).status).toBe(423);
+    await correct(await admin());
+    later(TAKE_BACK_MS + 1000);
+    expect((await send('/admin/undo', { change: 3 }, token)).status).toBe(423);
+  });
+
+  it.each<[string, object]>([
+    ['another field', { field: 'rank', from: 3, to: 1 }],
+    ['the season itself', { field: 'year', from: 2026, to: 2030 }],
+    ['a value that is not there now', { from: 700 }],
+    ['the value that is there', { to: 799 }],
+    ['points as text', { to: '860' }],
+    ['a player who did not play', { player: 3 }],
+    ['a season that is not there', { season: 99 }],
+    ['a season by its text', { season: '22' }],
+    ['more than one thing', { team: 'x' }],
+    ['a value that is not one', { to: { a: 1 } }],
+  ])('refuses to correct %s, and keeps the confirmation', async (_, fix) => {
+    const token = await admin();
+    expect((await correct(token, fix)).status).toBe(400);
+    expect(count('changes')).toBe(0);
+    expect((await overview(token)).confirmed).not.toBeNull();
+  });
+
+  it('refuses a correction made over an older league', async () => {
+    const token = await admin();
+    expect((await correct(token, {}, revision() - 1)).status).toBe(409);
   });
 
   it('leaves a new season open for two weeks, however often it is corrected', async () => {
@@ -263,33 +323,6 @@ describe('the lock', () => {
     // Correcting it does not begin its time again.
     later(61_000);
     expect((await save(token, { ...NEW, name: 'עוד' }, 24)).status).toBe(423);
-  });
-
-  it('does not lock an open season sooner when it is opened again', async () => {
-    const token = await admin();
-    await save(token, NEW);
-    const [before] = (await overview(token)).open;
-    expect((await (await unlock(token, 24)).json()).open).toEqual([before]);
-  });
-
-  it.each<[string, unknown, unknown]>([
-    ['no reason', 22, ''],
-    ['spaces for a reason', 22, '     '],
-    ['a reason that is not text', 22, { a: 1 }],
-    ['an endless reason', 22, 'x'.repeat(121)],
-    ['a season that is not there', 99, 'סיבה טובה'],
-    ['a season by its text', '22', 'סיבה טובה'],
-  ])('stays shut with %s', async (_, id, reason) => {
-    const token = await admin();
-    expect((await unlock(token, id, reason)).status).toBe(400);
-    expect((await overview(token)).open).toEqual([]);
-    expect(count('changes')).toBe(0);
-  });
-
-  it('has nothing to undo in an opening', async () => {
-    const token = await admin();
-    await unlock(token, 22);
-    expect((await send('/admin/undo', { change: 1 }, token)).status).toBe(400);
   });
 });
 

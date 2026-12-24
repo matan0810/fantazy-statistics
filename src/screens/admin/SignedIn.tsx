@@ -8,7 +8,7 @@ import { errorText } from './errorText';
 import { SignIn } from './SignIn';
 
 /** A code works once: a second look at the same address must not spend it again. */
-const trades = new Map<string, Promise<void>>();
+const trades = new Map<string, Promise<number | undefined>>();
 const trade = (code: string) => {
   const begun = trades.get(code) ?? finishSignIn(code);
   trades.set(code, begun);
@@ -23,8 +23,8 @@ export function SignedIn({ end }: { end: string }) {
 
   useEffect(() => {
     if (reason) return;
-    trade(end).then(() => {
-      replaceAddress(routeHash({ name: 'admin' }));
+    trade(end).then((edit) => {
+      replaceAddress(routeHash({ name: 'admin', edit }));
       window.location.reload();
     }, setError);
   }, [end, reason]);

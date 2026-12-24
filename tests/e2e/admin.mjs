@@ -117,21 +117,40 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   await page.getByRole('table').getByText('E2E United').waitFor();
   step('admin: a season is corrected, and the change undone from the log');
 
-  // ---- a season of the past: locked, and opened only for a reason
+  // ---- a season of the past: never opened, one value at a time after confirming with Google
+  const fixPoints = async (to) => {
+    await page.getByLabel('של מי הטעות?').selectOption({ label: 'נתי' });
+    await page.getByLabel('מה רשום לא נכון?').selectOption({ label: 'נקודות' });
+    await page.getByLabel('הערך הנכון').fill(to);
+  };
   await page.goto(`${url}#/admin`);
   await correct.selectOption({ label: 'ליגת האלופות 25/26 · נעולה' });
   await title('העונה נעולה');
-  assert.equal(await button('פתיחה לשעה').isDisabled(), true, 'a reason comes first');
-  assert.equal(await page.getByLabel('שנת הסיום').count(), 0, 'nothing to type in');
-  await page.getByLabel('מה צריך לתקן?').fill('שם הקבוצה של נתי');
+  assert.equal(await page.getByLabel('שנת הסיום').count(), 0, 'the season is not editable');
+  await fixPoints('799');
+  await page.getByText('הערך לא תקין, או זהה למה שכבר רשום.').waitFor();
+  assert.equal(await button('תצוגה מקדימה').isDisabled(), true, 'nothing to correct yet');
+  await fixPoints('860');
   await fits('locked');
-  await button('פתיחה לשעה').click();
-  await title('תיקון עונה');
-  await page.getByText(/^פתוחה לתיקון עד /).waitFor();
+  await button('תצוגה מקדימה').click();
+  await page.getByRole('heading', { name: 'זה מה שישתנה' }).waitFor();
+  await page.getByText(/^נתי, נקודות: /).waitFor();
+  await fits('the correction');
+  await button('תיקון הערך הזה').click();
+  await title('ליגת האלופות 25/26');
+  await page.goto(`${url}#/admin/22`);
+  await title('העונה נעולה');
+  assert.equal(await page.getByLabel('של מי הטעות?').count(), 0, 'one confirmation, one value');
+  await fits('confirm again');
+  await button('אישור עם Google').click();
+  await page.getByLabel('של מי הטעות?').waitFor();
+  assert.match(page.url(), /#\/admin\/22$/, 'back to the season, not to the start');
   await page.goto(`${url}#/admin`);
-  await log.getByText('נפתחה לתיקון: ליגת האלופות 25/26 (שם הקבוצה של נתי)').waitFor();
-  await fits('the log with an opening');
-  step('admin: a past season is locked, and opens for an hour with a reason in the log');
+  await log.getByText(/^נתי, נקודות: /).waitFor();
+  await fits('the log with a correction');
+  await log.getByRole('button', { name: 'ביטול השינוי' }).first().click();
+  await log.getByText('ביטול שינוי: ליגת האלופות 25/26').waitFor();
+  step('admin: a past season never opens; one value is corrected after confirming with Google');
 
   // ---- a copy, and leaving
   await page.goto(`${url}#/admin`);

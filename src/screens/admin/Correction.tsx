@@ -5,7 +5,7 @@ import { errorText } from './errorText';
 import { Locked } from './Locked';
 import { SeasonEditor } from './SeasonEditor';
 
-/** A season that is there: open to correct, or locked until someone says why to open it. */
+/** A season that is there: open to correct, or locked but for one value at a time. */
 export function Correction({ token, id }: { token: string; id: number }) {
   const { t } = useI18n();
   const { overview, error, load } = useOverview(token);
@@ -18,6 +18,7 @@ export function Correction({ token, id }: { token: string; id: number }) {
     );
   if (!overview) return <p role="status">{t.loading}</p>;
   const until = overview.open.find((o) => o.season === id)?.until;
-  if (until === undefined) return <Locked token={token} id={id} onOpened={load} />;
+  if (until === undefined)
+    return <Locked key={overview.confirmed} token={token} id={id} until={overview.confirmed} />;
   return <SeasonEditor token={token} id={id} until={until} />;
 }

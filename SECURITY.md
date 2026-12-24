@@ -21,6 +21,7 @@ In `localStorage`, all optional (the site works without storage):
 | `hall-of-fame:league`         | The latest league from the server, to open at once and offline                          |
 | `hall-of-fame:account`        | Admins only: the session's token                                                        |
 | `hall-of-fame:sign-in`        | Admins only, while signing in: a random secret that proves the same browser finished it |
+| `hall-of-fame:sign-in-for`    | Admins only, while confirming with Google: the number of the season to come back to     |
 | `hall-of-fame:draft:<season>` | Admins only: a season being typed, until it is published                                |
 
 The service worker keeps a copy of the site's own files in the Cache Storage
@@ -51,9 +52,10 @@ about visitors.
   picture) and in every length and number, and checked with the whole league by `shared/parse.ts`.
   Texts with control or direction marks are refused. It is written all or nothing, only over the revision it was made on,
   logged, and can be undone.
-- **Seasons of the past are locked** in the database, not only on the screen: a change to one is
-  refused (423) until an admin opens it, for an hour, with a reason that the log keeps. So a stolen
-  session cannot rewrite history without a trace.
+- **Seasons of the past are locked** in the database, not only on the screen: writing one anew is
+  refused (423), and nothing opens it. One value of one player can be corrected, over the value
+  that is there, by a session that signed in with Google in the last ten minutes, once per sign-in
+  (428 otherwise). So a stolen session cannot rewrite history: it is too old to correct anything.
 - **Screenshots** must be JPEG by their first bytes. They are served as `image/jpeg`, `nosniff`,
   as an attachment and with a policy that runs nothing, so none can act as a page. The site draws
   each picture anew before sending it, which drops where and when it was taken.

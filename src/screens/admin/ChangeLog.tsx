@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { TAKE_BACK_MS } from '../../../shared/lock';
 import { sameSeason, seasonDoc } from '../../../shared/seasonDoc';
 import { undoChange, type Change, type Overview } from '../../admin/api';
 import { seasonLabel } from '../../domain/competitions';
 import { useI18n } from '../../i18n/context';
 import { leagueStore, useLeague } from '../../league';
 import { Button } from '../../ui/Button';
+import { Differences } from './Differences';
 import { errorText } from './errorText';
 import { momentOf } from './moment';
 import styles from '../Admin.module.css';
@@ -42,17 +44,19 @@ export function ChangeLog({ token, overview, error, onUndone }: Props) {
     setBusy(false);
   };
 
-  const canUndo = ({ season, after, reason }: Change) => {
+  const [looked] = useState(Date.now);
+  const canUndo = ({ season, at, after, undoes, opening }: Change) => {
     const now = seasonDoc(league, season);
     const open = !now || overview?.open.some((o) => o.season === season);
-    return reason === null && open && sameSeason(now, after);
+    const fresh = undoes === null && looked - at < TAKE_BACK_MS;
+    return !opening && (open || fresh) && sameSeason(now, after);
   };
-  const what = ({ before, after, undoes, reason }: Change) => {
+  const what = ({ before, after, undoes, opening }: Change) => {
     const season = after ?? before;
     const label = season
       ? `${t.competition[season.competition]} ${seasonLabel(season.year, season.competition)}`
       : '';
-    if (reason !== null) return t.admin.unlocked(label, reason);
+    if (opening) return t.admin.opened(label);
     if (undoes !== null) return t.admin.undone(label);
     return before ? t.admin.corrected(label) : t.admin.added(label);
   };
@@ -68,6 +72,9 @@ export function ChangeLog({ token, overview, error, onUndone }: Props) {
             <li key={change.id}>
               <span>
                 {what(change)}
+                {!change.opening && change.before && change.after && (
+                  <Differences before={change.before} after={change.after} />
+                )}
                 <time dateTime={new Date(change.at).toISOString()}>
                   {momentOf(language, change.at)}
                 </time>

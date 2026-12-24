@@ -1,4 +1,5 @@
 import { parseMe, TOKEN, type Me } from '../../shared/account';
+import type { Correction } from '../../shared/correction';
 import { isObject, PICTURE_PATH } from '../../shared/parse';
 import { parseSeasonDoc, type SeasonDoc } from '../../shared/seasonDoc';
 
@@ -64,6 +65,14 @@ export const saveSeason = async (
 ): Promise<Saved> =>
   parseSaved(await ask(token, 'POST', '/admin/season', { id, revision, season }));
 
+export const correctSeason = async (
+  token: string,
+  season: number,
+  revision: number,
+  fix: Correction,
+): Promise<Saved> =>
+  parseSaved(await ask(token, 'POST', '/admin/correct', { season, revision, ...fix }));
+
 export const undoChange = async (token: string, change: number): Promise<Saved> =>
   parseSaved(await ask(token, 'POST', '/admin/undo', { change }));
 
@@ -81,8 +90,8 @@ export interface Change {
   before: SeasonDoc | null;
   after: SeasonDoc | null;
   undoes: number | null;
-  /** Why a locked season was opened; null on a line that changed the league. */
-  reason: string | null;
+  /** A line of the time when a locked season could be opened: nothing changed in it. */
+  opening: boolean;
 }
 
 /** A season that can be changed now, and until when. */
@@ -93,6 +102,8 @@ export interface Open {
 
 export interface Overview {
   open: Open[];
+  /** Until when this session may make one correction to a locked season; null when it may not. */
+  confirmed: number | null;
   changes: Change[];
 }
 
@@ -110,7 +121,7 @@ export function parseChange(raw: unknown): Change {
     before: docOrNull(raw.before),
     after: docOrNull(raw.after),
     undoes: typeof undoes === 'number' ? undoes : null,
-    reason: typeof raw.reason === 'string' ? raw.reason : null,
+    opening: raw.opening === true,
   };
 }
 
@@ -126,8 +137,6 @@ function parseOpen(answer: unknown): Open[] {
 export async function askOverview(token: string): Promise<Overview> {
   const answer = await ask(token, 'GET', '/admin/overview');
   if (!isObject(answer) || !Array.isArray(answer.changes)) throw new ApiError(500);
-  return { open: parseOpen(answer), changes: answer.changes.map(parseChange) };
+  const confirmed = typeof answer.confirmed === 'number' ? answer.confirmed : null;
+  return { open: parseOpen(answer), confirmed, changes: answer.changes.map(parseChange) };
 }
-
-export const unlockSeason = async (token: string, season: number, reason: string) =>
-  parseOpen(await ask(token, 'POST', '/admin/unlock', { season, reason }));
