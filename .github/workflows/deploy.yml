@@ -1,7 +1,9 @@
-# Every push to master is a deploy: all checks run first, and only if they pass is the
-# site built and published to GitHub Pages. Once it is live, any release that has no
-# tag yet is tagged and published on GitHub with its CHANGELOG.md section: the current
-# version from package.json, and the past ones in scripts/release-history.json.
+# Every push to master is a deploy: all checks run first, and only if they pass is the site
+# built and published to Cloudflare (hosting/), with the same two secrets as deploy-worker.yml.
+# Then its first address, on GitHub Pages, gets the page that sends everyone on. Once it is
+# live, any release that has no tag yet is tagged and published on GitHub with its CHANGELOG.md
+# section: the current version from package.json, and the past ones in
+# scripts/release-history.json.
 name: Deploy
 
 on:
@@ -13,14 +15,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: site
+  cancel-in-progress: false
 
 jobs:
   checks:
     uses: ./.github/workflows/checks.yml
 
-  build:
+  site:
     needs: checks
     runs-on: ubuntu-latest
     steps:
@@ -33,12 +35,19 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
+      - name: Publish
+        run: npx wrangler deploy --config hosting/wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+      # The site answers with this build, and the server answers the site: when its address
+      # changes, deploy-worker.yml tells the server, at the same time as this run.
+      - name: Check the site is live
+        run: node scripts/check-live.ts
 
-  deploy:
-    needs: build
+  moved:
+    needs: site
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -47,11 +56,19 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Pages serves 404.html for every address it does not have.
+      - run: cp hosting/moved/index.html hosting/moved/404.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: hosting/moved
       - id: deployment
         uses: actions/deploy-pages@v5
 
   release:
-    needs: deploy
+    needs: [site, moved]
     runs-on: ubuntu-latest
     permissions:
       contents: write

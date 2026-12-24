@@ -7,7 +7,7 @@ The record of our family's fantasy league, uncles and cousins: every season of t
 Euro and the Israeli league, with its podium and final table, a page for every player, and
 the all-time records. Hebrew and English, the page direction following the language.
 
-Live at https://matan0810.github.io/fantazy-statistics
+Live at https://pantheon.mey-apps.workers.dev
 
 ## Features
 
@@ -58,7 +58,7 @@ npm run dev
 
 | Command                 | What it does                                                    |
 | ----------------------- | --------------------------------------------------------------- |
-| `npm run dev`           | Dev server on http://localhost:5173/fantazy-statistics/         |
+| `npm run dev`           | Dev server on http://localhost:5173/                            |
 | `npm run build`         | Type check, then build into `dist/`                             |
 | `npm run check`         | Types, ESLint, Prettier and unit tests; must pass before a push |
 | `npm run e2e`           | Browser smoke test (needs a prior `npm run build`)              |
@@ -128,9 +128,10 @@ src/security/                Trusted Types policy for the one script loaded by h
 src/styles/                  design tokens and base rules (global.css), typefaces (fonts.css)
 src/assets/                  fonts and the rendered trophies and podiums
 shared/                      what the site and the server both use: the league's types and checks
+hosting/                     the site on Cloudflare: its config, and the page left at the old address
 worker/                      the server: src/, migrations/ (append-only), test/
 art/                         how those pictures are made, and how to add a medal to the gallery
-scripts/                     version bump, release plan, app icons and link card (brand.ts), the server's
+scripts/                     version bump, release plan, check after a deploy, app icons and link card (brand.ts), the server's
                              database, first data and the way back (ensure-d1.ts, seed-league.ts,
                              pull-league.ts)
 tests/                       service worker tests; e2e/ browser smoke test, on the real server code
@@ -148,11 +149,14 @@ Medal drawings: game-icons.net (CC BY 3.0). The full texts are in
 - `dev`: all work lands here, and CI checks every push.
 - `master`: the live site. It moves only on a release, by fast-forwarding to `dev`.
 
-Every push to `master` runs all checks and publishes the site to GitHub Pages
-(`.github/workflows/deploy.yml`). When the version in `package.json` is new, the same run
+Every push to `master` runs all checks and publishes the site to Cloudflare
+(`.github/workflows/deploy.yml`), with the two secrets named under Server. It is files only, a
+Worker of its own with no code (`hosting/wrangler.jsonc`), which is free without a limit on
+visits. The first address, `matan0810.github.io/fantazy-statistics`, holds only a page that sends
+everyone on (`hosting/moved/`); it is on GitHub Pages, whose source in the repository settings
+must be **GitHub Actions**. When the version in `package.json` is new, the same run
 tags the commit and publishes a GitHub release with its CHANGELOG notes. The version is
-shown at the foot of the site. In the repository settings, under Pages, the source must be
-**GitHub Actions**.
+shown at the foot of the site.
 
 See [CLAUDE.md](CLAUDE.md) for the working procedure, [DESIGN.md](DESIGN.md) for how the
 site looks and why, [SECURITY.md](SECURITY.md) for what is stored, and

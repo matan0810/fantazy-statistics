@@ -5,15 +5,15 @@ import { defineConfig } from 'vitest/config';
 import { headTags } from './scripts/brandFacts.ts';
 import { serverOrigin } from './shared/origin.ts';
 
-const { version, api } = JSON.parse(
+const { version, api, homepage } = JSON.parse(
   readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
 );
 const API_ORIGIN = serverOrigin(process.env.API_URL ?? api);
 if (!API_ORIGIN) throw new Error('The server address must be https, or local');
 
 /**
- * What the built page may load and run. GitHub Pages cannot send headers, so the policy is
- * a <meta> tag (which cannot carry frame-ancestors). Everything comes from the site itself:
+ * What the built page may load and run, in the page itself, so that it holds wherever the page
+ * is served from, and again in the headers below. Everything comes from the site itself:
  * its script, its stylesheet, its fonts and images; no inline script, no plugin, no form.
  * The one other host is the site's own server: the league, screenshots added since, and the
  * owner's own calls.
@@ -38,10 +38,30 @@ export const CONTENT_SECURITY_POLICY = [
   'trusted-types pantheon',
 ].join('; ');
 
+/**
+ * What Cloudflare sends with every file (hosting/): the same policy with what a page cannot say
+ * of itself, that no other page may frame it. Files named by their content never change.
+ */
+export const securityHeadersFile = () => `/*
+  Content-Security-Policy: ${CONTENT_SECURITY_POLICY}; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Strict-Transport-Security: max-age=31536000
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+`;
+
 function securityHeaders(): Plugin {
   return {
-    name: 'security-meta',
+    name: 'security-headers',
     apply: 'build',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: '_headers', source: securityHeadersFile() });
+    },
     transformIndexHtml: () => [
       {
         tag: 'meta',
@@ -67,8 +87,8 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(version),
     __API_ORIGIN__: JSON.stringify(API_ORIGIN),
+    __SITE_NAME__: JSON.stringify(new URL(homepage).hostname),
   },
-  base: '/fantazy-statistics/',
   test: {
     environment: 'node',
   },

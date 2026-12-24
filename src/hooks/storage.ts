@@ -1,7 +1,6 @@
 /**
  * Reads a value saved in `localStorage`. Anything stored there may have been written by an
- * older release, edited by hand or by another page on the same origin (every project of
- * this GitHub account shares matan0810.github.io), so it is parsed and checked, never cast.
+ * older release or edited by hand, so it is parsed and checked, never cast.
  */
 export function readStored<T>(
   raw: string | null,

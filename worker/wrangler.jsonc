@@ -31,7 +31,7 @@
   "vars": {
     // Where a sign-in comes back to. Signing in also needs GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
     // and ACCOUNT_PEPPER, Worker secrets that the deploy sets (README, Server).
-    "SITE_URL": "https://matan0810.github.io/fantazy-statistics/",
-    "ALLOWED_ORIGINS": "https://matan0810.github.io,http://localhost:5173",
+    "SITE_URL": "https://pantheon.mey-apps.workers.dev/",
+    "ALLOWED_ORIGINS": "https://pantheon.mey-apps.workers.dev,http://localhost:5173",
   },
 }

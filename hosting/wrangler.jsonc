@@ -1,0 +1,12 @@
+// The site itself on Cloudflare: the built files (dist/) and no code. Requests to them are free
+// and unlimited. The server is another Worker, with a config of its own (worker/).
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  // The first word of the site's address (`homepage` in package.json).
+  "name": "pantheon",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // No second address for the same site: signing in and saved choices belong to one.
+  "preview_urls": false,
+  "assets": { "directory": "../dist" },
+}

@@ -1,6 +1,6 @@
 # Security
 
-The site is static: HTML, a script, a stylesheet, fonts and images served by GitHub Pages. It
+The site is static: HTML, a script, a stylesheet, fonts and images served by Cloudflare. It
 asks one small server of ours for the latest results. Visitors have no account and send nothing
 anywhere. Two kinds of people sign in: the admins, who enter the results, and players, who change
 their own medal.
@@ -39,6 +39,16 @@ no third-party scripts. The browser test fails on a request to any other host. A
 host needs a reason and a line here, and a change to the policy below. Whoever signs in is sent
 to Google's own page and back; no script of Google's runs here.
 
+## The site's address
+
+The site has an origin of its own, which none of the account's other sites shares, so nothing
+else can read or change what it saves on a device. Its security headers, the page's policy among
+them, are written by the build (`_headers`).
+
+At its first address, `matan0810.github.io/fantazy-statistics`, which shares its origin with the
+account's other sites, there is only a page that goes on to the new one (`hosting/moved/`). It
+removes what the site had saved there: the session, the choices and the offline copy.
+
 ## The server
 
 The Worker `pantheon-api` (`worker/`, on Cloudflare) keeps the league in a D1 database, as the site
@@ -76,7 +86,7 @@ about visitors.
 - **SQL.** Outside values reach a query only as bound parameters. The first data is written with every
   quote escaped (`scripts/leagueSeed.ts`), from files that passed `shared/parse.ts`.
 - **Deploying.** `CLOUDFLARE_API_TOKEN` (this account's Workers Scripts and D1, edit) and the
-  account id are repository secrets, used only by `deploy-worker.yml`, which runs from `master`
+  account id are repository secrets, used only by `deploy-worker.yml` and `deploy.yml`, which run from `master`
   with read-only access to the repository.
 
 Checked by `worker/test/`.
@@ -113,26 +123,17 @@ for: the scope is `openid` alone, so Google sends no name and no email.
 | A download name that hides its type or climbs folders                              | File names drop path separators, reserved characters, control and direction marks, and a leading dot.                                                                                                                                                                                                                                                                              | unit (`download.test.ts`)                                                                                                                                                                          |
 | Leaking where visitors come from                                                   | `referrer` is `no-referrer`; the site links nowhere else anyway, only to its own licences file.                                                                                                                                                                                                                                                                                    | build                                                                                                                                                                                              |
 | A compromised dependency                                                           | The site ships React and React DOM, nothing else; fonts and pictures are files in the repository. `npm audit` blocks high advisories in them on every run. No package runs code at install time (`.npmrc`: `ignore-scripts`). The lockfile pins every version (`npm ci`). Dependabot proposes updates monthly, and each is read and tested before it is merged.                    | CI                                                                                                                                                                                                 |
-| A compromised workflow step stealing the token                                     | Every workflow starts from read-only permissions; only the Pages deploy (`pages`, `id-token`) and the release job (`contents: write`, no `npm install`) get more. Checkouts do not leave the token on disk. No workflow runs on `pull_request_target`, and no untrusted text is put into a shell command.                                                                          | review                                                                                                                                                                                             |
+| A compromised workflow step stealing the token                                     | Every workflow starts from read-only permissions; only the job that publishes the old address's page (`pages`, `id-token`) and the release job (`contents: write`, no `npm install`) get more. Checkouts do not leave the token on disk. No workflow runs on `pull_request_target`, and no untrusted text is put into a shell command.                                             | review                                                                                                                                                                                             |
 | A forged release                                                                   | Releases are created only by the Deploy workflow, from `package.json`, `CHANGELOG.md` and `scripts/release-history.json`; each version, commit and date is checked for its exact form before it reaches `gh`.                                                                                                                                                                      | unit (`changelog.test.ts`)                                                                                                                                                                         |
 | A host error page replacing the saved copy                                         | The service worker saves a page only if it is the site (its root element and script), caches only its own origin and only `GET`.                                                                                                                                                                                                                                                   | unit (`tests/sw.test.ts`)                                                                                                                                                                          |
 | Someone else entering results                                                      | Signing in and `ADMIN_USERS`, as above.                                                                                                                                                                                                                                                                                                                                            | unit (`worker/test/auth.test.ts`, `admin.test.ts`): each claim of the token wrong in turn, forged, replayed and late states and codes, every admin address without a session and without the right |
 | A player changing more than their own medal, or a personal link in the wrong hands | The player is the session's, not the request's; one use, one player, a week, voided by the next one.                                                                                                                                                                                                                                                                               | unit (`worker/test/players.test.ts`), e2e                                                                                                                                                          |
 | An admin's mistake, or a lost phone                                                | A preview, the log and undo; the league as a file. The owner takes the code off `ADMIN_USERS`, and the phone can do nothing.                                                                                                                                                                                                                                                       | unit, e2e                                                                                                                                                                                          |
-| An admin tricked by a page that frames the site                                    | The screens behind the sign-in show nothing inside a frame.                                                                                                                                                                                                                                                                                                                        | review                                                                                                                                                                                             |
+| An admin tricked by a page that frames the site                                    | `frame-ancestors 'none'` and `X-Frame-Options`, sent with every file (`vite.config.ts`), and the screens behind the sign-in show nothing inside a frame.                                                                                                                                                                                                                           | unit (`hosting/hosting.test.ts`); the deploy checks the live site                                                                                                                                  |
 | Secrets in the repository                                                          | None. The Cloudflare and Google keys are GitHub Actions secrets, handed to the steps that use them; the hashing key is made in Cloudflare and never leaves it.                                                                                                                                                                                                                     | review; GitHub secret scanning (below)                                                                                                                                                             |
 
 ## Known limits, accepted
 
-- **The origin is shared.** Every GitHub Pages project of this account is served from
-  `matan0810.github.io`, so they share `localStorage` and the Cache Storage. Another
-  project of the account could change the saved choices (they are validated, so the worst is
-  a default view), read a session token and, if it is an admin's, enter results until it is noticed and undone, show a false league until the server's next answer replaces it, or change the saved copy of the site (shown only when the network is slow or
-  absent, and replaced on the next good visit). The answer is trust in the account's own
-  projects; a custom domain would give the site an origin of its own.
-- **No `frame-ancestors`.** Pages cannot send headers and a `<meta>` policy cannot forbid
-  framing. Visitors have no action a framed page could trick them into, and the admin's screens
-  refuse to show in a frame, so this is accepted.
 - **Trusted Types** are enforced by Chromium browsers; Safari and Firefox rely on the rest
   of the policy and on React.
 

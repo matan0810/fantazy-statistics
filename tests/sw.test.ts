@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
 
 const ORIGIN = 'https://site.test';
-const SCOPE = '/fantazy-statistics/';
+const SCOPE = '/';
 const SOURCE = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
 const EXTRAS = [
   'favicon.svg',

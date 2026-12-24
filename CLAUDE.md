@@ -2,8 +2,8 @@
 
 The Pantheon (הפנתיאון in Hebrew; repository `fantazy-statistics`) is the record of our fantasy league: every
 season of four competitions, its podium and final table, player pages and all-time
-records, in Hebrew and English. A static React site on GitHub Pages.
-Live at https://matan0810.github.io/fantazy-statistics.
+records, in Hebrew and English. A static React site on Cloudflare.
+Live at https://pantheon.mey-apps.workers.dev.
 
 This file is binding. Follow it on every task, in every session.
 
@@ -33,7 +33,7 @@ This file is binding. Follow it on every task, in every session.
 | other          | A session's own working branch, when the environment gives it one. It is fast-forwarded into `dev` and is otherwise disposable. | Claude                          |
 
 `master` is always an ancestor of `dev`: work flows `dev` → `master` by fast-forward only.
-(`gh-pages` is the old deploy target; it stays untouched until Pages is switched to Actions.)
+(`gh-pages` is an old deploy target, left untouched.)
 
 Start every session with:
 

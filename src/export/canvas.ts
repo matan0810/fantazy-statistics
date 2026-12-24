@@ -15,7 +15,8 @@ export const METAL: Record<number, string> = { 1: '#c8a96a', 2: '#bfc3c9', 3: '#
 export const TITLE = '"Pantheon Title", serif';
 export const LABEL = '"Pantheon Label", "Pantheon Text", sans-serif';
 export const BODY = '"Pantheon Text", sans-serif';
-export const SITE = 'matan0810.github.io/fantazy-statistics';
+/** Where the picture came from, written at its foot. */
+export const SITE = __SITE_NAME__;
 
 export async function fontsReady() {
   if (!('fonts' in document)) return;

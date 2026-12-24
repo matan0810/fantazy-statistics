@@ -219,6 +219,9 @@ Across competitions the site uses titles, podiums and per-competition averages.
   season's id to edit it). `#/signed-in/<code>` is where a sign-in comes back to, and
   `#/join/<id>/<code>` a personal link.
 
+The site's first address (GitHub Pages) sends every link on with its `#/…`, and a device that
+keeps an offline copy from there is moved on its next visit with a connection.
+
 Unknown addresses show home and are rewritten. A tab writes itself into the address in place, so
 back leaves the page rather than walking through its tabs. On a season's page the seasons beside it
 are in the list's order, newest first, and the arrow keys point the way the arrows there do.

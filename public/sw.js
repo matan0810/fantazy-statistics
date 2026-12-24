@@ -13,7 +13,7 @@
 // and with it the list of copies: theirs are never searched or deleted.
 const OURS = 'hall-of-fame-';
 const CACHE = `${OURS}v2`;
-const SCOPE = new URL(self.registration.scope).pathname; // e.g. /fantazy-statistics/
+const SCOPE = new URL(self.registration.scope).pathname; // normally /
 const PAGE = SCOPE;
 const EXTRAS = [
   'favicon.svg',

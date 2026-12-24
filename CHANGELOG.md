@@ -11,6 +11,14 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Changed
+
+- The site has an address of its own: https://pantheon.mey-apps.workers.dev. The old one sends everyone on, every link to the same screen. Whoever signed in signs in once more, choices such as the dark look start over, and an icon on the home screen is best added again from the new address.
+
+### Security
+
+- Saved choices, signing in and the offline copy no longer share a place in the browser with the owner's other sites, and no other page can show the site inside a frame.
+
 ## [3.8.0] - 2026-12-24
 
 ### Changed

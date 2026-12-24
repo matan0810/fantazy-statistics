@@ -13,6 +13,7 @@ import { preview } from 'vite';
 import { admin } from './admin.mjs';
 import { startApi } from './api.mjs';
 import { interactive } from './interactive.mjs';
+import { moved } from './moved.mjs';
 import { players } from './players.mjs';
 
 const { version, api: API } = JSON.parse(
@@ -121,8 +122,8 @@ async function main() {
     assert.equal(await page.locator('meta[name="twitter:card"]').count(), 1);
     assert.equal(await page.locator('head > title').count(), 1);
     const card = await page.locator('meta[property="og:image"]').getAttribute('content');
-    assert.match(card ?? '', /^https:\/\/matan0810\.github\.io\/fantazy-statistics\//);
-    const cardFile = await page.request.get(url + (card ?? '').split('/fantazy-statistics/')[1]);
+    assert.match(card ?? '', /^https:\/\/pantheon\.mey-apps\.workers\.dev\//);
+    const cardFile = await page.request.get(url + new URL(card ?? '').pathname.slice(1));
     assert.equal(cardFile.headers()['content-type'], 'image/jpeg');
     assert.ok((await cardFile.body()).length < 300_000, 'light enough for a WhatsApp preview');
     await page.getByRole('link', { name: `v${version}` }).click();
@@ -538,7 +539,7 @@ async function main() {
     const crashes = [];
     evil.on('pageerror', (error) => crashes.push(error.message));
 
-    // Saved choices that another page on the shared github.io origin could have written.
+    // Saved choices as an older release, or a hand, could have left them.
     await evil.addInitScript(() => {
       localStorage.setItem('hall-of-fame:language', '"<img src=x onerror=alert(1)>"');
       localStorage.setItem('hall-of-fame:look', '{"__proto__":{"polluted":true}}');
@@ -696,6 +697,7 @@ async function main() {
   };
   await Promise.all([desktop(), phoneIn('he-IL'), phoneIn('en-US'), withoutNetwork()]);
   await Promise.all([interactive(play), security(), admin(play), players(play)]);
+  await moved({ browser, step });
   await theServer();
 
   await browser.close();
