@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { parseLeagueDoc } from '../../shared/leagueDoc';
 import { SERVICE } from '../src/app';
 import * as entry from '../src/index';
+import { builtIn } from '../../src/domain/league';
 import { call, env, SITE } from './client';
 
 it('says it is well', async () => {
@@ -14,7 +15,7 @@ it('gives the league to anyone, in a form the site accepts', async () => {
   expect(answer.status).toBe(200);
   expect(answer.headers.get('Access-Control-Allow-Origin')).toBe(SITE);
   expect(answer.headers.get('Cache-Control')).toBe('no-cache');
-  expect(parseLeagueDoc(await answer.json())).toMatchObject({ revision: 1 });
+  expect(parseLeagueDoc(await answer.json())).toEqual({ ...builtIn, revision: expect.any(Number) });
 });
 
 it('answers a device that is up to date with no body, until something changes', async () => {

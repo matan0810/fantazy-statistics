@@ -80,12 +80,12 @@ loads and in the tests, so a bad edit fails the checks and never ships:
   `year` (the year it ended), optional `name`, and `pointsLost: true` when only the order is known.
 - `results.json`: one line per player per season: `rank` (null if unknown), `points` (null
   exactly when the season's points were lost), `team`, `coach`.
-- `players.json`: names in Hebrew and English, and the player's colour. A new player's medal
-  is made as `art/README.md` says; which drawing it carries is the owner's choice.
+- `players.json`: names in Hebrew and English, the player's colour, and the medal they wear, a
+  name from the gallery in `shared/medals.ts` (`art/README.md` says how to add to it).
 - `proofs.json`: screenshots per season id, files in `public/proofs/`.
 
 The server's database is filled from these files once, on its first deploy. From then
-on results are entered at `#/admin` on the site (DESIGN.md, section 7), the server is the league's source and the files are the copy built into the site: they change
+on results and players are entered at `#/admin` on the site (DESIGN.md, section 7), the server is the league's source and the files are the copy built into the site: they change
 only by `node scripts/pull-league.ts`, never by hand. `revision.json` is the server's count of
 changes. Until that first deploy, edit the files.
 

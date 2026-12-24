@@ -17,8 +17,8 @@ interface Parts {
 /**
  * The league the site shows, from three places in turn: the copy saved on this device, or the
  * one built into the site when that is newer or nothing valid is saved, at once and with no
- * connection; then the server's, as soon as it answers. The server's always wins, so a saved
- * copy that was tampered with lasts until the next answer at most.
+ * connection; then the server's, as soon as it answers. The server's wins over any saved
+ * copy, so one that was tampered with lasts until the next answer at most.
  */
 export function createLeagueStore({ builtIn, load, read, write }: Parts) {
   let saved: string | null = null;
@@ -37,6 +37,14 @@ export function createLeagueStore({ builtIn, load, read, write }: Parts) {
 
   const take = (raw: unknown) => {
     const next = parseLeagueDoc(raw);
+    if (next.revision < builtIn.revision) {
+      // A server not yet brought up to this release: what the site came with is newer.
+      if (shown === null) return;
+      shown = null;
+      doc = builtIn;
+      listeners.forEach((tell) => tell());
+      return;
+    }
     const text = JSON.stringify(raw);
     if (text === shown) return;
     const same = shown === null && next.revision === doc.revision;

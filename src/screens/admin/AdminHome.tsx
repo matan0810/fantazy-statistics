@@ -60,6 +60,13 @@ export function AdminHome(props: { token: string; code: string; onLeave: () => v
         </label>
       </section>
       <p className={styles.hint}>{t.admin.lockHint}</p>
+      <section className={styles.block} aria-labelledby="players">
+        <h2 id="players">{t.admin.players}</h2>
+        <p>{t.admin.playersText}</p>
+        <ButtonLink href={routeHash({ name: 'admin', edit: 'players' })}>
+          {t.admin.toPlayers}
+        </ButtonLink>
+      </section>
       <ChangeLog token={props.token} overview={overview} error={error} onUndone={load} />
       <section className={styles.block} aria-labelledby="copy">
         <h2 id="copy">{t.admin.copy}</h2>

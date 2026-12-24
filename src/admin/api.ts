@@ -1,9 +1,10 @@
 import { parseMe, TOKEN, type Me } from '../../shared/account';
 import type { Correction } from '../../shared/correction';
+import type { MedalName } from '../../shared/medals';
 import { isObject, PICTURE_PATH } from '../../shared/parse';
 import { parseSeasonDoc, type SeasonDoc } from '../../shared/seasonDoc';
 
-/** The admin's calls to the server. Every answer is checked before anything uses it. */
+/** The calls to the server of whoever is signed in. Every answer is checked before anything uses it. */
 
 const ANSWER_MS = 20_000;
 
@@ -83,6 +84,41 @@ export async function sendPicture(token: string, jpeg: string): Promise<string> 
   return answer.path;
 }
 
+interface PlayerSaved {
+  player: number;
+  revision: number;
+}
+
+/** A change to a player, or a medal: answered with the player and the league's new revision. */
+async function change(token: string, path: string, body: object): Promise<PlayerSaved> {
+  const answer = await ask(token, 'POST', path, body);
+  if (!isObject(answer) || typeof answer.player !== 'number' || typeof answer.revision !== 'number')
+    throw new ApiError(500);
+  return { player: answer.player, revision: answer.revision };
+}
+
+export const addPlayer = (token: string, player: { he: string; en: string; medal: MedalName }) =>
+  change(token, '/admin/player', player);
+export const removePlayer = (token: string, player: number) =>
+  change(token, '/admin/player/remove', { player });
+export const giveMedal = (token: string, player: number, medal: MedalName) =>
+  change(token, '/admin/medal', { player, medal });
+/** The signed-in player's own medal: the server knows which player that is. */
+export const chooseMedal = (token: string, medal: MedalName) =>
+  change(token, '/me/medal', { medal });
+
+/** The code of a personal link for a player. */
+export async function invitePlayer(token: string, player: number): Promise<string> {
+  const answer = await ask(token, 'POST', '/admin/invite', { player });
+  if (!isObject(answer) || typeof answer.code !== 'string' || !TOKEN.test(answer.code))
+    throw new ApiError(500);
+  return answer.code;
+}
+export const disconnectPlayer = (token: string, player: number) =>
+  ask(token, 'POST', '/admin/disconnect', { player });
+export const joinPlayer = (token: string, player: number, code: string) =>
+  ask(token, 'POST', '/me/player', { player, code });
+
 export interface Change {
   id: number;
   at: number;
@@ -104,8 +140,14 @@ export interface Overview {
   open: Open[];
   /** Until when this session may make one correction to a locked season; null when it may not. */
   confirmed: number | null;
+  /** Players connected to an account, and those with a personal link that still works. */
+  members: number[];
+  invited: number[];
   changes: Change[];
 }
+
+const numbers = (raw: unknown): number[] =>
+  Array.isArray(raw) ? raw.filter((v) => typeof v === 'number') : [];
 
 const docOrNull = (raw: unknown) => (raw === null ? null : parseSeasonDoc(raw));
 
@@ -138,5 +180,11 @@ export async function askOverview(token: string): Promise<Overview> {
   const answer = await ask(token, 'GET', '/admin/overview');
   if (!isObject(answer) || !Array.isArray(answer.changes)) throw new ApiError(500);
   const confirmed = typeof answer.confirmed === 'number' ? answer.confirmed : null;
-  return { open: parseOpen(answer), confirmed, changes: answer.changes.map(parseChange) };
+  return {
+    open: parseOpen(answer),
+    confirmed,
+    members: numbers(answer.members),
+    invited: numbers(answer.invited),
+    changes: answer.changes.map(parseChange),
+  };
 }

@@ -46,6 +46,8 @@ export function askable(league: League): { entry: NamedEntry; answer: Player }[]
 /** A round of "whose team is it?": other names every time. */
 export function quiz(league: League, random: Random = Math.random): Question[] {
   const pool = shuffled(askable(league), random);
+  // Someone new, with no season yet, would be an answer nobody could believe.
+  const known = league.players.filter((p) => league.results.some((r) => r.player === p.id));
   const asked = new Map<number, number>();
   const spread = pool.filter(({ answer }) => {
     const count = (asked.get(answer.id) ?? 0) + 1;
@@ -56,7 +58,7 @@ export function quiz(league: League, random: Random = Math.random): Question[] {
   const rest = pool.filter((q) => !spread.includes(q));
   return shuffled([...spread, ...rest].slice(0, QUESTIONS), random).map(({ entry, answer }) => {
     const others = shuffled(
-      league.players.filter((p) => p.id !== answer.id),
+      known.filter((p) => p.id !== answer.id),
       random,
     );
     return {

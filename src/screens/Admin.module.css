@@ -28,7 +28,8 @@
   text-align: center;
 }
 
-.gate .title {
+.gate .title,
+.wearer .title {
   color: var(--text);
 }
 
@@ -223,4 +224,59 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* ---- players and medals ---- */
+
+.wearer,
+.who {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.wearer {
+  color: var(--muted);
+}
+
+.who {
+  gap: 14px;
+}
+
+.who small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.names {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.ask > ul {
+  width: 100%;
+}
+
+/* The way on stays in sight while the medals scroll under it. */
+.dialogBar {
+  position: sticky;
+  inset-block-end: 0;
+  width: 100%;
+  padding-block: 14px 18px;
+  background: var(--surface);
+}
+
+.ask:has(> .dialogBar) {
+  padding-block-end: 0;
+}
+
+.address {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--gold-line);
+  overflow-wrap: anywhere;
+  user-select: all;
 }

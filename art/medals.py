@@ -1,12 +1,12 @@
-"""Renders the players' enamel medals to src/assets/medals/<player id>.webp.
+"""Renders the enamel medals to public/medals/<name>.webp.
 
-    python art/medals.py [id ...]     (all players by default)
+    python art/medals.py [name ...]     (all of them by default)
 
-The colour is the player's own from src/data/players.json. The drawing is art/masks/<id>.png:
-white on black, 1000 x 1000, inside the middle 60%.
+The drawing is art/masks/<name>.png: white on black, 1000 x 1000, inside the middle 60%. The
+enamel is left out, as a transparent ground with its light and shade: the site puts the
+player's colour behind it (src/ui/enamel.ts), so any player can wear any medal.
 """
 
-import json
 import os
 import sys
 import numpy as np
@@ -15,12 +15,7 @@ from scipy.ndimage import distance_transform_edt as edt, gaussian_filter as gf
 from studio import *
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# Silver as a chart line, but black enamel on the medal, where grey would look unfinished.
-ONYX = {"7"}
-
-
-def hx(c):
-    return [((int(c[i : i + 2], 16) / 255 + 0.055) / 1.055) ** 2.4 for i in (1, 3, 5)]
+PX = 440
 
 
 def field(H, sx, sy, name):  # height image -> mesh with uv, x right, z up, facing -y
@@ -115,12 +110,12 @@ ML = [
 ]
 
 
-def medal(key, color, out, px=440):
+def medal(name, px=PX):
     n = 1000
     y, x = np.mgrid[0:n, 0:n]
     r = np.hypot(x - 499.5, y - 499.5) / 499.5
     m = (
-        np.asarray(Image.open(os.path.join(HERE, "masks", f"{key}.png")).convert("L")).astype(float)
+        np.asarray(Image.open(os.path.join(HERE, "masks", f"{name}.png")).convert("L")).astype(float)
         / 255
     )
     H = np.zeros((n, n))
@@ -142,37 +137,55 @@ def medal(key, color, out, px=440):
     W[r > 0.99] = 1
     H[r > 0.992] = -0.12
     H = gf(H, 0.7)
-    Image.fromarray((W * 255).astype(np.uint8)).save(os.path.join(WORK, f"enamel{out}.png"))
-    c = np.array(hx(color))
-    g = c.mean()
-    c = np.clip(g + (c - g) * 1.25, 0, 1) * 0.17 + 0.002
-    if key in ONYX:
-        c = np.array([0.0065, 0.0065, 0.0075])
-    shoot(
-        field(H, 1, 1, f"medal{out}"),
-        os.path.join(WORK, f"enamel{out}.png"),
-        [float(v) for v in c],
-        1.0,
-        1.0,
-        px,
-        px,
-        os.path.join(WORK, out),
-        ML,
+    Image.fromarray((W * 255).astype(np.uint8)).save(os.path.join(WORK, f"enamel-{name}.png"))
+    relief = field(H, 1, 1, f"medal-{name}")
+
+    def shot(enamel):  # with a grey enamel of this lightness
+        out = os.path.join(WORK, f"{name}-{enamel}")
+        mask = os.path.join(WORK, f"enamel-{name}.png")
+        shoot(relief, mask, [enamel] * 3, 1.0, 1.0, px, px, out, ML)
+        return np.asarray(Image.open(out + ".png").convert("RGB")).astype(float) / 255
+
+    # What a black enamel shows is the gold and the shine; what a grey one adds is where the
+    # enamel is, and how much light falls on it.
+    black = shot(0.0)
+    through = (shot(0.05) - black).mean(2)
+    r = r_of(px)
+    # Away from the gold the enamel is smooth: the render's last grain would only weigh.
+    open_ = through > 0.5 * np.median(through[r < 0.8])
+    calm = np.clip((edt(open_) - 3) / 6, 0, 1)
+    through, black = smooth(through, open_, calm), np.dstack(
+        [smooth(black[..., i], open_, calm) for i in range(3)]
     )
-    im = Image.open(os.path.join(WORK, out + ".png")).convert("RGB")
-    yy, xx = np.mgrid[0:px, 0:px]
-    rr = np.hypot(xx - (px - 1) / 2, yy - (px - 1) / 2)
-    al = np.clip(px / 2 * 0.988 - rr, 0, 1)
-    im.putalpha(Image.fromarray((al * 255).astype(np.uint8)))
-    im.resize((264, 264), Image.LANCZOS).save(
-        os.path.join(HERE, "../src/assets/medals", out + ".webp"), quality=88, method=6
+    through = np.clip(through / through[(calm == 1) & (r < 0.8)].max(), 0, 1)
+    solid = 1 - through
+    disc = np.clip(px / 2 * (0.988 - r), 0, 1)
+    rgb = np.clip(black / np.maximum(solid, 1e-3)[..., None], 0, 1)
+    rgba = np.dstack([rgb, solid * disc])
+    Image.fromarray((rgba * 255).round().astype(np.uint8), "RGBA").resize(
+        (264, 264), Image.LANCZOS
+    ).save(
+        os.path.join(HERE, "../public/medals", name + ".webp"),
+        quality=84,
+        alpha_quality=80,
+        method=6,
     )
-    print("medal", out)
+    print("medal", name, flush=True)
+
+
+def smooth(a, where, share):
+    """`a` averaged with its neighbours inside `where`, as far as `share` says."""
+    w = where.astype(float)
+    mean = gf(a * w, 7) / np.maximum(gf(w, 7), 1e-3)
+    return a * (1 - share) + mean * share
+
+
+def r_of(px):
+    y, x = np.mgrid[0:px, 0:px]
+    return np.hypot(x - (px - 1) / 2, y - (px - 1) / 2) / (px / 2)
 
 
 if __name__ == "__main__":
-    with open(os.path.join(HERE, "../src/data/players.json")) as f:
-        players = json.load(f)
-    for p in players:
-        if not sys.argv[1:] or str(p["id"]) in sys.argv[1:]:
-            medal(str(p["id"]), p["color"], str(p["id"]))
+    masks = sorted(f[:-4] for f in os.listdir(os.path.join(HERE, "masks")) if f != "logo.png")
+    for name in sys.argv[1:] or masks:
+        medal(name)

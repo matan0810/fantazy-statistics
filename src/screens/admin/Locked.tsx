@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { beginSignIn } from '../../admin/account';
+import { ADMIN, beginSignIn } from '../../admin/account';
 import { seasonLabel } from '../../domain/competitions';
 import { seasonById } from '../../domain/stats';
 import { useI18n } from '../../i18n/context';
@@ -34,7 +34,7 @@ export function Locked({ token, id, until }: Props) {
           <p className={styles.hint}>{t.admin.confirmText}</p>
           {failed && <p role="alert">{t.admin.signInErrors.failed}</p>}
           <div className={styles.actions}>
-            <Button onClick={() => void beginSignIn(id).catch(() => setFailed(true))}>
+            <Button onClick={() => void beginSignIn(`${ADMIN}/${id}`).catch(() => setFailed(true))}>
               {t.admin.confirm}
             </Button>
           </div>

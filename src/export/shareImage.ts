@@ -1,5 +1,6 @@
 import {
   BODY,
+  drawMedal,
   FAINT,
   fontsReady,
   GOLD,
@@ -98,7 +99,7 @@ export async function renderImage(spec: ImageSpec): Promise<Blob> {
 
     // the player's medal, name and sub line
     const medal = medals[i];
-    if (medal) ctx.drawImage(medal, at(PAD + 108) - 36, cy - 36, 72, 72);
+    if (medal) drawMedal(ctx, medal, row.color, at(PAD + 108), cy, 72);
     else {
       ctx.beginPath();
       ctx.arc(at(PAD + 108), cy, 8, 0, Math.PI * 2);

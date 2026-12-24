@@ -2,6 +2,8 @@
   flex-shrink: 0;
   width: var(--size);
   height: var(--size);
+  /* The glass behind the gold: it ends under the rim. */
+  background: radial-gradient(closest-side, var(--enamel) 95%, transparent 96%);
 }
 
 .initial {

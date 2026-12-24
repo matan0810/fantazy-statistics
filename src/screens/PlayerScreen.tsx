@@ -11,6 +11,7 @@ import { Section } from '../ui/Section';
 import { Segmented } from '../ui/Segmented';
 import { HeadToHead } from './player/HeadToHead';
 import { History } from './player/History';
+import { Newcomer } from './player/Newcomer';
 import { PlayerHead } from './player/PlayerHead';
 import { TeamNames } from './player/TeamNames';
 import { TrophyCase } from './player/TrophyCase';
@@ -36,7 +37,12 @@ export function PlayerScreen({ id, competition: fromAddress }: Props) {
   if (!player || !c) return null;
 
   const career = c.byCompetition.find((cc) => cc.competition === picked) ?? c.byCompetition[0];
-  if (!career) return null;
+  if (!career)
+    return (
+      <main className={styles.page}>
+        <Newcomer player={player} />
+      </main>
+    );
 
   return (
     <main className={styles.page}>

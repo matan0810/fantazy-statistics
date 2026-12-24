@@ -1,3 +1,4 @@
+import { isMedal } from './medals.ts';
 import {
   COMPETITION_IDS,
   type CompetitionId,
@@ -45,7 +46,10 @@ function parsePlayer(r: unknown): Player {
   const name = r.name;
   if (!isObject(name) || !isText(name.he) || !isText(name.en)) fail('player name', r);
   if (typeof r.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(r.color)) fail('player color', r);
-  return { id: r.id, name: { he: name.he, en: name.en }, color: r.color };
+  // Not a fault: a copy from before there was a choice has none, and one from a newer release
+  // than this may name a medal this one does not have yet.
+  const medal = isMedal(r.medal) ? r.medal : null;
+  return { id: r.id, name: { he: name.he, en: name.en }, color: r.color, medal };
 }
 
 function parseSeason(r: unknown): Season {

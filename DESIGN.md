@@ -2,13 +2,13 @@
 
 ## 1. Scope
 
-| In                                             | Out                                       |
-| ---------------------------------------------- | ----------------------------------------- |
-| Four competitions, every season since 2015     | Live scores during a season               |
-| Final tables, podiums, players, records        | Accounts, comments, editing from the site |
-| Hebrew (RTL) and English                       | Other languages                           |
-| Downloads: share image, CSV, proof screenshots | PDF                                       |
-| Offline copy, installable from the browser     | An install button of our own              |
+| In                                             | Out                             |
+| ---------------------------------------------- | ------------------------------- |
+| Four competitions, every season since 2015     | Live scores during a season     |
+| Final tables, podiums, players, records        | Comments, accounts for visitors |
+| Hebrew (RTL) and English                       | Other languages                 |
+| Downloads: share image, CSV, proof screenshots | PDF                             |
+| Offline copy, installable from the browser     | An install button of our own    |
 
 ## 2. Look
 
@@ -52,11 +52,11 @@ sharp corners and a great deal of space.
 - **Every name.** A player's page shows every team name they have used, once each and newest
   first, sized by its best finish: champions in gold and the title font, then second, third and
   the rest. A name leads to that season.
-- **Player medals.** Every player has an enamel medal in their colour with a drawing of their own:
-  gabi a shark fin, nati a trident, david a slingshot, matan a cook, ori a thunderbolt, omer a
-  crown, guy a juggler (black onyx, since a grey medal would look unfinished), rotem a galaxy, noa a tiger.
-  It appears wherever the player is listed. A new player shows their initial in a ring until
-  a medal is made.
+- **Player medals.** A gallery of drawings (`shared/medals.ts`), each worn by one player at most,
+  who can change theirs (section 7). It appears wherever the player is listed. The colour is the
+  player's, not the medal's: the pictures are gold alone, over enamel tinted by the page
+  (`src/ui/enamel.ts`), so a player keeps their colour on any medal. A grey colour gives black
+  onyx, since grey enamel would look unfinished.
 - **Podium.** Each season's first three: the champion's trophy between the silver and the
   bronze medal, on blocks of marble with gold veins (white by day, black in the dark), laid out second, first, third (it is a picture,
   so it does not mirror in Hebrew). Names are on the blocks, or under them on a phone. Old
@@ -224,12 +224,14 @@ reader comes back to it. The address of a season newer than the copy on the devi
 seconds for the server, and opens home if it does not know it either.
 
 Every change raises the league's `revision`, so a device that has the latest gets a bare "not
-modified". A player new to the league shows with their initial until a release brings their medal.
+modified". An answer older than
+the copy built into the site is ignored: the server is then about to be brought up to the release.
+A medal this copy of the site does not have yet shows as the player's initial.
 
 ### Entering results
 
 - **Who.** Admins alone, by the account codes in `ADMIN_USERS`; visitors have no accounts. The
-  admin's screens are a file of their own, loaded only when opened.
+  screens behind the sign-in are a file of their own, loaded only when opened.
 - **A season** is entered whole (`shared/seasonDoc.ts`): competition, year, an optional name, the
   results and the screenshots. Every player has a line, and an empty line did not play. Places
   follow the points as they are typed; a tie keeps the order it was given by hand. When the points
@@ -253,12 +255,27 @@ modified". A player new to the league shows with their initial until a release b
   too, and can be undone.
 - **Screenshots** are shrunk on the device to 1800 pixels at most and under 500 KB, as JPEG, up to
   ten a season. One that no season and no change in the log holds is deleted after a day.
-- **A new player** is still added in the repository, because of the medal (`art/README.md`).
+
+### Players and their medals
+
+- **A new player** is added by an admin (`#/admin/players`): a name in both languages and a free
+  medal. Their colour is the first one nobody has. From then on they have a line in every season
+  being entered. Up to 40 players. One with no result can be removed; one with a result is part of
+  the league's history and cannot. Names are not changed on the site.
+- **A personal link** connects a player to a Google account. The admin makes it and sends it; it
+  works once, for a week, and a new one replaces it. Opening it is not enough: the player signs in
+  and confirms it is them, so the admin can look at it first. One account is one player. The admin
+  can disconnect them.
+- **What a connected player can do** is change their own medal (`#/my-medal`), to one nobody else
+  wears; the change shows for everyone at once. Nothing else is theirs to change. The way there is
+  in the menu, on a device someone signed in on; for all others the menu does not mention it.
+- **The admin** can give a medal to a player who does not sign in.
 
 ## 8. Offline copy
 
 `public/sw.js` saves the page, its script, its stylesheet and every font and picture they name,
-so screens not yet opened are complete offline too. A new release fetches only the files that
+so screens not yet opened are complete offline too. Players' medals and proof screenshots are saved
+the first time they are seen. A new release fetches only the files that
 changed. The page comes from the network when it answers within 2.5 seconds, so a release shows on
 the next visit, and from the saved copy otherwise. Proof screenshots are saved the first time
 they are opened. A page is saved only if it really is the site, so a host error page never

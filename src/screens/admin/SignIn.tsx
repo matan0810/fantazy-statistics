@@ -1,26 +1,40 @@
 import { useState } from 'react';
-import { beginSignIn } from '../../admin/account';
+import type { Player } from '../../../shared/types';
+import { ADMIN, beginSignIn } from '../../admin/account';
 import { useI18n } from '../../i18n/context';
 import { Button } from '../../ui/Button';
+import { Medal } from '../../ui/Medal';
 import styles from '../Admin.module.css';
 
-/** The one sign-in of the site: the owner's. Visitors have nothing to sign in for. */
-export function SignIn({ problem }: { problem?: string }) {
-  const { t } = useI18n();
+interface Props {
+  /** The page to come back to: the admin's, or one of a player's own. */
+  back: string;
+  /** Whom the personal link that was opened is for. */
+  player?: Player;
+  problem?: string;
+}
+
+/** The one sign-in of the site, for admins and players. Visitors have nothing to sign in for. */
+export function SignIn({ back, player, problem }: Props) {
+  const { t, name } = useI18n();
   const [failed, setFailed] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const go = () => {
     setLeaving(true);
-    beginSignIn().catch(() => {
+    beginSignIn(back).catch(() => {
       setLeaving(false);
       setFailed(true);
     });
   };
+  const isAdmin = back.startsWith(ADMIN);
   const message = failed ? t.admin.signInErrors.failed : problem;
   return (
     <div className={styles.gate}>
-      <h1 className={styles.title}>{t.admin.title}</h1>
-      <p>{t.admin.signInText}</p>
+      {player && <Medal player={player} size={132} />}
+      <h1 className={styles.title}>
+        {player ? t.mine.hello(name(player)) : isAdmin ? t.admin.title : t.mine.title}
+      </h1>
+      <p>{isAdmin ? t.admin.signInText : t.mine.signInText}</p>
       {message && <p role="alert">{message}</p>}
       <Button variant="primary" onClick={go} disabled={leaving}>
         {t.admin.signIn}

@@ -53,6 +53,7 @@ export async function startApi(site) {
     ACCOUNT_PEPPER: 'a pepper for the browser test alone',
     READ_LIMITER: { limit: async () => ({ success: true }) },
   };
+  let sub = 'the owner';
   const reset = () => {
     env.DB = testDatabase();
     env.DB.raw.exec(leagueSeed(builtIn));
@@ -79,13 +80,15 @@ export async function startApi(site) {
       );
       const to = answer.headers.get('Location') ?? '';
       if (to.startsWith('https://accounts.google.com/'))
-        answer = await handle(new Request(throughGoogle(to, 'the owner')), env);
+        answer = await handle(new Request(throughGoogle(to, sub)), env);
       await route.fulfill({
         status: answer.status,
         headers: Object.fromEntries(answer.headers),
         body: Buffer.from(await answer.arrayBuffer()),
       });
     },
+    /** Who Google finds signed in, from now on. */
+    signsIn: (who) => (sub = who),
     /** Makes the account with this code an admin, as the repository's variable does. */
     admit: (code) => (env.ADMIN_USERS = code),
     /** A change to the league, as entering a result will make it. */

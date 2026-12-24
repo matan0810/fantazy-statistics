@@ -43,6 +43,11 @@ describe('admin addresses', () => {
     ['GET', '/admin/overview'],
     ['POST', '/admin/correct'],
     ['POST', '/admin/pictures'],
+    ['POST', '/admin/player'],
+    ['POST', '/admin/player/remove'],
+    ['POST', '/admin/medal'],
+    ['POST', '/admin/invite'],
+    ['POST', '/admin/disconnect'],
   ])('%s %s refuses anyone but an admin, before reading anything', async (method, path) => {
     const body = method === 'POST' ? '{' : undefined;
     const ask = (token: string) =>

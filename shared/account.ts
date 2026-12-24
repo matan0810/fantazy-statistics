@@ -1,6 +1,6 @@
 import { isObject } from './parse.ts';
 
-/** What the site and the server agree on about signing in (admins only; visitors never do). */
+/** What the site and the server agree on about signing in (admins and players; visitors never do). */
 
 /** A 256-bit token, as base64url: a session, a sign-in's state, a one-time code. */
 export const TOKEN = /^[\w-]{43}$/;
@@ -26,10 +26,13 @@ export const accountCode = (user: string): string =>
 export interface Me {
   code: string;
   admin: boolean;
+  /** The player the account is connected to. */
+  player: number | null;
 }
 
 export function parseMe(raw: unknown): Me {
   if (!isObject(raw) || typeof raw.code !== 'string' || !ACCOUNT_CODE.test(raw.code))
     throw new Error('Invalid account');
-  return { code: raw.code, admin: raw.admin === true };
+  const player = typeof raw.player === 'number' ? raw.player : null;
+  return { code: raw.code, admin: raw.admin === true, player };
 }

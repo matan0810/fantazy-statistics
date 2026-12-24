@@ -128,7 +128,11 @@ describe('signing in', () => {
 describe('an account', () => {
   it('is the same one at every sign-in, and is told its code and whether it is an admin', async () => {
     const code = await codeOf('1234567890');
-    expect(await (await as(await signIn(), '/me')).json()).toEqual({ code, admin: false });
+    expect(await (await as(await signIn(), '/me')).json()).toEqual({
+      code,
+      admin: false,
+      player: null,
+    });
     await signIn();
     expect(count('users')).toBe(1);
     const owner = await admin();

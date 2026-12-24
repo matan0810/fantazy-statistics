@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Me } from '../../shared/account';
-import { forgetToken, readToken } from '../admin/account';
+import { forgetToken, readToken } from '../admin/token';
 import { ApiError, askMe } from '../admin/api';
 
 type State =

@@ -1,3 +1,4 @@
+import { INVITE_MS } from '../../shared/medals';
 import { SIGN_IN_MS } from './auth';
 import { CODE_MS } from './session';
 import type { Sql } from './sql';
@@ -9,13 +10,14 @@ export const LOG_ROWS = 1000;
 
 /**
  * Deletes what has had its time, on the Worker's schedule (`wrangler.jsonc`), so nothing waits
- * for a request: sign-ins under way, codes, sessions, counters, accounts nobody used, the old
+ * for a request: sign-ins under way, codes, personal links, sessions, counters, accounts nobody used, the old
  * end of the log, and pictures that no season and no change in the log holds.
  */
 export async function cleanUp(sql: Sql, now: number = Date.now()): Promise<void> {
   await sql.batch([
     sql.prepare('DELETE FROM sign_ins WHERE created_at < ?1').bind(now - SIGN_IN_MS),
     sql.prepare('DELETE FROM sign_in_codes WHERE created_at < ?1').bind(now - CODE_MS),
+    sql.prepare('DELETE FROM invites WHERE created_at < ?1').bind(now - INVITE_MS),
     sql.prepare('DELETE FROM sessions WHERE expires_at < ?1').bind(now),
     sql.prepare('DELETE FROM counters WHERE until < ?1').bind(now),
     // The code in the log is the start of the account's id, with dashes (shared/account.ts).

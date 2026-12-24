@@ -1,3 +1,5 @@
+import { enamel } from '../ui/enamel';
+
 /**
  * What the pictures the site draws share: the page's colours and typefaces, and a pen that
  * writes in the reading direction. No libraries, works offline.
@@ -32,6 +34,22 @@ export async function loadImage(src: string | undefined): Promise<HTMLImageEleme
     () => image,
     () => null,
   );
+}
+
+/** A player's medal as the page shows it: the gold, over glass of their colour. */
+export function drawMedal(
+  ctx: CanvasRenderingContext2D,
+  medal: HTMLImageElement,
+  colour: string,
+  x: number,
+  y: number,
+  size: number,
+) {
+  ctx.beginPath();
+  ctx.arc(x, y, (size / 2) * 0.955, 0, Math.PI * 2);
+  ctx.fillStyle = enamel(colour);
+  ctx.fill();
+  ctx.drawImage(medal, x - size / 2, y - size / 2, size, size);
 }
 
 /** A black sheet inside a gold hairline frame, and the pen to write on it. */

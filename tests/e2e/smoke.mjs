@@ -13,10 +13,13 @@ import { preview } from 'vite';
 import { admin } from './admin.mjs';
 import { startApi } from './api.mjs';
 import { interactive } from './interactive.mjs';
+import { players } from './players.mjs';
 
 const { version, api: API } = JSON.parse(
   await readFile(new URL('../../package.json', import.meta.url)),
 );
+
+const { SHOTS } = process.env;
 
 async function main() {
   const server = await preview({ preview: { port: 0 }, logLevel: 'silent' });
@@ -29,7 +32,8 @@ async function main() {
   const problems = [];
   const step = (name) => console.log(`ok  ${name}`);
 
-  const open = async (options, tag, server = api) => {
+  // `expected`: what the browser may complain of, where a step provokes it.
+  const open = async (options, tag, server = api, expected = /^$/) => {
     const context = await browser.newContext({ acceptDownloads: true, ...options });
     // A broken step fails in seconds, not after Playwright's half-minute wait.
     context.setDefaultTimeout(15_000);
@@ -52,7 +56,13 @@ async function main() {
     );
     const page = await context.newPage();
     page.on('pageerror', (error) => problems.push(`${tag}: ${error.message}`));
-    page.on('console', (m) => m.type() === 'error' && problems.push(`${tag}: console ${m.text()}`));
+    page.on(
+      'console',
+      (m) =>
+        m.type() === 'error' &&
+        !expected.test(m.text()) &&
+        problems.push(`${tag}: console ${m.text()}`),
+    );
     return { context, page };
   };
   const noOverflow = async (page, where) => {
@@ -627,9 +637,18 @@ async function main() {
 
   // Each part has its own browser context, so they run side by side, a few at a time. The
   // server's part changes the league everyone else reads, and runs alone.
-  const play = { url, open, step, noOverflow, readDownload: async (f) => readFile(await f.path()) };
+  const play = {
+    url,
+    open,
+    step,
+    noOverflow,
+    noBrokenPictures,
+    readDownload: async (f) => readFile(await f.path()),
+    // To look at the screens: SHOTS=<folder> npm run e2e
+    shot: SHOTS && ((page, name) => page.screenshot({ path: `${SHOTS}/${name}.png` })),
+  };
   await Promise.all([desktop(), phoneIn('he-IL'), phoneIn('en-US'), withoutNetwork()]);
-  await Promise.all([interactive(play), security(), admin(play)]);
+  await Promise.all([interactive(play), security(), admin(play), players(play)]);
   await theServer();
 
   await browser.close();

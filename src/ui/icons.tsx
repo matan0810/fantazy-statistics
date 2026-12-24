@@ -103,3 +103,16 @@ export const GlobeIcon = () => (
     <path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17" />
   </Icon>
 );
+export const MedalIcon = () => (
+  <Icon>
+    <circle cx="12" cy="15" r="5.5" />
+    <path d="m9 10.2-3.5-7M15 10.2l3.5-7M12 9.5 9 3.2M12 13v4" />
+  </Icon>
+);
+export const MoreIcon = () => (
+  <Icon>
+    {[5, 12, 19].map((x) => (
+      <circle key={x} cx={x} cy="12" r="1.7" fill="currentColor" stroke="none" />
+    ))}
+  </Icon>
+);

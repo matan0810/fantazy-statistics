@@ -14,10 +14,12 @@ old `gh-pages` branch), dated by that deploy.
 ### Added
 
 - A light look, ivory marble in daylight, which is now what everyone sees first. The trophies, medals and podiums were photographed again for it, on white marble. The dark look is one press away, in the menu, and the site remembers the choice.
+- A gallery of 47 medals, and players can choose theirs: with a personal link from the admin, a player signs in with Google and changes their own medal whenever they like. Nobody else's, and never the results. Their colour stays with them on any medal.
+- New players are added from the admin area, with a name and a medal, and appear at once in every list and in the season being entered.
 
 ### Changed
 
-- The header has one menu button, with the look and the language, instead of the language button.
+- The header has one menu button, with the look and the language, instead of the language button. On a device a player signed in on, it also leads to their medal.
 
 ## [3.6.1] - 2026-12-24
 

@@ -4,7 +4,8 @@
 // - The page itself is taken from the network when it answers within 2.5 seconds, so a
 //   release shows on the next visit; otherwise the saved copy is used.
 // - Files in assets/ carry a hash of their content in the name and never change, so the
-//   saved copy is always right. Proof screenshots are saved the first time they are seen.
+//   saved copy is always right. Proof screenshots and players' medals are saved the
+//   first time they are seen, and never asked for again: a redrawn one needs a new name.
 // - A page is saved only if it really is the site (it has the app's root element and
 //   script), so an error page from the host never replaces it.
 
@@ -19,6 +20,8 @@ const EXTRAS = [
   'icons/icon-512.png',
   'icons/apple-touch-icon.png',
 ].map((file) => SCOPE + file);
+// Saved the first time they are seen: most visitors see few of them.
+const KEPT = ['proofs/', 'medals/'];
 const PAGE_WAIT_MS = 2500;
 // Servers mark files as varying by headers such as Origin or Accept-Encoding, which differ
 // between how a file was saved and how the page asks for it (a module script sends an
@@ -117,5 +120,6 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname === PAGE) event.respondWith(page());
   else if (url.pathname.startsWith(`${SCOPE}assets/`) || EXTRAS.includes(url.pathname))
     event.respondWith(savedFirst(request, false));
-  else if (url.pathname.startsWith(`${SCOPE}proofs/`)) event.respondWith(savedFirst(request, true));
+  else if (KEPT.some((folder) => url.pathname.startsWith(SCOPE + folder)))
+    event.respondWith(savedFirst(request, true));
 });

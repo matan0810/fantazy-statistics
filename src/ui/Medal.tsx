@@ -1,16 +1,27 @@
 import type { CSSProperties } from 'react';
 import type { Player } from '../../shared/types';
 import { useI18n } from '../i18n/context';
-import { medalOf } from './art';
 import { useTint } from '../look/tint';
+import { enamel, medalOf } from './enamel';
 import styles from './Badges.module.css';
 
-/** The player's enamel medal; their initial in a ring until a new player has one drawn. */
-export function Medal({ player, size = 44 }: { player: Player; size?: number }) {
+interface Props {
+  player: Player;
+  size?: number;
+  /** For the gallery: most of its medals are far down the page. */
+  lazy?: boolean;
+}
+
+/** The player's medal in enamel of their colour; their initial in a ring while they have none. */
+export function Medal({ player, size = 44, lazy = false }: Props) {
   const { name } = useI18n();
   const tint = useTint();
-  const src = medalOf(player.id);
-  const vars = { '--size': `${size}px`, '--color': tint(player.color) } as CSSProperties;
+  const src = medalOf(player);
+  const vars = {
+    '--size': `${size}px`,
+    '--color': tint(player.color),
+    '--enamel': enamel(player.color),
+  } as CSSProperties;
   return src ? (
     <img
       className={styles.medal}
@@ -20,6 +31,7 @@ export function Medal({ player, size = 44 }: { player: Player; size?: number }) 
       height={size}
       alt=""
       decoding="async"
+      loading={lazy ? 'lazy' : undefined}
     />
   ) : (
     <span className={styles.initial} style={vars} aria-hidden="true">

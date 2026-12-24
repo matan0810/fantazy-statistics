@@ -5,7 +5,7 @@ import { address } from './rate';
 import { all, first, int, intOrNull, text, textOrNull, type Sql } from './sql';
 
 /** Goes up when the shape of the answer changes, so no device keeps a copy in the old one. */
-const SHAPE = 1;
+const SHAPE = 2;
 
 /**
  * The whole league in the form of the site's own data files (src/data/), which
@@ -25,6 +25,7 @@ export async function readLeague(sql: Sql): Promise<RawLeague> {
       id: int(row, 'id'),
       name: { he: text(row, 'name_he'), en: text(row, 'name_en') },
       color: text(row, 'color'),
+      medal: textOrNull(row, 'medal'),
     })),
     seasons: seasons.map((row) => {
       const name = textOrNull(row, 'name');

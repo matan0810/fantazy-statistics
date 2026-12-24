@@ -125,10 +125,22 @@ export const spendConfirmation = async (request: Request, env: Env) =>
     await keyed(env, bearer(request) ?? ''),
   );
 
-/** GET /me: the account's code, which an admin gives the owner, and whether it is one already. */
+/** The player an account is connected to, if any (players.ts). */
+export async function playerOf(env: Env, user: string): Promise<number | null> {
+  const row = await first(
+    env.DB.prepare('SELECT player_id FROM members WHERE user = ?1').bind(user),
+  );
+  return row ? int(row, 'player_id') : null;
+}
+
+/** GET /me: the account's code, which an admin gives the owner, whether it is one already, and which player it is. */
 export async function me(request: Request, env: Env): Promise<Response> {
   const user = await userOf(request, env);
-  return json({ code: accountCode(user), admin: isAdmin(env, user) });
+  return json({
+    code: accountCode(user),
+    admin: isAdmin(env, user),
+    player: await playerOf(env, user),
+  });
 }
 
 /** DELETE /me: the account and its sessions; what it changed stays in the log, with no one's code. */

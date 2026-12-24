@@ -16,7 +16,7 @@ export interface SeasonDoc {
   proofs: string[];
 }
 
-export const LIMITS = { text: 60, points: 100_000, results: 40, proofs: 10 };
+export const LIMITS = { text: 60, player: 20, points: 100_000, results: 40, proofs: 10 };
 
 /** Control characters, and marks that change the direction of what follows them. */
 const HIDDEN = /[\p{Cc}\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu;

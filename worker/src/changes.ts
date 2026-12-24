@@ -1,7 +1,7 @@
 import { accountCode } from '../../shared/account';
 import { corrected, isCorrectable } from '../../shared/correction';
 import { NEW_OPEN_MS, TAKE_BACK_MS } from '../../shared/lock';
-import { isObject, parseLeague } from '../../shared/parse';
+import { parseLeague } from '../../shared/parse';
 import {
   parseSeasonDoc,
   sameSeason,
@@ -11,23 +11,15 @@ import {
 } from '../../shared/seasonDoc';
 import type { League } from '../../shared/types';
 import type { Env } from './env';
-import { HttpError, json, readJson } from './http';
+import { fieldsOf, HttpError, json } from './http';
+import { connections } from './players';
 import { readLeague } from './league';
 import { isOpen, openSeasons } from './locks';
 import { adminOf, confirmedUntil, spendConfirmation } from './session';
 import { all, first, int, intOrNull, textOrNull, type Row, type Statement } from './sql';
 
-const BODY_BYTES = 32_000;
 /** As many as the admin screen lists. */
 const LISTED = 50;
-
-/** The body, holding exactly these fields: an unknown one is refused, not ignored. */
-async function fieldsOf(request: Request, names: string[]) {
-  const body = await readJson(request, BODY_BYTES);
-  if (!isObject(body) || Object.keys(body).sort().join() !== names.sort().join())
-    throw new HttpError(400, 'Invalid request');
-  return body;
-}
 
 async function current(env: Env) {
   const [state, league] = await Promise.all([
@@ -214,7 +206,7 @@ export async function correct(request: Request, env: Env): Promise<Response> {
   return write(env, user, revision, change, [await spendConfirmation(request, env)]);
 }
 
-/** GET /admin/overview: the seasons that are open, until when one correction may be made, and the latest changes, newest first. */
+/** GET /admin/overview: the seasons that are open, until when one correction may be made, who is connected, and the latest changes, newest first. */
 export async function overview(request: Request, env: Env): Promise<Response> {
   await adminOf(request, env);
   const confirmed = await confirmedUntil(request, env);
@@ -224,6 +216,7 @@ export async function overview(request: Request, env: Env): Promise<Response> {
   return json({
     open: await openSeasons(env.DB),
     confirmed,
+    ...(await connections(env)),
     changes: found.map((row) => ({
       id: int(row, 'id'),
       at: int(row, 'at'),

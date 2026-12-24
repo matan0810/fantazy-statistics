@@ -1,32 +1,41 @@
-import type { Route } from '../domain/routes';
+import { routeHash, type Route } from '../domain/routes';
 import { useAccount } from '../hooks/useAccount';
+import { playerById } from '../domain/stats';
 import { useI18n } from '../i18n/context';
+import { useLeague } from '../league';
 import { Button } from '../ui/Button';
 import { AdminHome } from './admin/AdminHome';
 import { NotAdmin } from './admin/NotAdmin';
 import { Correction } from './admin/Correction';
+import { Players } from './admin/Players';
 import { SeasonEditor } from './admin/SeasonEditor';
 import { SignedIn } from './admin/SignedIn';
 import { SignIn } from './admin/SignIn';
+import { Join } from './mine/Join';
+import { MyMedal } from './mine/MyMedal';
 import styles from './Admin.module.css';
 
-type AdminRoute = Extract<Route, { name: 'admin' | 'signed-in' }>;
+type AdminRoute = Extract<Route, { name: 'admin' | 'signed-in' | 'join' | 'my-medal' }>;
 
-/** The owner's area, loaded only when it is opened: visitors never need its code. */
+/** Everything behind a sign-in, loaded only when it is opened: visitors never need its code. */
 export default function AdminScreen({ route }: { route: AdminRoute }) {
-  // Inside another page's frame a click could be stolen, and this is the one area where it matters.
+  // Inside another page's frame a click could be stolen, and this is the one place where it matters.
   if (window.self !== window.top) return null;
   return (
     <main className={styles.page}>
-      {route.name === 'signed-in' ? <SignedIn end={route.end} /> : <Admin edit={route.edit} />}
+      {route.name === 'signed-in' ? <SignedIn end={route.end} /> : <Inside route={route} />}
     </main>
   );
 }
 
-function Admin({ edit }: { edit?: number | 'new' }) {
+function Inside({ route }: { route: Exclude<AdminRoute, { name: 'signed-in' }> }) {
   const { t } = useI18n();
+  const league = useLeague();
   const { state, retry, leave } = useAccount();
-  if (state.is === 'out') return <SignIn />;
+  if (state.is === 'out') {
+    const player = route.name === 'join' ? playerById(league, route.id) : undefined;
+    return <SignIn back={routeHash(route)} player={player} />;
+  }
   if (state.is === 'asking') return <p role="status">{t.loading}</p>;
   if (state.is === 'unreachable')
     return (
@@ -36,8 +45,14 @@ function Admin({ edit }: { edit?: number | 'new' }) {
       </>
     );
   const { token, me } = state;
+  if (route.name === 'my-medal')
+    return <MyMedal token={token} player={me.player} onLeave={leave} />;
+  if (route.name === 'join')
+    return <Join id={route.id} code={route.code} token={token} me={me.player} onJoined={retry} />;
+  const { edit } = route;
   if (!me.admin) return <NotAdmin token={token} code={me.code} onLeave={leave} />;
   if (edit === undefined) return <AdminHome token={token} code={me.code} onLeave={leave} />;
+  if (edit === 'players') return <Players token={token} />;
   if (edit === 'new') return <SeasonEditor key={edit} token={token} id={null} />;
   return <Correction key={edit} token={token} id={edit} />;
 }

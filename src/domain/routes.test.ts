@@ -23,6 +23,11 @@ describe('routes', () => {
     ['#/privacy', { name: 'privacy' }],
     ['#/admin', { name: 'admin' }],
     ['#/admin/new', { name: 'admin', edit: 'new' }],
+    ['#/admin/players', { name: 'admin', edit: 'players' }],
+    ['#/my-medal', { name: 'my-medal' }],
+    [`#/join/2/${'a'.repeat(43)}`, { name: 'join', id: 2, code: 'a'.repeat(43) }],
+    ['#/join/2/<svg onload=alert(1)>', { name: 'home' }],
+    ['#/join/2', { name: 'home' }],
     ['#/admin/12', { name: 'admin', edit: 12 }],
     ['#/admin/999', { name: 'admin' }],
     ['#/admin/<svg onload=alert(1)>', { name: 'admin' }],
@@ -46,6 +51,7 @@ describe('routes', () => {
     expect(isMissing('#/season/999', league)).toBe(true);
     expect(isMissing('#/player/999/euro', league)).toBe(true);
     expect(isMissing('#/duel/4/999', league)).toBe(true);
+    expect(isMissing(`#/join/999/${'a'.repeat(43)}`, league)).toBe(true);
     for (const hash of ['', '#/', '#/season/12', '#/season/abc', '#/nowhere', '#/season/1e9'])
       expect(isMissing(hash, league)).toBe(false);
   });
@@ -58,6 +64,9 @@ describe('routes', () => {
       { name: 'duel', ids: [9, 1] },
       { name: 'season', id: 1 },
       { name: 'player', id: 9 },
+      { name: 'my-medal' },
+      { name: 'admin', edit: 'players' },
+      { name: 'join', id: 9, code: 'a'.repeat(43) },
       { name: 'player', id: 9, competition: 'ligat-haal' },
     ];
     for (const r of all) expect(parseRoute(routeHash(r), league)).toEqual(r);

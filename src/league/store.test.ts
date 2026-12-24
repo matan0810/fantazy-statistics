@@ -88,6 +88,15 @@ describe('the league a device shows', () => {
     expect(sent.first()).toBe('Saved');
   });
 
+  it('keeps what a release brought while the server is still behind it', async () => {
+    const { store, first } = device({ answer: doc(3, 'Behind'), builtIn: 4 });
+    await store.refresh();
+    expect(first()).toBe('Built in');
+    const changed = device({ saved: doc(99, 'Changed'), answer: doc(3, 'Behind'), builtIn: 4 });
+    await changed.store.refresh();
+    expect(changed.first()).toBe('Built in');
+  });
+
   it('works where nothing can be stored', async () => {
     const no = () => {
       throw new Error('denied');

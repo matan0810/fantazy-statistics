@@ -45,14 +45,3 @@ export const ART: Record<Look, ReturnType<typeof artOf>> = {
 };
 
 export const useArt = () => ART[useLook()];
-
-const medals = import.meta.glob<string>('../assets/medals/*.webp', {
-  eager: true,
-  import: 'default',
-  query: '?url',
-});
-
-/** The player's enamel medal, `src/assets/medals/<id>.webp`; undefined for a new player. */
-export function medalOf(playerId: number): string | undefined {
-  return medals[`../assets/medals/${playerId}.webp`];
-}

@@ -9,8 +9,12 @@ export type Route =
   | { name: 'duel'; ids: [number, number] }
   | { name: 'quiz' }
   | { name: 'privacy' }
-  /** The owner's area: its home, a new season, or one being corrected. */
-  | { name: 'admin'; edit?: number | 'new' }
+  /** The owner's area: its home, the players, a new season, or one being corrected. */
+  | { name: 'admin'; edit?: number | 'new' | 'players' }
+  /** A player's personal link, which connects whoever opens it to them, once. */
+  | { name: 'join'; id: number; code: string }
+  /** Where a player chooses their medal. */
+  | { name: 'my-medal' }
   /** Where a sign-in comes back to: a one-time code, or why there is none. */
   | { name: 'signed-in'; end: string };
 
@@ -34,11 +38,13 @@ export function parseRoute(hash: string, league: League): Route {
   const rival = readId(rawMore);
   if (name === 'duel' && id !== rival && isPlayer(id) && isPlayer(rival))
     return { name, ids: [id, rival] };
-  if (name === 'quiz' || name === 'privacy') return { name };
+  if (name === 'quiz' || name === 'privacy' || name === 'my-medal') return { name };
   if (name === 'admin') {
-    if (rawId === 'new') return { name, edit: 'new' };
+    if (rawId === 'new' || rawId === 'players') return { name, edit: rawId };
     return league.seasons.some((s) => s.id === id) ? { name, edit: id } : { name };
   }
+  if (name === 'join' && isPlayer(id) && rawMore && TOKEN.test(rawMore))
+    return { name, id, code: rawMore };
   if (name === 'signed-in' && rawId && (TOKEN.test(rawId) || isSignInError(rawId)))
     return { name, end: rawId };
   if (name === 'records' || name === 'stats') return { name: 'records' };
@@ -48,7 +54,7 @@ export function parseRoute(hash: string, league: League): Route {
 /** The address names a season or a player this league does not have (yet). */
 export function isMissing(hash: string, league: League): boolean {
   return (
-    /^#\/(?:season|player|duel)\/\d{1,6}(?:\/|$)/.test(hash) &&
+    /^#\/(?:season|player|duel|join)\/\d{1,6}(?:\/|$)/.test(hash) &&
     parseRoute(hash, league).name === 'home'
   );
 }
@@ -61,9 +67,12 @@ export function routeHash(route: Route): string {
       return '#/records';
     case 'quiz':
     case 'privacy':
+    case 'my-medal':
       return `#/${route.name}`;
     case 'admin':
       return route.edit === undefined ? '#/admin' : `#/admin/${route.edit}`;
+    case 'join':
+      return `#/join/${route.id}/${route.code}`;
     case 'signed-in':
       return `#/signed-in/${route.end}`;
     case 'duel':

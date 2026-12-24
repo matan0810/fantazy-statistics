@@ -4,6 +4,15 @@ import { finishSignIn, startSignIn } from './auth';
 import { correct, overview, saveSeason, undo } from './changes';
 import { getLeague } from './league';
 import { addPicture, getPicture } from './pictures';
+import {
+  addPlayer,
+  chooseMedal,
+  disconnect,
+  giveMedal,
+  invite,
+  join,
+  removePlayer,
+} from './players';
 import { deleteMe, me, signOut, startSession } from './session';
 
 /** The service's name, as the health address reports it. */
@@ -23,12 +32,20 @@ const ROUTES: [method: string, path: string, run: Handler][] = [
   ['DELETE', '/auth/session', signOut],
   ['GET', '/me', me],
   ['DELETE', '/me', deleteMe],
+  // for the player an account is connected to
+  ['POST', '/me/player', join],
+  ['POST', '/me/medal', chooseMedal],
   // for admins alone: each asks `adminOf` first
   ['POST', '/admin/season', saveSeason],
   ['POST', '/admin/undo', undo],
   ['POST', '/admin/correct', correct],
   ['GET', '/admin/overview', overview],
   ['POST', '/admin/pictures', addPicture],
+  ['POST', '/admin/player', addPlayer],
+  ['POST', '/admin/player/remove', removePlayer],
+  ['POST', '/admin/medal', giveMedal],
+  ['POST', '/admin/invite', invite],
+  ['POST', '/admin/disconnect', disconnect],
 ];
 
 const matches = (path: string, pathname: string) =>

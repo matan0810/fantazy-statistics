@@ -1,3 +1,4 @@
+import { isObject } from '../../shared/parse';
 import type { Env } from './env';
 
 /** An error that is the caller's to see: its status and its (safe) message. */
@@ -55,6 +56,16 @@ export async function readJson(request: Request, maxBytes: number): Promise<unkn
   } catch {
     throw new HttpError(400, 'The body is not valid JSON');
   }
+}
+
+const BODY_BYTES = 32_000;
+
+/** The body, holding exactly these fields: an unknown one is refused, not ignored. */
+export async function fieldsOf(request: Request, names: string[]) {
+  const body = await readJson(request, BODY_BYTES);
+  if (!isObject(body) || Object.keys(body).sort().join() !== names.sort().join())
+    throw new HttpError(400, 'Invalid request');
+  return body;
 }
 
 /** The caller's copy, named by its ETag, is still the latest: no body. */

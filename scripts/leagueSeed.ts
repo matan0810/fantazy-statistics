@@ -17,7 +17,13 @@ export function leagueSeed({ revision, league }: LeagueDoc): string {
   const { players, seasons, results, proofs } = league;
   return [
     ...players.map((p) =>
-      insert('players (id, name_he, name_en, color)', [p.id, p.name.he, p.name.en, p.color]),
+      insert('players (id, name_he, name_en, color, medal)', [
+        p.id,
+        p.name.he,
+        p.name.en,
+        p.color,
+        p.medal,
+      ]),
     ),
     ...seasons.map((s) =>
       insert('seasons (id, competition, year, name, points_lost)', [

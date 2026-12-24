@@ -18,7 +18,7 @@ import { QuizScreen } from './screens/QuizScreen';
 import { RecordsScreen } from './screens/RecordsScreen';
 import { SeasonScreen } from './screens/SeasonScreen';
 
-// A file of its own, so visitors do not load the owner's screens. It is not kept offline, and a
+// A file of its own, so visitors do not load the screens of those who sign in. It is not kept offline, and a
 // page left open over a release asks for one that is gone: both say so instead of breaking.
 const AdminScreen = lazy(() =>
   import('./screens/AdminScreen').catch(() => ({ default: NoConnection })),
@@ -60,6 +60,7 @@ export function App() {
     } else if (route.name === 'records') page = t.recordsTitle;
     else if (route.name === 'quiz') page = t.quizTitle;
     else if (route.name === 'privacy') page = t.privacy.title;
+    else if (route.name === 'my-medal' || route.name === 'join') page = t.mine.title;
     else if (route.name === 'admin' || route.name === 'signed-in') page = t.admin.title;
     document.title = page ? `${page} · ${t.brand}` : `${t.brand} · ${t.league}`;
   }, [league, route, t, name]);
@@ -76,7 +77,10 @@ export function App() {
       {route.name === 'duel' && <DuelScreen key={route.ids.join()} ids={route.ids} />}
       {route.name === 'quiz' && <QuizScreen />}
       {route.name === 'privacy' && <PrivacyScreen />}
-      {(route.name === 'admin' || route.name === 'signed-in') && (
+      {(route.name === 'admin' ||
+        route.name === 'signed-in' ||
+        route.name === 'join' ||
+        route.name === 'my-medal') && (
         <Suspense fallback={null}>
           <AdminScreen route={route} />
         </Suspense>

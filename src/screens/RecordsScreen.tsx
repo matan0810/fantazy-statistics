@@ -9,7 +9,7 @@ import { medalCsv } from '../export/tables';
 import { useCompetitionFilter } from '../hooks/useCompetitionFilter';
 import { useLeague } from '../league';
 import { useI18n } from '../i18n/context';
-import { medalOf } from '../ui/art';
+import { medalOf } from '../ui/enamel';
 import { Section } from '../ui/Section';
 import { ChampionsRoll } from './records/ChampionsRoll';
 import { arrange } from './records/chapters';
@@ -63,7 +63,7 @@ export function RecordsScreen() {
                   rank: i + 1,
                   name: name(row.player),
                   color: row.player.color,
-                  medal: medalOf(row.player.id),
+                  medal: medalOf(row.player),
                   sub: `${t.seconds} ${row.seconds} · ${t.thirds} ${row.thirds} · ${t.seasonCount(row.appearances)}`,
                   value: row.titles,
                   valueLabel: t.titles,

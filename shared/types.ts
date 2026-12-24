@@ -1,3 +1,5 @@
+import type { MedalName } from './medals.ts';
+
 export type Lang = 'he' | 'en';
 
 export const COMPETITION_IDS = ['ucl', 'world-cup', 'euro', 'ligat-haal'] as const;
@@ -6,8 +8,10 @@ export type CompetitionId = (typeof COMPETITION_IDS)[number];
 export interface Player {
   id: number;
   name: Record<Lang, string>;
-  /** Identity colour: the player's line, dot and avatar everywhere on the site. */
+  /** Identity colour: the player's line, dot and medal's enamel everywhere on the site. */
   color: string;
+  /** What is on their medal, one player's alone; null shows their initial. */
+  medal: MedalName | null;
 }
 
 export interface Season {

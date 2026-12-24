@@ -1,5 +1,6 @@
 import {
   BODY,
+  drawMedal,
   FAINT,
   fontsReady,
   GOLD,
@@ -67,7 +68,7 @@ export async function drawBragCard(spec: BragSpec): Promise<HTMLCanvasElement> {
   ctx.imageSmoothingQuality = 'high';
 
   text(spec.brand, MID, 112, `40px ${TITLE}`, GOLD, 'center');
-  if (medal) ctx.drawImage(medal, MID - 135, 150, 270, 270);
+  if (medal) drawMedal(ctx, medal, spec.color, MID, 285, 270);
   else {
     ctx.beginPath();
     ctx.arc(MID, 285, 130, 0, Math.PI * 2);

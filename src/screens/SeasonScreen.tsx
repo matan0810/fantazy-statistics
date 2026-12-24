@@ -8,7 +8,7 @@ import { useLeague } from '../league';
 import { proofUrl } from '../league/proofUrl';
 import { useI18n } from '../i18n/context';
 import { isolate } from '../i18n/isolate';
-import { medalOf } from '../ui/art';
+import { medalOf } from '../ui/enamel';
 import { Button } from '../ui/Button';
 import { PlayIcon, ProofIcon } from '../ui/icons';
 import { SeasonPodium } from './season/Podium';
@@ -96,7 +96,7 @@ export function SeasonScreen({ id }: { id: number }) {
                   rank: p.result.rank,
                   name: name(p.player),
                   color: p.player.color,
-                  medal: medalOf(p.player.id),
+                  medal: medalOf(p.player),
                   sub: [p.result.team, p.result.coach && `${t.coach}: ${p.result.coach}`]
                     .filter((part) => part !== null)
                     .map(isolate)

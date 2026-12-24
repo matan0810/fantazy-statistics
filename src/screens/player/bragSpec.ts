@@ -5,7 +5,8 @@ import { stories } from '../../domain/stories';
 import type { League, Player } from '../../../shared/types';
 import type { BragSpec } from '../../export/bragCard';
 import type { Language, Strings } from '../../i18n/strings';
-import { ART, medalOf } from '../../ui/art';
+import { ART } from '../../ui/art';
+import { medalOf } from '../../ui/enamel';
 import { recordCards, type RecordCardData } from '../records/recordCards';
 import { storyCards } from '../records/storyCards';
 
@@ -65,7 +66,7 @@ export function bragSpec(
     brand: t.brand,
     name: name(player),
     color: player.color,
-    medal: medalOf(player.id),
+    medal: medalOf(player),
     pictures,
     waiting: t.noTrophies,
     // Nobody shows off three zeros: before a first podium the card tells what there is.
