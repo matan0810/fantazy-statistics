@@ -11,6 +11,8 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+## [3.7.0] - 2026-12-24
+
 ### Added
 
 - A light look, ivory marble in daylight, which is now what everyone sees first. The trophies, medals and podiums were photographed again for it, on white marble. The dark look is one press away, in the menu, and the site remembers the choice.
