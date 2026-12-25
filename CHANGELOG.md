@@ -11,6 +11,10 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Fixed
+
+- Choosing a medal for a player from the players' list shows the medals in rows again, not one under the other.
+
 ## [3.10.0] - 2026-12-25
 
 ### Added

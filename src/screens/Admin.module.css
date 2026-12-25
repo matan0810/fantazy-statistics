@@ -261,8 +261,10 @@
   width: 100%;
 }
 
-.ask > ul {
-  width: 100%;
+/* Lists of medals and colours take the whole width, or their grid is a single column. */
+.ask > ul,
+.ask > section {
+  align-self: stretch;
 }
 
 /* The way on stays in sight while the medals scroll under it. */

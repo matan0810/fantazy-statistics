@@ -125,6 +125,12 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
   await list.locator('img[src$="medals/dragon-head.webp"]').waitFor();
   await list.getByText('מחובר', { exact: true }).waitFor();
   await act('נעה', 'מדליה וצבע');
+  const tops = await dialog
+    .getByRole('list', { name: 'בחירת מדליה' })
+    .getByRole('button')
+    .evaluateAll((all) => all.slice(0, 3).map((b) => b.offsetTop));
+  assert.equal(new Set(tops).size, 1, 'the medals in the dialog stand in rows, not in one column');
+  await look(owner, 'a medal and a colour, to the owner');
   await medal(owner, 'קלשון').click();
   await button(owner, 'שמירה').click();
   await list.locator('img[src$="medals/trident.webp"]').waitFor();
