@@ -9,15 +9,14 @@ import { goTo } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
 import { leagueStore, useLeague } from '../../league';
 import { Button, ButtonLink } from '../../ui/Button';
-import { SignOut } from './SignOut';
 import { ChangeLog } from './ChangeLog';
 import styles from '../Admin.module.css';
 
 /** What the owner can do: a new season, a correction, the log, and a copy of everything. */
-export function AdminHome(props: { token: string; code: string; onLeave: () => void }) {
+export function AdminHome({ token }: { token: string }) {
   const { t } = useI18n();
   const league = useLeague();
-  const { overview, error, load } = useOverview(props.token);
+  const { overview, error, load } = useOverview(token);
   const draft = hasDraft(null, league);
   const isOpen = (id: number) => overview?.open.some((o) => o.season === id);
   const download = () => {
@@ -67,18 +66,11 @@ export function AdminHome(props: { token: string; code: string; onLeave: () => v
           {t.admin.toPlayers}
         </ButtonLink>
       </section>
-      <ChangeLog token={props.token} overview={overview} error={error} onUndone={load} />
+      <ChangeLog token={token} overview={overview} error={error} onUndone={load} />
       <section className={styles.block} aria-labelledby="copy">
         <h2 id="copy">{t.admin.copy}</h2>
         <p>{t.admin.copyText}</p>
         <Button onClick={download}>{t.admin.download}</Button>
-      </section>
-      <section className={styles.block} aria-labelledby="account">
-        <h2 id="account">{t.admin.account}</h2>
-        <p>
-          {t.admin.yourCode} <bdi dir="ltr">{props.code}</bdi>
-        </p>
-        <SignOut token={props.token} onLeave={props.onLeave} />
       </section>
     </>
   );

@@ -28,7 +28,7 @@ export function MyMedal({ token, player: id, admin, onJoined, onLeave }: Props) 
   const { t } = useI18n();
   const league = useLeague();
   const player = id === null ? undefined : playerById(league, id);
-  if (player) return <Choose token={token} player={player} onLeave={onLeave} />;
+  if (player) return <Choose token={token} player={player} />;
   if (admin) return <WhoAmI token={token} onJoined={onJoined} />;
   return (
     <div className={styles.gate}>
@@ -39,7 +39,7 @@ export function MyMedal({ token, player: id, admin, onJoined, onLeave }: Props) 
   );
 }
 
-function Choose({ token, player, onLeave }: Pick<Props, 'token' | 'onLeave'> & { player: Player }) {
+function Choose({ token, player }: { token: string; player: Player }) {
   const { t, name } = useI18n();
   const { picker, problem, busy, changed, send, reset } = useLookChoice(
     player,
@@ -69,10 +69,6 @@ function Choose({ token, player, onLeave }: Pick<Props, 'token' | 'onLeave'> & {
           </Button>
         </div>
       )}
-      <section className={styles.block} aria-labelledby="account">
-        <h2 id="account">{t.admin.account}</h2>
-        <SignOut token={token} onLeave={onLeave} />
-      </section>
     </>
   );
 }

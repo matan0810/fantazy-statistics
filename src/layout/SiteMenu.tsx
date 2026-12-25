@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { readRole } from '../admin/role';
+import { readToken } from '../admin/token';
 import { routeHash, type Route } from '../domain/routes';
 import { useI18n } from '../i18n/context';
 import type { Language } from '../i18n/strings';
@@ -38,6 +39,7 @@ export function SiteMenu() {
     ...(role === 'manager'
       ? [{ route: { name: 'admin', edit: 'players' } as const, label: t.admin.players }]
       : []),
+    ...(readToken() ? [{ route: { name: 'account' } as const, label: t.admin.account }] : []),
     { route: { name: 'about' }, label: t.about, note: t.aboutEntry },
   ];
   return (

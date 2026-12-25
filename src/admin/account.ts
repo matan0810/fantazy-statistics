@@ -8,8 +8,9 @@ const SECRET_KEY = 'hall-of-fame:sign-in';
 
 /** The page a sign-in was begun on, to come back to. */
 const BACK_KEY = 'hall-of-fame:sign-in-for';
-/** The pages that ask for one, and no other: the admin's, a link to join and the medals. */
-const BACK = /^#\/(?:admin(?:\/(?:players|\d{1,6}))?|my-medal|join\/(?:\d{1,6}|group)\/[\w-]{43})$/;
+/** The pages that ask for one, and no other: the admin's, a link to join, the medals and the account. */
+const BACK =
+  /^#\/(?:admin(?:\/(?:players|\d{1,6}))?|my-medal|account|join\/(?:\d{1,6}|group)\/[\w-]{43})$/;
 export const ADMIN = '#/admin';
 
 export const signInBack = () => read(BACK_KEY, BACK) ?? ADMIN;

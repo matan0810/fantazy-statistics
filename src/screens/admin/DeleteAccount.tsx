@@ -10,14 +10,13 @@ import styles from '../Admin.module.css';
 
 /**
  * Deleting the account cannot be undone, so it takes a word to be typed, and it is kept on the
- * privacy page alone, away from anything a player does every day.
+ * account's page alone, away from anything a player does every day.
  */
-export default function DeleteAccount({ token }: { token: string }) {
+export function DeleteAccount({ token, onGone }: { token: string; onGone: () => void }) {
   const { t } = useI18n();
   const [asking, setAsking] = useState(false);
   const [word, setWord] = useState('');
   const [busy, setBusy] = useState(false);
-  const [gone, setGone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const meant = word.trim().toLowerCase() === t.admin.deleteWord.toLowerCase();
   const close = () => {
@@ -31,13 +30,12 @@ export default function DeleteAccount({ token }: { token: string }) {
       await deleteAccount(token);
       forgetToken();
       forgetRole();
-      setGone(true);
+      onGone();
     } catch (reason) {
       setError(errorText(t, reason));
       setBusy(false);
     }
   };
-  if (gone) return <p role="status">{t.admin.accountDeleted}</p>;
   return (
     <>
       <button type="button" className={styles.link} onClick={() => setAsking(true)}>

@@ -50,6 +50,7 @@ export function App() {
     else if (route.name === 'about') page = t.about;
     else if (route.name === 'quiz') page = t.quizTitle;
     else if (route.name === 'privacy') page = t.privacy.title;
+    else if (route.name === 'account') page = t.admin.account;
     else if (route.name === 'my-medal' || route.name === 'join') page = t.mine.title;
     else if (route.name === 'join-group') page = t.mine.groupTitle;
     else if (route.name === 'admin' || route.name === 'signed-in') page = t.admin.title;
@@ -74,7 +75,8 @@ export function App() {
         route.name === 'signed-in' ||
         route.name === 'join' ||
         route.name === 'join-group' ||
-        route.name === 'my-medal') && (
+        route.name === 'my-medal' ||
+        route.name === 'account') && (
         <Suspense fallback={null}>
           <AdminScreen route={route} />
         </Suspense>

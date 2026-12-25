@@ -163,11 +163,14 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   const [file] = await Promise.all([page.waitForEvent('download'), button('הורדת הקובץ').click()]);
   const copy = JSON.parse(await readDownload(file));
   assert.equal(copy.seasons.length, 24);
+  assert.equal(await button('מחיקת החשבון').count(), 0, 'deleting is not among the daily buttons');
+  await page.getByRole('button', { name: 'תפריט' }).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'החשבון', exact: true }).click();
+  await fits('the account');
   await button('יציאה').click();
   await button('כניסה עם Google').click();
   await button('יציאה').waitFor();
-  assert.equal(await button('מחיקת החשבון').count(), 0, 'deleting is not among the daily buttons');
-  await page.goto(`${url}#/privacy`);
+  assert.match(page.url(), /#\/account$/, 'back to the page it was begun on');
   await button('מחיקת החשבון').click();
   assert.ok(await button('למחוק את החשבון').isDisabled(), 'one press too many deletes nothing');
   await page.getByLabel(/^כדי לאשר/).fill('מחיקה');

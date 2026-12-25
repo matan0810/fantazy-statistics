@@ -85,7 +85,7 @@ sharp corners and a great deal of space.
   language, and the page about the site (what it holds, signing in, the whole archive as a file, privacy, the credits the fonts and drawings require, with their full
   texts in `public/licenses.txt`, and the version). It is a sheet from the bottom on a phone, where
   the thumb is, and a panel under its button on a wide screen. Whoever signed in on the device
-  finds their own pages there too: My medal, and for an admin the admin area (`src/admin/role.ts`).
+  finds their own pages there too: My medal, Account, and for an admin the admin area (`src/admin/role.ts`).
   That is only what is shown; the server asks who it is at every request.
 - **Actions.** A table has one button, Share: send it as a picture, or save it as a picture or a
   spreadsheet. What stands behind a season's table, the proof and the reveal of the podium, comes
@@ -215,7 +215,7 @@ Across competitions the site uses titles, podiums and per-competition averages.
   one competition (`#/player/4/ucl`); `#/duel/<id>/<id>`, `#/lines` or `#/lines/<competition>`,
   `#/quiz`.
 - Records: `#/records`, or `#/records/<chapter>`. `#/stats` (the old statistics address) opens it.
-- From the menu: `#/about`, `#/privacy`, `#/my-medal`, `#/admin` (with `/new`, `/players` or a
+- From the menu: `#/about`, `#/privacy`, `#/my-medal`, `#/account`, `#/admin` (with `/new`, `/players` or a
   season's id to edit it). `#/signed-in/<code>` is where a sign-in comes back to, and
   `#/join/<id>/<code>` a personal link, `#/join/group/<code>` the one for everyone.
 
@@ -303,8 +303,8 @@ A medal this copy of the site does not have yet shows as the player's initial.
 - **The colours** are a closed list (`shared/medals.ts`), any two of them told apart on both pages, so
   two lines of a chart never look the same. The colour is the medal's enamel, the line and the dot. The enamel is
   deeper than the line, so the gallery shows both: the medal in each colour, over its line.
-- **Deleting an account** is on `#/privacy` alone, for whoever is signed in, and takes a word to be
-  typed: it cannot be undone, so it is never beside a daily button.
+- **The account** has a page of its own, `#/account`: who is signed in, signing out and deleting.
+  Deleting takes a word to be typed: it cannot be undone, so it is never beside a daily button.
 - **A manager** is a connected player whom an admin named. A manager does everything on the players'
   page: adds players, sends and cancels links, gives medals and colours to whoever does not sign
   in, and disconnects accounts. Never the results, the log or naming managers, and never

@@ -13,7 +13,7 @@ old `gh-pages` branch), dated by that deploy.
 
 ### Changed
 
-- Deleting the account is on the privacy page alone, and asks for a word to be typed. It is no longer beside signing out.
+- The account has a small page of its own in the menu: who is signed in, signing out, and deleting it, which now asks for a word to be typed. My medal and the admin area no longer carry these.
 - Each colour to choose is shown as the medal will look in it, with a stripe of the line it draws in the charts.
 
 ### Added
