@@ -11,6 +11,8 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+## [3.13.0] - 2026-12-25
+
 ### Added
 
 - Pressing a player or a season inside a page opens a card over it, with a button to the full page. Closing it, or the phone's back, stays in place.
