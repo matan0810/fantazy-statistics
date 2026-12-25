@@ -7,8 +7,13 @@ import { Medal } from '../../ui/Medal';
 import { DeleteAccount } from './DeleteAccount';
 import lines from '../../ui/Lines.module.css';
 
+interface Props {
+  onLeave: () => void;
+  onDeleted: () => void;
+}
+
 /** Who is signed in on this device, signing out, and last of all deleting the account. */
-export default function Account({ onLeave }: { onLeave: () => void }) {
+export default function Account({ onLeave, onDeleted }: Props) {
   const { t, name } = useI18n();
   const league = useLeague();
   const { state, leave } = useAccount();
@@ -44,7 +49,14 @@ export default function Account({ onLeave }: { onLeave: () => void }) {
       >
         {t.settings.signOut}
       </button>
-      <DeleteAccount token={token} onLeave={out} />
+      <DeleteAccount
+        token={token}
+        me={me}
+        onDeleted={() => {
+          leave();
+          onDeleted();
+        }}
+      />
     </>
   );
 }

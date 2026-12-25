@@ -66,8 +66,14 @@ button.row {
   cursor: pointer;
 }
 
-button.faint {
-  color: var(--faint);
+button.danger {
+  color: var(--danger);
+}
+
+@media (hover: hover) {
+  button.danger:hover {
+    color: var(--text);
+  }
 }
 
 .value {

@@ -9,7 +9,13 @@ const SCREENSHOT = new URL('../../public/proofs/champions/', import.meta.url);
 export async function admin({ url, open, step, noOverflow, readDownload }) {
   const api = await startApi(url);
   const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
-  const { context, page } = await open({ ...phone, locale: 'he-IL' }, 'admin', api);
+  const { context, page } = await open(
+    { ...phone, locale: 'he-IL' },
+    'admin',
+    api,
+    // Deleting the account fails once, on purpose; the real server never answers 503.
+    /status of 503/,
+  );
   const fits = async (where) => {
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 844 });
@@ -183,11 +189,22 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   await page.waitForURL(/#\/my-medal$/);
   await page.goto(`${url}#/settings`);
   await button('מחיקת החשבון').click();
+  const focused = () => page.evaluate(() => document.activeElement?.textContent);
+  assert.equal(await focused(), 'ביטול', 'the safe button has the focus');
   assert.ok(await button('מחיקה לתמיד').isDisabled(), 'one press too many deletes nothing');
   await page.getByLabel(/^להמשך/).fill('מחיקה');
   await fits('deleting the account');
+  const refuse = (route) =>
+    route.request().method() === 'DELETE'
+      ? route.fulfill({ status: 503, headers: { 'Access-Control-Allow-Origin': '*' }, body: '{}' })
+      : route.fallback();
+  await page.route('**/me', refuse);
+  await button('מחיקה לתמיד').click();
+  await page.getByText('זה לא הצליח, ושום דבר לא נמחק. נסו שוב.').waitFor();
+  await page.unroute('**/me', refuse);
   await button('מחיקה לתמיד').click();
   await page.getByRole('link', { name: 'כניסה', exact: true }).waitFor();
+  await page.getByText('החשבון נמחק.').waitFor();
   assert.equal(await page.evaluate(() => localStorage.getItem('hall-of-fame:account')), null);
   await page.goto(`${url}#/signed-in/${'x'.repeat(43)}`);
   await page.getByText(/הכניסה לא הושלמה בזמן/).waitFor();

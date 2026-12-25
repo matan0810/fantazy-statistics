@@ -25,6 +25,7 @@
   --gold-text: #7f5b14;
   --gold-line: rgb(165 124 44 / 45%);
   --gold-soft: rgb(165 124 44 / 8%);
+  --danger: #a3261b;
   --silver: #8b9097;
   --bronze: #9a6237;
   /* the small discs that count medals: deep and warm, with an edge, or they fade on ivory */
@@ -76,6 +77,7 @@
   --gold-text: #e0c791;
   --gold-line: rgb(200 169 106 / 38%);
   --gold-soft: rgb(200 169 106 / 7%);
+  --danger: #f0897c;
   --silver: #bfc3c9;
   --bronze: #b98a62;
   --coin-gold: linear-gradient(150deg, #f1d798, #b48a42);

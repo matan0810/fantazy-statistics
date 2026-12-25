@@ -326,8 +326,11 @@ A medal this copy of the site does not have yet shows as the player's initial.
 - **The colours** are a closed list (`shared/medals.ts`), any two of them told apart on both pages, so
   two lines of a chart never look the same. The colour is the medal's enamel, the line and the dot. The enamel is
   deeper than the line, so the gallery shows both: the medal in each colour, over its line.
-- **Deleting an account** cannot be undone, so it takes a word to be typed and is the last line of
-  the settings, never beside a daily button.
+- **Deleting an account** follows the one procedure of all the owner's sites
+  ([project-template#5](https://github.com/matan0810/project-template/issues/5)): the last line of the
+  settings, in red, a window that opens on Cancel, and a word to type. The window says what goes and
+  what stays; an admin who signs in again is an admin again, and it says that too. It says "nothing
+  was deleted" only when the server said so.
 - **A manager** is a connected player whom an admin named. A manager does everything on the players'
   page: adds players, sends and cancels links, gives medals and colours to whoever does not sign
   in, and disconnects accounts. Never the results, the log or naming managers, and never

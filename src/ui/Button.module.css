@@ -37,6 +37,19 @@
   }
 }
 
+.danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--surface);
+}
+
+@media (hover: hover) {
+  .danger:hover:not(:disabled) {
+    border-color: var(--text);
+    color: var(--surface);
+  }
+}
+
 .quiet {
   border-color: transparent;
   color: var(--muted);
