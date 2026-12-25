@@ -6,6 +6,7 @@ import { useI18n } from '../../i18n/context';
 import { Button } from '../../ui/Button';
 import { Go } from '../../ui/Go';
 import styles from './Encounters.module.css';
+import { PeekLink } from '../../peek/PeekLink';
 
 /** As many as fit under the two medals; the rest are a press away. */
 const FIRST = 6;
@@ -19,7 +20,10 @@ export function Encounters({ list }: { list: Encounter[] }) {
       <ul className={styles.list}>
         {(all ? list : list.slice(0, FIRST)).map(({ season, places, winner }) => (
           <li key={season.id}>
-            <a className={`${styles.row} lit`} href={routeHash({ name: 'season', id: season.id })}>
+            <PeekLink
+              className={`${styles.row} lit`}
+              href={routeHash({ name: 'season', id: season.id })}
+            >
               {places.map(({ player, result }, i) => (
                 <span
                   key={player.id}
@@ -37,7 +41,7 @@ export function Encounters({ list }: { list: Encounter[] }) {
                 <span className="num">{seasonLabel(season.year, season.competition)}</span>
               </span>
               <Go />
-            </a>
+            </PeekLink>
           </li>
         ))}
       </ul>

@@ -22,6 +22,7 @@ export function History({ history }: { history: HistoryEntry[] }) {
           <Row
             key={season.id}
             href={routeHash({ name: 'season', id: season.id })}
+            peek
             lead={
               <span className={styles.place} data-first={result.rank === 1 ? '' : undefined}>
                 <RankBadge rank={result.rank} />

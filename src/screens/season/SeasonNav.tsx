@@ -2,24 +2,22 @@ import { useEffect } from 'react';
 import type { Season } from '../../../shared/types';
 import { seasonLabel } from '../../domain/competitions';
 import { routeHash } from '../../domain/routes';
-import { seasonsOf } from '../../domain/stats';
 import { navigate } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
-import { useLeague } from '../../league';
 import { ChevronIcon } from '../../ui/icons';
 import styles from './SeasonNav.module.css';
 
+interface Props {
+  earlier: Season | undefined;
+  later: Season | undefined;
+}
+
 /**
- * Back to the list, and the seasons beside this one in its order: the newer one before, the
- * older one after. The arrow keys point the same way.
+ * The seasons on either side of this one's year, in the order time is read: the earlier one at
+ * the start, the later one at the end. The arrow keys point the same way.
  */
-export function SeasonNav({ season }: { season: Season }) {
+export function SeasonNav({ earlier, later }: Props) {
   const { t, language } = useI18n();
-  const league = useLeague();
-  const seasons = seasonsOf(league, season.competition);
-  const at = seasons.findIndex((s) => s.id === season.id);
-  const later = seasons[at - 1];
-  const earlier = seasons[at + 1];
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -32,7 +30,7 @@ export function SeasonNav({ season }: { season: Season }) {
         return;
       const [before, after] =
         language === 'he' ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
-      const next = e.key === after ? earlier : e.key === before ? later : undefined;
+      const next = e.key === after ? later : e.key === before ? earlier : undefined;
       if (next) {
         e.preventDefault();
         navigate({ name: 'season', id: next.id });
@@ -44,31 +42,26 @@ export function SeasonNav({ season }: { season: Season }) {
 
   const label = (s: Season) => seasonLabel(s.year, s.competition);
   return (
-    <nav className={styles.nav} aria-label={t.nav.seasons}>
-      <a href={routeHash({ name: 'seasons', competition: season.competition })}>
-        <ChevronIcon back />
-        {t.allSeasons}
-      </a>
-      <span className={styles.beside}>
-        {later && (
-          <a
-            href={routeHash({ name: 'season', id: later.id })}
-            aria-label={`${t.later}: ${label(later)}`}
-          >
-            <ChevronIcon back />
-            <span className="num">{label(later)}</span>
-          </a>
-        )}
-        {earlier && (
-          <a
-            href={routeHash({ name: 'season', id: earlier.id })}
-            aria-label={`${t.earlier}: ${label(earlier)}`}
-          >
-            <span className="num">{label(earlier)}</span>
-            <ChevronIcon />
-          </a>
-        )}
-      </span>
+    <nav className={styles.nav} aria-label={t.besideSeasons}>
+      {earlier && (
+        <a
+          href={routeHash({ name: 'season', id: earlier.id })}
+          aria-label={`${t.earlier}: ${label(earlier)}`}
+        >
+          <ChevronIcon back />
+          <span className="num">{label(earlier)}</span>
+        </a>
+      )}
+      {later && (
+        <a
+          className={styles.later}
+          href={routeHash({ name: 'season', id: later.id })}
+          aria-label={`${t.later}: ${label(later)}`}
+        >
+          <span className="num">{label(later)}</span>
+          <ChevronIcon />
+        </a>
+      )}
     </nav>
   );
 }

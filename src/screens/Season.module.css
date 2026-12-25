@@ -1,25 +1,13 @@
 .page {
   overflow-x: clip;
+  /* a finger moving sideways turns to the next season, not to the browser's last page */
+  touch-action: pan-y pinch-zoom;
   display: flex;
   flex-direction: column;
   gap: 32px;
   max-width: var(--page);
   margin-inline: auto;
   padding: 32px var(--gutter) 110px;
-}
-
-.head {
-  text-align: center;
-  animation: reveal 900ms var(--slow) both;
-}
-
-.title {
-  font-size: clamp(2.2rem, 5vw, 3.9rem);
-}
-
-.leagueName {
-  margin-top: 8px;
-  color: var(--muted);
 }
 
 /* The table's own bar: its name, and the one button that sends it on. */

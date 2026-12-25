@@ -1,13 +1,14 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { playerById, seasonById } from './domain/stats';
-import { seasonLabel } from './domain/competitions';
 import { useLongPress } from './hooks/useLongPress';
 import { usePointerLight } from './hooks/usePointerLight';
 import { useRoute } from './hooks/useRoute';
 import { useLeague } from './league';
 import { useI18n } from './i18n/context';
+import { pageName } from './i18n/pageName';
+import { BackLink } from './layout/BackLink';
 import { Footer } from './layout/Footer';
 import { Header } from './layout/Header';
+import { Peek } from './peek/Peek';
 import { AboutScreen } from './screens/AboutScreen';
 import { DuelScreen } from './screens/DuelScreen';
 import { Home } from './screens/Home';
@@ -31,37 +32,19 @@ export function App() {
   usePointerLight();
   useLongPress();
   const league = useLeague();
-  const route = useRoute(league);
+  const { route, origin } = useRoute(league);
   const { t, name } = useI18n();
 
   // The tab title names the screen.
   useEffect(() => {
-    let page = '';
-    if (route.name === 'season') {
-      const s = seasonById(league, route.id);
-      if (s) page = `${t.competition[s.competition]} ${seasonLabel(s.year, s.competition)}`;
-    } else if (route.name === 'player') {
-      const p = playerById(league, route.id);
-      if (p) page = name(p);
-    } else if (route.name === 'duel') {
-      const [a, b] = route.ids.map((id) => playerById(league, id));
-      if (a && b) page = t.duelOpen(name(a), name(b));
-    } else if (route.name === 'seasons' || route.name === 'players' || route.name === 'records')
-      page = t.nav[route.name];
-    else if (route.name === 'lines') page = t.linesTitle;
-    else if (route.name === 'about') page = t.about;
-    else if (route.name === 'quiz') page = t.quizTitle;
-    else if (route.name === 'privacy') page = t.privacy.title;
-    else if (route.name === 'settings') page = t.settings.title;
-    else if (route.name === 'my-medal' || route.name === 'join') page = t.mine.title;
-    else if (route.name === 'join-group') page = t.mine.groupTitle;
-    else if (route.name === 'admin' || route.name === 'signed-in') page = t.admin.title;
+    const page = route.name === 'home' ? '' : pageName(route, league, t, name);
     document.title = page ? `${page} · ${t.brand}` : `${t.brand} · ${t.league}`;
   }, [league, route, t, name]);
 
   return (
     <>
       <Header route={route} />
+      <BackLink route={route} origin={origin} />
       {route.name === 'home' && <Home />}
       {route.name === 'seasons' && <SeasonsScreen {...route} />}
       {route.name === 'season' && <SeasonScreen id={route.id} />}
@@ -85,6 +68,7 @@ export function App() {
         </Suspense>
       )}
       <Footer />
+      <Peek under={route} />
     </>
   );
 }

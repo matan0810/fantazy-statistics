@@ -1,14 +1,15 @@
 import { routeHash } from '../../domain/routes';
 import type { Placing } from '../../domain/stats';
-import { goTo } from '../../hooks/useRoute';
+import { openPeek } from '../../hooks/usePeek';
 import { useI18n } from '../../i18n/context';
 import { isolate } from '../../i18n/isolate';
 import { RankBadge } from '../../ui/Badges';
 import { Go } from '../../ui/Go';
 import { Medal } from '../../ui/Medal';
 import styles from './Standings.module.css';
+import { PeekLink } from '../../peek/PeekLink';
 
-/** The final table. Each row opens the player's page. */
+/** The final table. Each row opens the player's card. */
 export function Standings({ table }: { table: Placing[] }) {
   const { t, name } = useI18n();
   return (
@@ -28,12 +29,20 @@ export function Standings({ table }: { table: Placing[] }) {
         {table.map((p) => {
           const href = routeHash({ name: 'player', id: p.player.id });
           return (
-            <tr key={p.player.id} className={`${styles.row} lit`} onClick={() => goTo(href)}>
+            <tr
+              key={p.player.id}
+              className={`${styles.row} lit`}
+              onClick={(e) => !e.defaultPrevented && openPeek(href)}
+            >
               <td className={styles.rank}>
                 <RankBadge rank={p.result.rank} />
               </td>
               <td>
-                <a className={styles.who} href={href} aria-label={t.openPlayer(name(p.player))}>
+                <PeekLink
+                  className={styles.who}
+                  href={href}
+                  aria-label={t.openPlayer(name(p.player))}
+                >
                   <Medal player={p.player} size={52} />
                   <span className={styles.whoText}>
                     <span className={styles.name}>{name(p.player)}</span>
@@ -44,7 +53,7 @@ export function Standings({ table }: { table: Placing[] }) {
                       </span>
                     )}
                   </span>
-                </a>
+                </PeekLink>
               </td>
               <td className={styles.coach}>
                 {p.result.coach && `${t.coach}: ${isolate(p.result.coach)}`}

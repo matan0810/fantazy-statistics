@@ -10,6 +10,21 @@
   white-space: nowrap;
 }
 
+/* Whoever is signed in: their name beside their medal, one button. */
+.me {
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  color: var(--text);
+  font-size: 1.15rem;
+}
+
+.name {
+  overflow: hidden;
+  max-width: 7em;
+  text-overflow: ellipsis;
+}
+
 /* A small list under its button, no wider than its longest line needs. */
 .menu {
   width: max-content;

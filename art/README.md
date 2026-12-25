@@ -22,13 +22,13 @@ for good once seen, so one that is drawn again gets a new name. Never remove a n
 wearing. All the drawings are from [game-icons.net](https://game-icons.net) under those names
 (CC BY 3.0, credited in `public/licenses.txt`).
 
-| File             | What                                                                  |
-| ---------------- | --------------------------------------------------------------------- |
-| `trophies.py`    | The four trophies, the place medals, the hero picture and the podiums |
-| `daylight.py`    | The same pictures in daylight, for the light look                     |
-| `logo.py`        | The logo, from `masks/logo.png`                                       |
-| `placemedals.py` | The silver and bronze medals of second and third place                |
-| `medals.py`      | Gold relief over clear enamel, which the page tints                   |
-| `studio.py`      | Meshes, metals, lights and the camera                                 |
-| `denoise.py`     | Removes the render's grain                                            |
-| `finish.py`      | Melts the floor into the page's black and writes the pictures         |
+| File             | What                                                                   |
+| ---------------- | ---------------------------------------------------------------------- |
+| `trophies.py`    | The four trophies, the place medals, the hero picture and the podiums  |
+| `daylight.py`    | The same pictures in daylight, and the outlines of the hero's trophies |
+| `logo.py`        | The logo, from `masks/logo.png`                                        |
+| `placemedals.py` | The silver and bronze medals of second and third place                 |
+| `medals.py`      | Gold relief over clear enamel, which the page tints                    |
+| `studio.py`      | Meshes, metals, lights and the camera                                  |
+| `denoise.py`     | Removes the render's grain                                             |
+| `finish.py`      | Melts the floor into the page's black and writes the pictures          |

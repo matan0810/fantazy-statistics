@@ -1,13 +1,14 @@
 import { useRef } from 'react';
 import { routeHash } from '../domain/routes';
 import type { Career } from '../domain/stats';
-import { goTo } from '../hooks/useRoute';
+import { openPeek } from '../hooks/usePeek';
 import { useRowMoves } from '../hooks/useRowMoves';
 import { useI18n } from '../i18n/context';
 import { MedalPips, MetalDot, RankBadge } from '../ui/Badges';
 import { Go } from '../ui/Go';
 import { Medal } from '../ui/Medal';
 import styles from './MedalTable.module.css';
+import { PeekLink } from '../peek/PeekLink';
 
 const MEDALS = [
   { key: 'titles', rank: 1 },
@@ -24,7 +25,7 @@ interface Props {
 }
 
 /**
- * Ranked players with their medals. A row opens the player's page, and slides to its new place
+ * Ranked players with their medals. A row opens the player's card, and slides to its new place
  * when the order changes. Whoever has yet to play a season is dimmed, with no rank.
  */
 export function MedalTable({ rows, champion, still = false }: Props) {
@@ -70,16 +71,20 @@ export function MedalTable({ rows, champion, still = false }: Props) {
               className={`${styles.row} lit`}
               data-champion={row.player.id === champion ? '' : undefined}
               data-waiting={row.appearances === 0 ? '' : undefined}
-              onClick={still ? undefined : () => goTo(href)}
+              onClick={still ? undefined : (e) => !e.defaultPrevented && openPeek(href)}
             >
               <td>{row.appearances > 0 && <RankBadge rank={i + 1} />}</td>
               <td>
                 {still ? (
                   <span className={styles.who}>{who}</span>
                 ) : (
-                  <a className={styles.who} href={href} aria-label={t.openPlayer(name(row.player))}>
+                  <PeekLink
+                    className={styles.who}
+                    href={href}
+                    aria-label={t.openPlayer(name(row.player))}
+                  >
                     {who}
-                  </a>
+                  </PeekLink>
                 )}
               </td>
               {MEDALS.map((m) => (

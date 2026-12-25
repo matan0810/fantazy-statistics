@@ -4,6 +4,7 @@ import { useI18n } from '../i18n/context';
 import { useArt } from '../ui/art';
 import styles from './Podium.module.css';
 import { podiumSlots, type Place } from './podiumSlots';
+import { PeekLink } from '../peek/PeekLink';
 
 export interface PodiumEntry {
   place: Place;
@@ -56,7 +57,7 @@ export function Podium({ competition, entries, label, revealing = false }: Props
         {slots.map(({ place, entry }) =>
           entry ? (
             // The trophy opens what the name below it does, which is the link that is announced.
-            <a
+            <PeekLink
               key={place}
               className={`${styles.spot} shine`}
               data-place={place}
@@ -65,7 +66,7 @@ export function Podium({ competition, entries, label, revealing = false }: Props
               aria-hidden="true"
             >
               <span className="glint" />
-            </a>
+            </PeekLink>
           ) : (
             <span key={place} className={styles.missing} data-place={place} />
           ),
@@ -83,7 +84,7 @@ export function Podium({ competition, entries, label, revealing = false }: Props
         {slots.map(({ place, entry }) => (
           <div key={place} className={styles.slot} data-place={place}>
             {entry && (
-              <a href={entry.href} dir="auto">
+              <PeekLink href={entry.href} dir="auto">
                 <span className={styles.name}>{name(entry.player)}</span>
                 <span className={styles.team}>{entry.team}</span>
                 {entry.points !== null && (
@@ -92,7 +93,7 @@ export function Podium({ competition, entries, label, revealing = false }: Props
                     <span className="visually-hidden"> {t.points}</span>
                   </span>
                 )}
-              </a>
+              </PeekLink>
             )}
           </div>
         ))}

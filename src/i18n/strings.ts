@@ -48,6 +48,7 @@ const he = {
 
   // home
   reigning: (season: string) => `אלוף ${season}`,
+  heroTrophies: 'גביעים: לחיצה מראה מי מחזיק בו',
   aheadOfSecond: (n: number) => (n === 0 ? 'בשוויון נקודות' : `${n} לפני השני`),
   linesTitle: 'קווי הדירוג',
   linesHint:
@@ -105,7 +106,11 @@ const he = {
   // season
   pickCompetition: 'תחרות',
   pickSeason: 'בחירת עונה',
-  allSeasons: 'כל העונות',
+  besideSeasons: 'עונות סמוכות',
+  wayBack: 'הדרך חזרה',
+  backTo: (page: string) => `חזרה ל${page}`,
+  toPlayer: (name: string) => `לעמוד של ${name}`,
+  toFullSeason: 'לעונה המלאה',
   earlier: 'עונה קודמת',
   later: 'עונה הבאה',
   fieldCount: (n: number) => `${n} משתתפים`,
@@ -614,6 +619,7 @@ const en: Strings = {
   },
 
   reigning: (season) => `${season} champion`,
+  heroTrophies: 'Trophies: press one to see who holds it',
   aheadOfSecond: (n) => (n === 0 ? 'level on points' : `${n} ahead of second`),
   linesTitle: 'Rank lines',
   linesHint:
@@ -669,7 +675,11 @@ const en: Strings = {
 
   pickCompetition: 'Competition',
   pickSeason: 'Choose a season',
-  allSeasons: 'All seasons',
+  besideSeasons: 'Seasons beside this one',
+  wayBack: 'The way back',
+  backTo: (page) => `Back to ${page}`,
+  toPlayer: (name) => `Go to ${name}'s page`,
+  toFullSeason: 'See the full season',
   earlier: 'Earlier season',
   later: 'Later season',
   fieldCount: (n) => `${n} players`,

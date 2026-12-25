@@ -1,0 +1,35 @@
+/* A line of its own over the page, in the page's own margins. */
+.bar {
+  max-width: var(--page);
+  margin: 14px auto -34px;
+  padding-inline: var(--gutter);
+}
+
+.back {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  color: var(--gold-text);
+  font-family: var(--label);
+  font-size: 1.05rem;
+}
+
+.back svg {
+  width: 13px;
+  height: 13px;
+}
+
+@media (hover: hover) {
+  .back:hover {
+    color: var(--text);
+  }
+}
+
+@media (max-width: 800px) {
+  .bar {
+    margin-block: 8px -8px;
+  }
+}

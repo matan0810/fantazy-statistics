@@ -11,8 +11,18 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Added
+
+- Pressing a player or a season inside a page opens a card over it, with a button to the full page. Closing it, or the phone's back, stays in place.
+- A page reached from another one says "Back to…" above it, and returns to the very place.
+- Each trophy in the opening picture can be pressed, and says who holds it. A light passes over them as the page opens.
+- On phones a swipe turns from one season to the next.
+
 ### Changed
 
+- A season's page shows its year between the years beside it, the earlier one first. "All seasons" is gone: the Seasons room leads there.
+- Whoever is signed in sees their name beside their medal at the top.
+- The app icon and the browser tab's stand on ivory instead of black.
 - Deleting the account is red, opens on Cancel, says exactly what goes and what stays, and says so when it is done or did not work.
 
 ## [3.12.0] - 2026-12-25

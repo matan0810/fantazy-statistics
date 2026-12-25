@@ -93,14 +93,24 @@ def podium(n,f,r):
     picture('podium-'+n,o,[0,-17,3.],[0,0,2.3],16.4,N(1500),N(920),exp=.74,size=(1500,920) if n=='ucl' else (1400,859))
 def trophy(n,f,r): picture('trophy-'+n,[f(rot=r,rgb=METAL[n])],[0,-8.4,2.],[0,0,1.5],24.6,N(640),N(720),size=(640,720) if n=='ucl' else (520,585))
 def fam(): return [t.ucl(rot=-10,rgb=SILVER_L),t.world_cup(x=1.72,y=1.7,rgb=GOLD_L),t.euro(x=-1.66,y=1.8,rot=-8,rgb=SILVER_L)]
+def hero_masks(name,tgt,fov,W,H):
+    # where each trophy is seen in the hero picture, for the page to light one of them; the big
+    # cup stands in front of the other two. The camera is the dark look's too, and so are these
+    alone=[np.clip(shot([o],[0,-9.2,1.5],tgt,fov,W,H,64,False)[...,3],0,1) for o in fam()]
+    for i,n in enumerate(('ucl','world-cup','euro')):
+        m=alone[i] if i==0 else alone[i]*(1-alone[0])
+        im=np.zeros((H,W,4),'uint8'); im[...,3]=(m*255).round()
+        Image.fromarray(im,'RGBA').save(f'{OUT}/../mask/{name}-{n}.webp',quality=60,method=6,alpha_quality=80)
+HERO=([1.72,0,1.66],28,1600,900); PHONE=([.02,0,1.6],27,1000,960)
 if __name__=='__main__':
     by={n:(n,f,r) for n,f,r in t.NEW}
-    everything=[f'{k}:{n}' for k in ('trophy','medal','podium') for n in by]+['hero','hero-phone']
+    everything=[f'{k}:{n}' for k in ('trophy','medal','podium') for n in by]+['hero','hero-phone','hero-masks']
     for a in sys.argv[1:] or everything:
         k,_,n=a.partition(':')
         if k=='podium': podium(*by[n])
         if k=='trophy': trophy(*by[n])
         if k=='medal':
             for p,rgb in ((2,SILVER_L),(3,BR_L)): picture(f'medal-{n}-{p}',[place_medal(n,by[n][1],rgb)],[0,-8.4,2.],[0,0,1.56],22.4,N(480),N(720),size=(320,480))
-        if k=='hero-phone': picture('hero-phone',fam(),[0,-9.2,1.5],[.02,0,1.6],27,N(1000),N(960))
-        if k=='hero': picture('hero',fam(),[0,-9.2,1.5],[1.72,0,1.66],28,N(1600),N(900))
+        if k=='hero-phone': t0,f0,w,h=PHONE; picture('hero-phone',fam(),[0,-9.2,1.5],t0,f0,N(w),N(h))
+        if k=='hero': t0,f0,w,h=HERO; picture('hero',fam(),[0,-9.2,1.5],t0,f0,N(w),N(h))
+        if k=='hero-masks': hero_masks('hero',*HERO); hero_masks('hero-phone',*PHONE)

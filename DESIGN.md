@@ -20,8 +20,9 @@ sharp corners and a great deal of space.
   gallery of warm black, is a choice in the menu, remembered on the device (`src/look/`). The
   choice is read before the page is drawn (`public/look.js`), so nobody sees the other look
   flash by. The light look is not the dark one inverted: its trophies, medals and podiums are
-  rendered again in daylight, with white marble and shadows of their own. The app icons, the
-  link card and the pictures a visitor shares are always the dark gallery.
+  rendered again in daylight, with white marble and shadows of their own. The app icons
+  stand on the light look's ivory; the link card and the pictures a visitor shares are always the
+  dark gallery.
 - **Type.** Four faces with clear roles, one weight each, so the browser never fakes a bold;
   the roles are the tokens `--title`, `--label` and `--body`, the faces are in
   `src/styles/fonts.css`.
@@ -88,7 +89,7 @@ sharp corners and a great deal of space.
   the header.
 - **Menu.** The end of the header is about the person. A visitor finds "Sign in" there, and a
   menu of the pages that are not the league itself: Settings and About. Whoever is signed in finds
-  their own medal instead of both, and it opens the same menu with their pages first (My medal, and
+  their own name and medal instead of both, one button, and it opens the same menu with their pages first (My medal, and
   for an admin the admin area; `src/admin/role.ts`). It is a small list under its button, on a
   phone too. What it shows is only a hint; the server asks who it is at every request.
 - **Settings** (`#/settings`) is what each person sets for themselves: _Display_, the look and the
@@ -97,12 +98,29 @@ sharp corners and a great deal of space.
   a file, the credits the fonts and drawings require, with their full texts in
   `public/licenses.txt`, and at its foot the version and the
   privacy note, which has no other button on the site.
+- **A card first, then the page.** Pressing a player or a season in the middle of something else
+  (a table, a podium, a record, a trophy on the shelf) opens a card over the page, not another
+  page (`src/peek/`): who the player is, how they did in the season one is looking at and what
+  they won; or how the season ended, with the player whose page it is marked. The card has one
+  button, to the full page. It is a sheet on a phone and a window on a wide screen, and the phone's
+  back closes it. The rooms' own lists, Seasons and Players, open the page at once, since that is
+  what one came to them for. So do the ways to set players against each other.
+- **The way back.** A page reached from the middle of another one says so in a line above it, "Back
+  to Champions League 25/26", and returns to the very place. From its room's own list it says
+  nothing: the lit room does.
+- **A season's head.** The competition, and under it the year between the years beside it: the
+  earlier one where reading starts, the later one where it ends, as time is read. The arrow keys
+  and a finger's swipe turn them like pages.
+- **The opening picture.** Each trophy can be pressed: it stays lit, the others step back, and the
+  lines beside it say who holds it, until it is pressed again. A light passes over the trophies once
+  as the page opens, which says that they can be. Their outlines (`src/assets/art/mask/`) are
+  rendered with the picture.
 - **Actions.** A table has one button, Share: send it as a picture, or save it as a picture or a
   spreadsheet. What stands behind a season's table, the proof and the reveal of the podium, comes
   quietly after it. A proof screenshot shows a fine turning gold arc until it has loaded, and a
   short line if it fails.
 - **What can be pressed.** Said in two ways, both in `src/styles/interaction.css`. A line that
-  opens a page (tables, records, seasons, rivals) ends in a
+  opens something (tables, records, seasons, rivals) ends in a
   small gold arrow; under the pointer a soft light follows along it. A trophy or a medal has no
   arrow, which would clutter the shelf: it turns toward the pointer and catches the light where
   the pointer is, and the line above the shelf says that pressing opens the season. On the
@@ -246,12 +264,14 @@ The site's first address (GitHub Pages) sends every link on with its `#/…`, an
 keeps an offline copy from there is moved on its next visit with a connection.
 
 Unknown addresses show home and are rewritten. A tab writes itself into the address in place, so
-back leaves the page rather than walking through its tabs. On a season's page the seasons beside it
-are in the list's order, newest first, and the arrow keys point the way the arrows there do.
+back leaves the page rather than walking through its tabs. A card opened over a page is a history entry of its own at the page's address; going on to the full page
+takes that entry's place, so back returns to the page and not to the card.
 
 Back and forward return to the place on the page where the reader left it: each history
 entry gets an id in its state, and the scroll position is kept per id for the tab. A new page
-opens at the top, except a step from one season to another, which keeps the place.
+opens at the top, except a step from one season to another, which keeps the place. The entry also
+holds the page the reader came from and how many steps back it is, for the way back; a walk along
+the seasons keeps where it began.
 
 ## 6. Downloads
 

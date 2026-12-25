@@ -1,0 +1,151 @@
+/* The trophies stand on the far side from the text, so English mirrors the picture, and with it
+   the places to press. */
+.scene {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+
+[dir='ltr'] .scene {
+  transform: scaleX(-1);
+}
+
+/* The picture's own frame: it covers the hero as object-fit would, but the masks and the places
+   to press are laid on it by its own measures. */
+.frame {
+  --mask-ucl: var(--ucl-wide);
+  --mask-world-cup: var(--world-cup-wide);
+  --mask-euro: var(--euro-wide);
+
+  position: absolute;
+  top: 40%;
+  left: 0;
+  width: max(100cqw, 100cqh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  transform: translateY(-40%);
+}
+
+.frame img,
+.lit,
+.sweep {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.all {
+  transition: opacity 500ms ease;
+}
+
+.scene[data-picked] .all {
+  opacity: 0.3;
+}
+
+.lit,
+.sweep {
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.scene[data-picked='ucl'] .lit {
+  mask-image: var(--mask-ucl);
+}
+
+.scene[data-picked='world-cup'] .lit {
+  mask-image: var(--mask-world-cup);
+}
+
+.scene[data-picked='euro'] .lit {
+  mask-image: var(--mask-euro);
+}
+
+/* Once, as the page opens. */
+.sweep {
+  overflow: hidden;
+  mask-image: var(--mask-ucl), var(--mask-world-cup), var(--mask-euro);
+  mix-blend-mode: overlay;
+}
+
+.sweep::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30%;
+  background: linear-gradient(100deg, transparent, rgb(255 250 236 / 62%) 50%, transparent);
+  transform: translateX(-110%);
+  animation: sweep 1700ms 900ms cubic-bezier(0.45, 0, 0.35, 1) both;
+}
+
+@keyframes sweep {
+  to {
+    transform: translateX(345%);
+  }
+}
+
+.trophy {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.trophy[data-trophy='euro'] {
+  inset: 25% auto 14% 6%;
+  width: 12%;
+}
+
+.trophy[data-trophy='ucl'] {
+  inset: 12% auto 8% 18%;
+  width: 26%;
+}
+
+.trophy[data-trophy='world-cup'] {
+  inset: 24% auto 14% 44%;
+  width: 11%;
+}
+
+/* The picture answers a pointer before it is pressed. */
+@media (hover: hover) {
+  .scene:not([data-picked]):has(.trophy:hover) .all {
+    filter: brightness(1.03) contrast(1.03);
+  }
+}
+
+@media (max-width: 800px) {
+  .scene {
+    position: relative;
+    inset: auto;
+    container-type: normal;
+  }
+
+  .frame {
+    --mask-ucl: var(--ucl-phone);
+    --mask-world-cup: var(--world-cup-phone);
+    --mask-euro: var(--euro-phone);
+
+    position: relative;
+    top: auto;
+    width: 100%;
+    aspect-ratio: 1000 / 960;
+    transform: none;
+  }
+
+  .trophy[data-trophy='euro'] {
+    inset: 20% auto 14% 5%;
+    width: 24%;
+  }
+
+  .trophy[data-trophy='ucl'] {
+    inset: 12% auto 8% 27%;
+    width: 44%;
+  }
+
+  .trophy[data-trophy='world-cup'] {
+    inset: 20% auto 14% 71%;
+    width: 24%;
+  }
+}

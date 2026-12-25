@@ -4,6 +4,7 @@ import type { HistoryEntry } from '../../domain/stats';
 import { useI18n } from '../../i18n/context';
 import { useArt } from '../../ui/art';
 import styles from './TrophyCase.module.css';
+import { PeekLink } from '../../peek/PeekLink';
 
 /** A row of trophies or of place medals in the cabinet. Each opens its season. */
 export function Shelf({ entries, kind }: { entries: HistoryEntry[]; kind: 'trophies' | 'medals' }) {
@@ -16,7 +17,7 @@ export function Shelf({ entries, kind }: { entries: HistoryEntry[]; kind: 'troph
         const place = result.rank === 2 || result.rank === 3 ? result.rank : 1;
         return (
           <li key={season.id}>
-            <a className="shine" href={routeHash({ name: 'season', id: season.id })}>
+            <PeekLink className="shine" href={routeHash({ name: 'season', id: season.id })}>
               <span className="metal">
                 {place === 1 ? (
                   <img src={trophy[competition]} width={520} height={585} alt="" loading="lazy" />
@@ -34,7 +35,7 @@ export function Shelf({ entries, kind }: { entries: HistoryEntry[]; kind: 'troph
                 {t.competitionShort[competition]}
                 <span className="num">{seasonLabel(season.year, competition)}</span>
               </span>
-            </a>
+            </PeekLink>
           </li>
         );
       })}

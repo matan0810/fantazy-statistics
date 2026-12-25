@@ -53,6 +53,7 @@ export function RecordsScreen({ chapter = 'leaders' }: { chapter?: RecordChapter
               <Row
                 key={c.id}
                 href={c.href}
+                peek
                 lead={<Medal player={c.player} size={48} />}
                 title={c.label}
                 sub={`${name(c.player)} · ${c.sub}`}

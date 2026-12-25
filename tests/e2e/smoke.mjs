@@ -215,6 +215,20 @@ async function main() {
     assert.match(await legends.first().innerText(), /מתן/, 'the leader comes first');
     step('desktop: four reigning champions and the legends table');
 
+    // a trophy that is pressed stays lit, and says who holds it; pressed again it lets go
+    const trophy = (name) => page.getByRole('button', { name, exact: true });
+    await trophy('מונדיאל').click();
+    const holder = page.getByRole('link', { name: /אלוף מונדיאל 2026/ }).first();
+    await holder.waitFor();
+    assert.match(await holder.innerText(), /מתן/);
+    assert.equal(await trophy('מונדיאל').getAttribute('aria-pressed'), 'true');
+    await holder.click();
+    await page.getByRole('dialog', { name: 'מונדיאל 2026' }).waitFor();
+    await page.keyboard.press('Escape');
+    await trophy('מונדיאל').click();
+    await page.getByRole('link', { name: /אלוף ליגת האלופות/ }).waitFor();
+    step('desktop: a trophy in the picture is pressed and says who holds it');
+
     // what can be pressed says so: an arrow on every line, and light where the pointer is
     assert.equal(
       await legends.locator('.go').count(),
@@ -241,16 +255,15 @@ async function main() {
     await page.getByRole('link', { name: /25\/26.*גבי.*Shark Tank/s }).click();
     await page.getByRole('heading', { level: 1, name: /ליגת האלופות\s*25\/26/ }).waitFor();
     assert.match(page.url(), /#\/season\/22$/);
-    await page.keyboard.press('ArrowLeft'); // the way the arrow beside the older season points
+    await page.keyboard.press('ArrowRight'); // the way the arrow beside the earlier season points
     await page.getByRole('heading', { level: 1, name: /24\/25/ }).waitFor();
     await page.getByRole('link', { name: 'עונה קודמת: 23/24' }).click();
     await page.getByRole('heading', { level: 1, name: /23\/24/ }).waitFor();
-    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowLeft');
     await page.getByRole('heading', { level: 1, name: /24\/25/ }).waitFor();
-    await page.goto(`${url}#/season/20`);
-    await page.getByRole('link', { name: 'כל העונות' }).click();
-    await page.waitForURL(/#\/seasons\/(euro|world-cup|ligat-haal)$/);
-    step('desktop: the list of champions, a season, the ones beside it, and back to its list');
+    const wayBack = page.getByRole('navigation', { name: 'הדרך חזרה' }).getByRole('link');
+    assert.equal(await wayBack.count(), 0, 'from its own list a season says nothing of a way back');
+    step('desktop: the list of champions, a season, and the ones on either side of its year');
 
     // Old seasons with only a champion, or only the first two, on record.
     for (const [id, people] of [
@@ -272,10 +285,15 @@ async function main() {
     }
     await page.goto(`${url}#/season/22`);
     await page.locator('a.shine[data-place="1"]').click();
-    await page.waitForURL(/#\/player\/\d+/);
+    const peek = page.getByRole('dialog', { name: 'גבי' });
+    await peek.getByText('מקום 1 · 876 נקודות').waitFor();
+    assert.match(page.url(), /#\/season\/22$/, 'a card opens over the page, which stays');
     await page.goBack();
-    await page.waitForURL(/#\/season\/22/);
-    await page.getByRole('heading', { level: 1, name: /25\/26/ }).waitFor();
+    await peek.waitFor({ state: 'hidden' });
+    assert.match(page.url(), /#\/season\/22$/, 'back closes the card and no more');
+    await page.locator('a.shine[data-place="1"]').click();
+    await page.keyboard.press('Escape');
+    await peek.waitFor({ state: 'hidden' });
     step(
       'desktop: the podium shows a trophy only for a place on record, and it opens the champion',
     );
@@ -296,9 +314,25 @@ async function main() {
     assert.deepEqual([...png.subarray(1, 4)], [0x50, 0x4e, 0x47], 'a PNG file');
     step('desktop: downloads: season CSV and share image');
 
-    await page.locator('tbody tr').nth(1).click();
+    // From the card to the player's page, and back past the card to the same place.
+    const row = page.locator('tbody tr').nth(1);
+    await row.scrollIntoViewIfNeeded();
+    const place = await page.evaluate(() => window.scrollY);
+    const toMatan = page.getByRole('dialog').getByRole('link', { name: 'לעמוד של מתן' });
+    await row.click();
+    await toMatan.click();
     await page.getByRole('heading', { level: 1, name: 'מתן' }).waitFor();
     assert.match(page.url(), /#\/player\/4$/);
+    assert.equal(await wayBack.innerText(), 'חזרה לליגת האלופות 25/26');
+    await wayBack.click();
+    await page.getByRole('heading', { level: 1, name: /25\/26/ }).waitFor();
+    await page.waitForFunction((y) => Math.abs(window.scrollY - y) < 3, place);
+    assert.equal(await page.getByRole('dialog').count(), 0, 'the card is not open again');
+    await row.click();
+    await toMatan.click();
+    await page.getByRole('heading', { level: 1, name: 'מתן' }).waitFor();
+    step("desktop: a player's card, their page, and the way back to the very place");
+
     const trophies = page.getByRole('region', { name: 'ארון הגביעים' }).getByRole('listitem');
     assert.equal(await trophies.count(), 21, 'a trophy or a medal for every podium');
     const medalsOf = (place) => trophies.getByRole('img', { name: place }).count();
@@ -312,8 +346,13 @@ async function main() {
     const teams = page.getByRole('region', { name: 'כל השמות' }).getByRole('link');
     assert.equal(await teams.count(), 23, 'every team name once');
     await teams.filter({ hasText: 'FC Omelette' }).click();
+    await page.getByRole('link', { name: 'לעונה המלאה' }).click();
     await page.getByRole('heading', { level: 1, name: /25\/26/ }).waitFor();
-    await page.goBack();
+    // A walk along the seasons does not lose where it began.
+    await page.keyboard.press('ArrowRight');
+    await page.getByRole('heading', { level: 1, name: /24\/25/ }).waitFor();
+    assert.equal(await wayBack.innerText(), 'חזרה למתן');
+    await wayBack.click();
     await page.getByRole('region', { name: 'כל השמות' }).waitFor();
     await page.getByRole('button', { name: /^תחרות/ }).click();
     const competitions = page.getByRole('group', { name: 'תחרות' });
@@ -361,6 +400,7 @@ async function main() {
     await page.waitForTimeout(100);
     const before = await page.evaluate(() => window.scrollY);
     await leap.click();
+    await page.getByRole('link', { name: 'לעונה המלאה' }).click();
     await page.waitForURL(/#\/season\/\d+$/);
     await page.getByRole('heading', { level: 1, name: /יורו/ }).waitFor();
     assert.ok((await page.evaluate(() => window.scrollY)) < 5, 'a new page starts at the top');
@@ -385,6 +425,7 @@ async function main() {
     const closest = page.getByRole('link', { name: /האליפות הצמודה/ });
     assert.match(await closest.innerText(), /מול גבי/);
     await closest.click();
+    await page.getByRole('link', { name: 'לעונה המלאה' }).click();
     await page.waitForURL(/#\/season\/4$/);
     await page.goBack();
     await counted.click();
@@ -772,11 +813,24 @@ async function main() {
     const place = await phone.evaluate(() => window.scrollY);
     assert.ok(place > 100, 'the card is well down the page');
     await card.tap();
+    await phone.getByRole('link', { name: /לעונה המלאה|See the full season/ }).tap();
     await phone.waitForURL(/#\/season\/\d+$/);
     await phone.goBack();
     await phone.waitForURL(/#\/records\/stories$/);
     await phone.waitForFunction((y) => Math.abs(window.scrollY - y) < 3, place);
     step(`phone ${locale}: back returns to the same place on the page`);
+
+    // A finger turns the seasons as pages: to the later one, which is on the left in Hebrew.
+    await phone.goto(`${url}#/season/4`);
+    await phone.getByRole('heading', { level: 1, name: /15\/16/ }).waitFor();
+    const swiper = await context.newCDPSession(phone);
+    const [fromX, toX] = locale.startsWith('he') ? [120, 260] : [260, 120];
+    const at = (x) => [{ x, y: 300 }];
+    await swiper.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(fromX) });
+    await swiper.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(toX) });
+    await swiper.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await phone.getByRole('heading', { level: 1, name: /16\/17/ }).waitFor();
+    step(`phone ${locale}: a swipe turns to the next season`);
     await context.close();
   };
 

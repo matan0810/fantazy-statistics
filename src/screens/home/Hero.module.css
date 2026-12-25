@@ -6,21 +6,7 @@
   animation: reveal 1200ms var(--slow) both;
 }
 
-/* The trophies stand on the far side from the text, so English mirrors the picture. */
-.picture {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: left 40%;
-}
-
-[dir='ltr'] .picture {
-  transform: scaleX(-1);
-}
-
-/* The light the pointer casts on the trophies; on a phone they are a picture to scroll past. */
+/* The light the pointer casts on the trophies; on a phone a finger presses them. */
 .glint {
   --light-size: 300px;
 
@@ -53,6 +39,12 @@
   height: 100%;
   margin-inline: auto;
   padding-inline: var(--gutter);
+  /* it lies over the picture, whose trophies can be pressed */
+  pointer-events: none;
+}
+
+.text a {
+  pointer-events: auto;
 }
 
 .title {
@@ -75,6 +67,10 @@
 .holder {
   display: flex;
   flex-direction: column;
+  animation: rise 420ms var(--ease);
+}
+
+.holding {
   min-width: 290px;
   margin-top: 48px;
   padding-top: 22px;
@@ -107,12 +103,6 @@
     display: none;
   }
 
-  .picture {
-    position: static;
-    height: auto;
-    aspect-ratio: 1000 / 960;
-  }
-
   .text {
     align-items: center;
     height: auto;
@@ -128,7 +118,7 @@
     font-size: 1.06rem;
   }
 
-  .holder {
+  .holding {
     width: 100%;
     margin-top: 26px;
   }

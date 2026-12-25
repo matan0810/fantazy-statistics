@@ -7,13 +7,25 @@ const pictures = import.meta.glob<string>('../assets/art/**/*.webp', {
   query: '?url',
 });
 
+/** The trophies in the hero picture, from its left to its right. */
+export const HERO_TROPHIES = ['euro', 'ucl', 'world-cup'] as const;
+export type HeroTrophy = (typeof HERO_TROPHIES)[number];
+
 const FOLDER: Record<Look, string> = { dark: '', light: 'light/' };
 
-function picture(look: Look, name: string): string {
-  const src = pictures[`../assets/art/${FOLDER[look]}${name}.webp`];
-  if (!src) throw new Error(`No ${look} picture named ${name}`);
+function file(path: string): string {
+  const src = pictures[`../assets/art/${path}.webp`];
+  if (!src) throw new Error(`No picture ${path}`);
   return src;
 }
+
+const picture = (look: Look, name: string) => file(FOLDER[look] + name);
+
+/** Where one trophy is seen in the hero picture. Both looks share the camera, and so these. */
+const maskOf = (id: HeroTrophy) => ({
+  wide: file(`mask/hero-${id}`),
+  phone: file(`mask/hero-phone-${id}`),
+});
 
 /**
  * The rendered pictures (see art/README.md), once per look: the dark ones are drawn on the
@@ -27,7 +39,11 @@ function artOf(look: Look) {
     'ligat-haal': make('ligat-haal'),
   });
   return {
-    hero: { wide: picture(look, 'hero'), phone: picture(look, 'hero-phone') },
+    hero: {
+      wide: picture(look, 'hero'),
+      phone: picture(look, 'hero-phone'),
+      mask: { euro: maskOf('euro'), ucl: maskOf('ucl'), 'world-cup': maskOf('world-cup') },
+    },
     trophy: each((id) => picture(look, `trophy-${id}`)),
     /** The medal for second (silver) and third place (bronze): the trophy in relief. */
     placeMedal: each((id) => ({

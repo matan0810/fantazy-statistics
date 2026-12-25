@@ -16,7 +16,7 @@ import styles from './SiteMenu.module.css';
  * their pages first.
  */
 export function SiteMenu() {
-  const { t } = useI18n();
+  const { t, name } = useI18n();
   const league = useLeague();
   const { signedIn, role, player: id } = useWho();
   const [open, setOpen] = useState(false);
@@ -59,14 +59,22 @@ export function SiteMenu() {
         </a>
       )}
       <Button
-        icon
+        icon={!player}
         variant="quiet"
+        className={player ? styles.me : undefined}
         aria-haspopup="dialog"
-        aria-label={t.menu}
+        aria-label={player ? `${name(player)}, ${t.menu}` : t.menu}
         title={t.menu}
         onClick={() => setOpen(true)}
       >
-        {player ? <Medal player={player} size={38} /> : <MenuIcon />}
+        {player ? (
+          <>
+            <span className={styles.name}>{name(player)}</span>
+            <Medal player={player} size={38} />
+          </>
+        ) : (
+          <MenuIcon />
+        )}
       </Button>
       <dialog
         ref={ref}

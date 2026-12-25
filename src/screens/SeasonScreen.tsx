@@ -1,22 +1,23 @@
 import { useMemo, useState } from 'react';
 import { seasonLabel } from '../domain/competitions';
-import { seasonById, summarize } from '../domain/stats';
+import { seasonById, seasonsOf, summarize } from '../domain/stats';
 import { usePodiumReveal } from '../hooks/usePodiumReveal';
+import { navigate } from '../hooks/useRoute';
+import { useSwipe } from '../hooks/useSwipe';
 import { useI18n } from '../i18n/context';
-import { isolate } from '../i18n/isolate';
 import { useLeague } from '../league';
 import { proofUrl } from '../league/proofUrl';
 import { Button } from '../ui/Button';
 import { PlayIcon, ProofIcon } from '../ui/icons';
 import { SeasonPodium } from './season/Podium';
 import { ProofDialog } from './season/ProofDialog';
-import { SeasonNav } from './season/SeasonNav';
+import { SeasonHead } from './season/SeasonHead';
 import { ShareSeason } from './season/ShareSeason';
 import { Standings } from './season/Standings';
 import styles from './Season.module.css';
 
 export function SeasonScreen({ id }: { id: number }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const league = useLeague();
   const [proofOpen, setProofOpen] = useState(false);
   const season = seasonById(league, id);
@@ -25,6 +26,15 @@ export function SeasonScreen({ id }: { id: number }) {
     summary?.standings.map((p) => p.result.rank).filter((rank) => rank !== null && rank <= 3),
   );
   const { canReveal, revealing, reveal } = usePodiumReveal(id, places.size);
+  const list = season ? seasonsOf(league, season.competition) : [];
+  const at = list.findIndex((s) => s.id === id);
+  const later = list[at - 1];
+  const earlier = list[at + 1];
+  // The page follows the finger, as a page of a book does: swiped aside, it brings what is there.
+  const swipe = useSwipe((to) => {
+    const next = (to === 'right') === (language === 'he') ? later : earlier;
+    if (next) navigate({ name: 'season', id: next.id });
+  });
   if (!season || !summary) return null;
 
   const title = `${t.competition[season.competition]} ${seasonLabel(season.year, season.competition)}`;
@@ -37,13 +47,8 @@ export function SeasonScreen({ id }: { id: number }) {
   ].filter((f) => f !== false);
 
   return (
-    <main className={styles.page}>
-      <SeasonNav season={season} />
-
-      <header className={styles.head}>
-        <h1 className={styles.title}>{title}</h1>
-        {season.name && <p className={styles.leagueName}>„{isolate(season.name)}”</p>}
-      </header>
+    <main className={styles.page} {...swipe}>
+      <SeasonHead season={season} earlier={earlier} later={later} />
 
       <SeasonPodium competition={season.competition} table={table} revealing={revealing} />
 

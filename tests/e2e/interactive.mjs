@@ -36,6 +36,7 @@ async function desktop({ url, open, step, readDownload }) {
   await pick('מתן');
   await page.getByRole('heading', { level: 1, name: 'גבי מול מתן' }).waitFor();
   await meetings.first().getByRole('link').click();
+  await page.getByRole('link', { name: 'לעונה המלאה' }).click();
   await page.waitForURL(/#\/season\/\d+$/);
   await page.goBack();
   await page.getByRole('heading', { level: 1, name: 'גבי מול מתן' }).waitFor();

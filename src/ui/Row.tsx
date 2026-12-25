@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { peekAt } from '../hooks/usePeek';
 import { Go } from './Go';
 import styles from './Row.module.css';
 
@@ -9,6 +10,8 @@ export function Rows({ children }: { children: ReactNode }) {
 
 interface Props {
   href: string;
+  /** Shown in a window over the page first, instead of leaving it. */
+  peek?: boolean;
   /** Before the words: a medal, a place, a season. */
   lead?: ReactNode;
   title: ReactNode;
@@ -18,10 +21,10 @@ interface Props {
 }
 
 /** A line of the list. */
-export function Row({ href, lead, title, sub, value }: Props) {
+export function Row({ href, peek = false, lead, title, sub, value }: Props) {
   return (
     <li>
-      <a className={`${styles.row} lit`} href={href}>
+      <a className={`${styles.row} lit`} href={href} onClick={peek ? peekAt : undefined}>
         {lead && <span className={styles.lead}>{lead}</span>}
         <span className={styles.text}>
           <span className={styles.title}>{title}</span>

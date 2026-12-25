@@ -4,6 +4,7 @@ import type { HistoryEntry } from '../../domain/stats';
 import { teamNames } from '../../domain/teamNames';
 import { useI18n } from '../../i18n/context';
 import styles from './TeamNames.module.css';
+import { PeekLink } from '../../peek/PeekLink';
 
 /** Every team name the player has used, larger the better it finished. Each opens its season. */
 export function TeamNames({ history }: { history: HistoryEntry[] }) {
@@ -12,13 +13,13 @@ export function TeamNames({ history }: { history: HistoryEntry[] }) {
     <ul className={styles.names}>
       {teamNames(history).map(({ season, result, team }) => (
         <li key={season.id}>
-          <a
+          <PeekLink
             href={routeHash({ name: 'season', id: season.id })}
             data-place={result.rank ?? undefined}
             title={`${t.competition[season.competition]} ${seasonLabel(season.year, season.competition)}`}
           >
             <bdi>{team}</bdi>
-          </a>
+          </PeekLink>
         </li>
       ))}
     </ul>

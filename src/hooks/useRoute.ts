@@ -1,7 +1,15 @@
 import { useEffect, useLayoutEffect, useMemo, useState, type MouseEvent } from 'react';
 import type { League } from '../../shared/types';
 import { parseRoute, routeHash, type Route } from '../domain/routes';
-import { entryOf, withEntry } from './historyEntry';
+import {
+  entryOf,
+  nextOrigin,
+  NO_ORIGIN,
+  originOf,
+  withEntry,
+  withOrigin,
+  type Origin,
+} from './historyEntry';
 
 /** Where the reader was on each page of this tab's history, by entry. */
 const positions = new Map<string, number>();
@@ -16,12 +24,34 @@ function currentEntry(): string {
   return id;
 }
 
+/** The address on the page now: by the time a move is heard of, the browser shows the next one. */
+let address = window.location.hash;
+
 /** Changes the address in place, keeping the entry (and so its saved place). */
 export function replaceAddress(hash: string) {
+  address = hash;
   window.history.replaceState(window.history.state, '', hash);
 }
 
 const REPLACED = 'pantheon:replaced';
+const MOVED = 'pantheon:moved';
+
+/** Opens a page in place of this entry: from a window over the page, whose entry it takes. */
+export function moveInPlace(hash: string) {
+  window.history.replaceState(null, '', hash);
+  window.dispatchEvent(new Event(MOVED));
+}
+
+interface Place {
+  hash: string;
+  /** The page the reader came from. */
+  origin: Origin;
+}
+
+const placeNow = (): Place => ({
+  hash: window.location.hash,
+  origin: originOf(window.history.state) ?? NO_ORIGIN,
+});
 
 /** Shows another tab of the same screen: its address takes this entry's, and the place is kept. */
 export function replaceRoute(route: Route) {
@@ -35,8 +65,8 @@ export function replaceRoute(route: Route) {
  * Going back or forward returns to the place on the page where the reader left it; a new
  * page starts at the top, except a step from season to season, which keeps the place.
  */
-export function useRoute(league: League): Route {
-  const [hash, setHash] = useState(() => window.location.hash);
+export function useRoute(league: League): { route: Route; origin: Origin } {
+  const [{ hash, origin }, setPlace] = useState(placeNow);
   const route = useMemo(() => parseRoute(hash, league), [hash, league]);
   const [target, setTarget] = useState<{ top: number } | null>(null);
 
@@ -50,6 +80,9 @@ export function useRoute(league: League): Route {
     window.history.scrollRestoration = 'manual';
     let entry = currentEntry();
     let shown = parseRoute(window.location.hash, league).name;
+    let origin = placeNow().origin;
+    // Said even when there is none, so that an entry with nothing said is a new one.
+    window.history.replaceState(withOrigin(window.history.state, origin), '');
     // The entry is read at every scroll, not remembered: an entry can be added without a
     // hashchange (opening the address already shown), and its place belongs to it.
     const onScroll = () => positions.set(currentEntry(), window.scrollY);
@@ -61,22 +94,27 @@ export function useRoute(league: League): Route {
       entry = next;
       const route = parseRoute(window.location.hash, league);
       const saved = positions.get(entry);
-      const fromSeason = shown === 'season';
+      const walk = shown === 'season' && route.name === 'season';
+      origin = originOf(window.history.state) ?? nextOrigin({ hash: address, origin }, walk);
+      window.history.replaceState(withOrigin(window.history.state, origin), '');
+      address = window.location.hash;
       shown = route.name;
-      setHash(window.location.hash);
+      setPlace(placeNow());
       if (saved !== undefined) setTarget({ top: saved });
-      else if (!(fromSeason && route.name === 'season')) setTarget({ top: 0 });
+      else if (!walk) setTarget({ top: 0 });
     };
-    const onReplace = () => setHash(window.location.hash);
+    const onReplace = () => setPlace(placeNow());
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener(REPLACED, onReplace);
     window.addEventListener('hashchange', onMove);
     window.addEventListener('popstate', onMove);
+    window.addEventListener(MOVED, onMove);
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener(REPLACED, onReplace);
       window.removeEventListener('hashchange', onMove);
       window.removeEventListener('popstate', onMove);
+      window.removeEventListener(MOVED, onMove);
     };
   }, [league]);
 
@@ -102,19 +140,22 @@ export function useRoute(league: League): Route {
     };
   }, [target]);
 
-  return route;
+  return { route, origin };
 }
 
 export function navigate(route: Route) {
   goTo(routeHash(route));
 }
 
+/** A press that asks the browser for a new tab or window, and is left to it. */
+export const opensElsewhere = (e: MouseEvent) => e.ctrlKey || e.metaKey || e.shiftKey || e.altKey;
+
 /**
  * For a link to one of the rooms: pressed in the room itself it leads to the top of the page,
  * where the address alone would do nothing.
  */
 export function toTop(e: MouseEvent<HTMLAnchorElement>) {
-  if (e.currentTarget.hash !== window.location.hash || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (e.currentTarget.hash !== window.location.hash || opensElsewhere(e)) return;
   e.preventDefault();
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });

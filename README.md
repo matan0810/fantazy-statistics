@@ -121,6 +121,7 @@ src/league/                  which copy of the league is shown, and asking the s
 src/i18n/                    Hebrew and English strings, language provider
 src/charts/                  the rank lines chart (SVG) and its geometry
 src/screens/                 one file per screen, its parts in a folder of its name
+src/peek/                    the card of a player or a season, over the page
 src/components/              podium, medal table, champion's trophy, competition filter, share menu
 src/ui/                      buttons, segmented control, dialog, menu, badges, icons
 src/export/                  share image (canvas), CSV tables, file download
