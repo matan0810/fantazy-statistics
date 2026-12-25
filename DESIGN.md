@@ -96,7 +96,8 @@ sharp corners and a great deal of space.
   for whoever is signed in. **About** is about the site alone: what it holds, the whole archive as
   a file, the credits the fonts and drawings require, with their full texts in
   `public/licenses.txt`, and at its foot the version and the
-  privacy note, which has no other button on the site.
+  privacy note, which has no other button on the site. Beside every sign-in there is a link to the
+  privacy page that the owner's sites share.
 - **Actions.** A table has one button, Share: send it as a picture, or save it as a picture or a
   spreadsheet. What stands behind a season's table, the proof and the reveal of the podium, comes
   quietly after it. A proof screenshot shows a fine turning gold arc until it has loaded, and a

@@ -11,6 +11,10 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Added
+
+- A link to the privacy page beside the sign-in with Google.
+
 ## [3.12.0] - 2026-12-25
 
 ### Changed
