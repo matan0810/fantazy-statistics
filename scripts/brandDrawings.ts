@@ -12,9 +12,10 @@ import { readFileSync } from 'node:fs';
 import { STRINGS } from '../src/i18n/strings.ts';
 import { CARD, name, tagline, token } from './brandFacts.ts';
 
-// the pictures and the logo are drawn for the dark gallery
+// the link card is a picture of the dark gallery; the icons stand on the light one's ivory
 const INK = token('ink', 'dark');
 const GOLD = token('gold', 'dark');
+const TAB_GOLD = token('gold-text', 'light');
 
 /** One side of the wreath, from the bottom up: a few broad leaves on a circle. */
 const leaves = [0, 1, 2, 3, 4]
@@ -28,12 +29,12 @@ const leaves = [0, 1, 2, 3, 4]
  * The logo for a browser tab: the trophy and a few leaves as flat shapes, since the render's fine
  * lines run together at 16 pixels.
  */
-const tabMark = `<g fill="${GOLD}">${leaves}<g transform="matrix(-1 0 0 1 100 0)">${leaves}</g>
+const tabMark = `<g fill="${TAB_GOLD}">${leaves}<g transform="matrix(-1 0 0 1 100 0)">${leaves}</g>
 <path d="M33 24 H67 V38 C67 51 60 58 54 60 V68 H63 V76 H37 V68 H46 V60 C40 58 33 51 33 38 Z"/></g>
-<path d="M33 29 H25 C24 40 28 47 37 49 M67 29 H75 C76 40 72 47 63 49" fill="none" stroke="${GOLD}" stroke-width="4"/>`;
+<path d="M33 29 H25 C24 40 28 47 37 49 M67 29 H75 C76 40 72 47 63 49" fill="none" stroke="${TAB_GOLD}" stroke-width="4"/>`;
 
 const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-<rect width="100" height="100" rx="20" fill="${INK}"/>
+<rect width="100" height="100" rx="20" fill="${token('ink', 'light')}"/>
 <g transform="translate(3 3) scale(0.94)">${tabMark}</g></svg>`;
 
 const embed = (file: string, type: string) =>
@@ -49,9 +50,10 @@ h1{margin:0;font:112px/1 T}
 p{text-wrap:balance;margin:52px 0 0;padding-top:24px;border-top:1px solid ${GOLD};font:31px/1.3 B;color:${token('gold-text', 'dark')}}
 </style><body><img src="${embed('src/assets/art/hero.webp', 'image/webp')}"><div><h1>${name.he}</h1><p>${tagline.he}</p></div></body></html>`;
 
+/** The logo a shade deeper than in the header, or its gold fades among a phone's icons. */
 const iconHtml = (size: number, share: number) =>
-  `<html><body style="margin:0;height:${size}px;display:grid;place-items:center;background:${INK}">
-<img src="${embed('art/logo.png', 'image/png')}" width="${Math.round(size * share)}"></body></html>`;
+  `<html><body style="margin:0;height:${size}px;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,${token('surface', 'light')},#ece3d0)">
+<img src="${embed('art/logo.png', 'image/png')}" width="${Math.round(size * share)}" style="filter:brightness(.66) saturate(1.45)"></body></html>`;
 
 const manifest = () => ({
   name: name.en,
