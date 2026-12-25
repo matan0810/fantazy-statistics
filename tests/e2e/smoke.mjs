@@ -262,6 +262,25 @@ async function main() {
     await page.mouse.up();
     await turning(false);
     assert.equal(await page.getByRole('dialog').count(), 0, 'turning it opens nothing');
+    // Caught while it is still turning too, when the browser would rather drag the link away.
+    await page.evaluate(() => {
+      window.carried = 0;
+      window.addEventListener('dragstart', (e) =>
+        setTimeout(() => (window.carried += e.defaultPrevented ? 0 : 1)),
+      );
+    });
+    await page.mouse.move(box.x + 60, box.y + 80);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 100, box.y + 82, { steps: 10 });
+    await page.mouse.up();
+    await turning(true);
+    await page.mouse.move(box.x + 60, box.y + 120);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 160, box.y + 122, { steps: 50 });
+    await turning(true);
+    await page.mouse.up();
+    await turning(false);
+    assert.equal(await page.evaluate(() => window.carried), 0, 'the link is not dragged away');
     step('desktop: rows carry an arrow, and a trophy turns to the pointer and catches light');
 
     await page.getByRole('navigation').getByRole('link', { name: 'עונות' }).click();
@@ -274,11 +293,11 @@ async function main() {
     await page.getByRole('link', { name: /25\/26.*גבי.*Shark Tank/s }).click();
     await page.getByRole('heading', { level: 1, name: /ליגת האלופות\s*25\/26/ }).waitFor();
     assert.match(page.url(), /#\/season\/22$/);
-    await page.keyboard.press('ArrowRight'); // the way the arrow beside the earlier season points
+    await page.keyboard.press('ArrowLeft'); // the way the arrow beside the earlier season points
     await page.getByRole('heading', { level: 1, name: /24\/25/ }).waitFor();
     await page.getByRole('link', { name: 'עונה קודמת: 23/24' }).click();
     await page.getByRole('heading', { level: 1, name: /23\/24/ }).waitFor();
-    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
     await page.getByRole('heading', { level: 1, name: /24\/25/ }).waitFor();
     const wayBack = page.getByRole('navigation', { name: 'הדרך חזרה' }).getByRole('link');
     assert.equal(await wayBack.count(), 0, 'from its own list a season says nothing of a way back');
@@ -368,7 +387,7 @@ async function main() {
     await page.getByRole('link', { name: 'לעונה המלאה' }).click();
     await page.getByRole('heading', { level: 1, name: /25\/26/ }).waitFor();
     // A walk along the seasons does not lose where it began.
-    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowLeft');
     await page.getByRole('heading', { level: 1, name: /24\/25/ }).waitFor();
     assert.equal(await wayBack.innerText(), 'חזרה למתן');
     await wayBack.click();
@@ -832,6 +851,17 @@ async function main() {
         `${locale} ${hash}: the menu fits the screen (${JSON.stringify(box)})`,
       );
       await phone.keyboard.press('Escape');
+      // With the button at the end of the screen, over the bar of the rooms, it opens upwards.
+      const share = phone.getByRole('button', { name: /^(שיתוף|Share)$/ });
+      await share.evaluate((el) => {
+        const { bottom } = el.getBoundingClientRect();
+        window.scrollBy({ top: bottom - (innerHeight - 90), behavior: 'instant' });
+      });
+      await share.click();
+      const up = await phone.getByRole('menu').boundingBox();
+      const bar = await share.boundingBox();
+      assert.ok(up && bar && up.y > 0 && up.y + up.height <= bar.y, `${hash}: it opens upwards`);
+      await phone.keyboard.press('Escape');
     }
     step(`phone ${locale}: the share menu opens inside the screen`);
     await phone.goto(`${url}#/records/stories`);
@@ -852,11 +882,11 @@ async function main() {
     await phone.waitForFunction((y) => Math.abs(window.scrollY - y) < 3, place);
     step(`phone ${locale}: back returns to the same place on the page`);
 
-    // A finger turns the seasons as pages: to the later one, which is on the left in Hebrew.
+    // A finger turns the seasons as pages: to the later one, which is on the right.
     await phone.goto(`${url}#/season/4`);
     await phone.getByRole('heading', { level: 1, name: /15\/16/ }).waitFor();
     const swiper = await context.newCDPSession(phone);
-    const [fromX, toX] = locale.startsWith('he') ? [120, 260] : [260, 120];
+    const [fromX, toX] = [260, 120];
     const at = (x) => [{ x, y: 300 }];
     await swiper.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(fromX) });
     await swiper.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(toX) });

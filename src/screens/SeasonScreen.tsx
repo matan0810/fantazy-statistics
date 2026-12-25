@@ -17,7 +17,7 @@ import { Standings } from './season/Standings';
 import styles from './Season.module.css';
 
 export function SeasonScreen({ id }: { id: number }) {
-  const { t, language } = useI18n();
+  const { t } = useI18n();
   const league = useLeague();
   const [proofOpen, setProofOpen] = useState(false);
   const season = seasonById(league, id);
@@ -30,9 +30,9 @@ export function SeasonScreen({ id }: { id: number }) {
   const at = list.findIndex((s) => s.id === id);
   const later = list[at - 1];
   const earlier = list[at + 1];
-  // The page follows the finger, as a page of a book does: swiped aside, it brings what is there.
+  // Pages lie along time, the later on the right, and a finger draws the next one in.
   const swipe = useSwipe((to) => {
-    const next = (to === 'right') === (language === 'he') ? later : earlier;
+    const next = to === 'left' ? later : earlier;
     if (next) navigate({ name: 'season', id: next.id });
   });
   if (!season || !summary) return null;

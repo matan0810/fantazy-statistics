@@ -5,7 +5,6 @@
  */
 import { readFileSync } from 'node:fs';
 import brand from '../brand.json' with { type: 'json' };
-import { STRINGS } from '../src/i18n/strings.ts';
 
 export const CARD = { path: 'icons/card.jpg', width: 1200, height: 630 } as const;
 
@@ -52,7 +51,7 @@ export function headTags(): Tag[] {
     injectTo: 'head',
   });
   return [
-    { tag: 'title', children: `${name.he} · ${STRINGS.he.league}`, injectTo: 'head' },
+    { tag: 'title', children: name.he, injectTo: 'head' },
     named('description', tagline.he),
     named('theme-color', token('ink', 'light')),
     named('apple-mobile-web-app-title', name.en),

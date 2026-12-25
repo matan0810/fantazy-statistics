@@ -8,6 +8,7 @@
   position: absolute;
   inset-inline-end: 0;
   top: calc(100% + 10px);
+  scroll-margin-block: calc(var(--header) + 20px) calc(var(--rooms) + 20px);
   max-width: calc(100vw - 2 * 12px);
   z-index: 40;
   min-width: 260px;
@@ -17,6 +18,11 @@
   background: var(--surface-raised);
   box-shadow: 0 24px 60px var(--shade);
   animation: rise 160ms var(--ease);
+}
+
+.menu[data-up] {
+  top: auto;
+  bottom: calc(100% + 10px);
 }
 
 .item {

@@ -6,11 +6,9 @@ import { useI18n } from '../i18n/context';
 import { useLeague } from '../league';
 import { Button } from '../ui/Button';
 import { DownloadIcon } from '../ui/icons';
-import { PrivacyLink } from '../ui/PrivacyLink';
 import styles from './Admin.module.css';
 
-/** What the site holds, all of it as one file, whose drawings it uses, its version, and the way to
- * the privacy page. */
+/** What the site holds, all of it as one file, whose drawings it uses, and its version. */
 export function AboutScreen() {
   const { t, name } = useI18n();
   const league = useLeague();
@@ -48,8 +46,7 @@ export function AboutScreen() {
         </p>
       </section>
       <p>
-        <span className="num">{t.version(__APP_VERSION__)}</span> ·{' '}
-        <PrivacyLink className={styles.link} />
+        <span className="num">{t.version(__APP_VERSION__)}</span>
       </p>
     </main>
   );

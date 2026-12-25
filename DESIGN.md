@@ -72,7 +72,8 @@ sharp corners and a great deal of space.
   [art/README.md](art/README.md).
 - **Logo.** The trophy in a winner's laurel wreath, a star above it, in the gold relief of the
   medals. No temple or other sign of worship: it is a hall of fame (the owner, 2026-12-25). It stands beside the brand in the header and is the app icon. A browser tab shows a
-  simpler flat drawing of it, since the fine lines run together at 16 pixels. Rendered by
+  simpler flat drawing of it, since the fine lines run together at 16 pixels, with no ground and in the gold of
+  the browser's look; the tab's title is the site's name alone. Rendered by
   `art/logo.py`; `node scripts/brand.ts` writes the icons and the favicon.
 - **Link card.** What a chat shows for the site's address: `public/icons/card.jpg`, 1200 x 630,
   the opening picture with the name and the tagline.
@@ -100,22 +101,23 @@ sharp corners and a great deal of space.
   language; _Account_, which player it is, signing out, and last of all deleting. The account is there only
   for whoever is signed in. **About** is about the site alone: what it holds, the whole archive as
   a file, the credits the fonts and drawings require, with their full texts in
-  `public/licenses.txt`, and at its foot the version and a link to the privacy page. That page is
-  one for all the owner's sites (`src/ui/PrivacyLink.tsx`); the site has no text of its own on
+  `public/licenses.txt`, and its version. The foot of every page has the
+  version, which leads there, and a link to the privacy page. That page is one for all the owner's sites (`src/ui/PrivacyLink.tsx`); the site has no text of its own on
   privacy, so the two cannot disagree. The same link is beside every sign-in.
 - **A card first, then the page.** Pressing a player or a season in the middle of something else
   (a table, a podium, a record, a trophy on the shelf) opens a card over the page, not another
   page (`src/peek/`): who the player is, how they did in the season one is looking at and what
-  they won; or how the season ended, with the player whose page it is marked. The card has one
-  button, to the full page. It is a sheet on a phone and a window on a wide screen, and the phone's
+  they won; or how the season ended, with the player whose page it is marked. The card has no
+  title row: a player's is a medal, a name and three figures in equal columns, centred, 400 px wide. It has
+  one button, to the full page. It is a sheet on a phone and a window on a wide screen, and the phone's
   back closes it. The rooms' own lists, Seasons and Players, open the page at once, since that is
   what one came to them for. So do the ways to set players against each other.
 - **The way back.** A page reached from the middle of another one says so in a line above it, "Back
   to Champions League 25/26", and returns to the very place. From its room's own list it says
   nothing: the lit room does.
-- **A season's head.** The competition, and under it the year between the years beside it: the
-  earlier one where reading starts, the later one where it ends, as time is read. The arrow keys
-  and a finger's swipe turn them like pages.
+- **A season's head.** The competition, and under it the year between two buttons, the years beside
+  it. Time runs from left to right in both languages, as in the lines of the seasons and as the
+  digits of a year do: the earlier one is on the left. The arrow keys and a finger's swipe follow it.
 - **The opening picture.** Each trophy can be pressed: it stays lit, the others step back, and the
   lines beside it say who holds it, until it is pressed again. A light passes over the trophies once
   as the page opens, which says that they can be. Their outlines (`src/assets/art/mask/`) are

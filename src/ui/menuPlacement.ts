@@ -12,3 +12,17 @@ export function shiftIntoView(left: number, right: number, width: number): numbe
   }
   return left < EDGE ? EDGE - left : 0;
 }
+
+interface Span {
+  top: number;
+  bottom: number;
+}
+
+/**
+ * Whether a menu opens above its button: when it would not end on screen under it, and there is
+ * more room above. `view` is what the site's own bars leave of the screen.
+ */
+export function opensUp(button: Span, height: number, view: Span): boolean {
+  const under = view.bottom - button.bottom;
+  return under < height && button.top - view.top > under;
+}

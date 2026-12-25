@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { shiftIntoView } from './menuPlacement';
+import { opensUp, shiftIntoView } from './menuPlacement';
 import styles from './Menu.module.css';
 
 export interface MenuItem {
@@ -29,12 +29,21 @@ export function Menu({ trigger, items, label }: Props) {
   const menu = useRef<HTMLDivElement>(null);
   const id = useId();
 
-  // Wherever the button sits, the open menu is moved sideways to stay on screen.
+  // Wherever the button sits, the open menu is on screen: moved sideways, or above the button.
   useLayoutEffect(() => {
     const el = menu.current;
     if (!open || !el) return;
-    const { left, right } = el.getBoundingClientRect();
-    el.style.translate = `${shiftIntoView(left, right, document.documentElement.clientWidth)}px 0`;
+    const { left, right, height } = el.getBoundingClientRect();
+    const { clientWidth, clientHeight } = document.documentElement;
+    el.style.translate = `${shiftIntoView(left, right, clientWidth)}px 0`;
+    const button = el.parentElement?.getBoundingClientRect();
+    // The style keeps the room the site's bars take, as the menu's scroll margins.
+    const { scrollMarginTop, scrollMarginBottom } = getComputedStyle(el);
+    const view = {
+      top: parseFloat(scrollMarginTop),
+      bottom: clientHeight - parseFloat(scrollMarginBottom),
+    };
+    if (button && opensUp(button, height, view)) el.dataset.up = '';
   }, [open]);
 
   useEffect(() => {

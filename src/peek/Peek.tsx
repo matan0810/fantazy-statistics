@@ -27,6 +27,7 @@ export function Peek({ under }: { under: Route }) {
       open={open}
       title={route && open ? pageName(route, league, t, name) : ''}
       onClose={closePeek}
+      card
     >
       {route && open && (
         <div className={styles.peek}>

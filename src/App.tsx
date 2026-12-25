@@ -38,7 +38,7 @@ export function App() {
   // The tab title names the screen.
   useEffect(() => {
     const page = route.name === 'home' ? '' : pageName(route, league, t, name);
-    document.title = page ? `${page} · ${t.brand}` : `${t.brand} · ${t.league}`;
+    document.title = page ? `${page} · ${t.brand}` : t.brand;
   }, [league, route, t, name]);
 
   return (

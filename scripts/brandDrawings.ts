@@ -15,7 +15,6 @@ import { CARD, name, tagline, token } from './brandFacts.ts';
 // the link card is a picture of the dark gallery; the icons stand on the light one's ivory
 const INK = token('ink', 'dark');
 const GOLD = token('gold', 'dark');
-const TAB_GOLD = token('gold-text', 'light');
 
 /** One side of the wreath, from the bottom up: a few broad leaves on a circle. */
 const leaves = [0, 1, 2, 3, 4]
@@ -29,13 +28,16 @@ const leaves = [0, 1, 2, 3, 4]
  * The logo for a browser tab: the trophy and a few leaves as flat shapes, since the render's fine
  * lines run together at 16 pixels.
  */
-const tabMark = `<g fill="${TAB_GOLD}">${leaves}<g transform="matrix(-1 0 0 1 100 0)">${leaves}</g>
+const tabMark = `<g class="fill">${leaves}<g transform="matrix(-1 0 0 1 100 0)">${leaves}</g>
 <path d="M33 24 H67 V38 C67 51 60 58 54 60 V68 H63 V76 H37 V68 H46 V60 C40 58 33 51 33 38 Z"/></g>
-<path d="M33 29 H25 C24 40 28 47 37 49 M67 29 H75 C76 40 72 47 63 49" fill="none" stroke="${TAB_GOLD}" stroke-width="4"/>`;
+<path d="M33 29 H25 C24 40 28 47 37 49 M67 29 H75 C76 40 72 47 63 49" class="line"/>`;
 
+/** No ground of its own, so it sits on any tab: a deep gold on a light one, a bright one on a dark. */
+const inGold = (look: 'light' | 'dark') =>
+  `.fill{fill:${token('gold-text', look)}}.line{fill:none;stroke:${token('gold-text', look)};stroke-width:4}`;
 const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-<rect width="100" height="100" rx="20" fill="${token('ink', 'light')}"/>
-<g transform="translate(3 3) scale(0.94)">${tabMark}</g></svg>`;
+<style>${inGold('light')}@media (prefers-color-scheme:dark){${inGold('dark')}}</style>
+${tabMark}</svg>`;
 
 const embed = (file: string, type: string) =>
   `data:${type};base64,${readFileSync(new URL(`../${file}`, import.meta.url)).toString('base64')}`;

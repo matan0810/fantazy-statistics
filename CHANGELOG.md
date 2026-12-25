@@ -11,6 +11,19 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Changed
+
+- The years beside a season are buttons, and run from left to right like the years themselves: the earlier season is on the left. The arrow keys and the swipe follow.
+- The card of a player is narrower and centred: the medal, the name and three equal figures. Whoever has no medal yet is shown their best place. A season's card follows it.
+- The browser tab says only the site's name, and its icon has no ground, in a gold that suits a light tab or a dark one. "Fantasy League" is at the foot of the site.
+- The link to the privacy page is at the foot of every page, as well as beside the sign-in.
+- Deleting the account says that the name, the results and the medal stay in the league's archive.
+
+### Fixed
+
+- A menu near the end of the screen, such as Share on the home page, opens upwards instead of out of sight.
+- A trophy caught while it was still turning dragged its link away instead of turning.
+
 ## [3.13.0] - 2026-12-25
 
 ### Added

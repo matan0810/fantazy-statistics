@@ -8,6 +8,8 @@ interface Props {
   open: boolean;
   title: string;
   onClose: () => void;
+  /** Small, with no title row: what is inside says its own name. */
+  card?: boolean;
   /** Extra controls in the title row, before the close button. */
   actions?: ReactNode;
   children: ReactNode;
@@ -17,7 +19,7 @@ interface Props {
  * The browser's own modal <dialog>: focus is trapped, Esc closes it and focus returns
  * to the opener, with no code of ours. A click on the backdrop closes it too.
  */
-export function Dialog({ open, title, onClose, actions, children }: Props) {
+export function Dialog({ open, title, onClose, card = false, actions, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const { t } = useI18n();
 
@@ -31,7 +33,7 @@ export function Dialog({ open, title, onClose, actions, children }: Props) {
   return (
     <dialog
       ref={ref}
-      className={styles.dialog}
+      className={card ? `${styles.dialog} ${styles.card}` : styles.dialog}
       aria-label={title}
       onClose={onClose}
       onClick={(e) => {
@@ -41,7 +43,7 @@ export function Dialog({ open, title, onClose, actions, children }: Props) {
       {open && (
         <>
           <div className={styles.head}>
-            <h2>{title}</h2>
+            {!card && <h2>{title}</h2>}
             {actions}
             <Button icon variant="quiet" aria-label={t.close} onClick={onClose}>
               <CloseIcon />

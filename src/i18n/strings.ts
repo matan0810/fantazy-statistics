@@ -67,7 +67,7 @@ const he = {
   medalTable: 'טבלת המדליות',
   allRecords: 'לכל השיאים',
 
-  founded: (year: number) => `נוסד ${year}`,
+  founded: (year: number) => `מאז ${year}`,
   wallTitle: 'האלופים המכהנים',
   legendsTitle: 'היכל האגדות',
   legendsHint: 'כל השחקנים: אליפויות, ואחריהן מקומות שניים ושלישיים',
@@ -477,7 +477,7 @@ const he = {
     notAdminText: 'זה הקוד של החשבון שלכם. אחרי שהאדמין מוסיף אותו לרשימה, המסך נפתח.',
     deleteAccount: 'מחיקת החשבון',
     deleteAccountText: 'אי אפשר לבטל את זה. החשבון נמחק מיד, וכל המכשירים מתנתקים.',
-    deleteStays: 'התוצאות וכל מה שמופיע באתר נשארים.',
+    deleteStays: 'השם, התוצאות והמדליה נשארים באתר, בארכיון הליגה.',
     deletePlayer: 'כדי לשנות שוב מדליה וצבע צריך קישור חדש ממי שמנהל את הליגה.',
     deleteFailed: 'זה לא הצליח, ושום דבר לא נמחק. נסו שוב.',
     deleteNoAnswer: 'לא הייתה תשובה מהשרת. בדקו את החיבור ונסו שוב.',
@@ -620,7 +620,7 @@ const en: Strings = {
   medalTable: 'Medal table',
   allRecords: 'All records',
 
-  founded: (year) => `Est. ${year}`,
+  founded: (year) => `Since ${year}`,
   wallTitle: 'Reigning champions',
   legendsTitle: 'Hall of legends',
   legendsHint: 'Every player: titles first, then seconds and thirds',
@@ -1021,7 +1021,7 @@ const en: Strings = {
     deleteAccount: 'Delete the account',
     deleteAccountText:
       'This cannot be undone. The account goes at once, and every device is signed out.',
-    deleteStays: 'Results and everything on the site stay.',
+    deleteStays: 'The name, results and medal stay on the site, in the league’s archive.',
     deletePlayer:
       'To change your medal and colour again takes a new link from whoever manages the league.',
     deleteFailed: 'That did not work, and nothing was deleted. Try again.',

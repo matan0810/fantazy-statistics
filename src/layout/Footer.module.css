@@ -12,6 +12,11 @@
   }
 }
 
+/* Where the line breaks, it breaks before both links. */
+.links {
+  white-space: nowrap;
+}
+
 /* A finger needs more room than the few letters of a version. */
 .footer a {
   display: inline-flex;

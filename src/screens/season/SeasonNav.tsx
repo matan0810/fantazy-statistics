@@ -13,11 +13,11 @@ interface Props {
 }
 
 /**
- * The seasons on either side of this one's year, in the order time is read: the earlier one at
- * the start, the later one at the end. The arrow keys point the same way.
+ * The seasons on either side of this one's year. Time runs from left to right in both languages,
+ * as in the chart of the seasons: the earlier one is on the left. The arrow keys point the same way.
  */
 export function SeasonNav({ earlier, later }: Props) {
-  const { t, language } = useI18n();
+  const { t } = useI18n();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -28,9 +28,7 @@ export function SeasonNav({ earlier, later }: Props) {
         (e.target as HTMLElement).closest('input, textarea, dialog')
       )
         return;
-      const [before, after] =
-        language === 'he' ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
-      const next = e.key === after ? later : e.key === before ? earlier : undefined;
+      const next = { ArrowLeft: earlier, ArrowRight: later }[e.key];
       if (next) {
         e.preventDefault();
         navigate({ name: 'season', id: next.id });
@@ -38,11 +36,11 @@ export function SeasonNav({ earlier, later }: Props) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [earlier, later, language]);
+  }, [earlier, later]);
 
   const label = (s: Season) => seasonLabel(s.year, s.competition);
   return (
-    <nav className={styles.nav} aria-label={t.besideSeasons}>
+    <nav className={styles.nav} dir="ltr" aria-label={t.besideSeasons}>
       {earlier && (
         <a
           href={routeHash({ name: 'season', id: earlier.id })}

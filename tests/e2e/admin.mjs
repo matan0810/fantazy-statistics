@@ -39,14 +39,17 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   assert.deepEqual(await theirs.allInnerTexts(), ['Settings', 'About'], 'no admin for a visitor');
   await theirs.last().click();
   assert.equal(
-    await visitor.getByRole('main').getByRole('link', { name: 'Privacy' }).getAttribute('href'),
+    await visitor
+      .getByRole('contentinfo')
+      .getByRole('link', { name: 'Privacy' })
+      .getAttribute('href'),
     'https://matan0810.github.io/privacy.html#en',
-    'About leads to the shared privacy page, in the language of the site',
+    'the foot of every page leads to the shared privacy page, in the language of the site',
   );
   assert.ok(!loaded.some((file) => /AdminScreen/.test(file)), 'visitors load nothing of the admin');
 
   // ---- signing in
-  // The address the site's own privacy page had leads to About, where the shared one is linked.
+  // The address the site's own privacy page had leads to About; the shared one is linked at the foot.
   await page.goto(`${url}#/privacy`);
   await page.waitForURL(/#\/about$/);
   await page.goto(`${url}#/admin`);

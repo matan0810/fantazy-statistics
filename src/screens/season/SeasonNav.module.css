@@ -40,6 +40,7 @@
   inset-inline: 0;
   display: flex;
   justify-content: space-between;
+  direction: ltr;
   pointer-events: none;
 }
 
@@ -48,11 +49,17 @@
   align-items: center;
   gap: 10px;
   min-height: 48px;
-  color: var(--muted);
+  padding-inline: 14px;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
   font-family: var(--label);
   font-size: 1.2rem;
   pointer-events: auto;
-  transition: color var(--fast);
+  transition:
+    background var(--fast),
+    color var(--fast);
 }
 
 .later {
@@ -60,8 +67,13 @@
 }
 
 @media (hover: hover) {
+  .nav a:hover,
+  .nav a:hover svg {
+    color: var(--ink);
+  }
+
   .nav a:hover {
-    color: var(--gold-text);
+    background: var(--gold);
   }
 }
 
@@ -69,4 +81,29 @@
   width: 14px;
   height: 14px;
   color: var(--gold);
+}
+
+/* It points along time, and time does not turn round with the language. */
+.years .nav a.later svg {
+  transform: none;
+}
+
+@media (max-width: 420px) {
+  .nav a {
+    gap: 6px;
+    padding-inline: 9px;
+    font-size: 1.05rem;
+  }
+}
+
+/* No room for the years beside this one's: the arrows alone, still named for a screen reader. */
+@media (max-width: 350px) {
+  .nav a {
+    justify-content: center;
+    width: 48px;
+  }
+
+  .nav a > span {
+    display: none;
+  }
 }

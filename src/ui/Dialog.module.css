@@ -43,6 +43,20 @@
   overflow: auto;
 }
 
+/* Only the close button is left of the title row, in the corner. */
+.card {
+  width: min(400px, calc(100vw - 24px));
+}
+
+.card .head {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  padding: 8px;
+  border: 0;
+}
+
 /* On a phone it is a sheet at the bottom, like the menu: near the thumb, and as wide as it can. */
 @media (max-width: 640px) {
   .dialog {

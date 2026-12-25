@@ -12,7 +12,12 @@ export function ChampionCup({ entry }: { entry: ChampionEntry }) {
   const { season, champion, margin } = entry;
   const { points, team } = champion.result;
   return (
-    <PeekLink className={`${styles.cup} shine`} href={routeHash({ name: 'season', id: season.id })}>
+    // Not draggable: the browser would carry the link away instead of turning the trophy.
+    <PeekLink
+      className={`${styles.cup} shine`}
+      href={routeHash({ name: 'season', id: season.id })}
+      draggable={false}
+    >
       <TurningTrophy competition={season.competition} />
       <span className={styles.season}>
         {t.competition[season.competition]} {seasonLabel(season.year, season.competition)}
