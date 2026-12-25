@@ -1,4 +1,5 @@
 import type { CompetitionId } from '../../shared/types';
+import type { HeroTrophy } from '../domain/heroSpots';
 import { useLook, type Look } from '../look/look';
 
 const pictures = import.meta.glob<string>('../assets/art/**/*.webp', {
@@ -7,9 +8,9 @@ const pictures = import.meta.glob<string>('../assets/art/**/*.webp', {
   query: '?url',
 });
 
-/** The trophies in the hero picture, from its left to its right. */
-export const HERO_TROPHIES = ['euro', 'ucl', 'world-cup'] as const;
-export type HeroTrophy = (typeof HERO_TROPHIES)[number];
+/** The pictures of a turn (art/spins.py): of a trophy alone, or of one in the hero picture. */
+export const spinSheet = (look: Look, name: string) =>
+  `${import.meta.env.BASE_URL}spins/${look}/${name}.webp`;
 
 const FOLDER: Record<Look, string> = { dark: '', light: 'light/' };
 

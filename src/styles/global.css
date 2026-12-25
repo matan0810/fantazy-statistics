@@ -23,6 +23,8 @@
   --faint: #766b59;
 
   --gold: #a57c2c;
+  /* a filled button, whose words are the colour of the page: deeper, so that they can be read */
+  --fill: #8c6820;
   --gold-text: #7f5b14;
   --gold-line: rgb(165 124 44 / 45%);
   --gold-soft: rgb(165 124 44 / 8%);
@@ -77,6 +79,7 @@
   --faint: #9a9386;
 
   --gold: #c8a96a;
+  --fill: #c8a96a;
   --gold-text: #e0c791;
   --gold-line: rgb(200 169 106 / 38%);
   --gold-soft: rgb(200 169 106 / 7%);

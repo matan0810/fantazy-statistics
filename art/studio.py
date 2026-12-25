@@ -1,6 +1,8 @@
 """Meshes, metals, lights and the camera shared by the trophies and the medals."""
 
+import atexit
 import os
+import shutil
 import tempfile
 import numpy as np
 import mitsuba as mi
@@ -73,6 +75,7 @@ def grid(V, nu, nv, name, flip=False):
 
 # meshes and textures of one run
 WORK = tempfile.mkdtemp(prefix="pantheon-")
+atexit.register(shutil.rmtree, WORK, ignore_errors=True)
 K = [0]
 
 
@@ -209,7 +212,18 @@ def area(o, t, w, h, I, c=(1, 0.93, 0.82)):
     }
 
 
-def render(objs, cam, tgt, fov, W, H, spp, out, lights, floor=True, floorm=None, exp=1.0):
+def film(W, H, crop=None):
+    """The whole picture, or only a part of it: x, y, width and height in its pixels."""
+    f = {"type": "hdrfilm", "width": W, "height": H, "rfilter": {"type": "box"}}
+    if crop:
+        for k, v in zip(("offset_x", "offset_y", "width", "height"), crop):
+            f["crop_" + k] = v
+    return f
+
+
+def render(
+    objs, cam, tgt, fov, W, H, spp, out, lights, floor=True, floorm=None, exp=1.0, crop=None
+):
     s = {
         "type": "scene",
         "integrator": {"type": "path", "max_depth": 9, "hide_emitters": True},
@@ -218,7 +232,7 @@ def render(objs, cam, tgt, fov, W, H, spp, out, lights, floor=True, floorm=None,
             "fov": fov,
             "fov_axis": "y",
             "to_world": T().look_at(cam, tgt, [0, 0, 1]),
-            "film": {"type": "hdrfilm", "width": W, "height": H, "rfilter": {"type": "box"}},
+            "film": film(W, H, crop),
             "sampler": {"type": "independent", "sample_count": spp},
         },
         "env": {"type": "constant", "radiance": {"type": "rgb", "value": [0.006, 0.0055, 0.005]}},

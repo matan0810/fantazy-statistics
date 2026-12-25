@@ -2,13 +2,13 @@
 
 ## 1. Scope
 
-| In                                             | Out                             |
-| ---------------------------------------------- | ------------------------------- |
-| Four competitions, every season since 2015     | Live scores during a season     |
-| Final tables, podiums, players, records        | Comments, accounts for visitors |
-| Hebrew (RTL) and English                       | Other languages                 |
-| Downloads: share image, CSV, proof screenshots | PDF                             |
-| Offline copy, installable from the browser     | An install button of our own    |
+| In                                                | Out                             |
+| ------------------------------------------------- | ------------------------------- |
+| Four competitions, every season since 2015        | Live scores during a season     |
+| Final tables, podiums, players, records           | Comments, accounts for visitors |
+| Hebrew (RTL) and English                          | Other languages                 |
+| Downloads: share image, spreadsheet, JSON, proofs | PDF                             |
+| Offline copy, installable from the browser        | An install button of our own    |
 
 ## 2. Look
 
@@ -99,8 +99,8 @@ sharp corners and a great deal of space.
   phone too. What it shows is only a hint; the server asks who it is at every request.
 - **Settings** (`#/settings`) is what each person sets for themselves: _Display_, the look, the colour and the
   language; _Account_, which player it is, signing out, and last of all deleting. The account is there only
-  for whoever is signed in. **About** is about the site alone: what it holds, the whole archive as
-  a file, the credits the fonts and drawings require, with their full texts in
+  for whoever is signed in. **About** is about the site alone: what it holds, all the data as
+  a file, what is new (the releases), how to write to the owner, the credits the fonts and drawings require, with their full texts in
   `public/licenses.txt`, and its version. The foot of every page has the
   version, which leads there, and a link to the privacy page. That page is one for all the owner's sites (`src/ui/PrivacyLink.tsx`); the site has no text of its own on
   privacy, so the two cannot disagree. The same link is beside every sign-in.
@@ -115,17 +115,26 @@ sharp corners and a great deal of space.
 - **The way back.** A page reached from the middle of another one says so in a line above it, "Back
   to Champions League 25/26", and returns to the very place. From its room's own list it says
   nothing: the lit room does.
+- **The Seasons room.** The years of a competition, each with its champion, beside the podium of the
+  one that is chosen, all on one screen of a computer; the button under it opens the whole season.
+  The years are a column at the side where reading ends, so in Hebrew at the left (the owner, 2026-12-25).
+  Under 1000px they are a strip over the podium that a finger moves, the newest at the right and in sight.
 - **A season's head.** The competition, and under it the year between two buttons, the years beside
   it. Time runs from left to right in both languages, as in the lines of the seasons and as the
   digits of a year do: the earlier one is on the left. The arrow keys and a finger's swipe follow it.
-- **The opening picture.** Each trophy can be pressed: it stays lit, the others step back, and the
-  lines beside it say who holds it, until it is pressed again. A light passes over the trophies once
-  as the page opens, which says that they can be. Their outlines (`src/assets/art/mask/`) are
-  rendered with the picture.
+- **The opening picture.** A mouse over a trophy turns it once round and the lines beside it name
+  its holder; a press opens the season. A finger does the first with one tap and the second with
+  another. Dragged aside, it turns. Nothing dims. A light passes over the trophies once as the page
+  opens, which says that they are not only a picture. Their outlines (`src/assets/art/mask/`) are
+  rendered with it. Each picture of a turn is the part around the trophy, drawn with the whole
+  scene in place (`src/domain/heroSpots.json`) and melting into the still; it is fetched when the
+  trophy is first pointed at.
 - **Actions.** A table has one button, Share: send it as a picture, or save it as a picture or a
   spreadsheet. What stands behind a season's table, the proof and the reveal of the podium, comes
   quietly after it. A proof screenshot shows a fine turning gold arc until it has loaded, and a
   short line if it fails.
+- **Readable by everyone.** Every screen passes axe-core in the browser test, by day and in the dark. A
+  filled button is a deeper gold (`--fill`) than the lines, so that its words can be read.
 - **What can be pressed.** Said in two ways, both in `src/styles/interaction.css`. A line that
   opens something (tables, records, seasons, rivals) ends in a
   small gold arrow; under the pointer a soft light follows along it. A trophy or a medal has no
@@ -262,7 +271,7 @@ Across competitions the site uses titles, podiums and per-competition averages.
 ## 5. Addresses
 
 - Home: `#/`.
-- Seasons: `#/seasons`, or `#/seasons/<competition>`; a season is `#/season/<id>`.
+- Seasons: `#/seasons`, `#/seasons/<competition>`, or `#/seasons/<competition>/<id>` open on that year; a season is `#/season/<id>`.
 - Players: `#/players`; a player is `#/player/<id>`, open on `/trophies` (the seasons while there is
   no podium yet), `/seasons`, `/rivals` or the seasons of
   one competition (`#/player/4/ucl`); `#/duel/<id>/<id>`, `#/lines` or `#/lines/<competition>`,
@@ -291,8 +300,10 @@ the seasons keeps where it began.
   language and direction: title, every row with its rank ring, the player's medal, team and coach, points, gap
   to first and a bar against the leader. On phones that can share files, "Share" opens the
   system share sheet.
-- **CSV**: UTF-8 with a byte order mark, so Excel opens Hebrew correctly.
-- **Full archive**: every result of every season in one CSV.
+- **A spreadsheet** (`.xlsx`): made on the device with no library (`src/export/xlsx.ts`): right to
+  left in Hebrew, headings that stay in sight, and text written as text, so no name becomes a formula.
+- **All the data**: in About, as a spreadsheet (every result, and the medal table) and as JSON (the
+  same results, people by name). The file is named after the site and the day.
 
 ## 7. Where the results come from
 

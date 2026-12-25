@@ -11,8 +11,18 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Added
+
+- The trophies in the opening picture turn too: under a mouse, with a tap, or dragged aside. The others no longer dim.
+- All the league's data can be downloaded from About, as a spreadsheet and as JSON.
+- About leads to what is new in each version, and to a way to write to the owner.
+- Once a week the site and its server are checked, and the owner is told if they do not answer.
+
 ### Changed
 
+- The Seasons room shows the years beside the podium of the one that is chosen, instead of a long list.
+- Tables are saved as a real spreadsheet (`.xlsx`), right to left in Hebrew, instead of CSV.
+- The filled buttons are a deeper gold, so that their words are easier to read.
 - The years beside a season are buttons, and run from left to right like the years themselves: the earlier season is on the left. The arrow keys and the swipe follow.
 - The card of a player is narrower and centred: the medal, the name and three equal figures. Whoever has no medal yet is shown their best place. A season's card follows it.
 - The browser tab says only the site's name, and its icon has no ground, in a gold that suits a light tab or a dark one. "Fantasy League" is at the foot of the site.
@@ -22,6 +32,7 @@ old `gh-pages` branch), dated by that deploy.
 ### Fixed
 
 - A menu near the end of the screen, such as Share on the home page, opens upwards instead of out of sight.
+- A link pressed in the very moment the site opens is followed, instead of leaving the first screen in place.
 - A trophy caught while it was still turning dragged its link away instead of turning.
 
 ## [3.13.0] - 2026-12-25

@@ -1,0 +1,138 @@
+.page {
+  overflow-x: clip;
+  max-width: var(--page);
+  min-height: calc(100svh - var(--header) - 90px);
+  margin-inline: auto;
+  padding: 40px var(--gutter) 72px;
+}
+
+/* The podium where reading starts, the years at the far side. */
+.room {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 224px;
+  gap: 48px;
+  align-items: start;
+  margin-block-start: 22px;
+}
+
+.show {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  order: -1;
+}
+
+.show > div {
+  max-width: 660px;
+}
+
+.show > a {
+  min-width: 240px;
+}
+
+.years {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.years button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 46px;
+  padding: 4px 16px;
+  border: 0;
+  border-inline-start: 2px solid var(--line);
+  background: none;
+  color: var(--muted);
+  font-family: var(--label);
+  font-size: 1.1rem;
+  text-align: start;
+  transition:
+    color var(--fast),
+    border-color var(--fast);
+}
+
+.year {
+  min-width: 80px;
+  font-family: var(--title);
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+@media (hover: hover) {
+  .years button:hover {
+    border-color: var(--gold-line);
+    color: var(--text);
+  }
+}
+
+.years button[aria-pressed='true'] {
+  border-color: var(--gold);
+  color: var(--text);
+  font-size: 1.35rem;
+}
+
+.years button[aria-pressed='true'] .year {
+  color: var(--gold-text);
+  font-size: 1.9rem;
+}
+
+@media (max-width: 1000px) {
+  .page {
+    padding-block: 28px 72px;
+  }
+
+  .room {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: stretch;
+    margin-block-start: 10px;
+  }
+
+  .show {
+    order: 0;
+  }
+
+  /* The newest comes first in the list and is the last of the years: at the right, in sight. */
+  .years {
+    direction: rtl;
+    display: flex;
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+
+  .years::-webkit-scrollbar {
+    display: none;
+  }
+
+  .years button {
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0;
+    min-width: 82px;
+    height: 72px;
+    padding: 4px 8px 8px;
+    border-inline-start: 0;
+    border-block-end: 2px solid var(--line);
+    text-align: center;
+  }
+
+  .year {
+    min-width: 0;
+  }
+
+  .years button[aria-pressed='true'] {
+    font-size: 1.2rem;
+  }
+
+  .years button[aria-pressed='true'] .year {
+    font-size: 1.6rem;
+  }
+}

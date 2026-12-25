@@ -301,8 +301,18 @@ HK = KEY[:3] + [
 ]
 
 
-def fam(sc=1):
-    return [ucl(rot=-10), world_cup(x=1.72, y=1.7), euro(x=-1.66, y=1.8, rot=-8)]
+def fam(turn=None, metal=None):
+    """The three in the hero picture, each turned by its degrees in `turn`."""
+
+    def its(n):
+        k = {"rot": {"ucl": -10, "world-cup": 0, "euro": -8}[n] + (turn or {}).get(n, 0)}
+        return k | ({"rgb": metal[n]} if metal else {})
+
+    return [
+        ucl(**its("ucl")),
+        world_cup(x=1.72, y=1.7, **its("world-cup")),
+        euro(x=-1.66, y=1.8, **its("euro")),
+    ]
 
 
 def hero():

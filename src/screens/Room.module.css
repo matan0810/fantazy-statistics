@@ -1,4 +1,4 @@
-/* The rooms made of a title and one thing under it: seasons, players, records, rank lines. */
+/* The rooms made of a title and one thing under it: players, records, rank lines. */
 .page,
 .list {
   overflow-x: clip;
@@ -27,13 +27,6 @@
   padding-block: 40px;
   color: var(--faint);
   text-align: center;
-}
-
-.season {
-  min-width: 56px;
-  color: var(--muted);
-  font-family: var(--label);
-  font-size: 1.1rem;
 }
 
 .lines {

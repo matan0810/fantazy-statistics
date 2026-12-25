@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { COMPETITION_IDS } from '../../shared/types';
+import { HERO_TROPHIES, heroSpot } from './heroSpots';
 import { pictureAt, restNear, showing, SPIN_FRAME, SPINS } from './spin';
 
 const cup = SPINS.ucl;
@@ -43,4 +44,15 @@ describe.each(['light', 'dark'])('the sheets of the %s look', (look) => {
     const rows = Math.ceil(SPINS[id].steps / columns);
     expect(sizeOf(readFileSync(file))).toEqual([width * columns, height * rows]);
   });
+
+  it.each(HERO_TROPHIES.flatMap((id) => [[id, 'wide'] as const, [id, 'phone'] as const]))(
+    '%s in the hero picture (%s) has every picture',
+    (id, layout) => {
+      const file = new URL(`../../public/spins/${look}/hero-${layout}-${id}.webp`, import.meta.url);
+      const { x, y, w, h, width, height, frame } = heroSpot(layout, id);
+      expect([x >= 0, y >= 0, x + w <= width, y + h <= height]).toEqual([true, true, true, true]);
+      const rows = Math.ceil(SPINS[id].steps / SPIN_FRAME.columns);
+      expect(sizeOf(readFileSync(file))).toEqual([frame.w * SPIN_FRAME.columns, frame.h * rows]);
+    },
+  );
 });

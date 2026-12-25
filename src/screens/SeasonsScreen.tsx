@@ -1,48 +1,58 @@
 import type { CompetitionId } from '../../shared/types';
-import { COMPETITIONS, seasonLabel } from '../domain/competitions';
+import { COMPETITIONS } from '../domain/competitions';
 import { routeHash } from '../domain/routes';
-import { champions } from '../domain/stats';
+import { champions, standings } from '../domain/stats';
 import { replaceRoute } from '../hooks/useRoute';
 import { useI18n } from '../i18n/context';
-import { isolate } from '../i18n/isolate';
 import { useLeague } from '../league';
-import { Medal } from '../ui/Medal';
-import { Row, Rows } from '../ui/Row';
+import { ButtonLink } from '../ui/Button';
 import { Segmented } from '../ui/Segmented';
-import styles from './Room.module.css';
+import room from './Room.module.css';
+import { SeasonPodium } from './season/Podium';
+import styles from './seasons/Seasons.module.css';
+import { YearList } from './seasons/YearList';
 
-/** Every season of one competition with its champion, newest first; each opens its season. */
-export function SeasonsScreen({ competition = 'ucl' }: { competition?: CompetitionId }) {
-  const { t, name } = useI18n();
+/** The seasons of one competition: the years with their champions, and the podium of one. */
+export function SeasonsScreen({
+  competition = 'ucl',
+  id,
+}: {
+  competition?: CompetitionId;
+  id?: number;
+}) {
+  const { t } = useI18n();
   const league = useLeague();
+  const entries = champions(league, competition);
+  const { season } = entries.find((e) => e.season.id === id) ?? entries[0] ?? {};
   return (
-    <main className={styles.list}>
-      <h1 className={styles.title}>{t.nav.seasons}</h1>
+    <main className={styles.page}>
+      <h1 className={room.title}>{t.nav.seasons}</h1>
       <Segmented
         label={t.pickCompetition}
         value={competition}
-        onChange={(id) => replaceRoute({ name: 'seasons', competition: id })}
+        onChange={(next) => replaceRoute({ name: 'seasons', competition: next })}
         options={COMPETITIONS.map((c) => ({ value: c.id, label: t.competitionShort[c.id] }))}
       />
-      <Rows>
-        {champions(league, competition).map(({ season, champion: { player, result } }) => (
-          <Row
-            key={season.id}
-            href={routeHash({ name: 'season', id: season.id })}
-            lead={
-              <>
-                <span className={`${styles.season} num`}>
-                  {seasonLabel(season.year, competition)}
-                </span>
-                <Medal player={player} size={46} />
-              </>
-            }
-            title={name(player)}
-            sub={result.team && isolate(result.team)}
-            value={result.points}
+      {season && (
+        <div className={styles.room}>
+          <YearList
+            key={competition}
+            entries={entries}
+            shown={season.id}
+            onPick={(next) => replaceRoute({ name: 'seasons', competition, id: next })}
           />
-        ))}
-      </Rows>
+          <div className={styles.show}>
+            <SeasonPodium
+              competition={competition}
+              table={standings(league, season)}
+              revealing={false}
+            />
+            <ButtonLink variant="primary" href={routeHash({ name: 'season', id: season.id })}>
+              {t.toFullSeason}
+            </ButtonLink>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

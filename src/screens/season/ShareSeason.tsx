@@ -2,7 +2,7 @@ import type { Season } from '../../../shared/types';
 import { ShareMenu } from '../../components/ShareMenu';
 import { competition } from '../../domain/competitions';
 import type { Placing } from '../../domain/stats';
-import { standingsCsv } from '../../export/tables';
+import { standingsSheet } from '../../export/tables';
 import { useI18n } from '../../i18n/context';
 import { isolate } from '../../i18n/isolate';
 import { medalOf } from '../../ui/enamel';
@@ -22,7 +22,7 @@ export function ShareSeason({
   return (
     <ShareMenu
       title={`${title} · ${t.finalStandings}`}
-      csv={() => standingsCsv(table, t, name)}
+      sheet={() => standingsSheet(table, t, name)}
       image={() => ({
         eyebrow: `${t.brand} · ${t.finalStandings}`,
         title,

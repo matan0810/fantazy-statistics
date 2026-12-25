@@ -3,15 +3,15 @@ import { fileName } from './download';
 
 describe('file names', () => {
   it('keeps the title readable', () => {
-    expect(fileName('ליגת האלופות 25/26 · טבלה סופית', 'csv')).toBe(
-      'ליגת_האלופות_2526_·_טבלה_סופית.csv',
+    expect(fileName('ליגת האלופות 25/26 · טבלה סופית', 'xlsx')).toBe(
+      'ליגת_האלופות_2526_·_טבלה_סופית.xlsx',
     );
   });
 
   it('cannot climb folders or hide the extension', () => {
-    expect(fileName('../../etc/passwd', 'csv')).toBe('etcpasswd.csv');
+    expect(fileName('../../etc/passwd', 'xlsx')).toBe('etcpasswd.xlsx');
     expect(fileName('photo‮gnp.exe', 'png')).toBe('photognp.exe.png');
-    expect(fileName('a\u0000b\nc', 'csv')).toBe('abc.csv');
+    expect(fileName('a\u0000b\nc', 'xlsx')).toBe('abc.xlsx');
   });
 
   it('never leaves an empty or hidden name', () => {
@@ -20,6 +20,6 @@ describe('file names', () => {
   });
 
   it('keeps names short', () => {
-    expect(fileName('x'.repeat(200), 'csv')).toHaveLength(84);
+    expect(fileName('x'.repeat(200), 'xlsx')).toHaveLength(85);
   });
 });

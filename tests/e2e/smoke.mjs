@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium, devices } from 'playwright';
 import { preview } from 'vite';
+import { accessible } from './accessible.mjs';
 import { admin } from './admin.mjs';
 import { startApi } from './api.mjs';
 import { interactive } from './interactive.mjs';
@@ -128,16 +129,30 @@ async function main() {
     assert.ok((await cardFile.body()).length < 300_000, 'light enough for a WhatsApp preview');
     await page.getByRole('link', { name: `v${version}` }).click();
     await page.getByRole('heading', { level: 1, name: 'אודות' }).waitFor();
-    const [all] = await Promise.all([
-      page.waitForEvent('download'),
-      page.getByRole('button', { name: 'הארכיון המלא' }).click(),
-    ]);
-    const archive = (await readFile(await all.path())).toString('utf8');
-    assert.equal(archive.trim().split('\r\n').length, 102, 'every result there is');
+    const save = async (kind) => {
+      const [file] = await Promise.all([
+        page.waitForEvent('download'),
+        page.getByRole('button', { name: kind }).click(),
+      ]);
+      return (await readFile(await file.path())).toString('utf8');
+    };
+    const data = JSON.parse(await save('JSON'));
+    assert.equal(data.seasons.flatMap((s) => s.results).length, 101, 'every result there is');
+    const book = await save('אקסל');
+    assert.ok(book.startsWith('PK') && book.includes('rightToLeft="1"'), 'a right-to-left book');
+    assert.equal(book.split('<row ').length - 1, 101 + 1 + data.players.length + 1);
+    assert.match(
+      (await page.getByRole('link', { name: 'מה חדש' }).getAttribute('href')) ?? '',
+      /github\.com\/.*\/releases$/,
+    );
+    assert.match(
+      (await page.getByRole('link', { name: 'יצירת קשר' }).getAttribute('href')) ?? '',
+      /^mailto:/,
+    );
     const licences = await page.getByRole('link', { name: 'רישיונות' }).getAttribute('href');
     const text = await (await page.request.get(new URL(licences ?? '', url).href)).text();
     assert.match(text, /game-icons\.net[\s\S]*GNU GENERAL PUBLIC LICENSE[\s\S]*SIL OPEN FONT/);
-    step('desktop: the link card is served; the page about the site has the archive and licences');
+    step('desktop: the link card is served; the page about the site has the data and licences');
 
     await page.getByRole('navigation').getByRole('link', { name: 'שחקנים' }).click();
     await page.getByRole('heading', { level: 1, name: 'שחקנים' }).waitFor();
@@ -215,19 +230,29 @@ async function main() {
     assert.match(await legends.first().innerText(), /מתן/, 'the leader comes first');
     step('desktop: four reigning champions and the legends table');
 
-    // a trophy that is pressed stays lit, and says who holds it; pressed again it lets go
-    const trophy = (name) => page.getByRole('button', { name, exact: true });
-    await trophy('מונדיאל').click();
+    // a mouse over a trophy of the opening picture turns it and names its holder, and stays so
+    // on the way to the name; a press opens the season
+    const trophy = page
+      .getByRole('group', { name: 'הגביעים' })
+      .getByRole('link', { name: 'מונדיאל', exact: true });
+    await trophy.hover();
     const holder = page.getByRole('link', { name: /אלוף מונדיאל 2026/ }).first();
     await holder.waitFor();
     assert.match(await holder.innerText(), /מתן/);
-    assert.equal(await trophy('מונדיאל').getAttribute('aria-pressed'), 'true');
-    await holder.click();
+    const heroTurning = (yes) =>
+      page.waitForFunction(
+        ([el, wanted]) => el?.parentElement?.hasAttribute('data-turning') === wanted,
+        [heroTrophy, yes],
+      );
+    const heroTrophy = await trophy.elementHandle();
+    await heroTurning(true);
+    await heroTurning(false);
+    await holder.hover();
+    assert.match(await holder.innerText(), /מתן/, 'the name stays when the mouse goes to it');
+    await trophy.click();
     await page.getByRole('dialog', { name: 'מונדיאל 2026' }).waitFor();
     await page.keyboard.press('Escape');
-    await trophy('מונדיאל').click();
-    await page.getByRole('link', { name: /אלוף ליגת האלופות/ }).waitFor();
-    step('desktop: a trophy in the picture is pressed and says who holds it');
+    step('desktop: a trophy in the picture turns under the mouse and says who holds it');
 
     // what can be pressed says so: an arrow on every line, and light where the pointer is
     assert.equal(
@@ -285,12 +310,28 @@ async function main() {
 
     await page.getByRole('navigation').getByRole('link', { name: 'עונות' }).click();
     await page.getByRole('heading', { level: 1, name: 'עונות' }).waitFor();
-    assert.equal(await page.locator('main li').count(), 11, 'a line for every season');
+    const years = page.getByRole('list', { name: 'עונות' });
+    assert.equal(await years.getByRole('button').count(), 11, 'every year is there');
+    const podiumOf = (who) =>
+      page.getByRole('group', { name: 'פודיום' }).getByRole('link', { name: who }).waitFor();
+    await podiumOf(/גבי.*Shark Tank/s);
+    // In Hebrew the years are at the left of the podium.
+    const [list, stage] = await Promise.all([
+      years.boundingBox(),
+      page.getByRole('group', { name: 'פודיום' }).boundingBox(),
+    ]);
+    assert.ok(list && stage && list.x + list.width <= stage.x, 'the years are left of the podium');
+    await years.getByRole('button', { name: '24/25 נתי' }).click();
+    await podiumOf(/נתי.*Red'n'Gold/s);
+    assert.match(page.url(), /#\/seasons\/ucl\/21$/, 'a year has its own address');
+    await page.reload();
+    await podiumOf(/נתי.*Red'n'Gold/s);
     await page.getByRole('button', { name: 'יורו' }).click();
     await page.waitForURL(/#\/seasons\/euro$/);
-    await page.getByRole('link', { name: /2020/ }).waitFor();
+    await years.getByRole('button', { name: /2020/ }).waitFor();
     await page.getByRole('button', { name: 'אלופות' }).click();
-    await page.getByRole('link', { name: /25\/26.*גבי.*Shark Tank/s }).click();
+    await years.getByRole('button', { name: '25/26 גבי', pressed: true }).waitFor();
+    await page.getByRole('link', { name: 'לעונה המלאה' }).click();
     await page.getByRole('heading', { level: 1, name: /ליגת האלופות\s*25\/26/ }).waitFor();
     assert.match(page.url(), /#\/season\/22$/);
     await page.keyboard.press('ArrowLeft'); // the way the arrow beside the earlier season points
@@ -301,7 +342,9 @@ async function main() {
     await page.getByRole('heading', { level: 1, name: /24\/25/ }).waitFor();
     const wayBack = page.getByRole('navigation', { name: 'הדרך חזרה' }).getByRole('link');
     assert.equal(await wayBack.count(), 0, 'from its own list a season says nothing of a way back');
-    step('desktop: the list of champions, a season, and the ones on either side of its year');
+    step(
+      'desktop: the years beside their podium, a season, and the ones on either side of its year',
+    );
 
     // Old seasons with only a champion, or only the first two, on record.
     for (const [id, people] of [
@@ -345,12 +388,12 @@ async function main() {
     await dialog.waitFor({ state: 'hidden' });
     step('desktop: the proof opens in a dialog, loads past its spinner, Esc closes it');
 
-    const csv = (await download(page, /טבלה לאקסל/)).toString('utf8');
-    assert.ok(csv.startsWith('﻿מקום,שחקן'), 'CSV has a BOM and Hebrew headers');
-    assert.equal(csv.trim().split('\r\n').length, 7);
+    const sheet = (await download(page, /טבלה לאקסל/)).toString('utf8');
+    assert.ok(sheet.startsWith('PK') && sheet.includes('Shark Tank'), 'a spreadsheet file');
+    assert.equal(sheet.split('<row ').length - 1, 7);
     const png = await download(page, /תמונה לשיתוף/);
     assert.deepEqual([...png.subarray(1, 4)], [0x50, 0x4e, 0x47], 'a PNG file');
-    step('desktop: downloads: season CSV and share image');
+    step('desktop: downloads: a season as a spreadsheet and as a picture');
 
     // From the card to the player's page, and back past the card to the same place.
     const row = page.locator('tbody tr').nth(1);
@@ -428,6 +471,20 @@ async function main() {
     assert.equal(await figure(), '11');
     assert.doesNotMatch(await counted.innerText(), /בלי/);
     step('desktop: the old #/stats address opens records, and says what is counted');
+
+    // A move made the moment the first screen is drawn, before the site listens for one.
+    const hasty = await page.context().newPage();
+    await hasty.addInitScript(() => {
+      new MutationObserver((_, drawing) => {
+        if (!document.querySelector('h1')) return;
+        drawing.disconnect();
+        window.location.hash = '#/records';
+      }).observe(document, { childList: true, subtree: true });
+    });
+    await hasty.goto(`${url}#/about`);
+    await hasty.getByRole('heading', { level: 1, name: 'שיאים' }).waitFor();
+    await hasty.close();
+    step('desktop: a move made while the site is still opening is not lost');
 
     await page.getByRole('button', { name: 'סיפורי הליגה' }).click();
     assert.match(page.url(), /#\/records\/stories$/);
@@ -746,6 +803,14 @@ async function main() {
     });
     step(`phone ${locale}: every screen fits the width, the bar of rooms navigates`);
 
+    // An old season in the address: its year is brought into sight over the podium.
+    await phone.goto(`${url}#/seasons/ucl/4`);
+    await phone.waitForFunction(() => {
+      const year = document.querySelector('main ul [aria-pressed="true"]')?.getBoundingClientRect();
+      return year && year.left >= 0 && year.right <= innerWidth;
+    });
+    step(`phone ${locale}: the years are a strip, and the one shown is in sight`);
+
     // On the narrowest phone the name and the way in do not meet.
     await phone.setViewportSize({ width: 320, height: 700 });
     const [brand, way] = await phone
@@ -910,6 +975,7 @@ async function main() {
   };
   await Promise.all([desktop(), phoneIn('he-IL'), phoneIn('en-US'), withoutNetwork()]);
   await Promise.all([interactive(play), security(), admin(play), players(play)]);
+  await accessible(play);
   await moved({ browser, step });
   await theServer();
 

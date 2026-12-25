@@ -13,6 +13,8 @@ describe('routes', () => {
     ['#/player/9/trophies', { name: 'player', id: 9, view: 'trophies' }],
     ['#/seasons', { name: 'seasons' }],
     ['#/seasons/euro', { name: 'seasons', competition: 'euro' }],
+    ['#/seasons/ucl/21', { name: 'seasons', competition: 'ucl', id: 21 }],
+    ['#/seasons/euro/21', { name: 'seasons', competition: 'euro' }],
     ['#/seasons/<svg onload=alert(1)>', { name: 'seasons' }],
     ['#/players', { name: 'players' }],
     ['#/lines/ucl', { name: 'lines', competition: 'ucl' }],

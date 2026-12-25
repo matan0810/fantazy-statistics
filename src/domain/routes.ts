@@ -13,8 +13,8 @@ export type PlayerView = 'trophies' | 'seasons' | 'rivals' | CompetitionId;
 
 export type Route =
   | { name: 'home' }
-  /** The champions of one competition, season by season. */
-  | { name: 'seasons'; competition?: CompetitionId }
+  /** The podiums of one competition, a season at a time: the newest, unless one is said. */
+  | { name: 'seasons'; competition?: CompetitionId; id?: number }
   | { name: 'season'; id: number }
   | { name: 'players' }
   | { name: 'player'; id: number; view?: PlayerView }
@@ -55,9 +55,13 @@ export function parseRoute(hash: string, league: League): Route {
   if (name === 'season' && league.seasons.some((s) => s.id === id)) return { name, id };
   if (name === 'player' && isPlayer(id))
     return isView(rawMore) ? { name, id, view: rawMore } : { name, id };
+  const rival = readId(rawMore);
+  if (name === 'seasons' && isCompetition(rawId))
+    return league.seasons.some((s) => s.id === rival && s.competition === rawId)
+      ? { name, competition: rawId, id: rival }
+      : { name, competition: rawId };
   if (name === 'seasons' || name === 'lines')
     return isCompetition(rawId) ? { name, competition: rawId } : { name };
-  const rival = readId(rawMore);
   if (name === 'duel' && id !== rival && isPlayer(id) && isPlayer(rival))
     return { name, ids: [id, rival] };
   if (
@@ -102,6 +106,9 @@ export function routeHash(route: Route): string {
     case 'records':
       return route.chapter ? `#/records/${route.chapter}` : '#/records';
     case 'seasons':
+      return ['#/seasons', route.competition, route.competition && route.id]
+        .filter((part) => part !== undefined)
+        .join('/');
     case 'lines':
       return route.competition ? `#/${route.name}/${route.competition}` : `#/${route.name}`;
     case 'players':

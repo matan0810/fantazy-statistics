@@ -25,8 +25,8 @@
 }
 
 .primary {
-  border-color: var(--gold);
-  background: var(--gold);
+  border-color: var(--fill);
+  background: var(--fill);
   color: var(--ink);
 }
 

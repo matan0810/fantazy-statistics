@@ -1,7 +1,7 @@
 import type { CompetitionId } from '../../../shared/types';
 import { ShareMenu } from '../../components/ShareMenu';
 import type { Career } from '../../domain/stats';
-import { medalCsv } from '../../export/tables';
+import { medalSheet } from '../../export/tables';
 import { useI18n } from '../../i18n/context';
 import { countedText } from '../../i18n/counted';
 import { medalOf } from '../../ui/enamel';
@@ -13,7 +13,7 @@ export function ShareMedals({ table, active }: { table: Career[]; active: Compet
   return (
     <ShareMenu
       title={`${t.brand} · ${t.medalTable}`}
-      csv={() => medalCsv(table, t, name)}
+      sheet={() => medalSheet(table, t, name)}
       image={() => ({
         eyebrow: `${t.brand} · ${t.legendsTitle}`,
         title: t.medalTable,

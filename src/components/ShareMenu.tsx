@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { canShareFiles, csvBlob, downloadBlob, fileName, shareFile } from '../export/download';
+import { canShareFiles, downloadBlob, fileName, shareFile, sheetsBlob } from '../export/download';
+import type { Sheet } from '../export/xlsx';
 import { renderImage, type ImageSpec } from '../export/shareImage';
 import { useI18n } from '../i18n/context';
 import { Button } from '../ui/Button';
@@ -11,11 +12,11 @@ interface Props {
   /** Used for file names and the share title. */
   title: string;
   image: () => ImageSpec;
-  csv: () => string;
+  sheet: () => Sheet;
 }
 
 /** A table's one button: send it as a picture, or save it as a picture or a spreadsheet. */
-export function ShareMenu({ title, image, csv }: Props) {
+export function ShareMenu({ title, image, sheet }: Props) {
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -59,12 +60,12 @@ export function ShareMenu({ title, image, csv }: Props) {
         }),
     },
     {
-      key: 'csv',
-      label: t.downloadCsv,
-      hint: t.downloadCsvHint,
+      key: 'sheet',
+      label: t.downloadSheet,
+      hint: t.downloadSheetHint,
       icon: <TableIcon />,
       onSelect: () => {
-        downloadBlob(csvBlob(csv()), fileName(title, 'csv'));
+        downloadBlob(sheetsBlob([sheet()], t.dir === 'rtl'), fileName(title, 'xlsx'));
         setToast(t.downloaded);
       },
     },

@@ -38,11 +38,7 @@ export function Standings({ table }: { table: Placing[] }) {
                 <RankBadge rank={p.result.rank} />
               </td>
               <td>
-                <PeekLink
-                  className={styles.who}
-                  href={href}
-                  aria-label={t.openPlayer(name(p.player))}
-                >
+                <PeekLink className={styles.who} href={href}>
                   <Medal player={p.player} size={52} />
                   <span className={styles.whoText}>
                     <span className={styles.name}>{name(p.player)}</span>

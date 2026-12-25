@@ -35,10 +35,10 @@ def env():
 def envmap():
     # mitsuba: the map's up is +Y; ours is +Z, and its middle looks to the viewer (-Y)
     return {'type':'envmap','bitmap':mi.Bitmap(env()),'to_world':T().rotate([0,0,1],180).rotate([1,0,0],90),'scale':1.0}
-def shot(objs,cam,tgt,fov,W,H,spp,floor):
+def shot(objs,cam,tgt,fov,W,H,spp,floor,crop=None):
     s={'type':'scene','integrator':{'type':'path','max_depth':9,'hide_emitters':True},
        'sensor':{'type':'perspective','fov':fov,'fov_axis':'y','to_world':T().look_at(cam,tgt,[0,0,1]),
-         'film':{'type':'hdrfilm','width':W,'height':H,'rfilter':{'type':'box'},'pixel_format':'rgba'},'sampler':{'type':'independent','sample_count':spp}},
+         'film':{**film(W,H,crop),'pixel_format':'rgba'},'sampler':{'type':'independent','sample_count':spp}},
        'env':envmap(),
        'sun':area([-5.2,-5.0,7.5],[0,0,1.2],1.1,1.1,16,(1,.95,.86))}
     n=0
@@ -49,23 +49,25 @@ def shot(objs,cam,tgt,fov,W,H,spp,floor):
 def filmic(x):
     x=np.maximum(x,0); x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14); x=np.clip(x,0,1)
     return np.where(x<=.0031308,12.92*x,1.055*x**(1/2.4)-.055)
-def picture(name,objs,cam,tgt,fov,W,H,exp=.62,shadow=.85,size=None):
-    A=shot(objs,cam,tgt,fov,W,H,SP,True); B=shot([],cam,tgt,fov,W,H,max(16,SP//3),True)
-    M=np.clip(shot(objs,cam,tgt,fov,W,H,24,False)[...,3:],0,1)
+def picture(name,*a,size=None,**k):
+    im=drawn(*a,**k); im.resize(size or im.size,Image.LANCZOS).save(f'{OUT}/{name}.webp',quality=84,method=6,alpha_quality=90); print(name,flush=True)
+def drawn(objs,cam,tgt,fov,W,H,exp=.62,shadow=.85,crop=None):
+    X,Y,w,h=crop or (0,0,W,H)
+    A=shot(objs,cam,tgt,fov,W,H,SP,True,crop); B=shot([],cam,tgt,fov,W,H,max(16,SP//3),True,crop)
+    M=np.clip(shot(objs,cam,tgt,fov,W,H,24,False,crop)[...,3:],0,1)
     a=den(A[...,:3]); b=den(B[...,:3])
     r=np.clip(a.mean(2,keepdims=True)/np.maximum(b.mean(2,keepdims=True),1e-3),0,1)
     r=np.where(B[...,3:]>.5,r,1)
     sh=(1-r**(1/2.2))*shadow; sh=np.clip(sh-.012,0,1)
     ix=distance_transform_edt(M[...,0]<.97,return_distances=False,return_indices=True)
     a=a[ix[0],ix[1]]                      # the edge takes the object's own colour, never the floor's
-    fl=B[...,3]>.99; top=fl.any(1).argmax() if fl.any() else 0
-    sh*=np.clip((np.arange(H)-top-H*.01)/(H*.05),0,1)[:,None,None]   # nothing at the horizon
-    yy=np.arange(H)[:,None,None]/H; xx=np.arange(W)[None,:,None]/W
+    fl=B[...,3]>.99; top=Y+(fl.any(1).argmax() if fl.any() else 0)
+    sh*=np.clip((np.arange(Y,Y+h)-top-H*.01)/(H*.05),0,1)[:,None,None]   # nothing at the horizon
+    yy=np.arange(Y,Y+h)[:,None,None]/H; xx=np.arange(X,X+w)[None,:,None]/W
     sh*=np.clip((1-yy)/.06,0,1)*np.clip(np.minimum(xx,1-xx)/.05,0,1)
     rgb=filmic(a*exp)*M+np.array([.20,.14,.08])*(1-M)
     al=M+(1-M)*sh
-    Image.fromarray((np.dstack([rgb,al])*255).round().astype('uint8'),'RGBA')\
-        .resize(size or (W,H),Image.LANCZOS).save(f'{OUT}/{name}.webp',quality=84,method=6,alpha_quality=90); print(name,flush=True)
+    return Image.fromarray((np.dstack([rgb,al])*255).round().astype('uint8'),'RGBA')
 def light_marble(seed,w=1024,h=1024):
     f=os.path.join(WORK,f'lm{seed}.png'); rng=np.random.default_rng(seed+20)
     def noise(o,sx,sy):
@@ -92,7 +94,7 @@ def podium(n,f,r):
     o.append(area([-3,-14,7.5],[0,0,1.0],4.5,2.2,2.6,(1,.965,.90)))
     picture('podium-'+n,o,[0,-17,3.],[0,0,2.3],16.4,N(1500),N(920),exp=.74,size=(1500,920) if n=='ucl' else (1400,859))
 def trophy(n,f,r): picture('trophy-'+n,[f(rot=r,rgb=METAL[n])],[0,-8.4,2.],[0,0,1.5],24.6,N(640),N(720),size=(640,720) if n=='ucl' else (520,585))
-def fam(): return [t.ucl(rot=-10,rgb=SILVER_L),t.world_cup(x=1.72,y=1.7,rgb=GOLD_L),t.euro(x=-1.66,y=1.8,rot=-8,rgb=SILVER_L)]
+def fam(**turn): return t.fam(turn,METAL)
 def hero_masks(name,tgt,fov,W,H):
     # where each trophy is seen in the hero picture, for the page to light one of them; the big
     # cup stands in front of the other two. The camera is the dark look's too, and so are these

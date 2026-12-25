@@ -11,6 +11,7 @@ export LD_LIBRARY_PATH=$(python -c "import importlib.util as u;print(u.find_spec
 python art/medals.py lion      # one medal of the gallery, some ten seconds; all with no name
 SP=170 python art/trophies.py  # everything else for the dark look, a few minutes
 SP=40 python art/spins.py light:ucl # a trophy turning, one sheet at a time or memory runs out
+SP=40 python art/spins.py light:hero-wide-ucl # the same in the hero picture; again after it changes
 SP=64 python art/daylight.py   # and for the light look, on a transparent ground
 python art/logo.py             # the logo; then draw the icons with the next line
 node scripts/brand.ts          # the link card, after the hero picture changed

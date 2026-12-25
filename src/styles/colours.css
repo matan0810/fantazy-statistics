@@ -12,6 +12,7 @@
 
 :root[data-colour='blue'] {
   --gold: #3a639b;
+  --fill: #3a639b;
   --gold-text: #26497a;
   --ink: #f1f3f7;
   --surface: #fbfcfe;
@@ -25,6 +26,7 @@
 
 :root[data-look='dark'][data-colour='blue'] {
   --gold: #8fb0e0;
+  --fill: #8fb0e0;
   --gold-text: #b3cbee;
   --ink: #090b11;
   --surface: #0f131c;
@@ -39,6 +41,7 @@
 
 :root[data-colour='green'] {
   --gold: #38765a;
+  --fill: #38765a;
   --gold-text: #22573f;
   --ink: #f1f4ee;
   --surface: #fbfdf9;
@@ -52,6 +55,7 @@
 
 :root[data-look='dark'][data-colour='green'] {
   --gold: #84bd9d;
+  --fill: #84bd9d;
   --gold-text: #a9d6bd;
   --ink: #090d0b;
   --surface: #0e1511;
@@ -66,6 +70,7 @@
 
 :root[data-colour='wine'] {
   --gold: #93384b;
+  --fill: #93384b;
   --gold-text: #782539;
   --ink: #f7f1ef;
   --surface: #fffbfa;
@@ -79,6 +84,7 @@
 
 :root[data-look='dark'][data-colour='wine'] {
   --gold: #d68a98;
+  --fill: #d68a98;
   --gold-text: #ecb0ba;
   --ink: #0f090a;
   --surface: #160e10;

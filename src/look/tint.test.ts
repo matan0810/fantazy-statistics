@@ -87,6 +87,7 @@ describe('the colours of the site', () => {
             `${text} on ${ground}`,
           ).toBeGreaterThanOrEqual(4.5);
       expect(contrast(token(all, 'gold'), token(all, 'ink'))).toBeGreaterThanOrEqual(3);
+      expect(contrast(token(all, 'fill'), token(all, 'ink'))).toBeGreaterThanOrEqual(4.5);
       // The pictures' black must be the darkest thing on a dark page.
       if (look === 'dark')
         for (const i of [1, 3, 5])

@@ -1,21 +1,22 @@
 import type { CSSProperties } from 'react';
-import type { CompetitionId } from '../../../shared/types';
+import { HERO_TROPHIES, type HeroTrophy as Id } from '../../domain/heroSpots';
 import { useI18n } from '../../i18n/context';
-import { HERO_TROPHIES, useArt, type HeroTrophy } from '../../ui/art';
+import { useArt } from '../../ui/art';
 import styles from './HeroTrophies.module.css';
+import { HeroTrophy } from './HeroTrophy';
 
 interface Props {
-  picked: HeroTrophy | null;
-  onPick: (competition: HeroTrophy | null) => void;
-  /** Only the trophies somebody holds can be pressed. */
-  held: ReadonlySet<CompetitionId>;
+  picked: Id | null;
+  onPick: (id: Id) => void;
+  /** Where each leads. Only a trophy somebody holds answers. */
+  seasons: Partial<Record<Id, string>>;
 }
 
 /**
- * The picture of the trophies, each of which can be pressed: it stays lit and the others step
- * back. A light passes over them as the page opens, which says that they are not only a picture.
+ * The picture of the trophies, each of which turns. A light passes over them as the page opens,
+ * which says that they are not only a picture.
  */
-export function HeroTrophies({ picked, onPick, held }: Props) {
+export function HeroTrophies({ picked, onPick, seasons }: Props) {
   const { t } = useI18n();
   const { hero } = useArt();
   const masks = Object.fromEntries(
@@ -24,38 +25,24 @@ export function HeroTrophies({ picked, onPick, held }: Props) {
       [`--${id}-phone`, `url("${hero.mask[id].phone}")`],
     ]),
   ) as CSSProperties;
-  const picture = (props: { className?: string | undefined; first?: boolean }) => (
-    <picture>
-      <source media="(max-width: 800px)" srcSet={hero.phone} width={1000} height={960} />
-      <img
-        className={props.className}
-        src={hero.wide}
-        width={1600}
-        height={900}
-        alt=""
-        fetchPriority={props.first ? 'high' : 'auto'}
-      />
-    </picture>
-  );
   return (
-    <div className={styles.scene} style={masks} data-picked={picked ?? undefined}>
+    <div className={styles.scene} style={masks}>
       <div className={styles.frame}>
-        {picture({ className: styles.all, first: true })}
-        <div className={styles.lit}>{picked && picture({})}</div>
-        <span className={styles.sweep} aria-hidden="true" />
+        <picture>
+          <source media="(max-width: 800px)" srcSet={hero.phone} width={1000} height={960} />
+          <img src={hero.wide} width={1600} height={900} alt="" fetchPriority="high" />
+        </picture>
         <div role="group" aria-label={t.heroTrophies}>
-          {HERO_TROPHIES.filter((id) => held.has(id)).map((id) => (
-            <button
-              key={id}
-              type="button"
-              className={`${styles.trophy} shine`}
-              data-trophy={id}
-              aria-pressed={picked === id}
-              aria-label={t.competition[id]}
-              onClick={() => onPick(picked === id ? null : id)}
-            />
-          ))}
+          {HERO_TROPHIES.map((id) => {
+            const href = seasons[id];
+            return (
+              href && (
+                <HeroTrophy key={id} id={id} href={href} picked={picked === id} onPick={onPick} />
+              )
+            );
+          })}
         </div>
+        <span className={styles.sweep} aria-hidden="true" />
       </div>
     </div>
   );

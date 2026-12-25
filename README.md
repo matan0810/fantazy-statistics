@@ -13,7 +13,7 @@ Live at https://pantheon.mey-apps.workers.dev
 
 - **Home**: the reigning champions with their trophies, and the hall of legends, the medal table,
   which plays its history season by season.
-- **Seasons**: the champions of each competition as a list, and a page for every season: a marble
+- **Seasons**: the years of each competition beside the podium of the one that is chosen, and a page for every season: a marble
   podium with the competition's trophy, title margin and average, and the final table with the gap
   to first (the arrow keys step through seasons).
 - **Players**: a medal and a colour of their own, which they can change with a link from the admin, a trophy cabinet with every title, podium rate, every season and team name, their line in every competition, and head to head against
@@ -24,8 +24,8 @@ Live at https://pantheon.mey-apps.workers.dev
   the eternal runner-up and bronze, heartbreak, the biggest leap, the greatest rivalry,
   the steadiest, current form and the long wait. Choose which competitions count
   (the Israeli league is off by default); the home page's legends follow the same choice.
-- **Downloads**: any table as an image to share or a spreadsheet (CSV), the full archive,
-  and the proof screenshots.
+- **Downloads**: any table as an image to share or a spreadsheet, all the data as a spreadsheet
+  or JSON, and the proof screenshots.
 - **Every screen has an address** (`#/season/22`, `#/player/4`, `#/records`), so it can be
   shared.
 - **Works offline** and can be installed from the browser menu ("Add to Home Screen").
@@ -56,15 +56,16 @@ npm install
 npm run dev
 ```
 
-| Command                 | What it does                                                    |
-| ----------------------- | --------------------------------------------------------------- |
-| `npm run dev`           | Dev server on http://localhost:5173/                            |
-| `npm run build`         | Type check, then build into `dist/`                             |
-| `npm run check`         | Types, ESLint, Prettier and unit tests; must pass before a push |
-| `npm run e2e`           | Browser smoke test (needs a prior `npm run build`)              |
-| `npm run worker:dev`    | The server on this machine (see Server below)                   |
-| `npm run format`        | Rewrite files with Prettier                                     |
-| `npm run bump -- minor` | Prepare a release: version and CHANGELOG (see CLAUDE.md)        |
+| Command                 | What it does                                                     |
+| ----------------------- | ---------------------------------------------------------------- |
+| `npm run dev`           | Dev server on http://localhost:5173/                             |
+| `npm run build`         | Type check, then build into `dist/`                              |
+| `npm run check`         | Types, ESLint, Prettier and unit tests; must pass before a push  |
+| `npm run e2e`           | Browser smoke test (needs a prior `npm run build`)               |
+| `npm run size`          | What a first visit downloads, against its budget (after a build) |
+| `npm run worker:dev`    | The server on this machine (see Server below)                    |
+| `npm run format`        | Rewrite files with Prettier                                      |
+| `npm run bump -- minor` | Prepare a release: version and CHANGELOG (see CLAUDE.md)         |
 
 ## Data
 
@@ -116,7 +117,7 @@ public/                      icons, manifest, service worker (sw.js), proofs/ sc
                              medals/ the gallery, spins/ the trophies turning, licences
 brand.json                   the site's name and tagline, in both languages
 src/data/                    players, seasons, results, proofs (JSON)
-src/domain/                  pure logic, no React: statistics, records, routes, CSV
+src/domain/                  pure logic, no React: statistics, records, routes
 src/league/                  which copy of the league is shown, and asking the server
 src/i18n/                    Hebrew and English strings, language provider
 src/charts/                  the rank lines chart (SVG) and its geometry
@@ -124,7 +125,7 @@ src/screens/                 one file per screen, its parts in a folder of its n
 src/peek/                    the card of a player or a season, over the page
 src/components/              podium, medal table, champion's trophy, competition filter, share menu
 src/ui/                      buttons, segmented control, dialog, menu, badges, icons
-src/export/                  share image (canvas), CSV tables, file download
+src/export/                  share image (canvas), spreadsheets, JSON, file download
 src/security/                Trusted Types policy for the one script loaded by hand
 src/styles/                  design tokens and base rules (global.css), the site's colours
                              (colours.css), typefaces (fonts.css)

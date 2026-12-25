@@ -22,6 +22,8 @@ const he = {
   accents: { gold: 'זהב', blue: 'כחול', green: 'ירוק', wine: 'בורדו' },
   languageLabel: 'שפה',
   about: 'אודות',
+  news: 'מה חדש',
+  contact: 'יצירת קשר',
   settings: {
     title: 'הגדרות',
     display: 'תצוגה',
@@ -50,7 +52,7 @@ const he = {
 
   // home
   reigning: (season: string) => `אלוף ${season}`,
-  heroTrophies: 'גביעים: לחיצה מראה מי מחזיק בו',
+  heroTrophies: 'הגביעים',
   aheadOfSecond: (n: number) => (n === 0 ? 'בשוויון נקודות' : `${n} לפני השני`),
   linesTitle: 'קווי הדירוג',
   linesHint:
@@ -142,14 +144,14 @@ const he = {
   share: 'שיתוף',
   send: 'שליחה',
   sendHint: 'ישר מהטלפון',
-  downloadCsv: 'טבלה לאקסל',
-  downloadCsvHint: 'CSV · נפתח ב-Excel וב-Sheets',
-  downloadArchive: 'הארכיון המלא',
-  downloadArchiveHint: 'כל העונות וכל התחרויות · CSV',
+  downloadSheet: 'טבלה לאקסל',
+  downloadSheetHint: 'נפתח גם ב-Google Sheets',
+  downloadArchive: 'הורדת הנתונים',
+  excel: 'אקסל',
   downloaded: 'הקובץ ירד',
   downloadFailed: 'ההורדה נכשלה. נסו שוב.',
   finalStandings: 'טבלה סופית',
-  csv: {
+  columns: {
     competition: 'תחרות',
     season: 'עונה',
     leagueName: 'שם הליגה',
@@ -576,6 +578,8 @@ const en: Strings = {
   accents: { gold: 'Gold', blue: 'Blue', green: 'Green', wine: 'Burgundy' },
   languageLabel: 'Language',
   about: 'About',
+  news: "What's new",
+  contact: 'Contact',
   settings: {
     title: 'Settings',
     display: 'Display',
@@ -603,7 +607,7 @@ const en: Strings = {
   },
 
   reigning: (season) => `${season} champion`,
-  heroTrophies: 'Trophies: press one to see who holds it',
+  heroTrophies: 'The trophies',
   aheadOfSecond: (n) => (n === 0 ? 'level on points' : `${n} ahead of second`),
   linesTitle: 'Rank lines',
   linesHint:
@@ -692,14 +696,14 @@ const en: Strings = {
   share: 'Share',
   send: 'Send',
   sendHint: 'Straight from your phone',
-  downloadCsv: 'Spreadsheet',
-  downloadCsvHint: 'CSV · opens in Excel and Sheets',
-  downloadArchive: 'Full archive',
-  downloadArchiveHint: 'Every season of every competition · CSV',
+  downloadSheet: 'Spreadsheet',
+  downloadSheetHint: 'Opens in Excel and Google Sheets',
+  downloadArchive: 'Download the data',
+  excel: 'Excel',
   downloaded: 'Downloaded',
   downloadFailed: 'The download failed. Please try again.',
   finalStandings: 'Final standings',
-  csv: {
+  columns: {
     competition: 'Competition',
     season: 'Season',
     leagueName: 'League name',

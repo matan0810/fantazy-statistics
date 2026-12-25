@@ -1,3 +1,5 @@
+import { xlsx, type Sheet } from './xlsx';
+
 /** Saves a file through a temporary link: works on every browser, desktop and phone. */
 export function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -65,4 +67,10 @@ export async function shareText(
   }
 }
 
-export const csvBlob = (text: string) => new Blob([text], { type: 'text/csv;charset=utf-8' });
+export const sheetsBlob = (sheets: readonly Sheet[], rtl: boolean) =>
+  new Blob([xlsx(sheets, rtl)], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
+
+export const jsonBlob = (data: unknown) =>
+  new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
