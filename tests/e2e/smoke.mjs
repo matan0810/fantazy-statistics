@@ -645,7 +645,14 @@ async function main() {
     await phone.getByRole('navigation').getByRole('link').nth(3).click();
     await phone.waitForURL(/#\/records$/);
     assert.match(phone.url(), /#\/records$/);
-    step(`phone ${locale}: every screen fits the width, tabs navigate`);
+    // The rooms stay at the bottom of the screen, and the end of the page is not under them.
+    await phone.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await phone.waitForFunction(() => {
+      const bar = document.querySelector('header nav')?.getBoundingClientRect();
+      const last = [...document.querySelectorAll('footer a')].at(-1)?.getBoundingClientRect();
+      return bar && last && Math.abs(bar.bottom - innerHeight) < 2 && last.bottom <= bar.top;
+    });
+    step(`phone ${locale}: every screen fits the width, the bar of rooms navigates`);
 
     // The menu is a sheet at the bottom of the screen, every line of it in sight.
     await phone.getByRole('button', { name: /תפריט|Menu/ }).click();

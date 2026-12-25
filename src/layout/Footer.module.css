@@ -1,6 +1,6 @@
 .footer {
   border-block-start: 1px solid var(--line);
-  padding: 24px var(--gutter) calc(24px + env(safe-area-inset-bottom));
+  padding: 24px var(--gutter) calc(24px + max(var(--rooms), env(safe-area-inset-bottom)));
   color: var(--faint);
   font-size: 1rem;
   text-align: center;

@@ -2,6 +2,7 @@ import { roomOf, routeHash, type Room, type Route } from '../domain/routes';
 import { useI18n } from '../i18n/context';
 import styles from './Header.module.css';
 import { Logo } from './Logo';
+import { RoomIcon } from './RoomIcon';
 import { SiteMenu } from './SiteMenu';
 
 const ROOMS: readonly Room[] = ['home', 'seasons', 'players', 'records'];
@@ -24,6 +25,7 @@ export function Header({ route }: { route: Route }) {
               href={routeHash({ name })}
               aria-current={name !== room ? undefined : route.name === name ? 'page' : 'true'}
             >
+              <RoomIcon room={name} />
               {t.nav[name]}
             </a>
           ))}

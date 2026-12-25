@@ -62,6 +62,10 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   assert.equal(await page.getByLabel('שנת הסיום').inputValue(), '2027', 'the next year is ready');
   await button('תצוגה מקדימה').click();
   await page.getByText('עוד לא נכתבה אף תוצאה.').waitFor();
+  // The way on sticks to the bottom, above the bar of rooms and not under it.
+  const way = await button('תצוגה מקדימה').boundingBox();
+  const rooms = await page.locator('header nav').boundingBox();
+  assert.ok(way && rooms && way.y + way.height <= rooms.y, 'the bar of rooms hides no button');
   const type = (field, player, value) => page.getByLabel(`${field}, ${player}`).fill(value);
   await type('נקודות', 'מתן', '900');
   await type('נקודות', 'נתי', '950');

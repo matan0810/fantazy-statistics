@@ -92,11 +92,10 @@
   height: 26px;
 }
 
-/* Phone: the four rooms move to a row of their own under the wordmark. */
+/* Phone: the four rooms are a bar at the bottom, by the thumb, each under its sign. */
 @media (max-width: 760px) {
-  /* The row under it cannot blur what passes behind, so neither lets anything through. */
+  /* A blurred backdrop would hold the bar inside the header, so neither lets anything through. */
   .header {
-    margin-block-end: 47px;
     background: var(--ink);
     backdrop-filter: none;
   }
@@ -106,18 +105,34 @@
   }
 
   .nav {
-    order: 3;
-    position: absolute;
+    position: fixed;
     inset-inline: 0;
-    top: calc(var(--header) + env(safe-area-inset-top));
-    justify-content: space-around;
+    bottom: 0;
     gap: 0;
-    padding-inline: var(--gutter);
+    height: var(--rooms);
+    padding: 0 8px env(safe-area-inset-bottom);
+    border-block-start: 1px solid var(--line-strong);
     background: var(--ink);
-    border-block-end: 1px solid var(--line);
   }
 
   .link {
-    height: 46px;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    height: auto;
+    font-size: 0.9rem;
+    line-height: 1.1;
+  }
+
+  .link[aria-current] {
+    color: var(--gold-text);
+  }
+
+  .link[aria-current]::after {
+    inset-inline: 24%;
+    top: -1px;
+    bottom: auto;
+    height: 2px;
   }
 }

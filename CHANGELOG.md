@@ -13,6 +13,7 @@ old `gh-pages` branch), dated by that deploy.
 
 ### Changed
 
+- On phones the four rooms are a bar at the bottom, by the thumb, each with its own sign: a temple, a calendar, a person on a medal and a cup.
 - On phones everything answers the moment it is pressed, and nothing stays lit after a tap.
 - On phones a finger slides along the rank lines, and the nearest season follows it. Before, it had to land on a dot.
 - On phones windows rise from the bottom, near the thumb, and the page behind them stays still.

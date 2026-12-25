@@ -191,10 +191,10 @@
 /* The way on, and what is in its way, stay in sight however long the form is. */
 .bar {
   position: sticky;
-  inset-block-end: 0;
+  inset-block-end: var(--rooms);
   z-index: 2;
   margin-inline: calc(-1 * var(--gutter));
-  padding: 14px var(--gutter) calc(14px + env(safe-area-inset-bottom));
+  padding: 14px var(--gutter) calc(14px + max(0px, env(safe-area-inset-bottom) - var(--rooms)));
   border-block-start: 1px solid var(--line);
   background: var(--ink);
 }

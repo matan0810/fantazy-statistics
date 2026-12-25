@@ -51,6 +51,8 @@
   --gutter: 32px;
   --page: 1160px;
   --header: 76px;
+  /* What the bar of rooms takes at the bottom of a phone; nothing on a wide screen. */
+  --rooms: 0px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --slow: cubic-bezier(0.16, 1, 0.3, 1);
   --fast: 180ms ease;
@@ -98,6 +100,7 @@
   :root {
     --gutter: 20px;
     --header: 60px;
+    --rooms: calc(62px + env(safe-area-inset-bottom));
   }
 }
 
@@ -112,6 +115,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--header) + 16px);
+  scroll-padding-bottom: calc(var(--rooms) + 16px);
 }
 
 /* The page stays where it is while a window or the menu is over it. */

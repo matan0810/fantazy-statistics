@@ -81,6 +81,11 @@ sharp corners and a great deal of space.
   players against each other (head to head, the rank lines, the quiz). _Records_: who is the most.
   A season's page keeps Seasons lit; a player's, a duel's, the rank lines' and the quiz's keep
   Players lit (`roomOf` in `src/domain/routes.ts`). Nothing is shown in two rooms.
+- **The rooms on a phone** are a bar at the bottom, by the thumb, that stays while the page scrolls
+  (`--rooms` is its height, and whatever sticks to the bottom sits above it). Each has a sign from
+  the site's own world: the logo's temple, a calendar with the final marked, a person on a medal,
+  the cup. The room the reader is in has its sign filled, in gold. A wide screen keeps the words alone, in
+  the header.
 - **Menu.** The header's one button holds the pages that are not the league itself, and nothing but
   pages: first a person's own (My medal, and for an admin the admin area, `src/admin/role.ts`),
   then Settings and About. It is a sheet from the bottom on a phone, where the thumb is, and a
