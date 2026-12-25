@@ -11,6 +11,8 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+## [3.10.0] - 2026-12-25
+
 ### Added
 
 - Players choose their colour too, next to their medal: it is the medal's enamel and their line in the charts. Only colours nobody has are offered, and any two are easy to tell apart.
