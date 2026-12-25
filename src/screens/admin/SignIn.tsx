@@ -4,6 +4,7 @@ import { ADMIN, beginSignIn } from '../../admin/account';
 import { useI18n } from '../../i18n/context';
 import { Button } from '../../ui/Button';
 import { Medal } from '../../ui/Medal';
+import { PrivacyLink } from '../../ui/PrivacyLink';
 import styles from '../Admin.module.css';
 
 interface Props {
@@ -41,6 +42,7 @@ export function SignIn({ back, player, group = false, problem }: Props) {
       <Button variant="primary" onClick={go} disabled={leaving}>
         {t.admin.signIn}
       </Button>
+      <PrivacyLink className={styles.link} />
     </div>
   );
 }

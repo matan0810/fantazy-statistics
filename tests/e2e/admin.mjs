@@ -51,6 +51,12 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   await page.waitForURL(/#\/about$/);
   await page.goto(`${url}#/admin`);
   await title('מסך אדמין');
+  assert.equal(
+    await page.locator('main').getByRole('link', { name: 'פרטיות' }).getAttribute('href'),
+    'https://matan0810.github.io/privacy.html',
+    'the shared privacy page is beside the sign-in',
+  );
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/pan-phone.png` });
   await fits('sign in');
   await button('כניסה עם Google').click();
   await title('המסך הזה פתוח רק לאדמין');

@@ -97,7 +97,8 @@ sharp corners and a great deal of space.
   for whoever is signed in. **About** is about the site alone: what it holds, the whole archive as
   a file, the credits the fonts and drawings require, with their full texts in
   `public/licenses.txt`, and at its foot the version and the
-  privacy note, which has no other button on the site.
+  privacy note, which has no other button on the site. Beside every sign-in there is a link to the
+  privacy page that the owner's sites share.
 - **A card first, then the page.** Pressing a player or a season in the middle of something else
   (a table, a podium, a record, a trophy on the shelf) opens a card over the page, not another
   page (`src/peek/`): who the player is, how they did in the season one is looking at and what

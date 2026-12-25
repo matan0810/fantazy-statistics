@@ -17,6 +17,7 @@ old `gh-pages` branch), dated by that deploy.
 - A page reached from another one says "Back to…" above it, and returns to the very place.
 - Each trophy in the opening picture can be pressed, and says who holds it. A light passes over them as the page opens.
 - On phones a swipe turns from one season to the next.
+- A link to the privacy page beside the sign-in with Google.
 
 ### Changed
 
