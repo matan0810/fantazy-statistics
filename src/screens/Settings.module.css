@@ -1,0 +1,21 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  max-width: 560px;
+  min-height: calc(100svh - var(--header) - 120px);
+  margin-inline: auto;
+  padding: 48px var(--gutter) 90px;
+}
+
+.page h1 {
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+}
+
+.page > section > h2 {
+  padding-block-end: 8px;
+  border-block-end: 1px solid var(--line-strong);
+  color: var(--gold-text);
+  font-family: var(--label);
+  font-size: 1.05rem;
+}

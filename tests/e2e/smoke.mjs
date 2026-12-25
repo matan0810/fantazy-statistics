@@ -408,9 +408,15 @@ async function main() {
     assert.equal(await paper(), 'rgb(246, 242, 233)');
     const inDaylight = await picture.getAttribute('src');
     const menu = page.getByRole('dialog', { name: /תפריט|Menu/ });
-    await page.getByRole('button', { name: 'תפריט' }).click();
-    await menu.getByRole('button', { name: 'כהה' }).click();
+    const settings = async () => {
+      await page.getByRole('button', { name: 'תפריט' }).click();
+      await menu.getByRole('link', { name: 'הגדרות' }).click();
+      await page.getByRole('heading', { level: 1, name: 'הגדרות' }).waitFor();
+    };
+    await settings();
+    await page.getByRole('button', { name: 'כהה' }).click();
     assert.equal(await paper(), 'rgb(9, 9, 9)');
+    await page.goto(`${url}#/records`);
     assert.notEqual(await picture.getAttribute('src'), inDaylight, 'the pictures follow the look');
     assert.equal(
       await page.locator('meta[name="theme-color"]').getAttribute('content'),
@@ -420,15 +426,15 @@ async function main() {
     await page.reload({ waitUntil: 'commit' });
     await page.waitForFunction(() => document.body);
     assert.equal(await page.evaluate(() => document.documentElement.dataset.look), 'dark');
-    await page.getByRole('button', { name: 'תפריט' }).click();
-    await menu.getByRole('button', { name: 'בהיר' }).click();
+    await settings();
+    await page.getByRole('button', { name: 'בהיר' }).click();
     assert.equal(await paper(), 'rgb(246, 242, 233)');
     step('desktop: light at first, dark by choice, remembered');
 
-    await menu.getByRole('button', { name: 'English' }).click();
+    await page.getByRole('button', { name: 'English' }).click();
     assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');
-    await page.keyboard.press('Escape');
-    await menu.waitFor({ state: 'hidden' });
+    await page.getByRole('heading', { level: 1, name: 'Settings' }).waitFor();
+    await page.goto(`${url}#/records`);
     await page.getByRole('heading', { level: 1, name: 'Records' }).waitFor();
     await page.reload();
     await page.getByRole('heading', { level: 1, name: 'Records' }).waitFor();
@@ -616,6 +622,7 @@ async function main() {
       '#/records',
       '#/records/margins',
       '#/about',
+      '#/settings',
     ]) {
       await phone.goto(url + hash);
       await phone.locator('h1').first().waitFor();

@@ -14,6 +14,7 @@ import { LinesScreen } from './screens/LinesScreen';
 import { NoConnection } from './screens/NoConnection';
 import { PlayerScreen } from './screens/PlayerScreen';
 import { PlayersScreen } from './screens/PlayersScreen';
+import { SettingsScreen } from './screens/SettingsScreen';
 import { PrivacyScreen } from './screens/PrivacyScreen';
 import { QuizScreen } from './screens/QuizScreen';
 import { RecordsScreen } from './screens/RecordsScreen';
@@ -50,7 +51,7 @@ export function App() {
     else if (route.name === 'about') page = t.about;
     else if (route.name === 'quiz') page = t.quizTitle;
     else if (route.name === 'privacy') page = t.privacy.title;
-    else if (route.name === 'account') page = t.admin.account;
+    else if (route.name === 'settings') page = t.settings.title;
     else if (route.name === 'my-medal' || route.name === 'join') page = t.mine.title;
     else if (route.name === 'join-group') page = t.mine.groupTitle;
     else if (route.name === 'admin' || route.name === 'signed-in') page = t.admin.title;
@@ -69,14 +70,14 @@ export function App() {
       {route.name === 'records' && <RecordsScreen {...route} />}
       {route.name === 'duel' && <DuelScreen key={route.ids.join()} ids={route.ids} />}
       {route.name === 'quiz' && <QuizScreen />}
+      {route.name === 'settings' && <SettingsScreen />}
       {route.name === 'about' && <AboutScreen />}
       {route.name === 'privacy' && <PrivacyScreen />}
       {(route.name === 'admin' ||
         route.name === 'signed-in' ||
         route.name === 'join' ||
         route.name === 'join-group' ||
-        route.name === 'my-medal' ||
-        route.name === 'account') && (
+        route.name === 'my-medal') && (
         <Suspense fallback={null}>
           <AdminScreen route={route} />
         </Suspense>

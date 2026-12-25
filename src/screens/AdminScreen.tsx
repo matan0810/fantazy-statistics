@@ -4,7 +4,6 @@ import { playerById } from '../domain/stats';
 import { useI18n } from '../i18n/context';
 import { useLeague } from '../league';
 import { Button } from '../ui/Button';
-import { Account } from './admin/Account';
 import { AdminHome } from './admin/AdminHome';
 import { NotAdmin } from './admin/NotAdmin';
 import { Correction } from './admin/Correction';
@@ -19,7 +18,7 @@ import styles from './Admin.module.css';
 
 type AdminRoute = Extract<
   Route,
-  { name: 'admin' | 'signed-in' | 'join' | 'join-group' | 'my-medal' | 'account' }
+  { name: 'admin' | 'signed-in' | 'join' | 'join-group' | 'my-medal' }
 >;
 
 /** Everything behind a sign-in, loaded only when it is opened: visitors never need its code. */
@@ -50,7 +49,6 @@ function Inside({ route }: { route: Exclude<AdminRoute, { name: 'signed-in' }> }
       </>
     );
   const { token, me } = state;
-  if (route.name === 'account') return <Account token={token} me={me} onLeave={leave} />;
   if (route.name === 'my-medal')
     return (
       <MyMedal token={token} player={me.player} admin={me.admin} onJoined={retry} onLeave={leave} />

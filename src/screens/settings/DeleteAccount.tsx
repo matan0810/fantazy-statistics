@@ -5,14 +5,15 @@ import { forgetToken } from '../../admin/token';
 import { useI18n } from '../../i18n/context';
 import { Button } from '../../ui/Button';
 import { Dialog } from '../../ui/Dialog';
-import { errorText } from './errorText';
+import { errorText } from '../admin/errorText';
+import lines from '../../ui/Lines.module.css';
 import styles from '../Admin.module.css';
 
 /**
- * Deleting the account cannot be undone, so it takes a word to be typed, and it is kept on the
- * account's page alone, away from anything a player does every day.
+ * Deleting the account cannot be undone, so it takes a word to be typed, and it is the last line
+ * of the settings, away from anything a player does every day.
  */
-export function DeleteAccount({ token, onGone }: { token: string; onGone: () => void }) {
+export function DeleteAccount({ token, onLeave }: { token: string; onLeave: () => void }) {
   const { t } = useI18n();
   const [asking, setAsking] = useState(false);
   const [word, setWord] = useState('');
@@ -30,7 +31,7 @@ export function DeleteAccount({ token, onGone }: { token: string; onGone: () => 
       await deleteAccount(token);
       forgetToken();
       forgetRole();
-      onGone();
+      onLeave();
     } catch (reason) {
       setError(errorText(t, reason));
       setBusy(false);
@@ -38,7 +39,11 @@ export function DeleteAccount({ token, onGone }: { token: string; onGone: () => 
   };
   return (
     <>
-      <button type="button" className={styles.link} onClick={() => setAsking(true)}>
+      <button
+        type="button"
+        className={`${lines.row} ${lines.faint}`}
+        onClick={() => setAsking(true)}
+      >
         {t.admin.deleteAccount}
       </button>
       <Dialog open={asking} title={t.admin.deleteAccount} onClose={close}>

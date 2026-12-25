@@ -1,4 +1,4 @@
-import styles from './SiteMenu.module.css';
+import styles from './Lines.module.css';
 
 interface Props<T extends string> {
   label: string;
@@ -7,7 +7,7 @@ interface Props<T extends string> {
   onChange: (value: T) => void;
 }
 
-/** A line of the menu that is a choice: its name, and the options with the current one lit. */
+/** A line that is a choice: its name, and the options with the current one lit. */
 export function Choice<T extends string>({ label, value, options, onChange }: Props<T>) {
   return (
     <div className={styles.row} role="group" aria-label={label}>

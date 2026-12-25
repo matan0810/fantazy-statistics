@@ -144,7 +144,7 @@
 }
 
 /* 16px at least, or a phone zooms in on every box it enters. */
-.page :is(select, input:not([type='checkbox'], [type='file'])) {
+:is(.page, .ask) :is(select, input:not([type='checkbox'], [type='file'])) {
   width: 100%;
   min-width: 0;
   min-height: var(--tap);
@@ -157,7 +157,7 @@
   font-size: max(1rem, 16px);
 }
 
-.page input::placeholder {
+:is(.page, .ask) input::placeholder {
   color: var(--faint);
 }
 

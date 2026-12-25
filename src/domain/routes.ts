@@ -32,8 +32,8 @@ export type Route =
   | { name: 'join-group'; code: string }
   /** Where a player chooses their medal and colour. */
   | { name: 'my-medal' }
-  /** Who is signed in, signing out and deleting the account. */
-  | { name: 'account' }
+  /** The look, the language and the account. */
+  | { name: 'settings' }
   /** Where a sign-in comes back to: a one-time code, or why there is none. */
   | { name: 'signed-in'; end: string };
 
@@ -67,7 +67,7 @@ export function parseRoute(hash: string, league: League): Route {
     name === 'about' ||
     name === 'privacy' ||
     name === 'my-medal' ||
-    name === 'account'
+    name === 'settings'
   )
     return { name };
   if (name === 'admin') {
@@ -109,7 +109,7 @@ export function routeHash(route: Route): string {
     case 'about':
     case 'privacy':
     case 'my-medal':
-    case 'account':
+    case 'settings':
       return `#/${route.name}`;
     case 'admin':
       return route.edit === undefined ? '#/admin' : `#/admin/${route.edit}`;
