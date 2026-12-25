@@ -6,6 +6,7 @@
    weight, so nothing asks for a bolder one. Logical properties throughout, so Hebrew (RTL)
    and English (LTR) share every rule. */
 @import './fonts.css';
+@import './colours.css';
 
 :root {
   color-scheme: light;
@@ -25,6 +26,8 @@
   --gold-text: #7f5b14;
   --gold-line: rgb(165 124 44 / 45%);
   --gold-soft: rgb(165 124 44 / 8%);
+  /* the light that follows a pointer, as numbers for rgb() */
+  --glow: 200 169 106;
   --danger: #a3261b;
   --silver: #8b9097;
   --bronze: #9a6237;
@@ -205,7 +208,7 @@ button:disabled {
 }
 
 ::selection {
-  background: rgb(200 169 106 / 28%);
+  background: rgb(var(--glow) / 28%);
 }
 
 /* Figures that line up in columns. */

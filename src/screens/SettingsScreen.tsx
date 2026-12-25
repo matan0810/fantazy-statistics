@@ -2,7 +2,15 @@ import { lazy, Suspense, useState } from 'react';
 import { readToken } from '../admin/token';
 import { useI18n } from '../i18n/context';
 import type { Language } from '../i18n/strings';
-import { setLook, useLook, type Look } from '../look/look';
+import {
+  COLOURS,
+  setColour,
+  setLook,
+  useColour,
+  useLook,
+  type Colour,
+  type Look,
+} from '../look/look';
 import { Choice } from '../ui/Choice';
 import styles from './Settings.module.css';
 
@@ -16,6 +24,7 @@ const LANGUAGES: Record<Language, string> = { he: 'עברית', en: 'English' };
 export function SettingsScreen() {
   const { t, language, setLanguage } = useI18n();
   const look = useLook();
+  const colour = useColour();
   const [signedIn, setSignedIn] = useState(() => readToken() !== null);
   const [deleted, setDeleted] = useState(false);
   return (
@@ -31,6 +40,16 @@ export function SettingsScreen() {
             { value: 'dark', label: t.looks.dark },
           ]}
           onChange={setLook}
+        />
+        <Choice<Colour>
+          label={t.accent}
+          value={colour}
+          options={COLOURS.map((value) => ({
+            value,
+            label: t.accents[value],
+            swatch: `var(--swatch-${value})`,
+          }))}
+          onChange={setColour}
         />
         <Choice<Language>
           label={t.languageLabel}

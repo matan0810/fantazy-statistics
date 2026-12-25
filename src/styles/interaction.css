@@ -23,8 +23,8 @@
   cursor: pointer;
   background: radial-gradient(
     circle 340px at var(--light-x, 50%) var(--light-y, 50%),
-    rgb(200 169 106 / calc(var(--lit) * 0.2)),
-    rgb(200 169 106 / calc(var(--lit) * var(--lit-far, 0.04)))
+    rgb(var(--glow) / calc(var(--lit) * 0.2)),
+    rgb(var(--glow) / calc(var(--lit) * var(--lit-far, 0.04)))
   );
   transition: --lit 260ms ease;
 }

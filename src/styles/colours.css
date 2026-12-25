@@ -1,0 +1,92 @@
+/* The colours to choose from in the settings instead of gold (src/look/look.ts): what can be
+   pressed and the lines, on a ground that suits them, by day and in the dark. Everything else, the
+   trophies, the medals and the text, stays. The token is called gold in all of them: it is the
+   site's one accent. A dark ground has no channel under the pictures' black (9), so that they
+   still melt into it. A test measures the contrast of each. */
+:root {
+  --swatch-gold: #a57c2c;
+  --swatch-blue: #3a639b;
+  --swatch-green: #38765a;
+  --swatch-wine: #93384b;
+}
+
+:root[data-colour='blue'] {
+  --gold: #3a639b;
+  --gold-text: #26497a;
+  --ink: #f1f3f7;
+  --surface: #fbfcfe;
+  --surface-hover: #e3e8f1;
+  --line: #d3dae6;
+  --line-strong: #a9b6cb;
+  --gold-line: rgb(58 99 155 / 45%);
+  --gold-soft: rgb(58 99 155 / 8%);
+  --glow: 58 99 155;
+}
+
+:root[data-look='dark'][data-colour='blue'] {
+  --gold: #8fb0e0;
+  --gold-text: #b3cbee;
+  --ink: #090b11;
+  --surface: #0f131c;
+  --surface-raised: #141a25;
+  --surface-hover: #19212e;
+  --line: #1e2735;
+  --line-strong: #314057;
+  --gold-line: rgb(143 176 224 / 38%);
+  --gold-soft: rgb(143 176 224 / 7%);
+  --glow: 143 176 224;
+}
+
+:root[data-colour='green'] {
+  --gold: #38765a;
+  --gold-text: #22573f;
+  --ink: #f1f4ee;
+  --surface: #fbfdf9;
+  --surface-hover: #e3eadd;
+  --line: #d3ddcd;
+  --line-strong: #a8baa2;
+  --gold-line: rgb(56 118 90 / 45%);
+  --gold-soft: rgb(56 118 90 / 8%);
+  --glow: 56 118 90;
+}
+
+:root[data-look='dark'][data-colour='green'] {
+  --gold: #84bd9d;
+  --gold-text: #a9d6bd;
+  --ink: #090d0b;
+  --surface: #0e1511;
+  --surface-raised: #131b16;
+  --surface-hover: #18221c;
+  --line: #1d2922;
+  --line-strong: #30443a;
+  --gold-line: rgb(132 189 157 / 38%);
+  --gold-soft: rgb(132 189 157 / 7%);
+  --glow: 132 189 157;
+}
+
+:root[data-colour='wine'] {
+  --gold: #93384b;
+  --gold-text: #782539;
+  --ink: #f7f1ef;
+  --surface: #fffbfa;
+  --surface-hover: #f0e3e0;
+  --line: #e6d6d2;
+  --line-strong: #c9adaa;
+  --gold-line: rgb(147 56 75 / 45%);
+  --gold-soft: rgb(147 56 75 / 8%);
+  --glow: 147 56 75;
+}
+
+:root[data-look='dark'][data-colour='wine'] {
+  --gold: #d68a98;
+  --gold-text: #ecb0ba;
+  --ink: #0f090a;
+  --surface: #160e10;
+  --surface-raised: #1d1315;
+  --surface-hover: #24181b;
+  --line: #2d1e21;
+  --line-strong: #4a3136;
+  --gold-line: rgb(214 138 152 / 38%);
+  --gold-soft: rgb(214 138 152 / 7%);
+  --glow: 214 138 152;
+}

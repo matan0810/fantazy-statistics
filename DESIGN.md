@@ -23,6 +23,10 @@ sharp corners and a great deal of space.
   rendered again in daylight, with white marble and shadows of their own. The app icons
   stand on the light look's ivory; the link card and the pictures a visitor shares are always the
   dark gallery.
+- **Four colours.** The site's one accent is gold; blue, green or burgundy can be chosen instead in
+  the settings, in either look (`src/styles/colours.css`), and are remembered on the device. The
+  ground takes a trace of the colour. The trophies, the medals, the logo and the pictures a visitor
+  shares stay as they are.
 - **Type.** Four faces with clear roles, one weight each, so the browser never fakes a bold;
   the roles are the tokens `--title`, `--label` and `--body`, the faces are in
   `src/styles/fonts.css`.
@@ -92,13 +96,13 @@ sharp corners and a great deal of space.
   their own name and medal instead of both, one button, and it opens the same menu with their pages first (My medal, and
   for an admin the admin area; `src/admin/role.ts`). It is a small list under its button, on a
   phone too. What it shows is only a hint; the server asks who it is at every request.
-- **Settings** (`#/settings`) is what each person sets for themselves: _Display_, the look and the
+- **Settings** (`#/settings`) is what each person sets for themselves: _Display_, the look, the colour and the
   language; _Account_, which player it is, signing out, and last of all deleting. The account is there only
   for whoever is signed in. **About** is about the site alone: what it holds, the whole archive as
   a file, the credits the fonts and drawings require, with their full texts in
-  `public/licenses.txt`, and at its foot the version and the
-  privacy note, which has no other button on the site. Beside every sign-in there is a link to the
-  privacy page that the owner's sites share.
+  `public/licenses.txt`, and at its foot the version and a link to the privacy page. That page is
+  one for all the owner's sites (`src/ui/PrivacyLink.tsx`); the site has no text of its own on
+  privacy, so the two cannot disagree. The same link is beside every sign-in.
 - **A card first, then the page.** Pressing a player or a season in the middle of something else
   (a table, a podium, a record, a trophy on the shelf) opens a card over the page, not another
   page (`src/peek/`): who the player is, how they did in the season one is looking at and what
@@ -136,6 +140,11 @@ sharp corners and a great deal of space.
   own (`src/hooks/useLongPress.ts`); a proof can still be saved that way, and text copied.
 - **To the top.** The site's name and the room one is in lead to the top of the page when pressed
   on it.
+- **A trophy that turns.** On the home page each reigning champion's trophy turns under a finger or
+  a mouse that drags it aside, and comes back to rest; a press still opens the season. Each turns
+  once by itself when it first comes into view, which says that it can. The salver, whose back is
+  plain, only swings. The turn is drawn in advance (`art/spins.py`, `public/spins/`) and fetched only
+  then, some 250 KB a trophy.
 - **Restraint.** Each page shows one thing at a time, behind tabs that are in its address: the
   seasons of one competition, a chapter of the records, a player's trophies, seasons or rivals. A
   player's seasons show eight until asked for all.
@@ -257,7 +266,7 @@ Across competitions the site uses titles, podiums and per-competition averages.
   one competition (`#/player/4/ucl`); `#/duel/<id>/<id>`, `#/lines` or `#/lines/<competition>`,
   `#/quiz`.
 - Records: `#/records`, or `#/records/<chapter>`. `#/stats` (the old statistics address) opens it.
-- From the menu: `#/about`, `#/privacy`, `#/my-medal`, `#/settings`, `#/admin` (with `/new`, `/players` or a
+- From the menu: `#/about` (which `#/privacy`, an old address, opens), `#/my-medal`, `#/settings`, `#/admin` (with `/new`, `/players` or a
   season's id to edit it). `#/signed-in/<code>` is where a sign-in comes back to, and
   `#/join/<id>/<code>` a personal link, `#/join/group/<code>` the one for everyone.
 

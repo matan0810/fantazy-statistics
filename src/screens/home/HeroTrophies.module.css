@@ -17,6 +17,8 @@
   --mask-world-cup: var(--world-cup-wide);
   --mask-euro: var(--euro-wide);
 
+  /* what the picture's own black melts into, in the dark */
+  background: var(--ink);
   position: absolute;
   top: 40%;
   left: 0;
@@ -33,6 +35,10 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.frame img {
+  mix-blend-mode: var(--picture-blend);
 }
 
 .all {

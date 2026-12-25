@@ -3,7 +3,8 @@ import styles from './Lines.module.css';
 interface Props<T extends string> {
   label: string;
   value: T;
-  options: { value: T; label: string }[];
+  /** With a swatch an option is shown as its colour, and its label is only announced. */
+  options: { value: T; label: string; swatch?: string }[];
   onChange: (value: T) => void;
 }
 
@@ -18,9 +19,15 @@ export function Choice<T extends string>({ label, value, options, onChange }: Pr
             key={o.value}
             type="button"
             aria-pressed={o.value === value}
+            aria-label={o.swatch && o.label}
+            title={o.swatch && o.label}
             onClick={() => onChange(o.value)}
           >
-            {o.label}
+            {o.swatch ? (
+              <span className={styles.swatch} style={{ background: o.swatch }} />
+            ) : (
+              o.label
+            )}
           </button>
         ))}
       </span>

@@ -243,6 +243,25 @@ async function main() {
         getComputedStyle(el.querySelector('.metal') ?? el).transform !== 'none',
       await cup.elementHandle(),
     );
+    // Dragged aside it turns, which is not a press; let go, it comes back to rest.
+    const metal = cup.locator('.metal');
+    const trophyBox = await metal.elementHandle();
+    const turning = (yes) =>
+      page.waitForFunction(
+        ([el, wanted]) => el?.hasAttribute('data-turning') === wanted,
+        [trophyBox, yes],
+      );
+    await turning(true); // by itself, once, as it comes into view
+    await turning(false);
+    const box = await metal.boundingBox();
+    assert.ok(box);
+    await page.mouse.move(box.x + 60, box.y + 80);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 160, box.y + 84, { steps: 5 });
+    await turning(true);
+    await page.mouse.up();
+    await turning(false);
+    assert.equal(await page.getByRole('dialog').count(), 0, 'turning it opens nothing');
     step('desktop: rows carry an arrow, and a trophy turns to the pointer and catches light');
 
     await page.getByRole('navigation').getByRole('link', { name: 'עונות' }).click();
@@ -473,6 +492,19 @@ async function main() {
     await page.getByRole('button', { name: 'בהיר' }).click();
     assert.equal(await paper(), 'rgb(246, 242, 233)');
     step('desktop: light at first, dark by choice, remembered');
+
+    // The colour is a choice of its own, in either look, and is there before the page is drawn.
+    const accent = (name) =>
+      page.getByRole('group', { name: 'צבע', exact: true }).getByRole('button', { name });
+    await accent('כחול').click();
+    assert.equal(await paper(), 'rgb(241, 243, 247)');
+    await page.reload({ waitUntil: 'commit' });
+    await page.waitForFunction(() => document.body);
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.colour), 'blue');
+    await accent('כחול').and(page.locator('[aria-pressed="true"]')).waitFor();
+    await accent('זהב').click();
+    assert.equal(await paper(), 'rgb(246, 242, 233)');
+    step('desktop: the site in another colour, remembered');
 
     await page.getByRole('button', { name: 'English' }).click();
     assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');

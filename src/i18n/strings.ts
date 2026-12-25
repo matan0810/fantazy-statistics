@@ -18,6 +18,8 @@ const he = {
   signIn: 'כניסה',
   look: 'מראה',
   looks: { light: 'בהיר', dark: 'כהה' },
+  accent: 'צבע',
+  accents: { gold: 'זהב', blue: 'כחול', green: 'ירוק', wine: 'בורדו' },
   languageLabel: 'שפה',
   about: 'אודות',
   settings: {
@@ -570,6 +572,8 @@ const en: Strings = {
   signIn: 'Sign in',
   look: 'Look',
   looks: { light: 'Light', dark: 'Dark' },
+  accent: 'Colour',
+  accents: { gold: 'Gold', blue: 'Blue', green: 'Green', wine: 'Burgundy' },
   languageLabel: 'Language',
   about: 'About',
   settings: {

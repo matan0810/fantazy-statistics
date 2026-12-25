@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { COLOURS } from '../../shared/medals';
 import players from '../data/players.json';
 import { COMPETITIONS } from '../domain/competitions';
-import { LOOK_KEY } from './look';
+import { COLOUR_KEY, COLOURS as SITE_COLOURS, LOOK_KEY } from './look';
 import { contrast, LIGHT_PAGE, tint } from './tint';
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -55,6 +55,52 @@ describe('identity colours', () => {
   });
 });
 
+describe('the colours of the site', () => {
+  const css = read('src/styles/global.css') + read('src/styles/colours.css');
+  const block = (selector: string) => {
+    const at = css.indexOf(`${selector} {`);
+    if (at < 0) throw new Error(`No rule for ${selector}`);
+    const body = css.slice(at, css.indexOf('}', at));
+    return Object.fromEntries(
+      [...body.matchAll(/--([\w-]+): (#\w{6});/g)].map((m) => [m[1], m[2]]),
+    );
+  };
+  const base = { light: block(':root'), dark: block(":root[data-look='dark']") };
+  const token = (all: Record<string, string | undefined>, name: string) => {
+    const value = all[name];
+    if (!value) throw new Error(`No token ${name}`);
+    return value;
+  };
+
+  it.each(SITE_COLOURS.flatMap((c) => [[c, 'light'] as const, [c, 'dark'] as const]))(
+    '%s can be read in the %s look',
+    (colour, look) => {
+      const own =
+        colour === 'gold'
+          ? {}
+          : block(`:root${look === 'dark' ? "[data-look='dark']" : ''}[data-colour='${colour}']`);
+      const all = { ...base[look], ...own };
+      for (const ground of ['ink', 'surface', 'surface-raised', 'surface-hover'])
+        for (const text of ['text', 'muted', 'gold-text'])
+          expect(
+            contrast(token(all, text), token(all, ground)),
+            `${text} on ${ground}`,
+          ).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(token(all, 'gold'), token(all, 'ink'))).toBeGreaterThanOrEqual(3);
+      // The pictures' black must be the darkest thing on a dark page.
+      if (look === 'dark')
+        for (const i of [1, 3, 5])
+          expect(parseInt(token(all, 'ink').slice(i, i + 2), 16)).toBeGreaterThanOrEqual(9);
+      if (look === 'light')
+        for (const c of colours)
+          expect(contrast(tint(c, look), token(all, 'ink'))).toBeGreaterThanOrEqual(3);
+    },
+  );
+});
+
 it('the script that runs before the page reads the same saved choice', () => {
-  expect(read('public/look.js')).toContain(`'${LOOK_KEY}'`);
+  const script = read('public/look.js');
+  expect(script).toContain(`'${LOOK_KEY}'`);
+  expect(script).toContain(`'${COLOUR_KEY}'`);
+  expect(script).toContain(`(${SITE_COLOURS.filter((c) => c !== 'gold').join('|')})`);
 });

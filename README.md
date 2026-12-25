@@ -113,7 +113,7 @@ stand-in for Google (`worker/test/google.ts`, `tests/e2e/api.mjs`) and need none
 ```
 index.html, vite.config.ts   Vite entry page and build settings
 public/                      icons, manifest, service worker (sw.js), proofs/ screenshots,
-                             medals/ the gallery, licences
+                             medals/ the gallery, spins/ the trophies turning, licences
 brand.json                   the site's name and tagline, in both languages
 src/data/                    players, seasons, results, proofs (JSON)
 src/domain/                  pure logic, no React: statistics, records, routes, CSV
@@ -126,7 +126,8 @@ src/components/              podium, medal table, champion's trophy, competition
 src/ui/                      buttons, segmented control, dialog, menu, badges, icons
 src/export/                  share image (canvas), CSV tables, file download
 src/security/                Trusted Types policy for the one script loaded by hand
-src/styles/                  design tokens and base rules (global.css), typefaces (fonts.css)
+src/styles/                  design tokens and base rules (global.css), the site's colours
+                             (colours.css), typefaces (fonts.css)
 src/assets/                  fonts and the rendered trophies and podiums
 shared/                      what the site and the server both use: the league's types and checks
 hosting/                     the site on Cloudflare: its config, and the page left at the old address

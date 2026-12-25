@@ -55,6 +55,25 @@
   background: var(--gold);
 }
 
+/* A colour to choose: a disc, with a ring around the one that is on. */
+.swatch {
+  display: block;
+  width: 26px;
+  height: 26px;
+  margin-inline: auto;
+  border-radius: 50%;
+  outline: 1px solid transparent;
+  outline-offset: 4px;
+}
+
+.options button[aria-pressed='true']:has(.swatch)::after {
+  content: none;
+}
+
+.options button[aria-pressed='true'] .swatch {
+  outline-color: var(--text);
+}
+
 /* A line that does something: the whole of it is the button. */
 button.row {
   width: 100%;

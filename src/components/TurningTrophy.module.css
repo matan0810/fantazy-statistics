@@ -1,0 +1,21 @@
+/* A finger moving sideways turns the trophy; up and down it scrolls the page. */
+.trophy {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+
+.trophy canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+
+.trophy[data-turning] img {
+  visibility: hidden;
+}
+
+.trophy[data-turning] canvas {
+  visibility: visible;
+}
