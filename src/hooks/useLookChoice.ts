@@ -35,6 +35,12 @@ export function useLookChoice(
     busy,
     changed: medal !== null && (medal !== player.medal || colour !== player.color),
     send: () => void send(),
+    /** Back to what the player wears now. */
+    reset: () => {
+      setProblem(null);
+      setMedal(player.medal);
+      setColour(player.color);
+    },
     picker: {
       player,
       medal,

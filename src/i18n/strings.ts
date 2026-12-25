@@ -114,6 +114,7 @@ const he = {
   nextImage: 'התמונה הבאה',
   downloadImage: 'הורדת התמונה',
   close: 'סגירה',
+  cancel: 'ביטול',
   keyboardHint: 'אפשר לעבור בין עונות עם החצים במקלדת',
 
   // downloads
@@ -391,7 +392,7 @@ const he = {
     chooseColour: 'בחירת צבע',
     colour: 'צבע',
     medal: 'מדליה',
-    chooseText: 'הצבע הוא של המדליה ושל הקו שלך בגרפים. מוצג כאן רק מה שפנוי.',
+    chooseText: 'מתחת לכל צבע יש פס: ככה ייראה הקו שלך בגרפים. מוצג כאן רק מה שפנוי.',
     wear: 'שמירה',
     groupTitle: 'איזה שחקן אתם?',
     groupSignIn: 'נכנסים פעם אחת עם Google, אומרים מי אתם, ומאז המדליה והצבע שלכם בידיים שלכם.',
@@ -460,7 +461,10 @@ const he = {
     yourCode: 'קוד החשבון:',
     deleteAccount: 'מחיקת החשבון',
     deleteAccountText:
-      'החשבון וכל הכניסות שלו יימחקו מהשרת. תוצאות שכבר פורסמו נשארות, בלי ציון מי עדכן אותן.',
+      'אי אפשר לבטל מחיקה. החשבון, הכניסות והחיבור שלו לשחקן יימחקו מהשרת, וכדי לחזור יהיה צריך קישור חדש. התוצאות, המדליה והצבע נשארים.',
+    deleteWord: 'מחיקה',
+    deleteType: (word: string) => `כדי לאשר, כותבים כאן: ${word}`,
+    accountDeleted: 'החשבון נמחק.',
     deleteAccountYes: 'למחוק את החשבון',
     newSeason: 'עונה חדשה',
     continueSeason: 'להמשיך את העונה החדשה',
@@ -552,7 +556,7 @@ const he = {
       },
       {
         title: 'מחיקה',
-        text: 'בעמודי הניהול והמדליה שלי יש כפתור למחיקת החשבון. הוא מוחק אותו מיד, עם החיבור לשחקן, וגם את הקוד שלו מהיומן.',
+        text: 'מי שנכנס יכול למחוק את החשבון כאן למטה. הוא נמחק מיד, עם החיבור לשחקן, וגם הקוד שלו מהיומן.',
       },
     ],
   },
@@ -662,6 +666,7 @@ const en: Strings = {
   nextImage: 'Next image',
   downloadImage: 'Download the image',
   close: 'Close',
+  cancel: 'Cancel',
   keyboardHint: 'Use the arrow keys to move between seasons',
 
   download: 'Download',
@@ -928,7 +933,7 @@ const en: Strings = {
     colour: 'Colour',
     medal: 'Medal',
     chooseText:
-      'The colour is your medal’s, and your line’s in the charts. Only what is free is here.',
+      'The stripe under each colour is your line in the charts. Only what is free is here.',
     wear: 'Save',
     groupTitle: 'Which player are you?',
     groupSignIn:
@@ -1000,7 +1005,10 @@ const en: Strings = {
     yourCode: 'Account code:',
     deleteAccount: 'Delete the account',
     deleteAccountText:
-      'The account and its sign-ins are deleted from the server. Results already published stay, without saying who entered them.',
+      'This cannot be undone. The account, its sign-ins and its connection to a player are deleted from the server, and coming back takes a new link. Results, the medal and the colour stay.',
+    deleteWord: 'delete',
+    deleteType: (word) => `To confirm, type: ${word}`,
+    accountDeleted: 'The account was deleted.',
     deleteAccountYes: 'Delete my account',
     newSeason: 'New season',
     continueSeason: 'Continue the new season',
@@ -1095,7 +1103,7 @@ const en: Strings = {
       },
       {
         title: 'Deleting',
-        text: 'The admin page and My medal have a button that deletes the account at once, with its connection to a player and its code from the record of changes.',
+        text: 'Whoever is signed in can delete the account at the foot of this page. It goes at once, with its connection to a player and its code from the record of changes.',
       },
     ],
   },

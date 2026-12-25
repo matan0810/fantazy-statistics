@@ -1,6 +1,6 @@
 .colours {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
   gap: 6px;
   width: 100%;
   margin: 0;
@@ -25,13 +25,12 @@
   cursor: pointer;
 }
 
-.colours button::before {
+.colours i {
   flex: none;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
+  width: 34px;
+  height: 5px;
+  border-radius: 3px;
   background: var(--color);
-  content: '';
 }
 
 .colours button[aria-pressed='true'] {

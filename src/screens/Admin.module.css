@@ -269,11 +269,18 @@
 
 /* The way on stays in sight while the medals scroll under it. */
 .dialogBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   position: sticky;
   inset-block-end: 0;
   width: 100%;
   padding-block: 14px 18px;
   background: var(--surface);
+}
+
+.dialogBar p {
+  flex-basis: 100%;
 }
 
 .ask:has(> .dialogBar) {

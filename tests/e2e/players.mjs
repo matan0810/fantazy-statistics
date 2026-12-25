@@ -97,6 +97,12 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
   );
   await guest.page.getByRole('button', { name: 'חלודה', exact: true }).click();
   await look(guest, 'choosing');
+  await button(guest, 'ביטול').click();
+  await button(guest, 'שמירה').waitFor({ state: 'detached' });
+  await guest.page.getByText(/ · קלשון$/).waitFor();
+  await medal(guest, 'חלודה').click();
+  await medal(guest, 'מדליה').click();
+  await medal(guest, 'דרקון').click();
   await button(guest, 'שמירה').click();
   await guest.page.waitForURL(/#\/player\/2$/);
   await guest.page.locator('header img[src$="medals/dragon-head.webp"]').waitFor();

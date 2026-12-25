@@ -92,6 +92,13 @@
 
 /* Phone: the four rooms move to a row of their own under the wordmark. */
 @media (max-width: 760px) {
+  /* The row under it cannot blur what passes behind, so neither lets anything through. */
+  .header {
+    margin-block-end: 47px;
+    background: var(--ink);
+    backdrop-filter: none;
+  }
+
   .bar {
     gap: 12px;
   }
@@ -104,15 +111,11 @@
     justify-content: space-around;
     gap: 0;
     padding-inline: var(--gutter);
-    background: color-mix(in srgb, var(--ink) 96%, transparent);
+    background: var(--ink);
     border-block-end: 1px solid var(--line);
   }
 
   .link {
     height: 46px;
-  }
-
-  .header {
-    margin-block-end: 47px;
   }
 }

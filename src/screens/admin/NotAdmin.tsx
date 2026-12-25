@@ -1,5 +1,5 @@
 import { useI18n } from '../../i18n/context';
-import { AccountActions } from './AccountActions';
+import { SignOut } from './SignOut';
 import styles from '../Admin.module.css';
 
 interface Props {
@@ -18,7 +18,7 @@ export function NotAdmin({ token, code, onLeave }: Props) {
       <p className={styles.code} dir="ltr">
         {code}
       </p>
-      <AccountActions token={token} onLeave={onLeave} />
+      <SignOut token={token} onLeave={onLeave} />
     </div>
   );
 }

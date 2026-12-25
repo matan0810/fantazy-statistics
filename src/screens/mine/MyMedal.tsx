@@ -7,7 +7,7 @@ import { goTo } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
 import { useLeague } from '../../league';
 import { Button } from '../../ui/Button';
-import { AccountActions } from '../admin/AccountActions';
+import { SignOut } from '../admin/SignOut';
 import { errorText } from '../admin/errorText';
 import { LookPicker } from './LookPicker';
 import { WhoAmI } from './WhoAmI';
@@ -34,14 +34,14 @@ export function MyMedal({ token, player: id, admin, onJoined, onLeave }: Props) 
     <div className={styles.gate}>
       <h1 className={styles.title}>{t.mine.notPlayerTitle}</h1>
       <p>{t.mine.notPlayer}</p>
-      <AccountActions token={token} onLeave={onLeave} />
+      <SignOut token={token} onLeave={onLeave} />
     </div>
   );
 }
 
 function Choose({ token, player, onLeave }: Pick<Props, 'token' | 'onLeave'> & { player: Player }) {
   const { t, name } = useI18n();
-  const { picker, problem, busy, changed, send } = useLookChoice(
+  const { picker, problem, busy, changed, send, reset } = useLookChoice(
     player,
     (medal, colour) => chooseMedal(token, medal, colour),
     (error) => errorText(t, error, { 409: t.mine.taken, 403: t.mine.notPlayer }),
@@ -64,11 +64,14 @@ function Choose({ token, player, onLeave }: Pick<Props, 'token' | 'onLeave'> & {
           <Button variant="primary" disabled={busy || !changed} onClick={send}>
             {busy ? t.mine.saving : t.mine.wear}
           </Button>
+          <Button disabled={busy} onClick={reset}>
+            {t.cancel}
+          </Button>
         </div>
       )}
       <section className={styles.block} aria-labelledby="account">
         <h2 id="account">{t.admin.account}</h2>
-        <AccountActions token={token} onLeave={onLeave} />
+        <SignOut token={token} onLeave={onLeave} />
       </section>
     </>
   );

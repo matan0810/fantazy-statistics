@@ -36,7 +36,7 @@ export function LookPicker({ player, medal, colour, onMedal, onColour }: Props) 
       {tab === 'medal' ? (
         <MedalPicker player={{ ...player, color: colour }} chosen={medal} onChoose={onMedal} />
       ) : (
-        <ColourPicker player={player} chosen={colour} onChoose={onColour} />
+        <ColourPicker player={player} medal={medal} chosen={colour} onChoose={onColour} />
       )}
     </section>
   );

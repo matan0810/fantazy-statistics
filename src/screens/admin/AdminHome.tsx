@@ -9,7 +9,7 @@ import { goTo } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
 import { leagueStore, useLeague } from '../../league';
 import { Button, ButtonLink } from '../../ui/Button';
-import { AccountActions } from './AccountActions';
+import { SignOut } from './SignOut';
 import { ChangeLog } from './ChangeLog';
 import styles from '../Admin.module.css';
 
@@ -78,7 +78,7 @@ export function AdminHome(props: { token: string; code: string; onLeave: () => v
         <p>
           {t.admin.yourCode} <bdi dir="ltr">{props.code}</bdi>
         </p>
-        <AccountActions token={props.token} onLeave={props.onLeave} />
+        <SignOut token={props.token} onLeave={props.onLeave} />
       </section>
     </>
   );

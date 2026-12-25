@@ -301,7 +301,10 @@ A medal this copy of the site does not have yet shows as the player's initial.
   nobody else has; the change shows for everyone at once. Nothing else is theirs to change. The way
   there is in the menu.
 - **The colours** are a closed list (`shared/medals.ts`), any two of them told apart on both pages, so
-  two lines of a chart never look the same. The colour is the medal's enamel, the line and the dot.
+  two lines of a chart never look the same. The colour is the medal's enamel, the line and the dot. The enamel is
+  deeper than the line, so the gallery shows both: the medal in each colour, over its line.
+- **Deleting an account** is on `#/privacy` alone, for whoever is signed in, and takes a word to be
+  typed: it cannot be undone, so it is never beside a daily button.
 - **A manager** is a connected player whom an admin named. A manager does everything on the players'
   page: adds players, sends and cancels links, gives medals and colours to whoever does not sign
   in, and disconnects accounts. Never the results, the log or naming managers, and never

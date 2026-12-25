@@ -1,20 +1,22 @@
 import type { CSSProperties } from 'react';
-import { freeColours, type Colour } from '../../../shared/medals';
+import { freeColours, type Colour, type MedalName } from '../../../shared/medals';
 import type { Player } from '../../../shared/types';
 import { byHue } from '../../domain/colours';
 import { useI18n } from '../../i18n/context';
 import { useLeague } from '../../league';
 import { useTint } from '../../look/tint';
+import { Medal } from '../../ui/Medal';
 import styles from './ColourPicker.module.css';
 
 interface Props {
   player: Player;
+  medal: MedalName | null;
   chosen: string;
   onChoose: (colour: Colour) => void;
 }
 
-/** The colours nobody else has, as they are drawn on the page now, to choose one. */
-export function ColourPicker({ player, chosen, onChoose }: Props) {
+/** The colours nobody else has: the medal in each, over the line it draws in the charts. */
+export function ColourPicker({ player, medal, chosen, onChoose }: Props) {
   const { t } = useI18n();
   const tint = useTint();
   const { players } = useLeague();
@@ -29,6 +31,8 @@ export function ColourPicker({ player, chosen, onChoose }: Props) {
             style={{ '--color': tint(colour) } as CSSProperties}
             onClick={() => onChoose(colour)}
           >
+            <Medal player={{ ...player, medal, color: colour }} size={58} lazy />
+            <i aria-hidden="true" />
             {t.colours[colour]}
           </button>
         </li>

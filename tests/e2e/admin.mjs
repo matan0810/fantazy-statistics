@@ -165,9 +165,15 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   assert.equal(copy.seasons.length, 24);
   await button('יציאה').click();
   await button('כניסה עם Google').click();
+  await button('יציאה').waitFor();
+  assert.equal(await button('מחיקת החשבון').count(), 0, 'deleting is not among the daily buttons');
+  await page.goto(`${url}#/privacy`);
   await button('מחיקת החשבון').click();
+  assert.ok(await button('למחוק את החשבון').isDisabled(), 'one press too many deletes nothing');
+  await page.getByLabel(/^כדי לאשר/).fill('מחיקה');
+  await fits('deleting the account');
   await button('למחוק את החשבון').click();
-  await button('כניסה עם Google').waitFor();
+  await page.getByText('החשבון נמחק.').waitFor();
   assert.equal(await page.evaluate(() => localStorage.getItem('hall-of-fame:account')), null);
   await page.goto(`${url}#/signed-in/${'x'.repeat(43)}`);
   await page.getByText(/הכניסה לא הושלמה בזמן/).waitFor();

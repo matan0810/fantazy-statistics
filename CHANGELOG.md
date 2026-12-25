@@ -11,6 +11,19 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Changed
+
+- Deleting the account is on the privacy page alone, and asks for a word to be typed. It is no longer beside signing out.
+- Each colour to choose is shown as the medal will look in it, with a stripe of the line it draws in the charts.
+
+### Added
+
+- Cancel, next to Save, when choosing a medal and a colour.
+
+### Fixed
+
+- On phones, the page no longer shows through the row of links at the top.
+
 ## [3.10.1] - 2026-12-25
 
 ### Changed

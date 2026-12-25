@@ -32,6 +32,7 @@ export function GiveMedal({ token, player, onClose }: Props) {
           <Button variant="primary" disabled={busy || !changed} onClick={send}>
             {t.mine.wear}
           </Button>
+          <Button onClick={onClose}>{t.cancel}</Button>
         </div>
       </div>
     </Dialog>
