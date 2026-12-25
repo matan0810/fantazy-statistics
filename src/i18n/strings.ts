@@ -556,27 +556,7 @@ const he = {
       failed: 'זה לא הצליח. נסו שוב.',
     },
   },
-  privacy: {
-    title: 'פרטיות',
-    parts: [
-      {
-        title: 'מי שמבקר באתר',
-        text: 'אין חשבון, אין מעקב ואין פרסומות. הבחירות שלכם (שפה, סינון, שיא בחידון) נשמרות רק במכשיר שלכם. כדי להביא את התוצאות האתר פונה לשרת שלו, שלא רושם מי ביקר.',
-      },
-      {
-        title: 'מי שנכנס עם Google',
-        text: 'הכניסה היא לאדמין ולשחקנים, בלי לבקש שם או אימייל. השרת שומר קוד מוצפן שמזהה את החשבון, ומתי השתמשו בו. לשחקן שנכנס עם קישור נשמר גם איזה שחקן הוא, ואם הוא מנהל את השחקנים. ליד כל שינוי בליגה נרשם הקוד של מי שעשה אותו. נגד ניסיונות כניסה חוזרים נשמרת לשעה גם כתובת הרשת, מוצפנת.',
-      },
-      {
-        title: 'כמה זמן',
-        text: 'קישור כניסה בתוקף לשבוע. כניסה בתוקף לשנה, או עד שיוצאים. חשבון שלא היה בשימוש שנתיים נמחק לבד. יומן השינויים נשמר שנה.',
-      },
-      {
-        title: 'מחיקה',
-        text: 'מי שנכנס יכול למחוק את החשבון בסוף עמוד ההגדרות. הוא נמחק מיד, עם החיבור לשחקן, וגם הקוד שלו מהיומן.',
-      },
-    ],
-  },
+  privacy: 'פרטיות',
 };
 
 export type Strings = typeof he;
@@ -1122,27 +1102,7 @@ const en: Strings = {
       failed: 'That did not work. Try again.',
     },
   },
-  privacy: {
-    title: 'Privacy',
-    parts: [
-      {
-        title: 'Visitors',
-        text: 'No account, no tracking and no ads. Your choices (language, filters, best quiz score) stay on your device. The results come from the site’s own server, which does not record who visited.',
-      },
-      {
-        title: 'Whoever signs in with Google',
-        text: 'Signing in is for admins and players, without asking for a name or an email. The server keeps an encrypted code that stands for the account, and when it was last used. For a player who came with a link it also keeps which player they are, and whether they manage the players. Each change to the league is recorded with the code of whoever made it. Against repeated attempts, the network address is kept too, encrypted, for an hour.',
-      },
-      {
-        title: 'For how long',
-        text: 'A link to join lasts a week. A sign-in lasts a year, or until signing out. An account unused for two years is deleted by itself. The record of changes is kept for a year.',
-      },
-      {
-        title: 'Deleting',
-        text: 'Whoever is signed in can delete the account at the end of the Settings page. It goes at once, with its connection to a player and its code from the record of changes.',
-      },
-    ],
-  },
+  privacy: 'Privacy',
 };
 
 export const STRINGS: Record<Language, Strings> = { he, en };

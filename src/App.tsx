@@ -55,9 +55,7 @@ export function App() {
       {route.name === 'duel' && <DuelScreen key={route.ids.join()} ids={route.ids} />}
       {route.name === 'quiz' && <QuizScreen />}
       {route.name === 'settings' && <SettingsScreen />}
-      {(route.name === 'about' || route.name === 'privacy') && (
-        <AboutScreen key={route.name} privacy={route.name === 'privacy'} />
-      )}
+      {route.name === 'about' && <AboutScreen />}
       {(route.name === 'admin' ||
         route.name === 'signed-in' ||
         route.name === 'join' ||

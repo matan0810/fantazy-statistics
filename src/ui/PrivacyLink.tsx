@@ -11,7 +11,7 @@ export function PrivacyLink({ className }: { className?: string }) {
   const { t, language } = useI18n();
   return (
     <a className={className} href={PAGE[language]}>
-      {t.privacy.title}
+      {t.privacy}
     </a>
   );
 }

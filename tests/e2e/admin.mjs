@@ -38,16 +38,16 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   const theirs = visitor.getByRole('dialog').getByRole('link');
   assert.deepEqual(await theirs.allInnerTexts(), ['Settings', 'About'], 'no admin for a visitor');
   await theirs.last().click();
-  await visitor.getByRole('button', { name: 'Privacy' }).click();
-  await visitor.getByRole('dialog', { name: 'Privacy' }).waitFor();
-  await visitor.keyboard.press('Escape');
+  assert.equal(
+    await visitor.getByRole('main').getByRole('link', { name: 'Privacy' }).getAttribute('href'),
+    'https://matan0810.github.io/privacy.html#en',
+    'About leads to the shared privacy page, in the language of the site',
+  );
   assert.ok(!loaded.some((file) => /AdminScreen/.test(file)), 'visitors load nothing of the admin');
 
   // ---- signing in
+  // The address the site's own privacy page had leads to About, where the shared one is linked.
   await page.goto(`${url}#/privacy`);
-  await page.getByRole('dialog', { name: 'פרטיות' }).waitFor();
-  await fits('privacy');
-  await button('סגירה').click();
   await page.waitForURL(/#\/about$/);
   await page.goto(`${url}#/admin`);
   await title('מסך אדמין');

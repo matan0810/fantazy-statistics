@@ -1,4 +1,4 @@
-/* The owner's area and the privacy page: plain, quiet pages made for a phone in one hand. */
+/* The owner's area and the page about the site: plain, quiet pages made for a phone in one hand. */
 .page {
   display: flex;
   flex-direction: column;
@@ -295,22 +295,4 @@
   border: 1px solid var(--gold-line);
   overflow-wrap: anywhere;
   user-select: all;
-}
-
-/* The privacy note, in a window over the page. */
-.note {
-  display: grid;
-  gap: 22px;
-  padding: 24px;
-  max-width: 60ch;
-}
-
-.note h3 {
-  margin-block-end: 4px;
-  font-family: var(--label);
-  font-size: 1.15rem;
-}
-
-.note p {
-  color: var(--muted);
 }

@@ -23,7 +23,6 @@ export type Route =
   | { name: 'duel'; ids: [number, number] }
   | { name: 'quiz' }
   | { name: 'about' }
-  | { name: 'privacy' }
   /** The owner's area: its home, the players, a new season, or one being corrected. */
   | { name: 'admin'; edit?: number | 'new' | 'players' }
   /** A player's personal link, which connects whoever opens it to them, once. */
@@ -65,11 +64,12 @@ export function parseRoute(hash: string, league: League): Route {
     name === 'players' ||
     name === 'quiz' ||
     name === 'about' ||
-    name === 'privacy' ||
     name === 'my-medal' ||
     name === 'settings'
   )
     return { name };
+  // The site's own privacy page, until the owner's sites shared one: About leads there.
+  if (name === 'privacy') return { name: 'about' };
   if (name === 'admin') {
     if (rawId === 'new' || rawId === 'players') return { name, edit: rawId };
     return league.seasons.some((s) => s.id === id) ? { name, edit: id } : { name };
@@ -107,7 +107,6 @@ export function routeHash(route: Route): string {
     case 'players':
     case 'quiz':
     case 'about':
-    case 'privacy':
     case 'my-medal':
     case 'settings':
       return `#/${route.name}`;

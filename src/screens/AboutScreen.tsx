@@ -1,5 +1,4 @@
 import { COMPETITIONS } from '../domain/competitions';
-import { routeHash } from '../domain/routes';
 import { firstYear } from '../domain/stats';
 import { csvBlob, downloadBlob, fileName } from '../export/download';
 import { archiveCsv } from '../export/tables';
@@ -7,12 +6,12 @@ import { useI18n } from '../i18n/context';
 import { useLeague } from '../league';
 import { Button } from '../ui/Button';
 import { DownloadIcon } from '../ui/icons';
-import { PrivacyNote } from './PrivacyNote';
+import { PrivacyLink } from '../ui/PrivacyLink';
 import styles from './Admin.module.css';
 
-/** What the site holds, all of it as one file, whose drawings it uses, and its version.
- * The address of the privacy note opens it here. */
-export function AboutScreen({ privacy = false }: { privacy?: boolean }) {
+/** What the site holds, all of it as one file, whose drawings it uses, its version, and the way to
+ * the privacy page. */
+export function AboutScreen() {
   const { t, name } = useI18n();
   const league = useLeague();
   const save = () =>
@@ -50,10 +49,7 @@ export function AboutScreen({ privacy = false }: { privacy?: boolean }) {
       </section>
       <p>
         <span className="num">{t.version(__APP_VERSION__)}</span> ·{' '}
-        <PrivacyNote
-          open={privacy}
-          onClose={() => privacy && window.location.replace(routeHash({ name: 'about' }))}
-        />
+        <PrivacyLink className={styles.link} />
       </p>
     </main>
   );

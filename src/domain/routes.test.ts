@@ -30,7 +30,7 @@ describe('routes', () => {
     ['#/duel/4/999', { name: 'home' }],
     ['#/duel/4/<svg onload=alert(1)>', { name: 'home' }],
     ['#/quiz', { name: 'quiz' }],
-    ['#/privacy', { name: 'privacy' }],
+    ['#/privacy', { name: 'about' }],
     ['#/admin', { name: 'admin' }],
     ['#/admin/new', { name: 'admin', edit: 'new' }],
     ['#/admin/players', { name: 'admin', edit: 'players' }],

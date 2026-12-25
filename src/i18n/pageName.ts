@@ -35,8 +35,6 @@ export function pageName(
       return t.quizTitle;
     case 'about':
       return t.about;
-    case 'privacy':
-      return t.privacy.title;
     case 'settings':
       return t.settings.title;
     case 'my-medal':
