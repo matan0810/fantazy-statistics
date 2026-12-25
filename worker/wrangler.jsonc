@@ -1,4 +1,4 @@
-// The Cloudflare Worker behind The Pantheon: the league's data (issue #5).
+// The Cloudflare Worker behind Pantheon: the league's data (issue #5).
 // The standard it follows is SERVER.md in project-template.
 {
   "$schema": "../node_modules/wrangler/config-schema.json",

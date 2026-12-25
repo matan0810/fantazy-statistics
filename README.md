@@ -1,6 +1,6 @@
-# The Pantheon · הפנתיאון
+# Pantheon · הפנתיאון
 
-The official name is The Pantheon (the installed app's name); the Hebrew interface calls it
+The official name is Pantheon (the installed app's name); the Hebrew interface calls it
 הפנתיאון.
 
 The record of our family's fantasy league, uncles and cousins: every season of the Champions League, the World Cup, the

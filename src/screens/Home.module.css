@@ -24,7 +24,17 @@
   justify-content: center;
 }
 
+.ways {
+  display: flex;
+  gap: 28px;
+}
+
 .more {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1.0625rem;
+  cursor: pointer;
   min-height: var(--tap);
   display: inline-flex;
   align-items: center;
@@ -36,6 +46,12 @@
 .more svg {
   width: 14px;
   height: 14px;
+}
+
+.more svg:first-child {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.6;
 }
 
 @media (max-width: 800px) {

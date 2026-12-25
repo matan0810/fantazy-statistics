@@ -5,7 +5,7 @@ import { useCompetitionFilter } from '../../hooks/useCompetitionFilter';
 import { useMedalHistory } from '../../hooks/useMedalHistory';
 import { useI18n } from '../../i18n/context';
 import { useLeague } from '../../league';
-import { ChevronIcon } from '../../ui/icons';
+import { ChevronIcon, HistoryIcon } from '../../ui/icons';
 import { Section } from '../../ui/Section';
 import styles from '../Home.module.css';
 import { HistoryPlayer } from './HistoryPlayer';
@@ -27,15 +27,27 @@ export function Legends() {
       hint={t.legendsHint}
       id="medals"
       action={
-        <a className={styles.more} href="#/records">
-          {t.allRecords}
-          <ChevronIcon />
-        </a>
+        <div className={styles.ways}>
+          {frame && (
+            <button
+              type="button"
+              className={styles.more}
+              onClick={history.open ? history.close : history.toggle}
+            >
+              <HistoryIcon />
+              {history.open ? t.historyClose : t.historyOpen}
+            </button>
+          )}
+          <a className={styles.more} href="#/records">
+            {t.allRecords}
+            <ChevronIcon />
+          </a>
+        </div>
       }
     >
       {frame ? (
         <>
-          <HistoryPlayer history={history} frame={frame} />
+          {history.open && <HistoryPlayer history={history} frame={frame} />}
           <MedalTable
             rows={frame.rows}
             champion={history.open ? frame.champion?.player.id : undefined}

@@ -1,4 +1,4 @@
-# The Pantheon: design
+# Pantheon: design
 
 ## 1. Scope
 
@@ -65,8 +65,8 @@ sharp corners and a great deal of space.
   Used for seasons only; the home page's hall of legends is the full medal table.
 - **The pictures** are rendered in 3D; their sources and how to make another medal are in
   [art/README.md](art/README.md).
-- **Logo.** A pantheon, a temple, with the trophy standing in it, in the gold relief of the
-  medals. It stands beside the brand in the header and is the app icon. A browser tab shows a
+- **Logo.** The trophy in a winner's laurel wreath, a star above it, in the gold relief of the
+  medals. No temple or other sign of worship: it is a hall of fame (the owner, 2026-12-25). It stands beside the brand in the header and is the app icon. A browser tab shows a
   simpler flat drawing of it, since the fine lines run together at 16 pixels. Rendered by
   `art/logo.py`; `node scripts/brand.ts` writes the icons and the favicon.
 - **Link card.** What a chat shows for the site's address: `public/icons/card.jpg`, 1200 x 630,
@@ -83,7 +83,7 @@ sharp corners and a great deal of space.
   Players lit (`roomOf` in `src/domain/routes.ts`). Nothing is shown in two rooms.
 - **The rooms on a phone** are a bar at the bottom, by the thumb, that stays while the page scrolls
   (`--rooms` is its height, and whatever sticks to the bottom sits above it). Each has a sign from
-  the site's own world: the logo's temple, a calendar with the final marked, a person on a medal,
+  the site's own world: a home, a calendar with the final marked, a person on a medal,
   the cup. The room the reader is in has its sign filled, in gold. A wide screen keeps the words alone, in
   the header.
 - **Menu.** The end of the header is about the person. A visitor finds "Sign in" there, and a
@@ -215,9 +215,9 @@ Across competitions the site uses titles, podiums and per-competition averages.
 - **History of the medal table** (`src/domain/medalHistory.ts`). The table as it stood after each
   season of the chosen competitions, 1.1 seconds a season, rows sliding to their new place and
   the season's champion lit. Whoever has yet to play is dimmed at the end. The last step is
-  exactly today's table. Until its button is pressed there is no line of seasons, so nothing moves
-  the table by mistake; then the season is named and one press goes back to today, and a history
-  played to its end closes by itself.
+  exactly today's table. It opens by a link beside the title; until
+  then there is no line of seasons, so nothing moves the table by mistake. Open, the season is named
+  over the line, and the same link leads back to today.
 - **The ceremony** (`src/hooks/usePodiumReveal.ts`). The first time a device opens a season that
   is new to it, the podium is uncovered third, second and, after a pause, first; the table waits
   until it ends. For a device with nothing saved only the season entered last is new. A press or

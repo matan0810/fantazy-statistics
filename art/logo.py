@@ -1,4 +1,4 @@
-"""Renders the site's logo, a temple with the trophy in it, in the medals' gold relief.
+"""Renders the site's logo, the trophy in a laurel wreath, in the medals' gold relief.
 
     python art/logo.py
 

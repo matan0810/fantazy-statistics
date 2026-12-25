@@ -2,7 +2,7 @@
   "name": "fantazy-statistics",
   "private": true,
   "version": "3.11.0",
-  "description": "The Pantheon: every season, podium and record of our fantasy league",
+  "description": "Pantheon: every season, podium and record of our fantasy league",
   "type": "module",
   "homepage": "https://pantheon.mey-apps.workers.dev",
   "api": "https://pantheon-api.mey-apps.workers.dev",

@@ -2,7 +2,7 @@ import { useI18n } from '../i18n/context';
 import logo from '../assets/logo.webp';
 import styles from './Header.module.css';
 
-/** The logo, a temple with the trophy in it, and the site's name. */
+/** The logo, the trophy in a laurel wreath, and the site's name. */
 export function Logo() {
   const { t } = useI18n();
   return (

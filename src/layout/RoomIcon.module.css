@@ -18,11 +18,6 @@
   fill: currentColor;
 }
 
-[aria-current] > .icon .column {
-  stroke-width: 3;
-  stroke-linecap: butt;
-}
-
 [aria-current] > .icon .cut {
   stroke: var(--ink);
 }

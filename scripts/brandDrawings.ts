@@ -16,13 +16,21 @@ import { CARD, name, tagline, token } from './brandFacts.ts';
 const INK = token('ink', 'dark');
 const GOLD = token('gold', 'dark');
 
+/** One side of the wreath, from the bottom up: a few broad leaves on a circle. */
+const leaves = [0, 1, 2, 3, 4]
+  .map((i) => {
+    const turn = 32 + i * 28;
+    return `<path transform="rotate(${-turn} 50 50) translate(50 95)" d="M-11 0 Q0 -8 11 0 Q0 8 -11 0 Z"/>`;
+  })
+  .join('');
+
 /**
- * The logo for a browser tab: the roof, the columns and the trophy as flat shapes, since the
- * render's fine lines run together at 16 pixels.
+ * The logo for a browser tab: the trophy and a few leaves as flat shapes, since the render's fine
+ * lines run together at 16 pixels.
  */
-const tabMark = `<g fill="${GOLD}"><path d="M50 6 L96 30 V37 H4 V30 Z M10 42 H26 V78 H10 Z M74 42 H90 V78 H74 Z M4 83 H96 V94 H4 Z"/>
-<path d="M36 43 H64 V51 C64 60 58 65 53.5 66.5 V72 H60 V78 H40 V72 H46.5 V66.5 C42 65 36 60 36 51 Z"/></g>
-<path d="M36 46.5 H31.5 C31 54 34 58 39 59 M64 46.5 H68.5 C69 54 66 58 61 59" fill="none" stroke="${GOLD}" stroke-width="3"/>`;
+const tabMark = `<g fill="${GOLD}">${leaves}<g transform="matrix(-1 0 0 1 100 0)">${leaves}</g>
+<path d="M33 24 H67 V38 C67 51 60 58 54 60 V68 H63 V76 H37 V68 H46 V60 C40 58 33 51 33 38 Z"/></g>
+<path d="M33 29 H25 C24 40 28 47 37 49 M67 29 H75 C76 40 72 47 63 49" fill="none" stroke="${GOLD}" stroke-width="4"/>`;
 
 const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
 <rect width="100" height="100" rx="20" fill="${INK}"/>

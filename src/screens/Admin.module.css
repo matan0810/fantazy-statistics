@@ -314,3 +314,8 @@
 .note p {
   color: var(--muted);
 }
+
+.small {
+  color: var(--faint);
+  font-size: 0.95rem;
+}

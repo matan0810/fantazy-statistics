@@ -1,23 +1,24 @@
-/* Both are as high, so the table under them stays where it is. */
-.rest {
-  display: flex;
-  align-items: center;
-  min-height: 76px;
-}
-
 .player {
   display: grid;
-  min-height: 76px;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 4px 18px;
+  gap: 2px;
 }
 
 .season {
-  grid-column: 1 / -1;
   font-family: var(--label);
-  font-size: 1.1rem;
-  text-align: center;
+  font-size: 1.25rem;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+/* The sign stands at the edge of the table, not its empty frame. */
+.controls button {
+  margin-inline-start: -12px;
+  color: var(--gold-text);
 }
 
 /* A hairline, gold up to the season shown, with a small gold bead on it. */

@@ -13,12 +13,14 @@ old `gh-pages` branch), dated by that deploy.
 
 ### Changed
 
+- The logo is the trophy in a laurel wreath, in the header, the app icon and the browser tab. The sign of Home is a house.
+- The site's name in English is Pantheon.
 - "Sign in" is in the header. Whoever is signed in sees their own medal there, and it opens the menu.
 - The menu is a small list, as wide as its words.
-- The history of the medal table opens with a button, so a stray touch no longer moves the table. While it is open the season is named, and one press goes back to today.
+- The history of the medal table opens from a link beside its title, so a stray touch no longer moves the table. While it is open the season is named, and the same link goes back to today.
 - Pressing the site's name, or the room one is in, goes back to the top of the page.
 - On phones a finger that rests on a trophy or a button no longer opens the phone's menu of links and pictures. Proof screenshots can still be saved that way.
-- The privacy note opens over the page, from About and from signing in, instead of on a page of its own.
+- The privacy note opens over About instead of on a page of its own, and signing in says in one line that no name or email reaches the site.
 
 ### Fixed
 

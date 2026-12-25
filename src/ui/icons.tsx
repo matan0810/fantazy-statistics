@@ -87,3 +87,9 @@ export const MoreIcon = () => (
     ))}
   </Icon>
 );
+/** A clock turned back. */
+export const HistoryIcon = () => (
+  <Icon>
+    <path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3M3.5 4v4.5H8M12 7.5V12l3 2" />
+  </Icon>
+);

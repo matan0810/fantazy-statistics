@@ -34,7 +34,6 @@
   filter: var(--logo-filter);
   flex-shrink: 0;
   margin-block: -6px;
-  margin-inline-end: -6px;
 }
 
 .name {

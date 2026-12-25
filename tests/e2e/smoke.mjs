@@ -506,7 +506,7 @@ async function main() {
     });
     await offline.setOffline(true);
     await off.reload();
-    await off.getByRole('heading', { level: 1, name: 'The Pantheon' }).waitFor();
+    await off.getByRole('heading', { level: 1, name: 'Pantheon' }).waitFor();
     const fonts = await off.evaluate(async () => {
       const faces = await document.fonts.load('16px "Pantheon Title"', 'אבג');
       const saved = await (await caches.open('hall-of-fame-v2')).keys();

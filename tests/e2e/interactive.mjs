@@ -68,7 +68,7 @@ async function desktop({ url, open, step, readDownload }) {
   const today = await legends.locator('tbody').innerText();
   const line = legends.getByRole('slider');
   assert.equal(await line.count(), 0, 'nothing to move by mistake');
-  await legends.getByRole('button', { name: 'ההיסטוריה, עונה אחר עונה' }).click();
+  await legends.getByRole('button', { name: 'היסטוריה', exact: true }).click();
   await legends.getByRole('button', { name: 'עצירה' }).click();
   await line.press('Home');
   await legends.getByText(/15\/16/).waitFor();

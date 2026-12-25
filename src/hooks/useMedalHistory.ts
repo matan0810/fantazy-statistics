@@ -4,8 +4,6 @@ import { medalHistory, type MedalFrame } from '../domain/medalHistory';
 import type { CompetitionFilter } from '../domain/stats';
 
 const SEASON_MS = 1100;
-/** How long the last season stays before the history closes by itself. */
-const END_MS = 2600;
 
 export interface MedalHistory {
   frames: MedalFrame[];
@@ -36,12 +34,10 @@ export function useMedalHistory(league: League, filter: CompetitionFilter): Meda
   };
 
   useEffect(() => {
-    if (!running) return;
-    const timer = playing
-      ? setTimeout(() => setAt(index + 1), SEASON_MS)
-      : setTimeout(close, END_MS);
+    if (!playing) return;
+    const timer = setTimeout(() => setAt(index + 1), SEASON_MS);
     return () => clearTimeout(timer);
-  }, [running, playing, index]);
+  }, [playing, index]);
 
   return {
     frames,
