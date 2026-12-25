@@ -89,8 +89,13 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
   assert.equal(await medal(guest, 'אריה').count(), 0, 'taken by the new player');
   assert.equal(await button(guest, 'שמירה').count(), 0, 'nothing to save yet');
   await medal(guest, 'דרקון').click();
-  assert.equal(await medal(guest, 'כחול').count(), 0, 'a colour someone has is not offered');
-  await medal(guest, 'חלודה').click();
+  await guest.page.getByRole('button', { name: 'צבע', exact: true }).click();
+  assert.equal(
+    await guest.page.getByRole('button', { name: 'כחול', exact: true }).count(),
+    0,
+    'a colour someone has is not offered',
+  );
+  await guest.page.getByRole('button', { name: 'חלודה', exact: true }).click();
   await look(guest, 'choosing');
   await button(guest, 'שמירה').click();
   await guest.page.waitForURL(/#\/player\/2$/);

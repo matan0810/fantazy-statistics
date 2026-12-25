@@ -1,0 +1,40 @@
+.look {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+}
+
+.tabs button {
+  min-height: var(--tap);
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tabs button[aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+/* Inside the gold frame the usual outline would be cut off. */
+.tabs button:focus-visible {
+  outline-offset: -4px;
+}

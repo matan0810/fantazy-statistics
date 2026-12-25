@@ -7,7 +7,6 @@ import { goTo } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
 import { useLeague } from '../../league';
 import { Button } from '../../ui/Button';
-import { Medal } from '../../ui/Medal';
 import { AccountActions } from '../admin/AccountActions';
 import { errorText } from '../admin/errorText';
 import { LookPicker } from './LookPicker';
@@ -51,7 +50,6 @@ function Choose({ token, player, onLeave }: Pick<Props, 'token' | 'onLeave'> & {
   return (
     <>
       <header className={styles.wearer}>
-        <Medal player={{ ...player, medal: picker.medal, color: picker.colour }} size={132} />
         <div>
           <h1 className={styles.title}>{t.mine.title}</h1>
           <p>{name(player)}</p>

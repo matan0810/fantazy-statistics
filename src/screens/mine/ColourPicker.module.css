@@ -1,37 +1,34 @@
-.title {
-  font-family: var(--label);
-  font-size: 1.5rem;
-}
-
-.title small {
-  color: var(--muted);
-  font-size: 1rem;
-}
-
 .colours {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 8px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 6px;
+  width: 100%;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .colours button {
-  display: grid;
-  place-items: center;
-  width: var(--tap);
-  height: var(--tap);
-  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 8px 2px;
   border: 1px solid transparent;
-  border-radius: 50%;
+  border-radius: var(--radius-md);
   background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
   cursor: pointer;
 }
 
 .colours button::before {
-  width: 30px;
-  height: 30px;
+  flex: none;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   background: var(--color);
   content: '';
@@ -39,6 +36,7 @@
 
 .colours button[aria-pressed='true'] {
   border-color: var(--gold);
+  color: var(--text);
 }
 
 @media (hover: hover) {

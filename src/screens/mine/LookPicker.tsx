@@ -1,9 +1,11 @@
-import type { MedalName } from '../../../shared/medals';
+import { useState } from 'react';
+import { isColour, type MedalName } from '../../../shared/medals';
 import type { Player } from '../../../shared/types';
 import { useI18n } from '../../i18n/context';
+import { Medal } from '../../ui/Medal';
 import { ColourPicker } from './ColourPicker';
 import { MedalPicker } from './MedalPicker';
-import styles from './ColourPicker.module.css';
+import styles from './LookPicker.module.css';
 
 interface Props {
   player: Player;
@@ -13,18 +15,29 @@ interface Props {
   onColour: (colour: string) => void;
 }
 
-/** A player's colour, and their medal in that colour. */
+/** A player's medal as it will look, and the two galleries that make it: medal and colour. */
 export function LookPicker({ player, medal, colour, onMedal, onColour }: Props) {
   const { t } = useI18n();
+  const [tab, setTab] = useState<'medal' | 'colour'>('medal');
+  const chosen = [isColour(colour) && t.colours[colour], medal && t.medals[medal]];
   return (
-    <>
-      <ColourPicker player={player} chosen={colour} onChoose={onColour} />
-      <section>
-        <h2 className={styles.title}>
-          {t.mine.medal} {medal && <small>{t.medals[medal]}</small>}
-        </h2>
+    <section className={styles.look}>
+      <div className={styles.preview}>
+        <Medal player={{ ...player, medal, color: colour }} size={132} />
+        <p>{chosen.filter(Boolean).join(' · ')}</p>
+      </div>
+      <div className={styles.tabs}>
+        {(['medal', 'colour'] as const).map((name) => (
+          <button key={name} type="button" aria-pressed={tab === name} onClick={() => setTab(name)}>
+            {t.mine[name]}
+          </button>
+        ))}
+      </div>
+      {tab === 'medal' ? (
         <MedalPicker player={{ ...player, color: colour }} chosen={medal} onChoose={onMedal} />
-      </section>
-    </>
+      ) : (
+        <ColourPicker player={player} chosen={colour} onChoose={onColour} />
+      )}
+    </section>
   );
 }

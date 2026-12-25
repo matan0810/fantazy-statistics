@@ -11,6 +11,11 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Changed
+
+- Choosing a medal and a colour is in two tabs, with the medal as it will look above them.
+- Many more colours to choose from, in the order of the rainbow, and still any two are told apart.
+
 ### Fixed
 
 - Choosing a medal for a player from the players' list shows the medals in rows again, not one under the other.
