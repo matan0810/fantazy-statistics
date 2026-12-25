@@ -1,31 +1,29 @@
 import { useState } from 'react';
 import { useI18n } from '../i18n/context';
 import { Dialog } from '../ui/Dialog';
-import { LockIcon } from '../ui/icons';
 import styles from './Admin.module.css';
 
 interface Props {
   /** The words of the link that opens it. */
   label: string;
-  /** Under a button: small, with a lock and no underline. */
-  quiet?: boolean;
+  /** Alone under a button, not in the middle of a text. */
+  alone?: boolean;
   /** Open from the start: its own address leads to it. */
   open?: boolean;
   onClose?: () => void;
 }
 
 /** What the site keeps about anyone, for how long, and how it is deleted: over the page. */
-export function PrivacyNote({ label, quiet = false, open: atFirst = false, onClose }: Props) {
+export function PrivacyNote({ label, alone = false, open: atFirst = false, onClose }: Props) {
   const { t } = useI18n();
   const [open, setOpen] = useState(atFirst);
   return (
     <>
       <button
         type="button"
-        className={quiet ? styles.lock : styles.link}
+        className={alone ? styles.under : styles.link}
         onClick={() => setOpen(true)}
       >
-        {quiet && <LockIcon />}
         {label}
       </button>
       <Dialog

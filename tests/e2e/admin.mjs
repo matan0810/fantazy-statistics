@@ -178,6 +178,8 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   await button('יציאה מהחשבון').click();
   await page.getByRole('link', { name: 'כניסה', exact: true }).click();
   await button('כניסה עם Google').click();
+  // The address is the same before leaving for Google and after, so the session is what tells.
+  await page.waitForFunction(() => localStorage.getItem('hall-of-fame:account'));
   await page.waitForURL(/#\/my-medal$/);
   await page.goto(`${url}#/settings`);
   await button('מחיקת החשבון').click();

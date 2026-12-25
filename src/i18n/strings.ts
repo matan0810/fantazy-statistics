@@ -282,6 +282,7 @@ const he = {
   licenses: 'רישיונות',
   credits: 'קרדיטים',
   theLeague: 'הליגה',
+  privacyLink: 'מה האתר שומר עליי?',
   privacyShort: 'מה נשמר, לכמה זמן ואיך מוחקים.',
 
   // the owner's area
@@ -832,6 +833,7 @@ const en: Strings = {
   licenses: 'Licences',
   credits: 'Credits',
   theLeague: 'The league',
+  privacyLink: 'What does the site keep about me?',
   privacyShort: 'What is kept, for how long and how to delete it.',
 
   newcomer: 'The first season is still ahead.',

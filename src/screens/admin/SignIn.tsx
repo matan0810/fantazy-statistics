@@ -42,7 +42,7 @@ export function SignIn({ back, player, group = false, problem }: Props) {
       <Button variant="primary" onClick={go} disabled={leaving}>
         {t.admin.signIn}
       </Button>
-      <PrivacyNote label={t.privacy.title} quiet />
+      <PrivacyNote label={t.privacyLink} alone />
     </div>
   );
 }
