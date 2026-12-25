@@ -103,12 +103,16 @@ export function useRoute(league: League): { route: Route; origin: Origin } {
       if (saved !== undefined) setTarget({ top: saved });
       else if (!walk) setTarget({ top: 0 });
     };
-    const onReplace = () => setPlace(placeNow());
+    const onReplace = () =>
+      setPlace((place) => (place.hash === window.location.hash ? place : placeNow()));
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener(REPLACED, onReplace);
     window.addEventListener('hashchange', onMove);
     window.addEventListener('popstate', onMove);
     window.addEventListener(MOVED, onMove);
+    // A move made between the first drawing and this moment was heard by no one.
+    address = window.location.hash;
+    window.dispatchEvent(new Event(REPLACED));
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener(REPLACED, onReplace);
