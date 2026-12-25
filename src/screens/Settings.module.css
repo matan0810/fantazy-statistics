@@ -19,3 +19,8 @@
   font-family: var(--label);
   font-size: 1.05rem;
 }
+
+.done {
+  padding-block: 18px;
+  font-size: 1.1rem;
+}

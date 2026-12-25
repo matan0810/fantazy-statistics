@@ -15,6 +15,10 @@ old `gh-pages` branch), dated by that deploy.
 
 - A link to the privacy page beside the sign-in with Google.
 
+### Changed
+
+- Deleting the account is red, opens on Cancel, says exactly what goes and what stays, and says so when it is done or did not work.
+
 ## [3.12.0] - 2026-12-25
 
 ### Changed

@@ -2,7 +2,7 @@ import type { AnchorHTMLAttributes, ComponentProps } from 'react';
 import styles from './Button.module.css';
 
 interface Look {
-  variant?: 'default' | 'primary' | 'quiet';
+  variant?: 'default' | 'primary' | 'quiet' | 'danger';
   /** Square, icon only: needs an aria-label. */
   icon?: boolean;
 }
