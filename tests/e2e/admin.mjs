@@ -40,10 +40,10 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   await page.goto(`${url}#/privacy`);
   await fits('privacy');
   await page.goto(`${url}#/admin`);
-  await title('ניהול');
+  await title('מסך אדמין');
   await fits('sign in');
   await button('כניסה עם Google').click();
-  await title('נכנסתם, אבל בלי הרשאת ניהול');
+  await title('המסך הזה פתוח רק לאדמין');
   assert.match(page.url(), /#\/admin$/, 'the code left the address');
   await fits('not an admin');
   const code = await page.locator('main p[dir="ltr"]').innerText();
@@ -52,7 +52,7 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   await page.reload();
   await page.getByText('עוד לא היו שינויים.').waitFor();
   await page.getByRole('button', { name: 'תפריט' }).click();
-  await page.getByRole('dialog').getByRole('link', { name: 'ניהול' }).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'מסך אדמין' }).click();
   await fits('home');
   step('admin: signing in shows the account its code, and the owner is let in by it');
 

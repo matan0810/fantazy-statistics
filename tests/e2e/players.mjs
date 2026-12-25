@@ -28,7 +28,7 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
   // ---- the owner comes in
   await owner.page.goto(`${url}#/admin/players`);
   await button(owner, 'כניסה עם Google').click();
-  await title(owner, 'נכנסתם, אבל בלי הרשאת ניהול');
+  await title(owner, 'המסך הזה פתוח רק לאדמין');
   api.admit(await owner.page.locator('main p[dir="ltr"]').innerText());
   await owner.page.reload();
   await title(owner, 'שחקנים ומדליות');
@@ -116,13 +116,13 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
   await look(guest, 'worn');
   // Nothing of the owner's opens for them, and the way back to the medals is in the menu.
   await guest.page.goto(`${url}#/admin/players`);
-  await title(guest, 'נכנסתם, אבל בלי הרשאת ניהול');
+  await title(guest, 'המסך הזה פתוח רק לאדמין');
   await guest.page.getByRole('button', { name: 'תפריט' }).click();
   await guest.page.getByRole('dialog').getByRole('link', { name: 'המדליה שלי' }).click();
   await title(guest, 'המדליה שלי');
   await guest.page.getByRole('button', { name: 'תפריט' }).click();
   assert.equal(
-    await guest.page.getByRole('dialog').getByRole('link', { name: 'ניהול' }).count(),
+    await guest.page.getByRole('dialog').getByRole('link', { name: 'מסך אדמין' }).count(),
     0,
   );
   await guest.page.keyboard.press('Escape');
@@ -220,7 +220,7 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
   await act('נעה', 'סיום הניהול');
   await list.getByText('מחובר, בניהול השחקנים').waitFor({ state: 'detached' });
   await cousin.page.reload();
-  await title(cousin, 'נכנסתם, אבל בלי הרשאת ניהול');
+  await title(cousin, 'המסך הזה פתוח רק לאדמין');
   // The link that was cancelled lets nobody in: the guest was disconnected above.
   await guest.page.goto(everyone);
   await guest.page.getByText(/^הקישור כבר לא בתוקף/).waitFor();
