@@ -105,10 +105,10 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
   await medal(guest, 'דרקון').click();
   await button(guest, 'שמירה').click();
   await guest.page.waitForURL(/#\/player\/2$/);
-  await guest.page.locator('header img[src$="medals/dragon-head.webp"]').waitFor();
+  await guest.page.locator('main header img[src$="medals/dragon-head.webp"]').waitFor();
   assert.equal(
     await guest.page
-      .locator('header img[src$="medals/dragon-head.webp"]')
+      .locator('main header img[src$="medals/dragon-head.webp"]')
       .evaluate((img) => img.style.getPropertyValue('--enamel')),
     RUST,
     'the medal is in the colour that was chosen',
@@ -117,6 +117,9 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
   // Nothing of the owner's opens for them, and the way back to the medals is in the menu.
   await guest.page.goto(`${url}#/admin/players`);
   await title(guest, 'המסך הזה פתוח רק לאדמין');
+  const corner = guest.page.getByRole('banner');
+  await corner.getByRole('button', { name: 'תפריט' }).locator('img').waitFor();
+  assert.equal(await corner.getByRole('link', { name: 'כניסה' }).count(), 0, 'already in');
   await guest.page.getByRole('button', { name: 'תפריט' }).click();
   await guest.page.getByRole('dialog').getByRole('link', { name: 'המדליה שלי' }).click();
   await title(guest, 'המדליה שלי');

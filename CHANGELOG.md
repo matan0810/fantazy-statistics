@@ -11,6 +11,19 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Changed
+
+- "Sign in" is in the header. Whoever is signed in sees their own medal there, and it opens the menu.
+- The menu is a small list, as wide as its words.
+- The history of the medal table opens with a button, so a stray touch no longer moves the table. While it is open the season is named, and one press goes back to today.
+- Pressing the site's name, or the room one is in, goes back to the top of the page.
+- On phones a finger that rests on a trophy or a button no longer opens the phone's menu of links and pictures. Proof screenshots can still be saved that way.
+- The privacy note opens over the page, from About and from signing in, instead of on a page of its own.
+
+### Fixed
+
+- On narrow tablets and small phones held sideways the bar at the bottom had no height.
+
 ## [3.11.0] - 2026-12-25
 
 ### Changed

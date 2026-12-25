@@ -96,11 +96,17 @@
   }
 }
 
+/* As wide as the header still has its bar of rooms at the bottom (Header.module.css). */
+@media (max-width: 760px) {
+  :root {
+    --rooms: calc(62px + env(safe-area-inset-bottom));
+  }
+}
+
 @media (max-width: 640px) {
   :root {
     --gutter: 20px;
     --header: 60px;
-    --rooms: calc(62px + env(safe-area-inset-bottom));
   }
 }
 
@@ -122,6 +128,15 @@ html {
 @media (max-width: 760px) {
   html:has(dialog[open]) {
     overflow: hidden;
+  }
+}
+
+/* A resting finger opens no menu of the phone's: see src/hooks/useLongPress.ts. */
+@media (hover: none) {
+  :is(a[href^='#'], button) {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
   }
 }
 

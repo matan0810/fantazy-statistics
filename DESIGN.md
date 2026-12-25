@@ -86,14 +86,14 @@ sharp corners and a great deal of space.
   the site's own world: the logo's temple, a calendar with the final marked, a person on a medal,
   the cup. The room the reader is in has its sign filled, in gold. A wide screen keeps the words alone, in
   the header.
-- **Menu.** The header's one button holds the pages that are not the league itself, and nothing but
-  pages: first a person's own (My medal, and for an admin the admin area, `src/admin/role.ts`),
-  then Settings and About. It is a sheet from the bottom on a phone, where the thumb is, and a
-  panel under its button on a wide screen. What it shows is only a hint; the server asks who it is
-  at every request.
+- **Menu.** The end of the header is about the person. A visitor finds "Sign in" there, and a
+  menu of the pages that are not the league itself: Settings and About. Whoever is signed in finds
+  their own medal instead of both, and it opens the same menu with their pages first (My medal, and
+  for an admin the admin area; `src/admin/role.ts`). It is a small list under its button, on a
+  phone too. What it shows is only a hint; the server asks who it is at every request.
 - **Settings** (`#/settings`) is what each person sets for themselves: _Display_, the look and the
-  language; _Account_, which player it is, signing out, and last of all deleting. A visitor finds
-  the players' sign-in there. **About** is about the site alone: what it holds, the whole archive as
+  language; _Account_, which player it is, signing out, and last of all deleting. The account is there only
+  for whoever is signed in. **About** is about the site alone: what it holds, the whole archive as
   a file, privacy, the credits the fonts and drawings require, with their full texts in
   `public/licenses.txt`, and the version.
 - **Actions.** A table has one button, Share: send it as a picture, or save it as a picture or a
@@ -111,8 +111,11 @@ sharp corners and a great deal of space.
 - **On a phone.** Whatever is pressed answers at once: a line is washed in gold, a trophy sinks
   and shines, everything else dims, and all of it ends with the press, so every `:hover` is only for
   screens with a pointer (a test checks). What can be pressed is at least 44px high. Windows are
-  sheets from the bottom, like the menu, and the page behind them does not scroll. Nothing is said
-  only in a tooltip.
+  sheets from the bottom, and the page behind them does not scroll. Nothing is said
+  only in a tooltip. A finger that rests on a trophy, a line or a button opens nothing of the phone's
+  own (`src/hooks/useLongPress.ts`); a proof can still be saved that way, and text copied.
+- **To the top.** The site's name and the room one is in lead to the top of the page when pressed
+  on it.
 - **Restraint.** Each page shows one thing at a time, behind tabs that are in its address: the
   seasons of one competition, a chapter of the records, a player's trophies, seasons or rivals. A
   player's seasons show eight until asked for all.
@@ -212,7 +215,9 @@ Across competitions the site uses titles, podiums and per-competition averages.
 - **History of the medal table** (`src/domain/medalHistory.ts`). The table as it stood after each
   season of the chosen competitions, 1.1 seconds a season, rows sliding to their new place and
   the season's champion lit. Whoever has yet to play is dimmed at the end. The last step is
-  exactly today's table.
+  exactly today's table. Until its button is pressed there is no line of seasons, so nothing moves
+  the table by mistake; then the season is named and one press goes back to today, and a history
+  played to its end closes by itself.
 - **The ceremony** (`src/hooks/usePodiumReveal.ts`). The first time a device opens a season that
   is new to it, the podium is uncovered third, second and, after a pause, first; the table waits
   until it ends. For a device with nothing saved only the season entered last is new. A press or

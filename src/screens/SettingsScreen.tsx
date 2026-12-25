@@ -1,11 +1,9 @@
 import { lazy, Suspense, useState } from 'react';
 import { readToken } from '../admin/token';
-import { routeHash } from '../domain/routes';
 import { useI18n } from '../i18n/context';
 import type { Language } from '../i18n/strings';
 import { setLook, useLook, type Look } from '../look/look';
 import { Choice } from '../ui/Choice';
-import lines from '../ui/Lines.module.css';
 import styles from './Settings.module.css';
 
 // Only whoever is signed in needs its code.
@@ -43,18 +41,14 @@ export function SettingsScreen() {
           onChange={setLanguage}
         />
       </section>
-      <section>
-        <h2>{t.settings.account}</h2>
-        {signedIn ? (
+      {signedIn && (
+        <section>
+          <h2>{t.settings.account}</h2>
           <Suspense>
             <Account onLeave={() => setSignedIn(false)} />
           </Suspense>
-        ) : (
-          <a className={lines.row} href={routeHash({ name: 'my-medal' })}>
-            {t.settings.signIn}
-          </a>
-        )}
-      </section>
+        </section>
+      )}
     </main>
   );
 }

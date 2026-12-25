@@ -1,41 +1,55 @@
-/* On a phone a sheet that rises from the bottom, where the thumb is; on a wide screen a panel
-   under its button. */
-.sheet {
-  width: 380px;
-  max-width: none;
-  margin: calc(var(--header) + 6px) auto auto;
+.signIn {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding-inline: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--label);
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+/* A small list under its button, no wider than its longest line needs. */
+.menu {
+  width: max-content;
+  min-width: 176px;
+  margin: calc(var(--header) + env(safe-area-inset-top) + 4px) auto auto;
   margin-inline: auto max(var(--gutter), calc((100vw - var(--page)) / 2 + var(--gutter)));
-  padding: 6px 24px;
+  padding: 6px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
   background: var(--surface-raised);
   color: var(--text);
-  box-shadow: 0 24px 60px var(--shade);
+  box-shadow: 0 12px 32px var(--shade);
 }
 
-.sheet[open] {
-  animation: rise 220ms var(--ease);
+.menu[open] {
+  display: grid;
+  animation: rise 180ms var(--ease);
 }
 
-.sheet::backdrop {
+.menu::backdrop {
   background: transparent;
 }
 
-.rows {
+.page {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 14px;
+  border-radius: var(--radius-sm);
+  font-family: var(--label);
+  font-size: 1.05rem;
 }
 
-@media (max-width: 760px) {
-  .sheet {
-    width: 100%;
-    margin: auto 0 0;
-    padding: 10px var(--gutter) calc(14px + env(safe-area-inset-bottom));
-    border-width: 1px 0 0;
-    border-radius: 0;
+@media (hover: hover) {
+  .signIn:hover {
+    border-color: var(--gold);
+    color: var(--gold-text);
   }
 
-  .sheet::backdrop {
-    background: var(--veil);
+  .page:hover {
+    background: var(--surface-hover);
   }
 }

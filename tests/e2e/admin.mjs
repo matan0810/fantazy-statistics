@@ -32,13 +32,17 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   const theirs = visitor.getByRole('dialog').getByRole('link');
   assert.deepEqual(await theirs.allInnerTexts(), ['Settings', 'About'], 'no admin for a visitor');
   await theirs.last().click();
-  await visitor.getByRole('link', { name: /What is kept/ }).click();
-  await visitor.getByRole('heading', { level: 1, name: 'Privacy' }).waitFor();
+  await visitor.getByRole('button', { name: /What is kept/ }).click();
+  await visitor.getByRole('dialog', { name: 'Privacy' }).waitFor();
+  await visitor.keyboard.press('Escape');
   assert.ok(!loaded.some((file) => /AdminScreen/.test(file)), 'visitors load nothing of the admin');
 
   // ---- signing in
   await page.goto(`${url}#/privacy`);
+  await page.getByRole('dialog', { name: 'פרטיות' }).waitFor();
   await fits('privacy');
+  await button('סגירה').click();
+  await page.waitForURL(/#\/about$/);
   await page.goto(`${url}#/admin`);
   await title('מסך אדמין');
   await fits('sign in');
@@ -172,7 +176,7 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   await page.getByRole('dialog').getByRole('link', { name: 'הגדרות', exact: true }).click();
   await fits('the settings, signed in');
   await button('יציאה מהחשבון').click();
-  await page.getByRole('link', { name: 'כניסה לשחקני הליגה' }).click();
+  await page.getByRole('link', { name: 'כניסה', exact: true }).click();
   await button('כניסה עם Google').click();
   await page.waitForURL(/#\/my-medal$/);
   await page.goto(`${url}#/settings`);
@@ -181,7 +185,7 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   await page.getByLabel(/^להמשך/).fill('מחיקה');
   await fits('deleting the account');
   await button('מחיקה לתמיד').click();
-  await page.getByRole('link', { name: 'כניסה לשחקני הליגה' }).waitFor();
+  await page.getByRole('link', { name: 'כניסה', exact: true }).waitFor();
   assert.equal(await page.evaluate(() => localStorage.getItem('hall-of-fame:account')), null);
   await page.goto(`${url}#/signed-in/${'x'.repeat(43)}`);
   await page.getByText(/הכניסה לא הושלמה בזמן/).waitFor();

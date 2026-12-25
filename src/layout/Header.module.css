@@ -136,3 +136,26 @@
     height: 2px;
   }
 }
+
+/* The narrowest phones: the name, the way in and the menu still stand side by side. */
+@media (max-width: 380px) {
+  .name {
+    font-size: 1.25rem;
+  }
+
+  .wordmark {
+    gap: 8px;
+  }
+
+  /* The menu's lines stand at the edge of the page, not its empty frame. */
+  .end {
+    gap: 0;
+    margin-inline-end: -10px;
+  }
+
+  .end > a {
+    padding-inline: 6px;
+    border-color: transparent;
+    color: var(--gold-text);
+  }
+}

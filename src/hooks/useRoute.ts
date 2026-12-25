@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState, type MouseEvent } from 'react';
 import type { League } from '../../shared/types';
 import { parseRoute, routeHash, type Route } from '../domain/routes';
 import { entryOf, withEntry } from './historyEntry';
@@ -107,6 +107,17 @@ export function useRoute(league: League): Route {
 
 export function navigate(route: Route) {
   goTo(routeHash(route));
+}
+
+/**
+ * For a link to one of the rooms: pressed in the room itself it leads to the top of the page,
+ * where the address alone would do nothing.
+ */
+export function toTop(e: MouseEvent<HTMLAnchorElement>) {
+  if (e.currentTarget.hash !== window.location.hash || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
 }
 
 /** Moves to an address in the site (a `#/...` hash). */

@@ -296,3 +296,21 @@
   overflow-wrap: anywhere;
   user-select: all;
 }
+
+/* The privacy note, in a window over the page. */
+.note {
+  display: grid;
+  gap: 22px;
+  padding: 24px;
+  max-width: 60ch;
+}
+
+.note h3 {
+  margin-block-end: 4px;
+  font-family: var(--label);
+  font-size: 1.15rem;
+}
+
+.note p {
+  color: var(--muted);
+}

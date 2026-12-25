@@ -654,18 +654,63 @@ async function main() {
     });
     step(`phone ${locale}: every screen fits the width, the bar of rooms navigates`);
 
-    // The menu is a sheet at the bottom of the screen, every line of it in sight.
+    // On the narrowest phone the name and the way in do not meet.
+    await phone.setViewportSize({ width: 320, height: 700 });
+    const [brand, way] = await phone
+      .getByRole('banner')
+      .locator('a[href="#/"] > span, a[href="#/my-medal"]')
+      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+    assert.ok(brand.right <= way.left || way.right <= brand.left, 'the header has room for both');
+
+    // Also on the widest screen that has the bar.
+    await phone.setViewportSize({ width: 740, height: 360 });
+    const tall = await phone.locator('header nav').boundingBox();
+    assert.ok(tall && tall.height > 55, 'the bar of rooms has its height');
+    if (size) await phone.setViewportSize(size);
+
+    // The name leads to the top of the page it is on, and a resting finger opens no phone menu.
+    await phone.goto(url);
+    await phone.locator('main .metal img').first().waitFor();
+    await phone.evaluate(() => window.scrollTo(0, 900));
+    await phone.waitForFunction(() => window.scrollY > 800);
+    await phone.getByRole('banner').getByRole('link').first().tap();
+    await phone.waitForFunction(() => window.scrollY === 0);
+    const opens = (selector) =>
+      phone
+        .locator(selector)
+        .first()
+        .evaluate((el) => {
+          el.dispatchEvent(
+            new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }),
+          );
+          return el.dispatchEvent(
+            new PointerEvent('contextmenu', {
+              bubbles: true,
+              cancelable: true,
+              pointerType: 'touch',
+            }),
+          );
+        });
+    assert.equal(await opens('main .metal img'), false, 'no phone menu on a trophy');
+    assert.equal(await opens('h1'), true, 'text can still be copied');
+    step(`phone ${locale}: the name leads to the top, and a resting finger opens nothing`);
+
+    // The way in is in the header, and the menu is a small list inside the screen.
+    await phone
+      .getByRole('banner')
+      .getByRole('link', { name: /^(כניסה|Sign in)$/ })
+      .waitFor();
     await phone.getByRole('button', { name: /תפריט|Menu/ }).click();
     const sheet = phone.getByRole('dialog', { name: /תפריט|Menu/ });
     await sheet.getByRole('link').last().waitFor();
     await phone.waitForFunction(() => {
       const box = document.querySelector('dialog[open]')?.getBoundingClientRect();
-      return box && box.left === 0 && box.width === innerWidth && box.bottom <= innerHeight + 1;
+      return box && box.left >= 0 && box.right <= innerWidth && box.width < innerWidth * 0.7;
     });
     await sheet.getByRole('link').last().click();
     await phone.waitForURL(/#\/about$/);
     await sheet.waitFor({ state: 'hidden' });
-    step(`phone ${locale}: the menu is a sheet, and closes on the way to a page`);
+    step(`phone ${locale}: the menu is small, and closes on the way to a page`);
 
     // A finger slides along the rank lines, and the nearest result follows it.
     await phone.goto(`${url}#/lines`);

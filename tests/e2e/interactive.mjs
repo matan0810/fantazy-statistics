@@ -67,6 +67,9 @@ async function desktop({ url, open, step, readDownload }) {
   const legends = page.getByRole('region', { name: 'היכל האגדות' });
   const today = await legends.locator('tbody').innerText();
   const line = legends.getByRole('slider');
+  assert.equal(await line.count(), 0, 'nothing to move by mistake');
+  await legends.getByRole('button', { name: 'ההיסטוריה, עונה אחר עונה' }).click();
+  await legends.getByRole('button', { name: 'עצירה' }).click();
   await line.press('Home');
   await legends.getByText(/15\/16/).waitFor();
   assert.equal(await legends.locator('tr[data-champion]').count(), 1, 'the champion is lit');
@@ -79,6 +82,10 @@ async function desktop({ url, open, step, readDownload }) {
     ([el, text]) => el?.innerText === text,
     [await legends.locator('tbody').elementHandle(), today],
   );
+  await line.press('Home');
+  await legends.getByRole('button', { name: 'חזרה להיום' }).click();
+  await line.waitFor({ state: 'detached' });
+  assert.equal(await legends.locator('tbody').innerText(), today, 'one press back to today');
   step('interactive: the medal table plays from the first season and ends as it is today');
 
   // ---- the ceremony: once for the newest season, and on request

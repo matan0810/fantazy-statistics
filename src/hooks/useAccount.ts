@@ -25,7 +25,10 @@ export function useAccount() {
       .catch((error: unknown) => {
         // The session ended: signing in again is all there is to do.
         const ended = error instanceof ApiError && error.status === 401;
-        if (ended) forgetToken();
+        if (ended) {
+          forgetToken();
+          forgetRole();
+        }
         show({ is: ended ? 'out' : 'unreachable' });
       });
     return () => {

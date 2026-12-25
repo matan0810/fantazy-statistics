@@ -1,4 +1,5 @@
 import { roomOf, routeHash, type Room, type Route } from '../domain/routes';
+import { toTop } from '../hooks/useRoute';
 import { useI18n } from '../i18n/context';
 import styles from './Header.module.css';
 import { Logo } from './Logo';
@@ -14,7 +15,7 @@ export function Header({ route }: { route: Route }) {
   return (
     <header className={styles.header}>
       <div className={styles.bar}>
-        <a className={styles.brand} href="#/">
+        <a className={styles.brand} href="#/" onClick={toTop}>
           <Logo />
         </a>
         <nav className={styles.nav} aria-label={t.navLabel}>
@@ -23,6 +24,7 @@ export function Header({ route }: { route: Route }) {
               key={name}
               className={styles.link}
               href={routeHash({ name })}
+              onClick={toTop}
               aria-current={name !== room ? undefined : route.name === name ? 'page' : 'true'}
             >
               <RoomIcon room={name} />

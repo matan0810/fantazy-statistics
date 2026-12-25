@@ -12,19 +12,19 @@ repository to the live site (only reviewed work reaches it).
 
 In `localStorage`, all optional (the site works without storage):
 
-| Key                           | What                                                                                             |
-| ----------------------------- | ------------------------------------------------------------------------------------------------ |
-| `hall-of-fame:language`       | The language chosen in the menu                                                                  |
-| `hall-of-fame:look`           | The look chosen in the menu, light or dark                                                       |
-| `hall-of-fame:records-filter` | The competitions counted on Records and at home                                                  |
-| `hall-of-fame:opened`         | The seasons already opened, so a new podium is revealed once                                     |
-| `hall-of-fame:quiz-best`      | The best score in the quiz                                                                       |
-| `hall-of-fame:league`         | The latest league from the server, to open at once and offline                                   |
-| `hall-of-fame:account`        | Whoever signed in: the session's token                                                           |
-| `hall-of-fame:role`           | What whoever signed in is (admin, player, neither), so the menu shows only their pages           |
-| `hall-of-fame:sign-in`        | Only while signing in: a random secret that proves the same browser finished it                  |
-| `hall-of-fame:sign-in-for`    | Only while signing in: the page to come back to, one of a closed list; a link to join among them |
-| `hall-of-fame:draft:<season>` | Admins only: a season being typed, until it is published                                         |
+| Key                           | What                                                                                                                    |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `hall-of-fame:language`       | The language chosen in the menu                                                                                         |
+| `hall-of-fame:look`           | The look chosen in the menu, light or dark                                                                              |
+| `hall-of-fame:records-filter` | The competitions counted on Records and at home                                                                         |
+| `hall-of-fame:opened`         | The seasons already opened, so a new podium is revealed once                                                            |
+| `hall-of-fame:quiz-best`      | The best score in the quiz                                                                                              |
+| `hall-of-fame:league`         | The latest league from the server, to open at once and offline                                                          |
+| `hall-of-fame:account`        | Whoever signed in: the session's token                                                                                  |
+| `hall-of-fame:role`           | What whoever signed in is (admin, manager, player, neither) and which player, so the header shows their medal and pages |
+| `hall-of-fame:sign-in`        | Only while signing in: a random secret that proves the same browser finished it                                         |
+| `hall-of-fame:sign-in-for`    | Only while signing in: the page to come back to, one of a closed list; a link to join among them                        |
+| `hall-of-fame:draft:<season>` | Admins only: a season being typed, until it is published                                                                |
 
 The service worker keeps a copy of the site's own files in the Cache Storage
 (`hall-of-fame-v2`). Scroll positions for the back button live in memory only, per tab.

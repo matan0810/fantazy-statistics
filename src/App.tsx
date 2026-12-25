@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { playerById, seasonById } from './domain/stats';
 import { seasonLabel } from './domain/competitions';
+import { useLongPress } from './hooks/useLongPress';
 import { usePointerLight } from './hooks/usePointerLight';
 import { useRoute } from './hooks/useRoute';
 import { useLeague } from './league';
@@ -15,7 +16,6 @@ import { NoConnection } from './screens/NoConnection';
 import { PlayerScreen } from './screens/PlayerScreen';
 import { PlayersScreen } from './screens/PlayersScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
-import { PrivacyScreen } from './screens/PrivacyScreen';
 import { QuizScreen } from './screens/QuizScreen';
 import { RecordsScreen } from './screens/RecordsScreen';
 import { SeasonScreen } from './screens/SeasonScreen';
@@ -29,6 +29,7 @@ const AdminScreen = lazy(() =>
 
 export function App() {
   usePointerLight();
+  useLongPress();
   const league = useLeague();
   const route = useRoute(league);
   const { t, name } = useI18n();
@@ -71,8 +72,9 @@ export function App() {
       {route.name === 'duel' && <DuelScreen key={route.ids.join()} ids={route.ids} />}
       {route.name === 'quiz' && <QuizScreen />}
       {route.name === 'settings' && <SettingsScreen />}
-      {route.name === 'about' && <AboutScreen />}
-      {route.name === 'privacy' && <PrivacyScreen />}
+      {(route.name === 'about' || route.name === 'privacy') && (
+        <AboutScreen key={route.name} privacy={route.name === 'privacy'} />
+      )}
       {(route.name === 'admin' ||
         route.name === 'signed-in' ||
         route.name === 'join' ||

@@ -1,11 +1,20 @@
+/* Both are as high, so the table under them stays where it is. */
+.rest {
+  display: flex;
+  align-items: center;
+  min-height: 76px;
+}
+
 .player {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 300px;
+  min-height: 76px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 18px;
+  gap: 4px 18px;
 }
 
 .season {
+  grid-column: 1 / -1;
   font-family: var(--label);
   font-size: 1.1rem;
   text-align: center;
@@ -50,15 +59,4 @@
   border: 0;
   border-radius: 50%;
   background: var(--coin-gold);
-}
-
-@media (max-width: 800px) {
-  .player {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 6px 16px;
-  }
-
-  .season {
-    grid-column: 1 / -1;
-  }
 }

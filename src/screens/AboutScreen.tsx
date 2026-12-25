@@ -7,10 +7,12 @@ import { useI18n } from '../i18n/context';
 import { useLeague } from '../league';
 import { Button } from '../ui/Button';
 import { DownloadIcon } from '../ui/icons';
+import { PrivacyNote } from './PrivacyNote';
 import styles from './Admin.module.css';
 
-/** What the site holds, all of it as one file, whose drawings it uses, and its version. */
-export function AboutScreen() {
+/** What the site holds, all of it as one file, whose drawings it uses, and its version.
+ * The address of the privacy note opens it here. */
+export function AboutScreen({ privacy = false }: { privacy?: boolean }) {
   const { t, name } = useI18n();
   const league = useLeague();
   const save = () =>
@@ -35,9 +37,11 @@ export function AboutScreen() {
       <section className={styles.block}>
         <h2>{t.privacy.title}</h2>
         <p>
-          <a className={styles.link} href={routeHash({ name: 'privacy' })}>
-            {t.privacyShort}
-          </a>
+          <PrivacyNote
+            label={t.privacyShort}
+            open={privacy}
+            onClose={() => privacy && window.location.replace(routeHash({ name: 'about' }))}
+          />
         </p>
       </section>
       <section className={styles.block}>

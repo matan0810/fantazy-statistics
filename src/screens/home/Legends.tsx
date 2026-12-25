@@ -21,7 +21,6 @@ export function Legends() {
   const { active, filter, toggle } = useCompetitionFilter();
   const history = useMedalHistory(league, filter);
   const frame = history.frames[history.index];
-  const inThePast = history.index < history.frames.length - 1;
   return (
     <Section
       title={t.legendsTitle}
@@ -39,7 +38,7 @@ export function Legends() {
           <HistoryPlayer history={history} frame={frame} />
           <MedalTable
             rows={frame.rows}
-            champion={inThePast || history.playing ? frame.champion?.player.id : undefined}
+            champion={history.open ? frame.champion?.player.id : undefined}
           />
         </>
       ) : (

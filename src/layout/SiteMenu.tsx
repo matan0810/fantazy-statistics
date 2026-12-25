@@ -1,21 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
-import { readRole } from '../admin/role';
+import { rememberRole, useWho } from '../admin/role';
+import { readToken } from '../admin/token';
 import { routeHash, type Route } from '../domain/routes';
+import { playerById } from '../domain/stats';
 import { useI18n } from '../i18n/context';
+import { useLeague } from '../league';
 import { Button } from '../ui/Button';
 import { MenuIcon } from '../ui/icons';
-import lines from '../ui/Lines.module.css';
+import { Medal } from '../ui/Medal';
 import styles from './SiteMenu.module.css';
 
 /**
- * The header's one button: the pages that are not the league itself. Whoever signed in on this
- * device finds their own pages first; a visitor is shown the settings and About alone.
+ * The end of the header. A visitor finds the way in, and a menu of the pages that are not the
+ * league itself; whoever is signed in finds their own medal, which opens the same menu with
+ * their pages first.
  */
 export function SiteMenu() {
   const { t } = useI18n();
+  const league = useLeague();
+  const { signedIn, role, player: id } = useWho();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
   const close = () => setOpen(false);
+  const player = id == null ? undefined : playerById(league, id);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -23,10 +30,20 @@ export function SiteMenu() {
     if (!open && dialog?.open) dialog.close();
   }, [open]);
 
-  const role = readRole();
+  // Whoever signed in before their player was kept on the device: asked once, and kept.
+  const unknown = signedIn && id === undefined;
+  useEffect(() => {
+    const token = readToken();
+    if (!unknown || !token) return;
+    void import('../admin/api')
+      .then(({ askMe }) => askMe(token))
+      .then(rememberRole)
+      .catch(() => undefined);
+  }, [unknown]);
+
   const mine: Route = { name: 'my-medal' };
   const pages: { route: Route; label: string }[] = [
-    ...(role === 'none' ? [] : [{ route: mine, label: t.mine.title }]),
+    ...(signedIn ? [{ route: mine, label: t.mine.title }] : []),
     ...(role === 'admin' ? [{ route: { name: 'admin' } as const, label: t.admin.title }] : []),
     ...(role === 'manager'
       ? [{ route: { name: 'admin', edit: 'players' } as const, label: t.admin.players }]
@@ -36,6 +53,11 @@ export function SiteMenu() {
   ];
   return (
     <>
+      {!signedIn && (
+        <a className={styles.signIn} href={routeHash(mine)}>
+          {t.signIn}
+        </a>
+      )}
       <Button
         icon
         variant="quiet"
@@ -44,22 +66,20 @@ export function SiteMenu() {
         title={t.menu}
         onClick={() => setOpen(true)}
       >
-        <MenuIcon />
+        {player ? <Medal player={player} size={38} /> : <MenuIcon />}
       </Button>
       <dialog
         ref={ref}
-        className={styles.sheet}
+        className={styles.menu}
         aria-label={t.menu}
         onClose={close}
         onClick={(e) => e.target === ref.current && close()}
       >
-        <div className={styles.rows}>
-          {pages.map(({ route, label }) => (
-            <a key={label} className={lines.row} href={routeHash(route)} onClick={close}>
-              {label}
-            </a>
-          ))}
-        </div>
+        {pages.map(({ route, label }) => (
+          <a key={label} className={styles.page} href={routeHash(route)} onClick={close}>
+            {label}
+          </a>
+        ))}
       </dialog>
     </>
   );
