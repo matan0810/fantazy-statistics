@@ -5,15 +5,16 @@ import { useCompetitionFilter } from '../../hooks/useCompetitionFilter';
 import { useMedalHistory } from '../../hooks/useMedalHistory';
 import { useI18n } from '../../i18n/context';
 import { useLeague } from '../../league';
-import { ChevronIcon, HistoryIcon } from '../../ui/icons';
+import { ChevronIcon } from '../../ui/icons';
+import { Segmented } from '../../ui/Segmented';
 import { Section } from '../../ui/Section';
 import styles from '../Home.module.css';
 import { HistoryPlayer } from './HistoryPlayer';
 import { ShareMedals } from './ShareMedals';
 
 /**
- * The hall of legends: the medal table, played back from the first season on demand. It counts
- * the competitions named under it, here and on the records page.
+ * The hall of legends: the medal table, as it is today or season by season from the first. It
+ * counts the competitions named under it, here and on the records page.
  */
 export function Legends() {
   const { t } = useI18n();
@@ -27,26 +28,26 @@ export function Legends() {
       hint={t.legendsHint}
       id="medals"
       action={
-        <div className={styles.ways}>
-          {frame && (
-            <button
-              type="button"
-              className={styles.more}
-              onClick={history.open ? history.close : history.toggle}
-            >
-              <HistoryIcon />
-              {history.open ? t.historyClose : t.historyOpen}
-            </button>
-          )}
-          <a className={styles.more} href="#/records">
-            {t.allRecords}
-            <ChevronIcon />
-          </a>
-        </div>
+        <a className={styles.more} href="#/records">
+          {t.allRecords}
+          <ChevronIcon />
+        </a>
       }
     >
       {frame ? (
         <>
+          <Segmented
+            label={t.historyLabel}
+            value={history.open ? 'years' : 'today'}
+            options={[
+              { value: 'today', label: t.historyToday },
+              { value: 'years', label: t.historyYears },
+            ]}
+            onChange={(shown) => {
+              if (shown === 'today') history.close();
+              else if (!history.open) history.toggle();
+            }}
+          />
           {history.open && <HistoryPlayer history={history} frame={frame} />}
           <MedalTable
             rows={frame.rows}

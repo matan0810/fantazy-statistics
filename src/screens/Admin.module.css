@@ -315,7 +315,28 @@
   color: var(--muted);
 }
 
-.small {
-  color: var(--faint);
-  font-size: 0.95rem;
+.lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--tap);
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-family: var(--label);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.lock svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.6;
+}
+
+@media (hover: hover) {
+  .lock:hover {
+    color: var(--gold-text);
+  }
 }

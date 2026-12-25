@@ -87,9 +87,10 @@ export const MoreIcon = () => (
     ))}
   </Icon>
 );
-/** A clock turned back. */
-export const HistoryIcon = () => (
+/** A closed lock: what is private. */
+export const LockIcon = () => (
   <Icon>
-    <path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3M3.5 4v4.5H8M12 7.5V12l3 2" />
+    <rect x="5" y="10.5" width="14" height="10" rx="1.5" />
+    <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2" />
   </Icon>
 );

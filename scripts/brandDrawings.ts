@@ -34,7 +34,7 @@ const tabMark = `<g fill="${GOLD}">${leaves}<g transform="matrix(-1 0 0 1 100 0)
 
 const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
 <rect width="100" height="100" rx="20" fill="${INK}"/>
-<g transform="translate(8 8) scale(0.84)">${tabMark}</g></svg>`;
+<g transform="translate(3 3) scale(0.94)">${tabMark}</g></svg>`;
 
 const embed = (file: string, type: string) =>
   `data:${type};base64,${readFileSync(new URL(`../${file}`, import.meta.url)).toString('base64')}`;
@@ -90,11 +90,11 @@ interface Picture {
 /** Every file under public/ that a browser draws. */
 export const pictures = (): Picture[] => [
   ...[
-    { path: 'icons/icon-192.png', size: 192, share: 0.8 },
-    { path: 'icons/icon-512.png', size: 512, share: 0.8 },
-    { path: 'icons/apple-touch-icon.png', size: 180, share: 0.76 },
-    // Android crops maskable icons to a circle of 80%: the logo keeps to the middle.
-    { path: 'icons/maskable-512.png', size: 512, share: 0.58 },
+    { path: 'icons/icon-192.png', size: 192, share: 0.92 },
+    { path: 'icons/icon-512.png', size: 512, share: 0.92 },
+    { path: 'icons/apple-touch-icon.png', size: 180, share: 0.9 },
+    // Android crops maskable icons to a circle of 80%: the logo, itself round, just fits it.
+    { path: 'icons/maskable-512.png', size: 512, share: 0.8 },
   ].map(({ path, size, share }) => ({
     path,
     width: size,

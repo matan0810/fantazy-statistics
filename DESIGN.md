@@ -215,9 +215,9 @@ Across competitions the site uses titles, podiums and per-competition averages.
 - **History of the medal table** (`src/domain/medalHistory.ts`). The table as it stood after each
   season of the chosen competitions, 1.1 seconds a season, rows sliding to their new place and
   the season's champion lit. Whoever has yet to play is dimmed at the end. The last step is
-  exactly today's table. It opens by a link beside the title; until
-  then there is no line of seasons, so nothing moves the table by mistake. Open, the season is named
-  over the line, and the same link leads back to today.
+  exactly today's table. Two tabs over the table, Today and Through
+  the years, say what it shows and lead both ways; only the second has a line of seasons, so nothing
+  moves the table by mistake, and the season is named over it.
 - **The ceremony** (`src/hooks/usePodiumReveal.ts`). The first time a device opens a season that
   is new to it, the podium is uncovered third, second and, after a pause, first; the table waits
   until it ends. For a device with nothing saved only the season entered last is new. A press or
