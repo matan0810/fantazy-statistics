@@ -11,6 +11,8 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+## [3.12.0] - 2026-12-25
+
 ### Changed
 
 - The logo is the trophy in a laurel wreath, in the header, the app icon and the browser tab. The sign of Home is a house.
