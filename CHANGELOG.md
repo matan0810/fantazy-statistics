@@ -11,6 +11,8 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+## [3.10.1] - 2026-12-25
+
 ### Changed
 
 - Choosing a medal and a colour is in two tabs, with the medal as it will look above them.
