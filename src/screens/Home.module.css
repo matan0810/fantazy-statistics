@@ -25,6 +25,7 @@
 }
 
 .more {
+  min-height: var(--tap);
   display: inline-flex;
   align-items: center;
   gap: 6px;

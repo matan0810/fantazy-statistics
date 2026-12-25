@@ -1,13 +1,14 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { seasonLabel } from '../domain/competitions';
-import { routeHash } from '../domain/routes';
 import type { RankChart, RankLine, RankPoint } from '../domain/stats';
 import { useElementWidth } from '../hooks/useElementWidth';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useReveal } from '../hooks/useReveal';
 import { navigate } from '../hooks/useRoute';
 import { useI18n } from '../i18n/context';
 import { PlayerDot } from '../ui/Badges';
-import { indexAt, labelStep, linePaths, xOf, yOf, type Frame } from './geometry';
+import { Details } from './Details';
+import { indexAt, labelStep, linePaths, nearestPoint, xOf, yOf, type Frame } from './geometry';
 import { useTint } from '../look/tint';
 import styles from './RankLines.module.css';
 import { fullView, isZoomed, panView, zoomView, type View } from './zoom';
@@ -28,18 +29,25 @@ interface Probe {
 
 const vars = (v: Record<string, string>) => v as CSSProperties;
 const STEP = 0.6; // zoom factor of one button press
+/** How far from a result a tap still means it, in pixels. */
+const REACH = 44;
+/** Until the last line and its dots are in, in milliseconds. */
+const DRAWING = 3200;
 
 /**
  * The signature chart: every player is a line through the seasons of one competition,
  * placed by final rank (first at the top). Champion seasons are gold dots. Time runs left
  * to right, as on any chart. The time axis zooms (buttons, pinch, Ctrl+wheel, double
  * click) and pans (drag). Hovering or choosing a player picks out their line; a dot
- * shows the season and links to it.
+ * shows the season and links to it. A finger slides along the chart, and the nearest result
+ * follows it.
  */
 export function RankLines({ chart, focus, compact = false }: Props) {
   const { t, name } = useI18n();
   const tint = useTint();
   const [ref, width] = useElementWidth<HTMLDivElement>();
+  // Under a finger the details have a line of their own: over the chart they would hide it.
+  const finger = useMediaQuery('(pointer: coarse)');
   const svgRef = useRef<SVGSVGElement>(null);
   // the lines draw themselves when the chart comes into view, not when the page loads
   const [revealRef, shown] = useReveal<HTMLDivElement>();
@@ -107,6 +115,17 @@ export function RankLines({ chart, focus, compact = false }: Props) {
     return () => svg.removeEventListener('wheel', onWheel);
   });
 
+  /** Shows the result nearest the finger, of the lines that stand out; none in reach clears it. */
+  const touchAt = (e: React.PointerEvent, reach: number) => {
+    const wanted = focus != null ? [focus] : selected;
+    const lines = chart.lines.filter((l) => !wanted.length || wanted.includes(l.player.id));
+    const y = e.clientY - (svgRef.current?.getBoundingClientRect().top ?? 0);
+    const near = nearestPoint(frame, lines, localX(e.clientX), y);
+    setProbe(
+      near && near.distance <= reach ? { line: near.line, point: near.point, pinned: true } : null,
+    );
+  };
+
   const onPointerDown = (e: React.PointerEvent) => {
     const g = gesture.current;
     g.type = e.pointerType;
@@ -120,7 +139,7 @@ export function RankLines({ chart, focus, compact = false }: Props) {
 
   const onPointerMove = (e: React.PointerEvent) => {
     const g = gesture.current;
-    if (!g.pointers.has(e.pointerId) || !canZoom) return;
+    if (!g.pointers.has(e.pointerId) || (!canZoom && g.type !== 'touch')) return;
     g.pointers.set(e.pointerId, localX(e.clientX));
     const xs = [...g.pointers.values()];
     const span = g.startView.to - g.startView.from;
@@ -136,6 +155,9 @@ export function RankLines({ chart, focus, compact = false }: Props) {
           columns,
         ),
       );
+    } else if (xs.length === 1 && !zoomed && g.type === 'touch') {
+      if (Math.abs((xs[0] ?? 0) - g.startX) > 4) g.moved = true;
+      if (g.moved) touchAt(e, Infinity);
     } else if (xs.length === 1 && zoomed) {
       const dx = (xs[0] ?? 0) - g.startX;
       if (Math.abs(dx) > 4) g.moved = true;
@@ -147,8 +169,15 @@ export function RankLines({ chart, focus, compact = false }: Props) {
     gesture.current.pointers.delete(e.pointerId);
   };
 
+  const onPointerUp = (e: React.PointerEvent) => {
+    const g = gesture.current;
+    if (g.type === 'touch' && g.pointers.size === 1 && !g.moved) touchAt(e, REACH);
+    onPointerEnd(e);
+  };
+
   const onDot = (line: RankLine, point: RankPoint) => {
-    if (gesture.current.moved) return;
+    // A finger was answered when it was lifted, by whatever is nearest to it.
+    if (gesture.current.moved || gesture.current.type === 'touch') return;
     if (gesture.current.type === 'mouse') navigate({ name: 'season', id: point.season.id });
     else setProbe({ line, point, pinned: true });
   };
@@ -158,6 +187,16 @@ export function RankLines({ chart, focus, compact = false }: Props) {
 
   const single = focus ?? probe?.line.player.id ?? hovered;
   const active: readonly number[] = single != null ? [single] : selected;
+  // The lines draw themselves once. The one that stands out moves to the top of the drawing, and a
+  // moved line would begin again: under a sliding finger it would never be seen.
+  const [drawnOf, setDrawnOf] = useState<string | null>(null);
+  const busy = active.length > 0;
+  const drawn = busy || drawnOf === chart.competition;
+  useEffect(() => {
+    if (!shown) return;
+    const timer = setTimeout(() => setDrawnOf(chart.competition), busy ? 0 : DRAWING);
+    return () => clearTimeout(timer);
+  }, [shown, busy, chart.competition]);
   const isOn = (id: number) => active.includes(id);
   const visibleSpan = view.to - view.from;
   const step = labelStep(plotWidth, Math.max(1, visibleSpan));
@@ -168,10 +207,15 @@ export function RankLines({ chart, focus, compact = false }: Props) {
   const inView = (index: number) => index >= view.from - 0.01 && index <= view.to + 0.01;
 
   return (
-    <div ref={revealRef} data-shown={shown ? '' : undefined} className={styles.chart}>
+    <div
+      ref={revealRef}
+      data-shown={shown ? '' : undefined}
+      data-drawn={drawn ? '' : undefined}
+      className={styles.chart}
+    >
       {canZoom && (
         <div className={styles.toolbar}>
-          <span className={styles.hint}>{t.zoomHint}</span>
+          {!finger && <span className={styles.hint}>{t.zoomHint}</span>}
           <div className={styles.zoom} role="group" aria-label={t.zoomIn}>
             <button
               type="button"
@@ -215,7 +259,7 @@ export function RankLines({ chart, focus, compact = false }: Props) {
             aria-label={t.linesLabel(t.competition[chart.competition])}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
-            onPointerUp={onPointerEnd}
+            onPointerUp={onPointerUp}
             onPointerCancel={onPointerEnd}
             onDoubleClick={(e) =>
               canZoom && setView(zoomView(view, 0.5, indexAt(frame, localX(e.clientX)), columns))
@@ -223,7 +267,7 @@ export function RankLines({ chart, focus, compact = false }: Props) {
             onPointerLeave={(e) => {
               onPointerEnd(e);
               setHovered(null);
-              if (!probe?.pinned) setProbe(null);
+              if (e.pointerType !== 'touch' && !probe?.pinned) setProbe(null);
             }}
           >
             <defs>
@@ -267,6 +311,16 @@ export function RankLines({ chart, focus, compact = false }: Props) {
               ) : null,
             )}
 
+            {finger && probe && inView(probe.point.index) && (
+              <line
+                className={styles.under}
+                x1={xOf(frame, probe.point.index)}
+                x2={xOf(frame, probe.point.index)}
+                y1={frame.padTop}
+                y2={frame.height - frame.padBottom}
+              />
+            )}
+
             <g clipPath={`url(#${clipId})`}>
               {ordered.map((line, li) => {
                 const { solid, bridges } = linePaths(frame, line.points);
@@ -278,7 +332,9 @@ export function RankLines({ chart, focus, compact = false }: Props) {
                     data-dim={active.length > 0 && !isActive ? '' : undefined}
                     data-active={isActive ? '' : undefined}
                     style={vars({ '--delay': `${li * 70}ms` })}
-                    onPointerEnter={() => focus == null && setHovered(line.player.id)}
+                    onPointerEnter={(e) =>
+                      focus == null && e.pointerType !== 'touch' && setHovered(line.player.id)
+                    }
                   >
                     {/* Keyed by position, not shape: a resize or a zoom reshapes the paths in
                         place instead of mounting new ones, which would replay the draw-in. */}
@@ -314,7 +370,9 @@ export function RankLines({ chart, focus, compact = false }: Props) {
                         fill={tint(line.player.color)}
                         stroke={p.rank === 1 ? tint(line.player.color) : undefined}
                         style={vars({ '--delay': `${900 + li * 70}ms` })}
-                        onPointerEnter={() => setProbe({ line, point: p, pinned: false })}
+                        onPointerEnter={(e) =>
+                          e.pointerType !== 'touch' && setProbe({ line, point: p, pinned: false })
+                        }
                         onClick={() => onDot(line, p)}
                       />
                     ))}
@@ -322,10 +380,19 @@ export function RankLines({ chart, focus, compact = false }: Props) {
                 );
               })}
             </g>
+            {finger && probe && inView(probe.point.index) && (
+              <circle
+                className={styles.ring}
+                cx={xOf(frame, probe.point.index)}
+                cy={yOf(frame, probe.point.rank)}
+                r={10}
+                stroke={tint(probe.line.player.color)}
+              />
+            )}
           </svg>
         )}
 
-        {probe && inView(probe.point.index) && (
+        {probe && !finger && inView(probe.point.index) && (
           <div
             className={styles.tip}
             dir="auto"
@@ -335,29 +402,20 @@ export function RankLines({ chart, focus, compact = false }: Props) {
               top: yOf(frame, probe.point.rank),
             }}
           >
-            <div className={styles.tipName}>
-              <PlayerDot player={probe.line.player} />
-              {name(probe.line.player)}
-            </div>
-            <div className={styles.tipLine}>
-              {t.competition[probe.point.season.competition]}{' '}
-              {seasonLabel(probe.point.season.year, probe.point.season.competition)}
-            </div>
-            <div className="num">
-              {t.rankValue(probe.point.rank)} / {probe.point.field}
-              {probe.point.points !== null && ` · ${t.pointsValue(probe.point.points)}`}
-            </div>
-            {probe.pinned && (
-              <a
-                className={styles.tipLink}
-                href={routeHash({ name: 'season', id: probe.point.season.id })}
-              >
-                {t.nav.seasons} ›
-              </a>
-            )}
+            <Details line={probe.line} point={probe.point} link={probe.pinned} />
           </div>
         )}
       </div>
+
+      {finger && (
+        <div className={styles.strip} aria-live="polite">
+          {probe && inView(probe.point.index) ? (
+            <Details line={probe.line} point={probe.point} link />
+          ) : (
+            <span className={styles.hint}>{t.touchHint}</span>
+          )}
+        </div>
+      )}
 
       {focus == null && (
         <div className={styles.legend} role="group" aria-label={t.player}>
@@ -388,7 +446,7 @@ export function RankLines({ chart, focus, compact = false }: Props) {
                 );
                 setHovered(null);
               }}
-              onPointerEnter={() => setHovered(line.player.id)}
+              onPointerEnter={(e) => e.pointerType !== 'touch' && setHovered(line.player.id)}
               onPointerLeave={() => setHovered(null)}
             >
               <PlayerDot player={line.player} />

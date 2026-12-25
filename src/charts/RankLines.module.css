@@ -129,8 +129,10 @@
 }
 
 .tipLink {
-  display: inline-block;
-  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  margin-block-end: -8px;
   color: var(--gold-text);
 }
 
@@ -146,8 +148,8 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 32px;
-  padding-inline: 10px;
+  min-height: var(--tap);
+  padding-inline: 12px;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -159,8 +161,10 @@
     color var(--fast);
 }
 
-.chip:hover {
-  color: var(--text);
+@media (hover: hover) {
+  .chip:hover {
+    color: var(--text);
+  }
 }
 
 .chip[aria-pressed='true'] {
@@ -170,6 +174,41 @@
 
 .count {
   color: var(--gold-text);
+}
+
+/* Always as high as it gets, so that nothing under it moves while a finger slides. */
+.strip {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  align-items: center;
+  gap: 2px 16px;
+  min-height: 84px;
+  margin-block-start: 10px;
+  padding-block: 8px;
+  border-block: 1px solid var(--line);
+}
+
+.strip .hint {
+  grid-column: 1 / -1;
+}
+
+.strip .tipLine {
+  text-align: end;
+}
+
+.strip .tipLink {
+  margin: 0;
+}
+
+.under {
+  stroke: var(--gold-line);
+}
+
+.ring {
+  fill: none;
+  stroke-width: 2;
+  pointer-events: none;
 }
 
 /* Zoom: a quiet row above the chart; the hint at the start, the controls at the end. */
@@ -208,8 +247,10 @@
   border-inline-start: 1px solid var(--line);
 }
 
-.zoom button:hover:not(:disabled) {
-  color: var(--gold-text);
+@media (hover: hover) {
+  .zoom button:hover:not(:disabled) {
+    color: var(--gold-text);
+  }
 }
 
 .zoom .reset {
@@ -225,13 +266,13 @@
 }
 
 @media (pointer: coarse) {
-  .hint {
-    display: none;
+  .toolbar {
+    justify-content: flex-end;
   }
 
   .zoom button {
-    min-width: 42px;
-    height: 40px;
+    min-width: 44px;
+    height: 44px;
   }
 }
 
@@ -243,4 +284,14 @@
 .chart[data-shown] .dot {
   animation: pop 300ms var(--ease) forwards;
   animation-delay: var(--delay);
+}
+
+.chart[data-drawn] .line {
+  stroke-dashoffset: 0;
+  animation: none;
+}
+
+.chart[data-drawn] .dot {
+  opacity: 1;
+  animation: none;
 }

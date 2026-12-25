@@ -31,10 +31,15 @@
   text-align: start;
 }
 
-.item:hover,
 .item:focus-visible {
   background: var(--surface-hover);
   outline: none;
+}
+
+@media (hover: hover) {
+  .item:hover {
+    background: var(--surface-hover);
+  }
 }
 
 .item svg {

@@ -12,9 +12,11 @@
   border-block-start: 1px solid var(--line);
 }
 
-a.row:hover,
-button.row:hover {
-  color: var(--gold-text);
+@media (hover: hover) {
+  a.row:hover,
+  button.row:hover {
+    color: var(--gold-text);
+  }
 }
 
 .options {
@@ -23,6 +25,7 @@ button.row:hover {
 }
 
 .options button {
+  min-width: var(--tap);
   position: relative;
   min-height: var(--tap);
   padding: 0 2px;
@@ -33,9 +36,14 @@ button.row:hover {
   font-size: 1.05rem;
 }
 
-.options button:hover,
 .options button[aria-pressed='true'] {
   color: var(--text);
+}
+
+@media (hover: hover) {
+  .options button:hover {
+    color: var(--text);
+  }
 }
 
 .options button[aria-pressed='true']::after {

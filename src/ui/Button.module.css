@@ -17,9 +17,11 @@
     color var(--fast);
 }
 
-.button:hover:not(:disabled) {
-  border-color: var(--gold);
-  color: var(--gold-text);
+@media (hover: hover) {
+  .button:hover:not(:disabled) {
+    border-color: var(--gold);
+    color: var(--gold-text);
+  }
 }
 
 .primary {
@@ -28,9 +30,11 @@
   color: var(--ink);
 }
 
-.primary:hover:not(:disabled) {
-  background: var(--gold-text);
-  color: var(--ink);
+@media (hover: hover) {
+  .primary:hover:not(:disabled) {
+    background: var(--gold-text);
+    color: var(--ink);
+  }
 }
 
 .quiet {

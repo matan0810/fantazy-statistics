@@ -60,8 +60,10 @@
   transition: color var(--fast);
 }
 
-.link:hover {
-  color: var(--text);
+@media (hover: hover) {
+  .link:hover {
+    color: var(--text);
+  }
 }
 
 .link[aria-current] {

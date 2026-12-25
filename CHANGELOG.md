@@ -13,6 +13,10 @@ old `gh-pages` branch), dated by that deploy.
 
 ### Changed
 
+- On phones everything answers the moment it is pressed, and nothing stays lit after a tap.
+- On phones a finger slides along the rank lines, and the nearest season follows it. Before, it had to land on a dot.
+- On phones windows rise from the bottom, near the thumb, and the page behind them stays still.
+- Small links and buttons are easier to hit, and what was said only under a mouse is said in words.
 - The admin area is called מסך אדמין in Hebrew, everywhere it is named.
 - A small Settings page holds the look, the language and the account: which player it is, signing out, and last of all deleting it, which now asks for a word to be typed. The menu is pages alone, About is about the site alone, and My medal and the admin area no longer carry the account.
 - Each colour to choose is shown as the medal will look in it, with a stripe of the line it draws in the charts.
@@ -23,6 +27,7 @@ old `gh-pages` branch), dated by that deploy.
 
 ### Fixed
 
+- A line picked out in the rank lines no longer draws itself again from the start.
 - On phones, the page no longer shows through the row of links at the top.
 
 ## [3.10.1] - 2026-12-25

@@ -76,3 +76,28 @@ export function labelStep(width: number, visibleSpan: number): number {
   const room = visibleSpan > 0 ? width / visibleSpan : width;
   return room < 34 ? 3 : room < 52 ? 2 : 1;
 }
+
+/**
+ * The result nearest a finger: the season under it first, then the closest line there. A finger is
+ * wider than a dot, so it never has to land on one.
+ */
+export function nearestPoint<L extends { points: readonly RankPoint[] }>(
+  f: Frame,
+  lines: readonly L[],
+  x: number,
+  y: number,
+): { line: L; point: RankPoint; distance: number } | null {
+  let best: { line: L; point: RankPoint; distance: number; across: number } | null = null;
+  for (const line of lines)
+    for (const point of line.points) {
+      if (point.index < f.view.from - 0.01 || point.index > f.view.to + 0.01) continue;
+      const across = Math.abs(xOf(f, point.index) - x);
+      const distance = Math.hypot(across, yOf(f, point.rank) - y);
+      const closer =
+        !best ||
+        across < best.across - 0.5 ||
+        (across < best.across + 0.5 && distance < best.distance);
+      if (closer) best = { line, point, distance, across };
+    }
+  return best;
+}

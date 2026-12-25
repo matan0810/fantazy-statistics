@@ -126,14 +126,26 @@
 }
 
 .spot:active > span,
-.podium:has(.slot[data-place='1'] a:is(:hover, :active)) .spot[data-place='1'] > span,
-.podium:has(.slot[data-place='2'] a:is(:hover, :active)) .spot[data-place='2'] > span,
-.podium:has(.slot[data-place='3'] a:is(:hover, :active)) .spot[data-place='3'] > span {
+.podium:has(.slot[data-place='1'] a:active) .spot[data-place='1'] > span,
+.podium:has(.slot[data-place='2'] a:active) .spot[data-place='2'] > span,
+.podium:has(.slot[data-place='3'] a:active) .spot[data-place='3'] > span {
   opacity: 1;
 }
 
 @media (hover: hover) {
   .spot:hover > span {
+    opacity: 1;
+  }
+
+  .podium:has(.slot[data-place='1'] a:hover) .spot[data-place='1'] > span {
+    opacity: 1;
+  }
+
+  .podium:has(.slot[data-place='2'] a:hover) .spot[data-place='2'] > span {
+    opacity: 1;
+  }
+
+  .podium:has(.slot[data-place='3'] a:hover) .spot[data-place='3'] > span {
     opacity: 1;
   }
 }
@@ -178,11 +190,13 @@
   transition: color var(--fast);
 }
 
-.podium:has(.spot[data-place='1']:hover) .slot[data-place='1'] .name,
-.podium:has(.spot[data-place='2']:hover) .slot[data-place='2'] .name,
-.podium:has(.spot[data-place='3']:hover) .slot[data-place='3'] .name,
-.slot a:hover .name {
-  color: var(--gold-text);
+@media (hover: hover) {
+  .podium:has(.spot[data-place='1']:hover) .slot[data-place='1'] .name,
+  .podium:has(.spot[data-place='2']:hover) .slot[data-place='2'] .name,
+  .podium:has(.spot[data-place='3']:hover) .slot[data-place='3'] .name,
+  .slot a:hover .name {
+    color: var(--gold-text);
+  }
 }
 
 .team {

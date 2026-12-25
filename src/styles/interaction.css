@@ -6,7 +6,10 @@
  * - `.metal`: a trophy or a medal inside a `.shine` link. It turns a little toward the pointer
  *   and catches the light where the pointer is.
  *
- * On a touch screen the same answers to the finger. src/hooks/usePointerLight.ts says where
+ * - Everything else dims a little while it is pressed.
+ *
+ * On a touch screen the same answers to the finger, and only while it is there: every :hover on
+ * the site is inside `@media (hover: hover)`, or a tap would leave it lit (a test checks). src/hooks/usePointerLight.ts says where
  * the pointer is; without it the light simply falls on the middle.
  */
 
@@ -21,7 +24,7 @@
   background: radial-gradient(
     circle 340px at var(--light-x, 50%) var(--light-y, 50%),
     rgb(200 169 106 / calc(var(--lit) * 0.2)),
-    rgb(200 169 106 / calc(var(--lit) * 0.04))
+    rgb(200 169 106 / calc(var(--lit) * var(--lit-far, 0.04)))
   );
   transition: --lit 260ms ease;
 }
@@ -85,6 +88,30 @@
 
 .shine:active .metal {
   transform: scale(0.97);
+}
+
+/* Instantly on, and gone softly: a finger must see at once that it was felt. */
+:is(a, button, label:has(input[type='file'])):not(.lit, .shine, :disabled) {
+  transition:
+    opacity 260ms ease,
+    border-color var(--fast),
+    color var(--fast);
+}
+
+:is(a, button, label:has(input[type='file'])):not(.lit, .shine, :disabled):active {
+  opacity: 0.5;
+  transition-duration: 0ms;
+}
+
+/* The finger covers its own light, so the whole line is washed in it. */
+@media (hover: none) {
+  .lit {
+    --lit-far: 0.16;
+  }
+
+  .lit:active {
+    transition-duration: 0ms;
+  }
 }
 
 @media (hover: hover) {

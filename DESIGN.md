@@ -101,8 +101,13 @@ sharp corners and a great deal of space.
   arrow, which would clutter the shelf: it turns toward the pointer and catches the light where
   the pointer is, and the line above the shelf says that pressing opens the season. On the
   podium the trophy and the name are one: either lights both. Among the team names the one
-  under the pointer stays lit and the rest step back. A finger gets the same light while it
-  presses. With reduced motion there is light and no movement.
+  under the pointer stays lit and the rest step back. With
+  reduced motion there is light and no movement.
+- **On a phone.** Whatever is pressed answers at once: a line is washed in gold, a trophy sinks
+  and shines, everything else dims, and all of it ends with the press, so every `:hover` is only for
+  screens with a pointer (a test checks). What can be pressed is at least 44px high. Windows are
+  sheets from the bottom, like the menu, and the page behind them does not scroll. Nothing is said
+  only in a tooltip.
 - **Restraint.** Each page shows one thing at a time, behind tabs that are in its address: the
   seasons of one competition, a chapter of the records, a player's trophies, seasons or rivals. A
   player's seasons show eight until asked for all.
@@ -133,7 +138,9 @@ time:
 - Hovering a line or a name picks out that line and fades the rest. Names can be chosen
   together to compare several lines; each stays lit until chosen again, and "All" clears
   them. On
-  a mouse a dot opens its season; on touch the first tap shows the season with a link.
+  a mouse a dot opens its season. A finger slides along the chart, and the nearest result of the
+  lines that stand out follows it, in words and
+  with a link to its season, on a line under the chart that hides none of it; a tap does the same.
 - The lines draw in when the chart scrolls into view, dots follow. With reduced motion they
   appear at once.
 - A visually hidden table carries the same data for screen readers.

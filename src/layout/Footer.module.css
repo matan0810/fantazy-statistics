@@ -6,6 +6,16 @@
   text-align: center;
 }
 
-.footer a:hover {
-  color: var(--gold-text);
+@media (hover: hover) {
+  .footer a:hover {
+    color: var(--gold-text);
+  }
+}
+
+/* A finger needs more room than the few letters of a version. */
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding-inline: 8px;
 }

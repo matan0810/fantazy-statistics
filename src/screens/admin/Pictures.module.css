@@ -49,10 +49,16 @@
   cursor: pointer;
 }
 
-.add:hover,
 .add:focus-within {
   border-color: var(--gold);
   color: var(--gold-text);
+}
+
+@media (hover: hover) {
+  .add:hover {
+    border-color: var(--gold);
+    color: var(--gold-text);
+  }
 }
 
 .add[data-busy] {

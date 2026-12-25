@@ -24,8 +24,10 @@
   transition: color var(--fast);
 }
 
-.nav a:hover {
-  color: var(--gold-text);
+@media (hover: hover) {
+  .nav a:hover {
+    color: var(--gold-text);
+  }
 }
 
 .nav svg {

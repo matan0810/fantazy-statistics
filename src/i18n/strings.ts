@@ -57,6 +57,9 @@ const he = {
   zoomOut: 'הקטנה',
   zoomReset: 'כל העונות',
   zoomHint: 'הגדלה: צביטה או Ctrl+גלגלת · גרירה להזזה',
+  touchHint: 'מחליקים אצבע על הגרף כדי לראות כל עונה. צביטה מגדילה.',
+  toSeason: 'לעמוד העונה',
+  rivalsHint: 'בכמה עונות המקום היה מעל היריב, ובכמה מתחתיו',
   medalTable: 'טבלת המדליות',
   allRecords: 'לכל השיאים',
 
@@ -615,6 +618,9 @@ const en: Strings = {
   zoomOut: 'Zoom out',
   zoomReset: 'All seasons',
   zoomHint: 'Zoom: pinch or Ctrl+scroll · drag to move',
+  touchHint: 'Slide a finger along the chart for each season, and pinch to zoom',
+  toSeason: 'Open the season',
+  rivalsHint: 'Seasons finished above the rival, and seasons below',
   medalTable: 'Medal table',
   allRecords: 'All records',
 

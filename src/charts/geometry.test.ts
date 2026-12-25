@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RankPoint } from '../domain/stats';
-import { indexAt, labelStep, linePaths, xOf, yOf, type Frame } from './geometry';
+import { indexAt, labelStep, linePaths, nearestPoint, xOf, yOf, type Frame } from './geometry';
 
 const frame: Frame = {
   width: 400,
@@ -43,5 +43,32 @@ describe('chart geometry', () => {
   it('thins the season labels when they would crowd', () => {
     expect(labelStep(1000, 10)).toBe(1);
     expect(labelStep(300, 10)).toBe(3);
+  });
+});
+
+describe('what a finger is on', () => {
+  const at = (index: number, rank: number) => ({ index, rank }) as unknown as RankPoint;
+  const f: Frame = {
+    width: 350,
+    height: 250,
+    padTop: 18,
+    padBottom: 32,
+    padStart: 30,
+    padEnd: 20,
+    maxRank: 6,
+    view: { from: 0, to: 6 },
+  };
+  const a = { points: [at(0, 1), at(1, 2), at(8, 1)] };
+  const b = { points: [at(0, 5), at(1, 6)] };
+
+  it('is the season under it, and there the closest line', () => {
+    expect(nearestPoint(f, [a, b], 85, 60)).toMatchObject({ line: a, point: { index: 1 } });
+    expect(nearestPoint(f, [a, b], 85, 200)).toMatchObject({ line: b, point: { index: 1 } });
+    expect(nearestPoint(f, [a, b], 35, 160)).toMatchObject({ line: b, point: { index: 0 } });
+  });
+
+  it('is never a season out of view, and nothing where there is nothing', () => {
+    expect(nearestPoint(f, [a], 340, 20)).toMatchObject({ point: { index: 1 } });
+    expect(nearestPoint(f, [], 85, 60)).toBeNull();
   });
 });

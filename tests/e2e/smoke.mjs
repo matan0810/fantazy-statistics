@@ -325,8 +325,10 @@ async function main() {
     assert.equal(await rivals.getByRole('link').count(), 8);
     // The gold figure (seasons above) sits on the side the gold rule starts from.
     const [above, below] = await rivals
-      .locator('[title="מעל"], [title="מתחת"]')
-      .evaluateAll((els) => els.slice(0, 2).map((el) => el.getBoundingClientRect().x));
+      .getByRole('link')
+      .first()
+      .locator('.num > span:not(:nth-child(2))')
+      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().x));
     assert.ok(above > below, 'head to head reads from the right in Hebrew');
     await page.goto(`${url}#/player/9`);
     await page.getByRole('region', { name: 'העונות' }).waitFor(); // no trophies to open on
@@ -657,6 +659,42 @@ async function main() {
     await phone.waitForURL(/#\/about$/);
     await sheet.waitFor({ state: 'hidden' });
     step(`phone ${locale}: the menu is a sheet, and closes on the way to a page`);
+
+    // A finger slides along the rank lines, and the nearest result follows it.
+    await phone.goto(`${url}#/lines`);
+    const lines = phone.locator('svg[role=img]');
+    await lines.scrollIntoViewIfNeeded();
+    const area = await lines.boundingBox();
+    assert.ok(area);
+    const touch = await phone.context().newCDPSession(phone);
+    const finger = (type, part) =>
+      touch.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: type === 'touchEnd' ? [] : [{ x: area.x + area.width * part, y: area.y + 90 }],
+      });
+    const link = phone.getByRole('link', { name: /לעמוד העונה|Open the season/ });
+    await finger('touchStart', 0.3);
+    await finger('touchMove', 0.4);
+    await finger('touchMove', 0.45);
+    await link.waitFor();
+    const first = await link.getAttribute('href');
+    assert.equal(
+      await lines
+        .locator('[data-active] path[pathLength]')
+        .first()
+        .evaluate((line) => getComputedStyle(line).strokeDashoffset),
+      '0px',
+      'the line under the finger is whole at once',
+    );
+    await finger('touchMove', 0.8);
+    await phone.waitForFunction(
+      (was) => document.querySelector('a[href^="#/season/"]')?.getAttribute('href') !== was,
+      first,
+    );
+    await finger('touchEnd');
+    await link.click();
+    await phone.waitForURL(/#\/season\/\d+$/);
+    step(`phone ${locale}: a finger along the rank lines shows each season, and opens one`);
 
     // The share menu opens inside the screen, wherever its button sits.
     for (const hash of ['#/season/22', '#/']) {
