@@ -11,6 +11,8 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+## [3.11.0] - 2026-12-25
+
 ### Changed
 
 - On phones the four rooms are a bar at the bottom, by the thumb, each with its own sign: a temple, a calendar, a person on a medal and a cup.
