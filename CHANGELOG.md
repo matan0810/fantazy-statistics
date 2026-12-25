@@ -17,10 +17,10 @@ old `gh-pages` branch), dated by that deploy.
 - The site's name in English is Pantheon.
 - "Sign in" is in the header. Whoever is signed in sees their own medal there, and it opens the menu.
 - The menu is a small list, as wide as its words.
-- The medal table has two tabs, Today and Through the years, so it is clear what it shows, and a stray touch no longer moves it.
+- The history of the medal table is a short film: a play button under the table, "How did we get here?", opens it over the whole screen. The table itself stays as it is today.
 - Pressing the site's name, or the room one is in, goes back to the top of the page.
 - On phones a finger that rests on a trophy or a button no longer opens the phone's menu of links and pictures. Proof screenshots can still be saved that way.
-- The privacy note opens over the page, from About and from signing in, instead of on a page of its own.
+- The privacy note opens over the page, from the foot of About, instead of on a page of its own.
 
 ### Fixed
 

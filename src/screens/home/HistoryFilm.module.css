@@ -1,11 +1,51 @@
-.player {
-  display: grid;
-  gap: 2px;
+/* The whole screen, on a computer too, with everything in one column in the middle. */
+.film {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 12px max(20px, calc(50% - 340px)) calc(14px + env(safe-area-inset-bottom));
+  padding-block-start: calc(12px + env(safe-area-inset-top));
+  border: 0;
+  background: var(--ink);
+  color: var(--text);
+}
+
+.film[open] {
+  display: flex;
+  flex-direction: column;
+  animation: rise 260ms var(--ease);
+}
+
+.close {
+  position: absolute;
+  inset-block-start: calc(12px + env(safe-area-inset-top));
+  inset-inline-end: 14px;
+}
+
+.head {
+  text-align: center;
+}
+
+.year {
+  font-family: var(--title);
+  font-size: clamp(3rem, 9vh, 5rem);
+  line-height: 1.1;
 }
 
 .season {
+  color: var(--gold-text);
   font-family: var(--label);
   font-size: 1.25rem;
+}
+
+.table {
+  flex: 1;
+  min-height: 0;
+  margin-block-start: clamp(8px, 2.5vh, 28px);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
 }
 
 .controls {
@@ -13,11 +53,10 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 10px;
+  margin-block-start: 10px;
 }
 
-/* The sign stands at the edge of the table, not its empty frame. */
 .controls button {
-  margin-inline-start: -12px;
   color: var(--gold-text);
 }
 

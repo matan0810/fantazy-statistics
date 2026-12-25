@@ -66,27 +66,27 @@ async function desktop({ url, open, step, readDownload }) {
   await page.goto(url);
   const legends = page.getByRole('region', { name: 'היכל האגדות' });
   const today = await legends.locator('tbody').innerText();
-  const line = legends.getByRole('slider');
-  assert.equal(await line.count(), 0, 'nothing to move by mistake');
-  await legends.getByRole('button', { name: 'לאורך השנים' }).click();
-  await legends.getByRole('button', { name: 'עצירה' }).click();
+  assert.equal(await page.getByRole('slider').count(), 0, 'nothing to move by mistake');
+  await legends.getByRole('button', { name: /איך הגענו לכאן/ }).click();
+  const film = page.getByRole('dialog', { name: 'איך הגענו לכאן?' });
+  const line = film.getByRole('slider');
+  await film.getByRole('button', { name: 'עצירה' }).click();
   await line.press('Home');
-  await legends.getByText(/15\/16/).waitFor();
-  assert.equal(await legends.locator('tr[data-champion]').count(), 1, 'the champion is lit');
-  assert.ok((await legends.locator('tr[data-waiting]').count()) > 2, 'the rest are yet to come');
-  await legends.getByRole('button', { name: 'ניגון ההיסטוריה' }).click();
-  await legends.getByText(/16\/17/).waitFor();
-  await legends.getByRole('button', { name: 'עצירה' }).click();
+  await film.getByText('15/16').waitFor();
+  assert.equal(await film.locator('tr[data-champion]').count(), 1, 'the champion is lit');
+  assert.ok((await film.locator('tr[data-waiting]').count()) > 2, 'the rest are yet to come');
+  assert.equal(await film.locator('table a').count(), 0, 'a film is only to look at');
+  await film.getByRole('button', { name: 'ניגון ההיסטוריה' }).click();
+  await film.getByText('16/17').waitFor();
+  await film.getByRole('button', { name: 'עצירה' }).click();
   await line.press('End');
-  await page.waitForFunction(
-    ([el, text]) => el?.innerText === text,
-    [await legends.locator('tbody').elementHandle(), today],
-  );
-  await line.press('Home');
-  await legends.getByRole('button', { name: 'היום', exact: true }).click();
-  await line.waitFor({ state: 'detached' });
-  assert.equal(await legends.locator('tbody').innerText(), today, 'one press back to today');
-  step('interactive: the medal table plays from the first season and ends as it is today');
+  const words = (text) => text.trim().split(/\s+/).join(' ');
+  await film.getByText('2026', { exact: true }).waitFor();
+  assert.equal(words(await film.locator('tbody').innerText()), words(today), "it ends at today's");
+  await film.getByRole('button', { name: 'סגירה' }).click();
+  await film.waitFor({ state: 'detached' });
+  assert.equal(await legends.locator('tbody').innerText(), today, 'the table itself never moved');
+  step('interactive: the film of the medal table plays from the first season and ends as today');
 
   // ---- the ceremony: once for the newest season, and on request
   const podium = page.getByRole('group', { name: 'פודיום' });

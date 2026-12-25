@@ -106,3 +106,24 @@
     font-size: 1.4rem;
   }
 }
+
+/* In the film every player fits on the screen, a phone's too, and nothing answers a touch. */
+.table[data-still] tbody {
+  pointer-events: none;
+}
+
+.table[data-still] tbody td {
+  padding-block: 5px;
+}
+
+.table[data-still] .name {
+  font-size: 1.25rem;
+}
+
+.table[data-still] .count {
+  font-size: 1.3rem;
+}
+
+.table[data-still] .go {
+  display: none;
+}

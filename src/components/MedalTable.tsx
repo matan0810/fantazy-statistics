@@ -19,18 +19,20 @@ interface Props {
   rows: Career[];
   /** The season's champion, when the table is one from the past: their row is lit. */
   champion?: number | undefined;
+  /** Only to look at, smaller and with no links: the film of the table's history. */
+  still?: boolean;
 }
 
 /**
  * Ranked players with their medals. A row opens the player's page, and slides to its new place
  * when the order changes. Whoever has yet to play a season is dimmed, with no rank.
  */
-export function MedalTable({ rows, champion }: Props) {
+export function MedalTable({ rows, champion, still = false }: Props) {
   const { t, name } = useI18n();
   const body = useRef<HTMLTableSectionElement>(null);
   useRowMoves(body, rows.map((r) => r.player.id).join());
   return (
-    <table className={styles.table}>
+    <table className={styles.table} data-still={still ? '' : undefined}>
       <thead>
         <tr>
           <th scope="col">
@@ -52,6 +54,15 @@ export function MedalTable({ rows, champion }: Props) {
       <tbody ref={body}>
         {rows.map((row, i) => {
           const href = routeHash({ name: 'player', id: row.player.id });
+          const who = (
+            <>
+              <Medal player={row.player} size={still ? 36 : 52} />
+              <span className={styles.name}>{name(row.player)}</span>
+              <span className={styles.pips}>
+                <MedalPips titles={row.titles} seconds={row.seconds} thirds={row.thirds} />
+              </span>
+            </>
+          );
           return (
             <tr
               key={row.player.id}
@@ -59,17 +70,17 @@ export function MedalTable({ rows, champion }: Props) {
               className={`${styles.row} lit`}
               data-champion={row.player.id === champion ? '' : undefined}
               data-waiting={row.appearances === 0 ? '' : undefined}
-              onClick={() => goTo(href)}
+              onClick={still ? undefined : () => goTo(href)}
             >
               <td>{row.appearances > 0 && <RankBadge rank={i + 1} />}</td>
               <td>
-                <a className={styles.who} href={href} aria-label={t.openPlayer(name(row.player))}>
-                  <Medal player={row.player} size={52} />
-                  <span className={styles.name}>{name(row.player)}</span>
-                  <span className={styles.pips}>
-                    <MedalPips titles={row.titles} seconds={row.seconds} thirds={row.thirds} />
-                  </span>
-                </a>
+                {still ? (
+                  <span className={styles.who}>{who}</span>
+                ) : (
+                  <a className={styles.who} href={href} aria-label={t.openPlayer(name(row.player))}>
+                    {who}
+                  </a>
+                )}
               </td>
               {MEDALS.map((m) => (
                 <td key={m.key} className={`${styles.count} num`}>
@@ -77,9 +88,7 @@ export function MedalTable({ rows, champion }: Props) {
                 </td>
               ))}
               <td className={`${styles.hideSmall} ${styles.seasons} num`}>{row.appearances}</td>
-              <td className={styles.go}>
-                <Go />
-              </td>
+              <td className={styles.go}>{!still && <Go />}</td>
             </tr>
           );
         })}

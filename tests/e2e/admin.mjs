@@ -32,7 +32,7 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   const theirs = visitor.getByRole('dialog').getByRole('link');
   assert.deepEqual(await theirs.allInnerTexts(), ['Settings', 'About'], 'no admin for a visitor');
   await theirs.last().click();
-  await visitor.getByRole('button', { name: /What is kept/ }).click();
+  await visitor.getByRole('button', { name: 'Privacy' }).click();
   await visitor.getByRole('dialog', { name: 'Privacy' }).waitFor();
   await visitor.keyboard.press('Escape');
   assert.ok(!loaded.some((file) => /AdminScreen/.test(file)), 'visitors load nothing of the admin');

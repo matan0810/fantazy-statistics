@@ -35,16 +35,6 @@ export function AboutScreen({ privacy = false }: { privacy?: boolean }) {
         </Button>
       </section>
       <section className={styles.block}>
-        <h2>{t.privacy.title}</h2>
-        <p>
-          <PrivacyNote
-            label={t.privacyShort}
-            open={privacy}
-            onClose={() => privacy && window.location.replace(routeHash({ name: 'about' }))}
-          />
-        </p>
-      </section>
-      <section className={styles.block}>
         <h2>{t.credits}</h2>
         <p>
           {t.medalCredit}{' '}
@@ -58,7 +48,13 @@ export function AboutScreen({ privacy = false }: { privacy?: boolean }) {
           </a>
         </p>
       </section>
-      <p className="num">{t.version(__APP_VERSION__)}</p>
+      <p>
+        <span className="num">{t.version(__APP_VERSION__)}</span> ·{' '}
+        <PrivacyNote
+          open={privacy}
+          onClose={() => privacy && window.location.replace(routeHash({ name: 'about' }))}
+        />
+      </p>
     </main>
   );
 }

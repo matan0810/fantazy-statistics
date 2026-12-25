@@ -94,8 +94,9 @@ sharp corners and a great deal of space.
 - **Settings** (`#/settings`) is what each person sets for themselves: _Display_, the look and the
   language; _Account_, which player it is, signing out, and last of all deleting. The account is there only
   for whoever is signed in. **About** is about the site alone: what it holds, the whole archive as
-  a file, privacy, the credits the fonts and drawings require, with their full texts in
-  `public/licenses.txt`, and the version.
+  a file, the credits the fonts and drawings require, with their full texts in
+  `public/licenses.txt`, and at its foot the version and the
+  privacy note, which has no other button on the site.
 - **Actions.** A table has one button, Share: send it as a picture, or save it as a picture or a
   spreadsheet. What stands behind a season's table, the proof and the reveal of the podium, comes
   quietly after it. A proof screenshot shows a fine turning gold arc until it has loaded, and a
@@ -215,9 +216,10 @@ Across competitions the site uses titles, podiums and per-competition averages.
 - **History of the medal table** (`src/domain/medalHistory.ts`). The table as it stood after each
   season of the chosen competitions, 1.1 seconds a season, rows sliding to their new place and
   the season's champion lit. Whoever has yet to play is dimmed at the end. The last step is
-  exactly today's table. Two tabs over the table, Today and Through
-  the years, say what it shows and lead both ways; only the second has a line of seasons, so nothing
-  moves the table by mistake, and the season is named over it.
+  exactly today's table. The table on the
+  page is always today's; under it a card with a play button, "How did we get here?", shows the
+  film over the whole screen, with the season's year and champion over the table. It plays at once,
+  stops at any season along its line, and nothing in it is a link.
 - **The ceremony** (`src/hooks/usePodiumReveal.ts`). The first time a device opens a season that
   is new to it, the podium is uncovered third, second and, after a pause, first; the table waits
   until it ends. For a device with nothing saved only the season entered last is new. A press or
