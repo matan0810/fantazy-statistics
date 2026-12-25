@@ -60,7 +60,7 @@ If `master` has commits that `dev` lacks, stop and tell the owner; that should n
    - New logic gets a unit test next to it (`*.test.ts`). Statistics are checked against the
      real data in `src/domain/stats.test.ts`.
    - Any UI change is checked in a real browser: `npm run build && npm run e2e` (extend
-     `tests/e2e/smoke.mjs` for new screens or flows), and look at screenshots: desktop
+     `tests/e2e/smoke.mjs` for new screens or flows, and add a new screen to `accessible.mjs`), and look at screenshots: desktop
      1280×800 and a 390px phone, Hebrew and English, no page errors and no sideways scroll.
 5. **Record.** Add a line under `## [Unreleased]` in `CHANGELOG.md` for every change a visitor
    or the owner would notice, under Added, Changed, Fixed, Removed or Security. Update
@@ -133,10 +133,10 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
 `.github/workflows/checks.yml`, on every push to `dev` (and any working branch), every pull
 request, and again on `master` before a deploy (`ci.yml` and `deploy.yml` both call it):
 
-| Job                                    | What it proves                                                           |
-| -------------------------------------- | ------------------------------------------------------------------------ |
-| Types, lint, format, audit, unit tests | `npm audit --omit=dev` (high and up), `npm run check`, the Worker builds |
-| Browser smoke test                     | `npm run e2e` in Chromium: desktop and phone, he/en, offline             |
+| Job                                    | What it proves                                                                                                                          |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Types, lint, format, audit, unit tests | `npm audit --omit=dev` (high and up), `npm run check`, the Worker builds                                                                |
+| Browser smoke test                     | `npm run size`: the first download stays within its budget; `npm run e2e` in Chromium: desktop and phone, he/en, offline, accessibility |
 
 A new check belongs in `checks.yml`, so `dev` and `master` can never drift apart.
 
@@ -234,6 +234,8 @@ latest version plus every Unreleased line marked live.
 
 ## 8. Something is wrong in production
 
+- _How it is found:_ `uptime.yml` asks the site and the server for the league once a week, or when run
+  by hand from the Actions tab, and opens an issue labelled `site-down`, which it closes once all is well.
 - _Rollback first:_ in the repository's Actions tab the owner can re-run the Deploy run of the
   previous release, which publishes that version again.
 - _Hotfix:_ fix on `dev` with a test that reproduces the bug, add a `Fixed` line to the
