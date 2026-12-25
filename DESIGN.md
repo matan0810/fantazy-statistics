@@ -328,8 +328,7 @@ A medal this copy of the site does not have yet shows as the player's initial.
   deeper than the line, so the gallery shows both: the medal in each colour, over its line.
 - **Deleting an account** follows the one procedure of all the owner's sites
   ([project-template#5](https://github.com/matan0810/project-template/issues/5)): the last line of the
-  settings, in red, a window that opens on Cancel, and a word to type. The window says what goes and
-  what stays; an admin who signs in again is an admin again, and it says that too. It says "nothing
+  settings, in red, a window that opens on Cancel, and a word to type. The window says what goes and what stays. It says "nothing
   was deleted" only when the server said so.
 - **A manager** is a connected player whom an admin named. A manager does everything on the players'
   page: adds players, sends and cancels links, gives medals and colours to whoever does not sign

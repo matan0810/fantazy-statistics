@@ -66,7 +66,6 @@ export function DeleteAccount({ token, me, onDeleted }: Props) {
           <p>{t.admin.deleteAccountText}</p>
           <p>{t.admin.deleteStays}</p>
           {me.player !== null && <p>{t.admin.deletePlayer}</p>}
-          {me.admin && <p>{t.admin.deleteAdmin}</p>}
           <label className={styles.field}>
             <span>{t.admin.deleteType(t.admin.deleteWord)}</span>
             <input value={word} autoComplete="off" onChange={(e) => setWord(e.target.value)} />

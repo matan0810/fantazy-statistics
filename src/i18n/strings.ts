@@ -472,7 +472,6 @@ const he = {
     deleteAccountText: 'אי אפשר לבטל את זה. החשבון נמחק מיד, וכל המכשירים מתנתקים.',
     deleteStays: 'התוצאות וכל מה שמופיע באתר נשארים.',
     deletePlayer: 'כדי לשנות שוב מדליה וצבע צריך קישור חדש ממי שמנהל את הליגה.',
-    deleteAdmin: 'כניסה חוזרת עם אותו חשבון Google תחזיר את הרשאת האדמין.',
     deleteFailed: 'זה לא הצליח, ושום דבר לא נמחק. נסו שוב.',
     deleteNoAnswer: 'לא הייתה תשובה מהשרת. בדקו את החיבור ונסו שוב.',
     deleteEnded: 'הכניסה כבר לא בתוקף. כדי למחוק צריך להיכנס שוב.',
@@ -1031,7 +1030,6 @@ const en: Strings = {
     deleteStays: 'Results and everything on the site stay.',
     deletePlayer:
       'To change your medal and colour again takes a new link from whoever manages the league.',
-    deleteAdmin: 'Signing in again with the same Google account brings the admin rights back.',
     deleteFailed: 'That did not work, and nothing was deleted. Try again.',
     deleteNoAnswer: 'The server did not answer. Check the connection and try again.',
     deleteEnded: 'The sign-in has ended. To delete the account, sign in again.',
