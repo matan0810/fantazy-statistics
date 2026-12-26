@@ -9,6 +9,8 @@ export interface RecordCardData {
   id: string;
   label: string;
   player: Player;
+  /** Whoever shares it, on a tie. */
+  others?: Player[];
   /** Shown as figures; `signed` values keep their sign in front in Hebrew. */
   value: string;
   signed: boolean;
@@ -52,26 +54,6 @@ export function recordCards(
       sub: t.streakValue(r.longestStreak.value, comp(r.longestStreak.competition)),
       href: player(r.longestStreak.player, r.longestStreak.competition),
     });
-  if (r.mostPodiums)
-    cards.push({
-      id: 'podiums',
-      label: t.mostPodiums,
-      player: r.mostPodiums.player,
-      value: String(r.mostPodiums.value),
-      signed: false,
-      sub: t.podiums,
-      href: player(r.mostPodiums.player),
-    });
-  if (r.bestAverage)
-    cards.push({
-      id: 'average',
-      label: t.bestAverage,
-      player: r.bestAverage.player,
-      value: String(r.bestAverage.value),
-      signed: false,
-      sub: t.averageValue(comp(r.bestAverage.competition), r.bestAverage.seasons),
-      href: player(r.bestAverage.player, r.bestAverage.competition),
-    });
   if (f.mostSeconds)
     cards.push({
       id: 'seconds',
@@ -82,19 +64,6 @@ export function recordCards(
       sub: t.secondsValue(f.mostSeconds.value),
       href: player(f.mostSeconds.player),
     });
-  if (r.closestTitle) {
-    const s = r.closestTitle.placing.season;
-    const rival = r.closestTitle.runnerUp ? name(r.closestTitle.runnerUp.player) : '—';
-    cards.push({
-      id: 'closest',
-      label: t.closestTitle,
-      player: r.closestTitle.placing.player,
-      value: r.closestTitle.value === 0 ? t.tie : `+${r.closestTitle.value}`,
-      signed: r.closestTitle.value !== 0,
-      sub: `${comp(s.competition)} ${seasonLabel(s.year, s.competition)} · ${t.closestValue(r.closestTitle.value, rival)}`,
-      href: routeHash({ name: 'season', id: s.id }),
-    });
-  }
   if (r.biggestWin) {
     const s = r.biggestWin.placing.season;
     const rival = r.biggestWin.runnerUp ? name(r.biggestWin.runnerUp.player) : '—';
@@ -137,15 +106,17 @@ export function recordCards(
       href: routeHash({ name: 'duel', ids: [leader.id, rival.id] }),
     });
   }
-  if (r.mostSeasons)
+  const [veteran, ...others] = r.mostSeasons?.players ?? [];
+  if (r.mostSeasons && veteran)
     cards.push({
       id: 'seasons',
       label: t.mostSeasons,
-      player: r.mostSeasons.player,
+      player: veteran,
+      others,
       value: String(r.mostSeasons.value),
       signed: false,
       sub: t.seasons,
-      href: player(r.mostSeasons.player),
+      href: player(veteran),
     });
   return cards;
 }

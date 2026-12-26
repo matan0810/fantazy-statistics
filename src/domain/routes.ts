@@ -2,7 +2,7 @@ import { isSignInError, TOKEN } from '../../shared/account';
 import { COMPETITION_IDS, type CompetitionId, type League } from '../../shared/types';
 
 /** The records page shows one chapter at a time; the first is the page's own address. */
-export const RECORD_CHAPTERS = ['leaders', 'margins', 'stories'] as const;
+export const RECORD_CHAPTERS = ['progress', 'margins', 'stories', 'leaders'] as const;
 export type RecordChapterId = (typeof RECORD_CHAPTERS)[number];
 
 /**

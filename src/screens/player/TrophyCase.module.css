@@ -58,6 +58,12 @@
   display: block;
 }
 
+.heading {
+  margin-block-end: 6px;
+  font-family: var(--label);
+  font-size: 1.4rem;
+}
+
 .hint {
   color: var(--faint);
 }

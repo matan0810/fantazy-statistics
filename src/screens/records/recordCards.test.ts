@@ -16,14 +16,11 @@ const cards = recordCards(
 const card = (key: string) => cards.find((c) => c.id === key);
 
 describe('record cards', () => {
-  it('opens a streak or an average on the competition it was set in', () => {
+  it('opens a streak on the competition it was set in', () => {
     expect(card('streak')?.href).toBe('#/player/4/ucl');
-    expect(card('average')?.href).toMatch(/^#\/player\/\d+\/[a-z-]+$/);
   });
 
-  it('opens a title race on its season and names the runner-up', () => {
-    expect(card('closest')?.href).toBe('#/season/4');
-    expect(card('closest')?.sub).toContain('מול גבי');
+  it('opens a title race on its season', () => {
     expect(card('biggest')?.href).toBe('#/season/20');
     expect(card('leap')?.sub).toContain('ממקום 5 למקום 1');
   });
@@ -33,8 +30,9 @@ describe('record cards', () => {
     expect(card('rivalry')?.sub).toContain('מול נתי');
   });
 
-  it('tells more than one player’s story', () => {
-    expect(new Set(cards.map((c) => c.player.id)).size).toBeGreaterThanOrEqual(4);
+  it('names everyone who shares a record', () => {
+    expect(card('seasons')?.player.id).toBe(4);
+    expect(card('seasons')?.others?.map((p) => p.id)).toEqual([2]);
   });
 
   it('opens career totals on the player', () => {

@@ -84,7 +84,7 @@ sharp corners and a great deal of space.
 - **Four rooms.** The header leads to four rooms, each with one question. _Home_: who holds the
   trophies now, and everyone who ever did. _Seasons_: what happened, the champions of one
   competition as a list. _Players_: who is who, every medal, and under them the ways to set
-  players against each other (head to head, the rank lines, the quiz). _Records_: who is the most.
+  players against each other (head to head, the rank lines, the quiz). _Records_: what the league is proud of.
   A season's page keeps Seasons lit; a player's, a duel's, the rank lines' and the quiz's keep
   Players lit (`roomOf` in `src/domain/routes.ts`). Nothing is shown in two rooms.
 - **The rooms on a phone** are a bar at the bottom, by the thumb, that stays while the page scrolls
@@ -199,9 +199,8 @@ Points are compared only within one competition: each has a different number of 
 Across competitions the site uses titles, podiums and per-competition averages.
 
 - **Medal table**: titles, then seconds, then thirds, then fewer seasons.
-- **Average**: only seasons with known points; at least two for the "best average" record.
+- **Average**: only seasons with known points.
 - **Title streak**: champions of one competition in consecutive seasons.
-- **Closest title**: smallest points gap between first and second (a tie counts as 0).
 - **Biggest win**: largest gap between first and second, as a percentage of second's points,
   so it compares across competitions.
 - Seasons whose points were lost keep their order, medals and appearances, and are left out
@@ -230,14 +229,34 @@ Across competitions the site uses titles, podiums and per-competition averages.
     played. Within a year the club seasons (May) come before the summer tournaments.
   - _The long wait_: most seasons played before a first title (the later on a tie).
   - _Loyal to the name_: the same team name for the most seasons, at least two.
-- **The order of the records**: most titles opens the page, and the rest are three chapters, one at
-  a time: the leaders, the near misses and the league's stories
-  (`src/screens/records/chapters.ts`). A record nobody holds is left out.
+- **Milestones** (`src/domain/milestones.ts`): what a season was to someone who did not win it.
+  They stand under the name in the final table, in the player's seasons, and under the trophies in
+  the cabinet. All competitions count, in the order they ended.
+  - A player's _level_ in a season is their points as a percentage above or below the season's
+    average. It is measured against the average and not against the champion, since one runaway
+    winner would seem to set everyone else back; and as a percentage, since points differ from
+    year to year. Seasons of fewer than four players, or with points missing, have no levels.
+  - _Jump of the season_: the greatest rise from the average of a player's earlier levels, at least
+    3 points of percentage. One a season at most. The champion has the trophy already, and praise for
+    the last place would read as mockery, so neither gets it.
+  - _Personal best_: a level above all of one's earlier ones, from the third such season on; not
+    for the last place.
+  - _Back after n years_: three years or more since the season before.
+  - _Season no. 5, 10, 20, 30…_: of all the competitions together.
+- **Records from the milestones**: the latest jump, the biggest one, the most jumps, the most
+  personal bests, the longest time away, and _Every point counts_: the fewest points between two
+  neighbours in a table, the title aside (the later on a tie). Where a tie is not broken, all who
+  share the record are named.
+- **The records page** has no record larger than another: plaques of one size, a chapter at a
+  time (`src/screens/records/chapters.ts`), opening with progress and ending with the podium, so
+  that it is about the whole league and not whoever wins most (the owner, 2026-12-26). A test holds
+  it to that: no player has a third of the records. On a phone a plaque lies down. A record nobody
+  holds is left out.
 - **Head to head**, on each player's page: for every rival they shared a ranked season
   with, the seasons above and below, as "above - below" and a hairline split in gold from
   the reading start. All competitions count, as on the rest of the player's page.
-- **Where a record leads.** Titles, podiums and seasons played open the player. A streak and
-  a best average open the player on that competition. The closest title and the biggest win
+- **Where a record leads.** Titles, podiums and seasons played open the player. A streak opens
+  the player on that competition. A jump, a comeback, a close fight and the biggest win
   open the season, and name the runner-up they were won against. The leap opens its season;
   the runner-up and the rivalry open the player.
 

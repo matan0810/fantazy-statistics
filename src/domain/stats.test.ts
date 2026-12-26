@@ -75,7 +75,10 @@ describe('records', () => {
   it('finds the all-time leaders', () => {
     const r = records(league);
     expect(r.mostTitles).toMatchObject({ value: 11, player: { id: 4 } });
-    expect(r.mostPodiums).toMatchObject({ value: 21, player: { id: 4 } });
+    expect(r.mostSeasons, 'a tie names both').toMatchObject({
+      value: 23,
+      players: [{ id: 4 }, { id: 2 }],
+    });
   });
 
   it('finds the longest run of titles in one competition', () => {
@@ -91,13 +94,8 @@ describe('records', () => {
     });
   });
 
-  it('finds the closest and the most one-sided title', () => {
+  it('finds the most one-sided title', () => {
     const r = records(league, WITHOUT_LIGAT);
-    expect(r.closestTitle).toMatchObject({
-      value: 0,
-      placing: { season: { id: 4 } },
-      runnerUp: { player: { id: 1 } },
-    });
     expect(r.biggestWin?.runnerUp?.result.rank).toBe(2);
     expect(r.biggestWin).toMatchObject({ value: 15.5, placing: { season: { id: 20 } } });
   });

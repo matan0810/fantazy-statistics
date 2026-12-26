@@ -21,6 +21,7 @@ const SCREENS = [
   '#/records',
   '#/records/margins',
   '#/records/stories',
+  '#/records/leaders',
   '#/duel/4/2',
   '#/quiz',
   '#/about',

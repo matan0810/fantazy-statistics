@@ -235,14 +235,10 @@ export interface SeasonRecord {
 
 export interface Records {
   mostTitles: PlayerValue | undefined;
-  mostPodiums: PlayerValue | undefined;
-  mostSeasons: PlayerValue | undefined;
-  /** Best per-competition average over at least two scored seasons. */
-  bestAverage: (PlayerValue & { competition: CompetitionId; seasons: number }) | undefined;
+  /** Everyone who played the most: on a tie, all of them. */
+  mostSeasons: { players: Player[]; value: number } | undefined;
   /** Most titles in a row within one competition. */
   longestStreak: (PlayerValue & { competition: CompetitionId }) | undefined;
-  /** Smallest gap between first and second. */
-  closestTitle: SeasonRecord | undefined;
   /** Largest gap between first and second, relative to second (percent). */
   biggestWin: SeasonRecord | undefined;
   /** Highest season score per competition. */
@@ -259,17 +255,6 @@ export function records(league: League, filter: CompetitionFilter = ALL_COMPETIT
   const table = medalTable(league, filter);
   const pv = (c: Career | undefined, value: (c: Career) => number) =>
     c && value(c) > 0 ? { player: c.player, value: value(c) } : undefined;
-
-  const averages = table.flatMap((c) =>
-    c.byCompetition
-      .filter((cc) => cc.scoredSeasons >= 2 && cc.average !== null)
-      .map((cc) => ({
-        player: c.player,
-        value: cc.average ?? 0,
-        competition: cc.competition,
-        seasons: cc.scoredSeasons,
-      })),
-  );
 
   const comps = COMPETITIONS.filter((c) => filter.has(c.id)).map((c) => c.id);
   const allChampions = comps.flatMap((id) => champions(league, id));
@@ -299,32 +284,22 @@ export function records(league: League, filter: CompetitionFilter = ALL_COMPETIT
     return best ? [{ placing: best, value: best.result.points ?? 0 }] : [];
   });
 
-  const closest = withMargin.reduce<(typeof withMargin)[number] | undefined>(
-    (best, c) => (best === undefined || c.margin < best.margin ? c : best),
-    undefined,
-  );
+  const played = Math.max(0, ...table.map((c) => c.appearances));
   const biggest = top(withMargin, (c) => relativeMargin(league, c));
 
   return {
     mostTitles: pv(table[0], (c) => c.titles),
-    mostPodiums: pv(
-      top(table, (c) => c.podiums * 1000 - c.appearances),
-      (c) => c.podiums,
-    ),
-    mostSeasons: pv(
-      top(table, (c) => c.appearances),
-      (c) => c.appearances,
-    ),
-    bestAverage: top(averages, (a) => a.value),
+    mostSeasons:
+      played > 0
+        ? {
+            players: table.filter((c) => c.appearances === played).map((c) => c.player),
+            value: played,
+          }
+        : undefined,
     longestStreak: top(
       streaks.filter((s) => s.value >= 2),
       (s) => s.value,
     ),
-    closestTitle: closest && {
-      placing: closest.champion,
-      value: closest.margin,
-      runnerUp: standings(league, closest.season)[1],
-    },
     biggestWin: biggest && {
       placing: biggest.champion,
       value: Math.round(relativeMargin(league, biggest) * 10) / 10,

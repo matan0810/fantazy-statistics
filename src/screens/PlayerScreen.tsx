@@ -54,7 +54,7 @@ export function PlayerScreen({ id, view }: { id: number; view?: PlayerView }) {
         data-tab={tab}
         aria-label={tabs.find((x) => x.value === tab)?.label}
       >
-        {tab === 'trophies' && <TrophyCase history={career.history} />}
+        {tab === 'trophies' && <TrophyCase player={player} history={career.history} />}
         {tab === 'seasons' && (
           <Seasons career={career} {...(isTab ? {} : { competition: shown })} />
         )}

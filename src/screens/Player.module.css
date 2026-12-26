@@ -29,6 +29,12 @@
   line-height: 1.05;
 }
 
+.marks {
+  display: block;
+  color: var(--gold-text);
+  font-family: var(--label);
+}
+
 .since {
   color: var(--muted);
 }

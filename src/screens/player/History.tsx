@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { seasonLabel } from '../../domain/competitions';
 import { routeHash } from '../../domain/routes';
 import type { HistoryEntry } from '../../domain/stats';
+import { useMilestones } from '../../hooks/useMilestones';
 import { useI18n } from '../../i18n/context';
 import { isolate } from '../../i18n/isolate';
+import { milestoneName } from '../../i18n/milestoneName';
 import { RankBadge } from '../../ui/Badges';
 import { Button } from '../../ui/Button';
 import { Row, Rows } from '../../ui/Row';
@@ -12,8 +14,9 @@ import styles from '../Player.module.css';
 const PREVIEW = 8;
 
 /** The seasons a player took part in, newest first; the older ones on demand. */
-export function History({ history }: { history: HistoryEntry[] }) {
+export function History({ playerId, history }: { playerId: number; history: HistoryEntry[] }) {
   const { t } = useI18n();
+  const marks = useMilestones(playerId);
   const [showAll, setShowAll] = useState(false);
   return (
     <>
@@ -34,7 +37,19 @@ export function History({ history }: { history: HistoryEntry[] }) {
                 <span className="num">{seasonLabel(season.year, season.competition)}</span>
               </>
             }
-            sub={isolate(result.team ?? t.noTeamName)}
+            sub={
+              <>
+                {isolate(result.team ?? t.noTeamName)}
+                {marks.has(season.id) && (
+                  <span className={styles.marks}>
+                    {marks
+                      .get(season.id)
+                      ?.map((m) => milestoneName(m, t))
+                      .join(' · ')}
+                  </span>
+                )}
+              </>
+            }
             value={result.points}
           />
         ))}

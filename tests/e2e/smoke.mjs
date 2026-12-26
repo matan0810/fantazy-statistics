@@ -414,7 +414,8 @@ async function main() {
     await page.getByRole('heading', { level: 1, name: 'מתן' }).waitFor();
     step("desktop: a player's card, their page, and the way back to the very place");
 
-    const trophies = page.getByRole('region', { name: 'ארון הגביעים' }).getByRole('listitem');
+    const cabinet = page.getByRole('region', { name: 'ארון הגביעים' });
+    const trophies = cabinet.getByRole('listitem').filter({ has: page.locator('.metal') });
     assert.equal(await trophies.count(), 21, 'a trophy or a medal for every podium');
     const medalsOf = (place) => trophies.getByRole('img', { name: place }).count();
     assert.deepEqual([await medalsOf('מקום שני'), await medalsOf('מקום שלישי')], [8, 2]);
@@ -455,12 +456,29 @@ async function main() {
     await page.getByRole('button', { name: 'ארון הגביעים' }).click();
     await page.getByText('הגביע הראשון עוד מחכה.').waitFor();
     assert.match(page.url(), /#\/player\/9\/trophies$/);
+    await page.goto(`${url}#/player/3`);
+    await page.getByRole('button', { name: 'ארון הגביעים' }).click();
+    await page.getByRole('link', { name: /חזרה אחרי 8 שנים/ }).waitFor(); // a cabinet with no trophy
+    await page.goto(`${url}#/season/21`);
+    const jumped = page.getByRole('row').filter({ hasText: 'קפיצת העונה · שיא אישי' });
+    assert.match(await jumped.innerText(), /גיא/);
+    step('desktop: milestones in the cabinet and in the final table');
     step('desktop: the player page: trophies, seasons, one competition and rivals, a tab each');
 
     await page.goto(`${url}#/stats`);
     await page.getByRole('heading', { level: 1, name: 'שיאים' }).waitFor();
     assert.match(page.url(), /#\/records$/);
-    const figure = () => page.locator('main a.shine .num').first().innerText();
+    assert.match(
+      await page.locator('main li').first().innerText(),
+      /קפיצת העונה/,
+      'opens with progress, not with whoever wins most',
+    );
+    await page.getByRole('button', { name: 'הפודיום', exact: true }).click();
+    const figure = () =>
+      page
+        .getByRole('link', { name: /הכי הרבה אליפויות/ })
+        .locator('.num')
+        .innerText();
     assert.equal(await figure(), '9');
     const counted = page.getByRole('button', { name: /תחרויות בחישוב/ });
     assert.match(await counted.innerText(), /אלופות · מונדיאל · יורו/);
@@ -486,15 +504,16 @@ async function main() {
     await hasty.close();
     step('desktop: a move made while the site is still opening is not lost');
 
-    await page.getByRole('button', { name: 'סיפורי הליגה' }).click();
-    assert.match(page.url(), /#\/records\/stories$/);
+    await page.getByRole('button', { name: 'על קוצו של יוד' }).click();
+    assert.match(page.url(), /#\/records\/margins$/);
+    await counted.click(); // closed, as it will be on the way back
     // back from a record returns to the same place on the page, not only the same page
-    const leap = page.getByRole('link', { name: /הזינוק הגדול/ });
-    assert.match(await leap.innerText(), /ממקום 5 למקום 1/);
+    const battle = page.getByRole('link', { name: /קרב על כל נקודה/ });
+    assert.match(await battle.innerText(), /המקום ה-4, לפני נתי/);
     await page.evaluate(() => window.scrollTo({ top: 300 }));
     await page.waitForTimeout(100);
     const before = await page.evaluate(() => window.scrollY);
-    await leap.click();
+    await battle.click();
     await page.getByRole('link', { name: 'לעונה המלאה' }).click();
     await page.waitForURL(/#\/season\/\d+$/);
     await page.getByRole('heading', { level: 1, name: /יורו/ }).waitFor();
@@ -502,23 +521,24 @@ async function main() {
     await page.goBack();
     await page.getByRole('heading', { level: 1, name: 'שיאים' }).waitFor();
     await page.waitForFunction((y) => Math.abs(window.scrollY - y) < 3, before);
-    await leap.waitFor(); // on the same chapter
+    await battle.waitFor(); // on the same chapter
     for (const [tab, labels] of [
-      ['סיפורי הליגה', ['מעל האלוף', 'היציב', 'ההמתנה הארוכה', 'נאמן לשם']],
-      ['השליטים', ['רצף אליפויות', 'הכושר הנוכחי']],
+      ['סיפורי הליגה', ['מעל האלוף', 'היציב', 'הכושר הנוכחי', 'נאמן לשם']],
+      ['הפודיום', ['הכי הרבה אליפויות', 'הסגן הנצחי', 'הברונזה הנצחית', 'ההמתנה הארוכה']],
+      ['התקדמות', ['הקפיצה הגדולה', 'הכי הרבה שיאים אישיים', 'הקאמבק']],
       [
         'על קוצו של יוד',
-        ['היריבות הגדולה', 'הסגן הנצחי', 'הברונזה הנצחית', 'הלב השבור', 'העונה הגדולה בלי תואר'],
+        ['קרב על כל נקודה', 'היריבות הגדולה', 'הלב השבור', 'העונה הגדולה בלי תואר'],
       ],
     ]) {
-      await page.getByRole('button', { name: tab }).click();
+      await page.getByRole('button', { name: tab, exact: true }).click();
       for (const label of labels)
         await page.getByRole('link', { name: new RegExp(label) }).waitFor();
     }
     step('desktop: a chapter at a time, and back from a record returns to the same place');
 
-    const closest = page.getByRole('link', { name: /האליפות הצמודה/ });
-    assert.match(await closest.innerText(), /מול גבי/);
+    const closest = page.getByRole('link', { name: /הלב השבור/ });
+    assert.match(await closest.innerText(), /עם מתן/);
     await closest.click();
     await page.getByRole('link', { name: 'לעונה המלאה' }).click();
     await page.waitForURL(/#\/season\/4$/);
@@ -542,6 +562,7 @@ async function main() {
     // The light look is everyone's first; the dark one is chosen in the menu and remembered,
     // from before the page is drawn.
     const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    await page.goto(`${url}#/player/4`);
     const picture = page.locator('main .metal img').first();
     assert.equal(await paper(), 'rgb(246, 242, 233)');
     const inDaylight = await picture.getAttribute('src');
@@ -554,7 +575,7 @@ async function main() {
     await settings();
     await page.getByRole('button', { name: 'כהה' }).click();
     assert.equal(await paper(), 'rgb(9, 9, 9)');
-    await page.goto(`${url}#/records`);
+    await page.goto(`${url}#/player/4`);
     assert.notEqual(await picture.getAttribute('src'), inDaylight, 'the pictures follow the look');
     assert.equal(
       await page.locator('meta[name="theme-color"]').getAttribute('content'),
@@ -929,12 +950,14 @@ async function main() {
       await phone.keyboard.press('Escape');
     }
     step(`phone ${locale}: the share menu opens inside the screen`);
-    await phone.goto(`${url}#/records/stories`);
+    await phone.goto(`${url}#/records/margins`);
     await phone.locator('h1').first().waitFor();
 
     // The phone's own back (a swipe or the system key) returns to the same place.
     // Bring a record card into view first: a tap on something off screen would scroll to it.
-    const card = phone.getByRole('link', { name: /The long wait|ההמתנה הארוכה/ });
+    const card = phone.getByRole('link', {
+      name: /Best season without the title|העונה הגדולה בלי תואר/,
+    });
     await card.scrollIntoViewIfNeeded();
     await phone.waitForTimeout(150);
     const place = await phone.evaluate(() => window.scrollY);
@@ -943,7 +966,7 @@ async function main() {
     await phone.getByRole('link', { name: /לעונה המלאה|See the full season/ }).tap();
     await phone.waitForURL(/#\/season\/\d+$/);
     await phone.goBack();
-    await phone.waitForURL(/#\/records\/stories$/);
+    await phone.waitForURL(/#\/records\/margins$/);
     await phone.waitForFunction((y) => Math.abs(window.scrollY - y) < 3, place);
     step(`phone ${locale}: back returns to the same place on the page`);
 

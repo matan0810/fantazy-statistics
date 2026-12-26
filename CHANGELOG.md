@@ -11,6 +11,20 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Added
+
+- Milestones, for everyone and not only for winners: the jump of the season, a personal best, a return after years away, and the 5th, 10th and 20th season. They are in the final table and on the player's page.
+- New records: the biggest jump, most jumps, most personal bests, the comeback, and the closest fight in the table that was not for the title.
+
+### Changed
+
+- The records page is designed anew: plaques of one size, opening with progress, with no giant record at the top.
+- A record that is shared names everyone who holds it.
+
+### Removed
+
+- The records of most podiums (the medal table has it), best average (newer seasons score more, so it misled) and closest title (the same season as the heartbreak).
+
 ## [3.14.0] - 2026-12-26
 
 ### Added

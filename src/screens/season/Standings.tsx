@@ -1,8 +1,12 @@
+import { useMemo } from 'react';
+import { milestonesOfSeason } from '../../domain/milestones';
 import { routeHash } from '../../domain/routes';
 import type { Placing } from '../../domain/stats';
 import { openPeek } from '../../hooks/usePeek';
 import { useI18n } from '../../i18n/context';
+import { milestoneName } from '../../i18n/milestoneName';
 import { isolate } from '../../i18n/isolate';
+import { useLeague } from '../../league';
 import { RankBadge } from '../../ui/Badges';
 import { Go } from '../../ui/Go';
 import { Medal } from '../../ui/Medal';
@@ -12,6 +16,9 @@ import { PeekLink } from '../../peek/PeekLink';
 /** The final table. Each row opens the player's card. */
 export function Standings({ table }: { table: Placing[] }) {
   const { t, name } = useI18n();
+  const league = useLeague();
+  const season = table[0]?.season;
+  const marks = useMemo(() => (season ? milestonesOfSeason(league, season) : []), [league, season]);
   return (
     <table className={styles.table}>
       <thead className="visually-hidden">
@@ -27,6 +34,7 @@ export function Standings({ table }: { table: Placing[] }) {
       </thead>
       <tbody>
         {table.map((p) => {
+          const own = marks.filter((m) => m.placing.player.id === p.player.id);
           const href = routeHash({ name: 'player', id: p.player.id });
           return (
             <tr
@@ -47,6 +55,11 @@ export function Standings({ table }: { table: Placing[] }) {
                     {p.result.coach && (
                       <span className={styles.coachInline}>
                         {t.coach}: {isolate(p.result.coach)}
+                      </span>
+                    )}
+                    {own.length > 0 && (
+                      <span className={styles.marks}>
+                        {own.map((m) => milestoneName(m, t)).join(' · ')}
                       </span>
                     )}
                   </span>

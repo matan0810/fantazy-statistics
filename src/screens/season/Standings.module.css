@@ -64,6 +64,13 @@
   color: var(--muted);
 }
 
+/* What the season was to them, besides its place. */
+.marks {
+  margin-block-start: 3px;
+  color: var(--gold-text);
+  font-family: var(--label);
+}
+
 .coachInline {
   display: none;
 }

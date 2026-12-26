@@ -36,6 +36,7 @@ export function Seasons({ career, competition }: { career: Career; competition?:
       {one && <CompetitionCareer career={one} playerId={player.id} />}
       <History
         key={one?.competition}
+        playerId={player.id}
         history={one ? history.filter((h) => h.season.competition === one.competition) : history}
       />
       {!one && (

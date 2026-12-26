@@ -20,10 +20,10 @@ Live at https://pantheon.mey-apps.workers.dev
   every rival.
 - **Rank lines**: every player is a line through the seasons, by final rank. Pick a player to
   follow their path, zoom in on a stretch of seasons, and open a season from its dot.
-- **Records**: most titles, title streaks, closest and most one-sided titles, best average,
-  the eternal runner-up and bronze, heartbreak, the biggest leap, the greatest rivalry,
-  the steadiest, current form and the long wait. Choose which competitions count
-  (the Israeli league is off by default); the home page's legends follow the same choice.
+- **Records**: jumps of the season, personal bests and comebacks, the closest fights, the
+  greatest rivalry, the league's stories, and the podium's: most titles, seconds and thirds.
+  Choose which competitions count (the Israeli league is off by default); the home page's legends
+  follow the same choice.
 - **Downloads**: any table as an image to share or a spreadsheet, all the data as a spreadsheet
   or JSON, and the proof screenshots.
 - **Every screen has an address** (`#/season/22`, `#/player/4`, `#/records`), so it can be
