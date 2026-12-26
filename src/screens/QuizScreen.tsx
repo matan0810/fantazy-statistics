@@ -6,9 +6,9 @@ import { useLeague } from '../league';
 import { QuestionCard } from './quiz/QuestionCard';
 import { QuizResult } from './quiz/QuizResult';
 import styles from './Quiz.module.css';
+import { SAVED } from '../saved';
 
 // Keys keep the site's first name, like every other saved choice.
-const BEST_KEY = 'hall-of-fame:quiz-best';
 const readBest = (v: unknown) =>
   typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 100 ? v : undefined;
 
@@ -20,7 +20,7 @@ export function QuizScreen() {
   const [round, setRound] = useState(() => quiz(league));
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
-  const [best, setBest] = useLocalStorage<number>(BEST_KEY, 0, readBest);
+  const [best, setBest] = useLocalStorage<number>(SAVED.quizBest, 0, readBest);
   const question = round[index];
 
   const next = () => {

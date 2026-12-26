@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { COLOURS } from '../../shared/medals';
 import players from '../data/players.json';
 import { COMPETITIONS } from '../domain/competitions';
-import { COLOUR_KEY, COLOURS as SITE_COLOURS, LOOK_KEY } from './look';
+import { COLOURS as SITE_COLOURS } from './look';
 import { contrast, LIGHT_PAGE, tint } from './tint';
+import { SAVED } from '../saved';
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const DARK_PAGE = '#090909';
@@ -101,7 +102,7 @@ describe('the colours of the site', () => {
 
 it('the script that runs before the page reads the same saved choice', () => {
   const script = read('public/look.js');
-  expect(script).toContain(`'${LOOK_KEY}'`);
-  expect(script).toContain(`'${COLOUR_KEY}'`);
+  expect(script).toContain(`'${SAVED.look}'`);
+  expect(script).toContain(`'${SAVED.colour}'`);
   expect(script).toContain(`(${SITE_COLOURS.filter((c) => c !== 'gold').join('|')})`);
 });

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { SAVED } from '../saved';
 
 /** How the site looks: marble in daylight, or the dark gallery. */
 export type Look = 'light' | 'dark';
@@ -6,10 +7,6 @@ export type Look = 'light' | 'dark';
 /** The colour of what can be pressed and of the lines, with a ground that suits it. */
 export const COLOURS = ['gold', 'blue', 'green', 'wine'] as const;
 export type Colour = (typeof COLOURS)[number];
-
-/** Also read by public/look.js, before the page is drawn. */
-export const LOOK_KEY = 'hall-of-fame:look';
-export const COLOUR_KEY = 'hall-of-fame:colour';
 
 const listeners = new Set<() => void>();
 const root = () => document.documentElement;
@@ -28,13 +25,13 @@ export const currentColour = (): Colour =>
 export function setLook(look: Look) {
   if (look === 'dark') root().dataset.look = 'dark';
   else delete root().dataset.look;
-  keep(LOOK_KEY, look);
+  keep(SAVED.look, look);
 }
 
 export function setColour(colour: Colour) {
   if (colour === 'gold') delete root().dataset.colour;
   else root().dataset.colour = colour;
-  keep(COLOUR_KEY, colour);
+  keep(SAVED.colour, colour);
 }
 
 function keep(key: string, value: string) {

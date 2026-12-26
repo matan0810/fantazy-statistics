@@ -3,7 +3,6 @@ import type { League } from '../../shared/types';
 import { readStored } from '../hooks/storage';
 
 /** The latest league this device got from the server. The prefix is the site's first name. */
-export const LEAGUE_KEY = 'hall-of-fame:league';
 
 interface Parts {
   builtIn: LeagueDoc;

@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import type { League } from '../../shared/types';
 import { builtIn } from '../domain/league';
-import { createLeagueStore, LEAGUE_KEY } from './store';
+import { createLeagueStore } from './store';
+import { SAVED } from '../saved';
 
 const ANSWER_MS = 8000;
 
@@ -19,8 +20,8 @@ async function load(): Promise<unknown> {
 export const leagueStore = createLeagueStore({
   builtIn,
   load,
-  read: () => localStorage.getItem(LEAGUE_KEY),
-  write: (text) => localStorage.setItem(LEAGUE_KEY, text),
+  read: () => localStorage.getItem(SAVED.league),
+  write: (text) => localStorage.setItem(SAVED.league, text),
 });
 
 /** The latest league this device has. A screen using it follows a change by itself. */

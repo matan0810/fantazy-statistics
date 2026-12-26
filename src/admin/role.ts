@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Me } from '../../shared/account';
 import { read, readToken } from './token';
+import { SAVED } from '../saved';
 
 /**
  * Who the last sign-in on this device was, so the header shows each person their own medal and
@@ -14,7 +15,6 @@ export interface Who {
   /** Their player; null when there is none, undefined when it was never kept on this device. */
   player: number | null | undefined;
 }
-const ROLE_KEY = 'hall-of-fame:role';
 // Before the player was kept too, this was the role alone.
 const ROLE = /^(admin|manager|player|none)(?::(\d{0,4}))?$/;
 
@@ -43,7 +43,7 @@ const subscribe = (listener: () => void) => {
   return () => void listeners.delete(listener);
 };
 const OUT = 'out';
-const snapshot = () => (readToken() ? (read(ROLE_KEY, ROLE) ?? '') : OUT);
+const snapshot = () => (readToken() ? (read(SAVED.role, ROLE) ?? '') : OUT);
 
 /** Who is signed in on this device; follows signing in and out. */
 export function useWho(): Who {
@@ -53,7 +53,7 @@ export function useWho(): Who {
 
 export function rememberRole(me: Me) {
   try {
-    localStorage.setItem(ROLE_KEY, JSON.stringify(`${roleOf(me)}:${me.player ?? ''}`));
+    localStorage.setItem(SAVED.role, JSON.stringify(`${roleOf(me)}:${me.player ?? ''}`));
   } catch {
     // Not kept: the pages still open by their addresses.
   }
@@ -62,7 +62,7 @@ export function rememberRole(me: Me) {
 
 export function forgetRole() {
   try {
-    localStorage.removeItem(ROLE_KEY);
+    localStorage.removeItem(SAVED.role);
   } catch {
     // Nothing could be stored, so there is nothing to forget.
   }

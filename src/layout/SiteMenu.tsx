@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { rememberRole, useWho } from '../admin/role';
-import { readToken } from '../admin/token';
+import { forgetRole, rememberRole, useWho } from '../admin/role';
+import { forgetToken, readToken } from '../admin/token';
 import { routeHash, type Route } from '../domain/routes';
 import { playerById } from '../domain/stats';
 import { useI18n } from '../i18n/context';
@@ -13,10 +13,10 @@ import styles from './SiteMenu.module.css';
 /**
  * The end of the header. A visitor finds the way in, and a menu of the pages that are not the
  * league itself; whoever is signed in finds their own medal, which opens the same menu with
- * their pages first.
+ * their own pages in it. The order is the one of all the owner's sites, signing out last and apart.
  */
 export function SiteMenu() {
-  const { t, name } = useI18n();
+  const { t, name, setLanguage } = useI18n();
   const league = useLeague();
   const { signedIn, role, player: id } = useWho();
   const [open, setOpen] = useState(false);
@@ -42,15 +42,26 @@ export function SiteMenu() {
   }, [unknown]);
 
   const mine: Route = { name: 'my-medal' };
-  const pages: { route: Route; label: string }[] = [
-    ...(signedIn ? [{ route: mine, label: t.mine.title }] : []),
-    ...(role === 'admin' ? [{ route: { name: 'admin' } as const, label: t.admin.title }] : []),
-    ...(role === 'manager'
-      ? [{ route: { name: 'admin', edit: 'players' } as const, label: t.admin.players }]
-      : []),
-    { route: { name: 'settings' }, label: t.settings.title },
-    { route: { name: 'about' }, label: t.about },
-  ];
+  const page = (route: Route, label: string) => (
+    <a className={styles.page} href={routeHash(route)} onClick={close}>
+      {label}
+    </a>
+  );
+  const changeLanguage = () => {
+    setLanguage(t.otherLanguage.language);
+    close();
+  };
+  // Signed out here at once, also when the server cannot be told.
+  const signOut = () => {
+    const token = readToken();
+    forgetToken();
+    forgetRole();
+    close();
+    if (token)
+      void import('../admin/api')
+        .then(({ endSession }) => endSession(token))
+        .catch(() => undefined);
+  };
   return (
     <>
       {!signedIn && (
@@ -83,11 +94,24 @@ export function SiteMenu() {
         onClose={close}
         onClick={(e) => e.target === ref.current && close()}
       >
-        {pages.map(({ route, label }) => (
-          <a key={label} className={styles.page} href={routeHash(route)} onClick={close}>
-            {label}
-          </a>
-        ))}
+        {signedIn && page(mine, t.mine.title)}
+        {page({ name: 'settings' }, t.settings.title)}
+        <button
+          type="button"
+          className={styles.page}
+          lang={t.otherLanguage.language}
+          onClick={changeLanguage}
+        >
+          {t.otherLanguage.label}
+        </button>
+        {page({ name: 'about' }, t.about)}
+        {role === 'admin' && page({ name: 'admin' }, t.admin.title)}
+        {role === 'manager' && page({ name: 'admin', edit: 'players' }, t.admin.players)}
+        {signedIn && (
+          <button type="button" className={`${styles.page} ${styles.out}`} onClick={signOut}>
+            {t.settings.signOut}
+          </button>
+        )}
       </dialog>
     </>
   );

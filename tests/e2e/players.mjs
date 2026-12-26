@@ -40,9 +40,9 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
   // ---- a new player
   await button(owner, 'שחקן חדש').click();
   const dialog = owner.page.getByRole('dialog');
-  await dialog.getByLabel('שם בעברית').fill('תמר');
+  await dialog.getByLabel('כינוי בעברית').fill('תמר');
   assert.equal(await button(owner, 'הוספת השחקן').isDisabled(), true, 'a name and a medal first');
-  await dialog.getByLabel('שם באנגלית').fill('Tamar');
+  await dialog.getByLabel('כינוי באנגלית').fill('Tamar');
   assert.equal(await medal(owner, 'שף').count(), 0, 'a medal someone wears is not offered');
   await medal(owner, 'אריה').click();
   await look(owner, 'a new player');

@@ -1,4 +1,4 @@
-import { endSession } from '../../admin/api';
+import { IDLE_YEARS } from '../../../shared/account';
 import { playerById } from '../../domain/stats';
 import { useAccount } from '../../hooks/useAccount';
 import { useI18n } from '../../i18n/context';
@@ -7,13 +7,8 @@ import { Medal } from '../../ui/Medal';
 import { DeleteAccount } from './DeleteAccount';
 import lines from '../../ui/Lines.module.css';
 
-interface Props {
-  onLeave: () => void;
-  onDeleted: () => void;
-}
-
-/** Who is signed in on this device, signing out, and last of all deleting the account. */
-export default function Account({ onLeave, onDeleted }: Props) {
+/** Who is signed in on this device, and last of all deleting the account. */
+export default function Account({ onDeleted }: { onDeleted: () => void }) {
   const { t, name } = useI18n();
   const league = useLeague();
   const { state, leave } = useAccount();
@@ -21,13 +16,9 @@ export default function Account({ onLeave, onDeleted }: Props) {
   if (window.self !== window.top) return null;
   if (state.is === 'asking') return <p role="status">{t.loading}</p>;
   if (state.is === 'unreachable') return <p role="alert">{t.admin.errors.offline}</p>;
-  if (state.is === 'out') return <p>{t.settings.ended}</p>;
+  if (state.is === 'out') return null;
   const { token, me } = state;
   const player = me.player === null ? undefined : playerById(league, me.player);
-  const out = () => {
-    leave();
-    onLeave();
-  };
   return (
     <>
       <div className={lines.row}>
@@ -37,18 +28,7 @@ export default function Account({ onLeave, onDeleted }: Props) {
           {player && <Medal player={player} size={40} />}
         </span>
       </div>
-      <button
-        type="button"
-        className={lines.row}
-        onClick={() =>
-          // Signed out here even when the server cannot be told.
-          void endSession(token)
-            .catch(() => undefined)
-            .then(out)
-        }
-      >
-        {t.settings.signOut}
-      </button>
+      <p className={lines.note}>{t.settings.idle(IDLE_YEARS)}</p>
       <DeleteAccount
         token={token}
         me={me}

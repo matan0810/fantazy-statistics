@@ -3,8 +3,10 @@
 // The choices themselves are made and saved in src/look/look.ts.
 try {
   const { dataset } = document.documentElement;
-  if (localStorage.getItem('hall-of-fame:look') === '"dark"') dataset.look = 'dark';
-  const colour = /^"(blue|green|wine)"$/.exec(localStorage.getItem('hall-of-fame:colour') ?? '');
+  if (localStorage.getItem('fantazy-statistics:look') === '"dark"') dataset.look = 'dark';
+  const colour = /^"(blue|green|wine)"$/.exec(
+    localStorage.getItem('fantazy-statistics:colour') ?? '',
+  );
   if (colour) dataset.colour = colour[1];
 } catch {
   // no storage: the light look, in gold

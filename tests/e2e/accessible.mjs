@@ -83,7 +83,7 @@ export async function accessible({ url, open, step, noOverflow }) {
       tag,
     );
     await page.addInitScript((l) => {
-      localStorage.setItem('hall-of-fame:look', JSON.stringify(l));
+      localStorage.setItem('fantazy-statistics:look', JSON.stringify(l));
     }, look);
     const found = [];
     for (const screen of SCREENS) {

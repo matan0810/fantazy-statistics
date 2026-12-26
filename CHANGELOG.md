@@ -11,6 +11,13 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Changed
+
+- The language and signing out are in the menu, one press away from any page, and no longer in the settings.
+- An account is deleted after 8 years without use, not 24 months, and never an admin's. The settings say so.
+- Adding a player asks for a nickname, not a name.
+- What the site saves on a device has new names, like the owner's other sites. What was saved before is not carried over: the look, the colour and the language are chosen again, and whoever was signed in signs in again.
+
 ## [3.15.0] - 2026-12-26
 
 ### Added

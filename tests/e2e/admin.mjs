@@ -190,11 +190,29 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   await page.getByRole('button', { name: 'תפריט' }).click();
   await page.getByRole('dialog').getByRole('link', { name: 'הגדרות', exact: true }).click();
   await fits('the settings, signed in');
-  await button('יציאה מהחשבון').click();
+  await page.getByText('חשבון שלא היה בשימוש 8 שנים נמחק אוטומטית.').waitFor();
+  await page.getByRole('button', { name: 'תפריט' }).click();
+  // The order of all the owner's sites: signing out is last.
+  const lines = await page.getByRole('dialog').locator('a, button').allInnerTexts();
+  assert.deepEqual(lines, [
+    'המדליה שלי',
+    'הגדרות',
+    'English',
+    'אודות',
+    'מסך אדמין',
+    'יציאה מהחשבון',
+  ]);
+  await fits('the menu, signed in');
+  const [ended] = await Promise.all([
+    page.waitForRequest((r) => r.method() === 'DELETE' && r.url().endsWith('/auth/session')),
+    button('יציאה מהחשבון').click(),
+  ]);
+  assert.match(ended.headers().authorization ?? '', /^Bearer /, 'the server is told too');
+  assert.equal(await button('מחיקת החשבון').count(), 0, 'the settings follow at once');
   await page.getByRole('link', { name: 'כניסה', exact: true }).click();
   await button('כניסה עם Google').click();
   // The address is the same before leaving for Google and after, so the session is what tells.
-  await page.waitForFunction(() => localStorage.getItem('hall-of-fame:account'));
+  await page.waitForFunction(() => localStorage.getItem('fantazy-statistics:account'));
   await page.waitForURL(/#\/my-medal$/);
   await page.goto(`${url}#/settings`);
   await button('מחיקת החשבון').click();
@@ -214,7 +232,7 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   await button('מחיקה לתמיד').click();
   await page.getByRole('link', { name: 'כניסה', exact: true }).waitFor();
   await page.getByText('החשבון נמחק.').waitFor();
-  assert.equal(await page.evaluate(() => localStorage.getItem('hall-of-fame:account')), null);
+  assert.equal(await page.evaluate(() => localStorage.getItem('fantazy-statistics:account')), null);
   await page.goto(`${url}#/signed-in/${'x'.repeat(43)}`);
   await page.getByText(/הכניסה לא הושלמה בזמן/).waitFor();
   step('admin: the league can be saved, and signing out or deleting the account ends the session');

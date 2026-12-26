@@ -92,15 +92,15 @@ sharp corners and a great deal of space.
   the site's own world: a home, a calendar with the final marked, a person on a medal,
   the cup. The room the reader is in has its sign filled, in gold. A wide screen keeps the words alone, in
   the header.
-- **Menu.** The end of the header is about the person. A visitor finds "Sign in" there, and a
-  menu of the pages that are not the league itself: Settings and About. Whoever is signed in finds
-  their own name and medal instead of both, one button, and it opens the same menu with their pages first (My medal, and
-  for an admin the admin area; `src/admin/role.ts`). It is a small list under its button, on a
+- **Menu.** The end of the header is about the person. A visitor finds "Sign in" there, and a menu:
+  Settings, the other language by its own name, and About. Whoever is signed in finds their own name and
+  medal instead of both, one button, and it opens the same menu with My medal first, the admin area after About
+  for an admin (`src/admin/role.ts`), and signing out last and apart. It is a small list under its button, on a
   phone too. What it shows is only a hint; the server asks who it is at every request.
 - **No "how to use" page:** the screens explain themselves, and About says what the site is (the owner,
   2026-12-26).
-- **Settings** (`#/settings`) is what each person sets for themselves: _Display_, the look, the colour and the
-  language; _Account_, which player it is, signing out, and last of all deleting. The account is there only
+- **Settings** (`#/settings`) is what each person sets for themselves: _Display_, the look and the
+  colour; _Account_, which player it is, that an account unused for 8 years is deleted, and last of all deleting it. The account is there only
   for whoever is signed in. **About** is about the site alone: what it holds, all the data as
   a file, the credits the fonts and drawings require, with their full texts in
   `public/licenses.txt`, and its version. The foot of every page has the
@@ -371,7 +371,7 @@ A medal this copy of the site does not have yet shows as the player's initial.
 
 ### Players, their medals and colours
 
-- **A new player** is added at `#/admin/players`: a name in both languages and a free medal. Their
+- **A new player** is added at `#/admin/players`: a nickname in both languages and a free medal. Their
   colour is the first one nobody has. From then on they have a line in every season being entered.
   Up to 40 players. One with no result can be removed; one with a result is part of the league's
   history and cannot. Names are not changed on the site.

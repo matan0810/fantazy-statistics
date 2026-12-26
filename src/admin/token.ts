@@ -1,8 +1,6 @@
 import { TOKEN } from '../../shared/account';
 import { readStored } from '../hooks/storage';
-
-/** The session on this device, of an admin or a player. Keys keep the site's first name. */
-export const ACCOUNT_KEY = 'hall-of-fame:account';
+import { SAVED } from '../saved';
 
 export const read = (key: string, form: RegExp): string | null => {
   try {
@@ -14,11 +12,11 @@ export const read = (key: string, form: RegExp): string | null => {
   }
 };
 
-export const readToken = () => read(ACCOUNT_KEY, TOKEN);
+export const readToken = () => read(SAVED.account, TOKEN);
 
 export function forgetToken() {
   try {
-    localStorage.removeItem(ACCOUNT_KEY);
+    localStorage.removeItem(SAVED.account);
   } catch {
     // Nothing could be stored, so there is nothing to forget.
   }

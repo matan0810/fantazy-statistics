@@ -604,7 +604,8 @@ async function main() {
     assert.equal(await paper(), 'rgb(246, 242, 233)');
     step('desktop: the site in another colour, remembered');
 
-    await page.getByRole('button', { name: 'English' }).click();
+    await page.getByRole('button', { name: 'תפריט' }).click();
+    await menu.getByRole('button', { name: 'English' }).click();
     assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');
     await page.getByRole('heading', { level: 1, name: 'Settings' }).waitFor();
     await page.goto(`${url}#/records`);
@@ -666,7 +667,7 @@ async function main() {
     await off.waitForFunction(() => navigator.serviceWorker.controller !== null);
     // What the server sent before the connection was lost: the league with one name changed.
     await off.evaluate(async (league) => {
-      localStorage.setItem('hall-of-fame:league', JSON.stringify(league));
+      localStorage.setItem('fantazy-statistics:league', JSON.stringify(league));
     }, api.changed('Offline Tank'));
     // Players change their medals: one not seen before is saved when it is first shown.
     await off.reload();
@@ -720,13 +721,13 @@ async function main() {
 
     // Saved choices as an older release, or a hand, could have left them.
     await evil.addInitScript(() => {
-      localStorage.setItem('hall-of-fame:language', '"<img src=x onerror=alert(1)>"');
-      localStorage.setItem('hall-of-fame:look', '{"__proto__":{"polluted":true}}');
-      localStorage.setItem('hall-of-fame:opened', '{"length":1e9}');
-      localStorage.setItem('hall-of-fame:quiz-best', '"<b>9</b>"');
-      localStorage.setItem('hall-of-fame:records-filter', '"not a list"');
+      localStorage.setItem('fantazy-statistics:language', '"<img src=x onerror=alert(1)>"');
+      localStorage.setItem('fantazy-statistics:look', '{"__proto__":{"polluted":true}}');
+      localStorage.setItem('fantazy-statistics:opened', '{"length":1e9}');
+      localStorage.setItem('fantazy-statistics:quiz-best', '"<b>9</b>"');
+      localStorage.setItem('fantazy-statistics:records-filter', '"not a list"');
       localStorage.setItem(
-        'hall-of-fame:league',
+        'fantazy-statistics:league',
         '{"revision":99,"players":[{"id":1,"name":{"he":"<img src=x onerror=alert(1)>"}}]}',
       );
     });

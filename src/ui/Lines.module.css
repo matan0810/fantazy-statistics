@@ -101,3 +101,9 @@ button.danger {
   gap: 12px;
   color: var(--muted);
 }
+
+/* A remark on the line above it. */
+.note {
+  padding-block-end: 16px;
+  color: var(--muted);
+}

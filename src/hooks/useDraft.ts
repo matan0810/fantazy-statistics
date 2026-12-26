@@ -5,8 +5,9 @@ import type { League } from '../../shared/types';
 import { draftOf, newDraft, parseDraft, type Draft } from '../admin/draft';
 import { latestSeason } from '../domain/stats';
 import { readStored } from './storage';
+import { SAVED } from '../saved';
 
-const keyOf = (id: number | null) => `hall-of-fame:draft:${id ?? 'new'}`;
+const keyOf = (id: number | null) => `${SAVED.draft}:${id ?? 'new'}`;
 
 const read = (id: number | null, league: League) => {
   try {

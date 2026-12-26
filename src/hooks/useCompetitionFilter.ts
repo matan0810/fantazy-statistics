@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import { COMPETITION_IDS, type CompetitionId } from '../../shared/types';
 import { useLocalStorage } from './useLocalStorage';
+import { SAVED } from '../saved';
 
 // Keys keep the site's first name, so visitors' saved choices survive the rename.
-const KEY = 'hall-of-fame:records-filter';
+const KEY = SAVED.recordsFilter;
 /** The Israeli league is a full-year season, so it is not counted unless chosen. */
 export const DEFAULT_COMPETITIONS: readonly CompetitionId[] = ['ucl', 'world-cup', 'euro'];
 

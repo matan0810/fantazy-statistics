@@ -3,12 +3,10 @@ import type { Player } from '../../shared/types';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { I18nContext } from './context';
 import { defaultLanguage, isLanguage, STRINGS, type Language } from './strings';
-
-// Keys keep the site's first name, so visitors' saved choices survive the rename.
-const STORAGE_KEY = 'hall-of-fame:language';
+import { SAVED } from '../saved';
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [stored, setLanguage] = useLocalStorage<Language | null>(STORAGE_KEY, null, (v) =>
+  const [stored, setLanguage] = useLocalStorage<Language | null>(SAVED.language, null, (v) =>
     isLanguage(v) ? v : undefined,
   );
   const language = isLanguage(stored)

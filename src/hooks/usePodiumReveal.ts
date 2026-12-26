@@ -3,9 +3,10 @@ import { openedBefore, readOpened } from '../domain/opened';
 import { useLeague } from '../league';
 import { useLocalStorage } from './useLocalStorage';
 import { useMediaQuery } from './useMediaQuery';
+import { SAVED } from '../saved';
 
 // Keys keep the site's first name, like every other saved choice.
-const KEY = 'hall-of-fame:opened';
+const KEY = SAVED.opened;
 /** The whole ceremony; its parts are timed in Podium.module.css. */
 const CEREMONY_MS = 6400;
 
