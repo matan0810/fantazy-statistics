@@ -11,6 +11,8 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+## [3.16.0] - 2026-12-26
+
 ### Added
 
 - A message to everyone: the admin writes one line, in Hebrew and if wanted in English, and it stands at the top of the site for a day, 3, 7 or 30.
