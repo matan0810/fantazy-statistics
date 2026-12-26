@@ -205,6 +205,9 @@ Semantic versioning, `MAJOR.MINOR.PATCH`:
 | `minor` | Anything new or changed that visitors notice | a new record, a new screen       |
 | `major` | A break with the past                        | old addresses stop working       |
 
+**The bump is the owner's call.** Propose one by the table and say why; what the owner says wins, and an
+order that names a bump ("תעלה פאץ׳") is followed without arguing.
+
 The version lives in `package.json` and `package-lock.json` (kept in step by `npm run bump`
 and checked by a test) and is shown at the foot of the site.
 
@@ -217,7 +220,7 @@ at the time.
 
 You are NOT a privacy advisor. Never give legal opinions, never decide whether a change "needs to be mentioned" in the privacy policy, and never draft privacy policy wording or edit `privacy.html` on your own.
 
-The shared policy (`matan0810.github.io/privacy.html`) already covers general server data (keyed Google ID hash, hashed session token, created/last-used dates, normal user-created app content, ≤1-day hashed IP, ≤7-day IP-free logs, deletion of unused accounts, 30-day Cloudflare backups) and local device storage (UI preferences, sign-in state, drafts, offline cache). Its text comes from the owner and goes in word for word; a sentence that does not match the code is reported with the code's facts, not rewritten.
+The shared policy (`matan0810.github.io/privacy.html`) already covers general server data (keyed Google ID hash, hashed session token, created/last-used dates, normal user-created app content, ≤1-day hashed IP, ≤7-day IP-free logs, deletion of unused accounts within up to 8 years, automatic technical error reports kept ≤90 days with no link to an account, aggregate visit counts, 30-day Cloudflare backups) and local device storage (UI preferences, sign-in state, drafts, offline cache). Its text comes from the owner and goes in word for word; a sentence that does not match the code is reported with the code's facts, not rewritten.
 
 **Unused accounts:** the standard is 8 years (the template's `SERVER.md`, "Sign-in"; the owner, 2026-12-26). The page's general part says "within up to 8 years" (the owner, 2026-12-26).
 
@@ -252,7 +255,7 @@ push tags, so never try.
 - [ ] `## [Unreleased]` in `CHANGELOG.md` describes everything in
       `git log origin/master..origin/dev`, plus any lines marked live without a version. If it
       is empty there is nothing to release: say so.
-- [ ] Pick the bump by section 6 and tell the owner which one and why.
+- [ ] Propose the bump by section 6, or take the one the owner named, and tell them which one and why.
 - [ ] First release (3.0.0) only: the owner switches **Settings → Pages → Source** to
       **GitHub Actions**, and `{ "version": "2.1.0", "commit": "438600c7a278ce732ac8458aa40274b235b22581" }`
       is appended to `scripts/release-history.json` (the version now in `package.json` is the
