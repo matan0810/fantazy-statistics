@@ -226,6 +226,7 @@ export async function overview(request: Request, env: Env): Promise<Response> {
       undoes: intOrNull(row, 'undoes'),
       opening: textOrNull(row, 'reason') !== null,
       site: textOrNull(row, 'site'),
+      player: intOrNull(row, 'player_id'),
     })),
   });
 }

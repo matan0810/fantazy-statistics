@@ -9,8 +9,9 @@ import {
 import { cleanText, LIMITS } from '../../shared/seasonDoc';
 import type { Env } from './env';
 import { fieldsOf, HttpError, json } from './http';
+import { logged } from './log';
 import { hit } from './rate';
-import { managerOf, memberOf, userOf } from './session';
+import { adminOf, managerOf, memberOf, userOf } from './session';
 import { all, first, int, text, type Statement } from './sql';
 
 // The players: an admin or a manager adds them, and each chooses their own medal and colour. Who
@@ -91,7 +92,7 @@ function nameOf(value: unknown): string {
 
 /** POST /admin/player {he, en, medal}: a new player, in the next free colour. */
 export async function addPlayer(request: Request, env: Env): Promise<Response> {
-  await managerOf(request, env);
+  const { user } = await managerOf(request, env);
   const body = await fieldsOf(request, ['he', 'en', 'medal']);
   const [he, en] = [nameOf(body.he), nameOf(body.en)];
   const players = await all(env.DB.prepare('SELECT * FROM players'));
@@ -108,18 +109,22 @@ export async function addPlayer(request: Request, env: Env): Promise<Response> {
     env.DB.prepare(
       'INSERT INTO players (id, name_he, name_en, color, medal) VALUES (?1, ?2, ?3, ?4, ?5)',
     ).bind(id, he, en, colour, medal),
+    logged(env, user, 'player-new', id),
   ]);
 }
 
-/** POST /admin/player/remove {player}: only one with no result, so no season can lose anyone. */
+/** POST /admin/player/remove {player}: only one with no result, so no season can lose anyone. Admins alone: it is for good. */
 export async function removePlayer(request: Request, env: Env): Promise<Response> {
-  await managerOf(request, env);
+  const user = await adminOf(request, env);
   const player = await known(env, (await fieldsOf(request, ['player'])).player);
   const played = await first(
     env.DB.prepare('SELECT season_id FROM results WHERE player_id = ?1 LIMIT 1').bind(player),
   );
   if (played) throw new HttpError(423, 'The player has results');
-  return write(env, player, [env.DB.prepare('DELETE FROM players WHERE id = ?1').bind(player)]);
+  return write(env, player, [
+    env.DB.prepare('DELETE FROM players WHERE id = ?1').bind(player),
+    logged(env, user, 'player-delete', player),
+  ]);
 }
 
 /** POST /admin/medal {player, medal, color?}: for a player who does not sign in. */

@@ -1,5 +1,5 @@
 import brand from '../../brand.json' with { type: 'json' };
-import type { SiteAct } from '../../shared/site';
+import type { Act } from '../../shared/site';
 import type { CompetitionId } from '../../shared/types';
 import type { UseSums } from '../../shared/usage';
 import { isolate } from './isolate.ts';
@@ -475,11 +475,10 @@ const he = {
     managerText: (name: string) =>
       `המינוי של ${name} מאפשר להוסיף שחקנים, לשלוח קישורים, לשנות מדליות וצבעים ולנתק חשבונות. תוצאות, עונות ומינוי מנהלים נשארים רק אצלך. אפשר לבטל בכל רגע.`,
     adminOnly: 'את זה יכול לעשות רק האדמין.',
-    disconnectText: (name: string) =>
-      `החשבון של ${name} מתנתק. השם, המדליה והתוצאות נשארים באתר, וכדי להתחבר שוב צריך קישור.`,
+    disconnectText: (name: string) => `לנתק את החשבון של ${name}? השחקן והתוצאות נשארים באתר.`,
     disconnectYes: 'ניתוק',
     removePlayer: 'מחיקת השחקן',
-    removeText: (name: string) => `השם, המדליה והצבע של ${name} נמחקים מהאתר. אי אפשר לבטל את זה.`,
+    removeText: (name: string) => `למחוק את השחקן ${name} מהאתר? הפעולה סופית.`,
     removeYes: 'מחיקה',
     hasResults: 'לשחקן יש תוצאות, ולכן אי אפשר למחוק אותו.',
     medalOf: (name: string) => `המדליה של ${name}`,
@@ -525,7 +524,17 @@ const he = {
       stop: 'הכניסה לאתר נעצרה',
       resume: 'הכניסה לאתר חזרה לפעול',
       'error-done': 'תקלה במכשיר סומנה כטופלה',
-    } satisfies Record<SiteAct, string>,
+      'player-new': 'נוסף שחקן',
+      'player-delete': 'נמחק שחקן',
+      invite: 'נוצר קישור אישי',
+      join: 'חשבון התחבר לשחקן',
+      disconnect: 'חשבון נותק',
+      manager: 'מינוי לניהול השחקנים',
+      'manager-end': 'סיום ניהול השחקנים',
+      group: 'נוצר קישור לכולם',
+      'group-closed': 'הקישור לכולם בוטל',
+    } satisfies Record<Act, string>,
+    by: (code: string) => `קוד חשבון: \u2066${code}\u2069`,
     numbers: 'האתר במספרים',
     visits: 'ביקורים',
     signedInVisits: 'מהם של מחוברים',
@@ -1090,11 +1099,10 @@ const en: Strings = {
       `${name} will be able to add players, send links, change medals and colours, and disconnect accounts. Results, seasons and naming managers stay with you alone. It can be taken back at any time.`,
     adminOnly: 'Only the site’s admin can do this.',
     disconnectText: (name) =>
-      `${name}’s account is disconnected. The name, the medal and the results stay on the site, and connecting again takes a link.`,
+      `Disconnect ${name}’s account? The player and the results stay on the site.`,
     disconnectYes: 'Disconnect',
     removePlayer: 'Delete the player',
-    removeText: (name) =>
-      `${name}’s name, medal and colour are deleted from the site. This cannot be undone.`,
+    removeText: (name) => `Delete ${name} from the site? This is final.`,
     removeYes: 'Delete',
     hasResults: 'The player has results, so they cannot be deleted.',
     medalOf: (name) => `${name}’s medal`,
@@ -1144,7 +1152,17 @@ const en: Strings = {
       stop: 'Signing in was stopped',
       resume: 'Signing in was allowed again',
       'error-done': 'An error on devices was dealt with',
+      'player-new': 'A player was added',
+      'player-delete': 'A player was deleted',
+      invite: 'A personal link was made',
+      join: 'An account was connected',
+      disconnect: 'An account was disconnected',
+      manager: 'Named to manage the players',
+      'manager-end': 'No longer manages the players',
+      group: 'A link for everyone was made',
+      'group-closed': 'The link for everyone was cancelled',
     },
+    by: (code) => `Account code: ${code}`,
     numbers: 'The site in numbers',
     visits: 'Visits',
     signedInVisits: 'Of them signed in',

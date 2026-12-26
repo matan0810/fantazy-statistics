@@ -114,7 +114,8 @@
   color: var(--text);
 }
 
-.log time {
+.log time,
+.log small {
   display: block;
   color: var(--faint);
 }

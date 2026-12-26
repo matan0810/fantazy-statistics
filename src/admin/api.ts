@@ -3,10 +3,10 @@ import type { Correction } from '../../shared/correction';
 import type { MedalName } from '../../shared/medals';
 import { isObject, PICTURE_PATH } from '../../shared/parse';
 import {
-  isSiteAct,
+  isAct,
   parseSiteOverview,
   type MessageDays,
-  type SiteAct,
+  type Act,
   type SiteMessage,
   type SiteOverview,
 } from '../../shared/site';
@@ -174,8 +174,12 @@ export interface Change {
   undoes: number | null;
   /** A line of the time when a locked season could be opened: nothing changed in it. */
   opening: boolean;
-  /** Something done to the site itself, and to no season. */
-  site: SiteAct | null;
+  /** Something done to the site itself or to a player, and to no season. */
+  site: Act | null;
+  /** Which player it was done to; they may be deleted since. */
+  player: number | null;
+  /** The code of the account that did it; null once that account is deleted. */
+  by: string | null;
 }
 
 /** A season that can be changed now, and until when. */
@@ -206,7 +210,9 @@ export function parseChange(raw: unknown): Change {
     after: docOrNull(raw.after),
     undoes: typeof undoes === 'number' ? undoes : null,
     opening: raw.opening === true,
-    site: isSiteAct(raw.site) ? raw.site : null,
+    site: isAct(raw.site) ? raw.site : null,
+    player: typeof raw.player === 'number' ? raw.player : null,
+    by: typeof raw.by === 'string' ? raw.by : null,
   };
 }
 

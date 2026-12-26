@@ -390,7 +390,10 @@ The admin's page (`src/screens/admin/AdminHome.tsx`) follows the order of all th
 - **Visits** (`shared/usage.ts`): a device counts once a day that it came, and that it was signed in.
   An admin's and those of a browser that asks not to be followed are not counted. The page shows sums of a week and of a
   month; a day's sums are kept 400 days.
-- **The log** has a line for each of these acts too, with nothing to undo.
+- **The log** has a line for each of these acts too, and for what is done to players: added, deleted, a personal
+  link made, an account connected or disconnected, managing given or ended, and the link for everyone made or
+  cancelled. It says what, to which player, when, and by which account's code; admins alone read it, and there is
+  nothing to undo in it (the owner, 2026-12-26). A player deleted since has no name in it.
 - **Stopping sign-in** is folded away in red, and asks first. Nobody but an admin can sign in until it is
   allowed again; whoever is signed in goes on.
 - **Once a day** (`daily.yml`) the site is checked for failures of the server not told of before, and for
@@ -403,7 +406,7 @@ The admin's page (`src/screens/admin/AdminHome.tsx`) follows the order of all th
 
 - **A new player** is added at `#/admin/players`: a nickname in both languages and a free medal. Their
   colour is the first one nobody has. From then on they have a line in every season being entered.
-  Up to 40 players. One with no result can be deleted, for good; one with a result is part of the league's
+  Up to 40 players. One with no result can be deleted, for good, by an admin alone; one with a result is part of the league's
   history and cannot. Names are not changed on the site.
 - **The link for everyone** (`#/join/group/<code>`) is sent once, to the group. Whoever opens it signs
   in with Google and says which player they are, of those nobody is yet. It works for a week, for
@@ -428,7 +431,7 @@ The admin's page (`src/screens/admin/AdminHome.tsx`) follows the order of all th
   sight, by their nickname; a player with no result who is deleted is gone at once.
 - **A manager** is a connected player whom an admin named. A manager does everything on the players'
   page: adds players, sends and cancels links, gives medals and colours to whoever does not sign
-  in, and disconnects accounts. Never the results, the log or naming managers, and never
+  in, and disconnects accounts. Never the results, the log, deleting a player or naming managers, and never
   disconnecting an admin or another manager. Disconnecting a manager, or their account's
   deletion, ends it.
 

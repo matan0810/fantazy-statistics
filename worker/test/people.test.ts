@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { INVITE_MS } from '../../shared/medals';
 import { cleanUp } from '../src/cleanup';
 import { env } from './client';
-import { admin, as, count, send, signIn } from './google';
+import { admin, as, codeOf as accountOf, count, send, signIn } from './google';
 
 const codeOf = async (answer: Response): Promise<string> => {
   expect(answer.status).toBe(200);
@@ -107,12 +107,11 @@ describe('a manager', () => {
     expect(await people(nati)).toMatchObject({ members: [2] });
     const added = await send('/admin/player', { he: 'תמר', en: 'Tamar', medal: 'lion' }, nati);
     expect(added.status).toBe(200);
-    expect((await send('/admin/player/remove', { player: 10 }, nati)).status).toBe(200);
     expect((await send('/admin/medal', { player: 7, medal: 'owl' }, nati)).status).toBe(200);
     await codeOf(await send('/admin/invite', { player: 3 }, nati));
     await groupLink(nati);
     expect((await as(nati, '/admin/group', 'DELETE')).status).toBe(204);
-    for (const path of ['season', 'undo', 'correct', 'pictures', 'manager'])
+    for (const path of ['season', 'undo', 'correct', 'pictures', 'manager', 'player/remove'])
       expect((await send(`/admin/${path}`, {}, nati)).status).toBe(403);
     expect((await as(nati, '/admin/overview')).status).toBe(403);
   });
@@ -143,5 +142,55 @@ describe('a manager', () => {
     await send('/admin/disconnect', { player: 2 }, token);
     expect((await joinAs(nati, 2, await groupLink(token))).status).toBe(200);
     expect((await as(nati, '/admin/people')).status).toBe(403);
+  });
+});
+
+describe('the log of the players', () => {
+  const lines = async (token: string) => {
+    const { changes } = await (await as(token, '/admin/overview')).json();
+    return changes
+      .reverse()
+      .map((c: Record<string, unknown>) => ({ act: c.site, player: c.player, by: c.by }));
+  };
+
+  it('says what was done, to which player and by whom, and no name', async () => {
+    const token = await admin();
+    const owner = await accountOf('the owner');
+    const nati = await member(2, 'nati');
+    const theirs = await accountOf('nati');
+    await send('/admin/player', { he: 'תמר', en: 'Tamar', medal: 'lion' }, token);
+    await send('/admin/invite', { player: 10 }, token);
+    await send('/admin/manager', { player: 2, manager: true }, token);
+    await as(nati, '/admin/group', 'DELETE');
+    await as(nati, '/admin/group', 'DELETE');
+    await send('/admin/manager', { player: 2, manager: false }, token);
+    await send('/admin/disconnect', { player: 2 }, token);
+    await send('/admin/disconnect', { player: 2 }, token);
+    await send('/admin/player/remove', { player: 10 }, token);
+    // Refused, and so not there.
+    await send('/admin/player/remove', { player: 4 }, token);
+    const line = (act: string, player: number | null, by = owner) => ({ act, player, by });
+    expect(await lines(token)).toEqual([
+      line('group', null),
+      line('join', 2, theirs),
+      line('player-new', 10),
+      line('invite', 10),
+      line('manager', 2),
+      line('group-closed', null, theirs),
+      line('manager-end', 2),
+      line('disconnect', 2),
+      line('player-delete', 10),
+    ]);
+    const kept = JSON.stringify(env.DB.raw.prepare('SELECT * FROM changes').all());
+    expect(kept).not.toMatch(/תמר|Tamar/);
+  });
+
+  it('is only for admins, has nothing to undo, and forgets the code of a deleted account', async () => {
+    const token = await admin();
+    const nati = await member(2, 'nati');
+    expect((await as(nati, '/admin/overview')).status).toBe(403);
+    expect((await send('/admin/undo', { change: 2 }, token)).status).toBe(400);
+    expect((await as(nati, '/me', 'DELETE')).status).toBe(204);
+    expect((await lines(token))[1]).toEqual({ act: 'join', player: 2, by: null });
   });
 });

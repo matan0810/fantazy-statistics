@@ -95,7 +95,7 @@ export function Players({ token, admin }: Props) {
             connected={people?.members.includes(player.id) ?? null}
             invited={people?.invited.includes(player.id) ?? false}
             manages={people?.managers.includes(player.id) ?? false}
-            canName={admin}
+            admin={admin}
             played={league.results.some((r) => r.player === player.id)}
             onInvite={() => makeLink(player)}
             onManager={() =>

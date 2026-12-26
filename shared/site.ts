@@ -32,7 +32,24 @@ export const isMessageDays = (v: unknown): v is MessageDays => MESSAGE_DAYS.some
 /** What can be done to the site itself, as the log names it. */
 export const SITE_ACTS = ['message', 'message-down', 'stop', 'resume', 'error-done'] as const;
 export type SiteAct = (typeof SITE_ACTS)[number];
-export const isSiteAct = (v: unknown): v is SiteAct => SITE_ACTS.some((act) => act === v);
+
+/** What can be done to a player, or to the link for everyone, as the log names it. */
+export const PLAYER_ACTS = [
+  'player-new',
+  'player-delete',
+  'invite',
+  'join',
+  'disconnect',
+  'manager',
+  'manager-end',
+  'group',
+  'group-closed',
+] as const;
+export type PlayerAct = (typeof PLAYER_ACTS)[number];
+
+export type Act = SiteAct | PlayerAct;
+export const isAct = (v: unknown): v is Act =>
+  SITE_ACTS.some((act) => act === v) || PLAYER_ACTS.some((act) => act === v);
 
 /**
  * What Cloudflare's free plan allows the whole account (its "Limits" pages, read 2026-12-24).

@@ -76,8 +76,10 @@ which visitor it came from.
   wear their medal, no more; the list shows who is connected, and disconnecting undoes it. This is
   the price of one link for a family's group, and it is accepted. It never takes a player who is
   connected.
+- **The log** also has what was done to players (`worker/src/log.ts`): what, the player's id, when and the code
+  of the account that did it, a player who connected included. No name and no code of a link. Admins alone read it.
 - **Managers** (`managerOf` in `worker/src/session.ts`) are named by an admin alone and reach only the
-  players' addresses (`worker/src/people.ts`, `players.ts`). Every address of the results, the log and
+  players' addresses (`worker/src/people.ts`, `players.ts`). Every address of the results, the log, deleting a player and
   naming managers asks `adminOf` and refuses them. They cannot disconnect an admin or another
   manager. The right is in the database, on the connection, so it ends at once when it is taken
   back.
@@ -138,7 +140,7 @@ for: the scope is `openid` alone, so Google sends no name and no email.
   last used; for a player, which player they are and whether they manage the players; sessions, states, codes, links to join and the address in a rate counter, each as such a hash too.
   The pepper is made by the first deploy and lives only in Cloudflare.
 - **Deleted on time** by the Worker's schedule, every ten minutes: states, codes, links to join and counters when
-  their time ends, sessions after a year, accounts unused for 8 years (an admin's stays), the log after a year.
+  their time ends, sessions after a year, accounts unused for 8 years (an admin's stays), the log after a year or a thousand lines.
   "Delete the account" does it at once, and takes the account's code off the log.
 - **Limits**: 30 sign-ins and 60 code trades an hour from one address, 60 admin calls a minute.
 

@@ -227,6 +227,11 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
     0,
     'a manager names nobody',
   );
+  assert.equal(
+    await cousin.page.getByRole('menuitem', { name: 'מחיקת השחקן' }).count(),
+    0,
+    'a manager deletes nobody',
+  );
   await cousin.page.keyboard.press('Escape');
   await button(cousin, 'לבטל אותו').click();
   await button(cousin, 'לבטל אותו').waitFor({ state: 'detached' });
@@ -237,6 +242,17 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
   await list.getByText('מחובר, בניהול השחקנים').waitFor({ state: 'detached' });
   await cousin.page.reload();
   await title(cousin, 'המסך הזה פתוח רק לאדמין');
+  await owner.page.goto(`${url}#/admin`);
+  await button(owner, 'הצגת היומן').click();
+  const log = owner.page.getByRole('region', { name: 'יומן השינויים' }).getByRole('listitem');
+  await log.getByText('סיום ניהול השחקנים: נעה').waitFor();
+  await log.getByText('חשבון התחבר לשחקן: נעה').waitFor();
+  // The name went with the player: the line ends with what was done, and the date follows.
+  await log.getByText(/^נמחק שחקן\d/).waitFor();
+  assert.equal(await log.first().getByRole('button').count(), 0, 'nothing to undo');
+  await noOverflow(owner.page, 'the log of the players');
+  await log.first().scrollIntoViewIfNeeded();
+  await look(owner, 'the log of the players');
   // The link that was cancelled lets nobody in: the guest was disconnected above.
   await guest.page.goto(everyone);
   await guest.page.getByText(/^הקישור כבר לא בתוקף/).waitFor();

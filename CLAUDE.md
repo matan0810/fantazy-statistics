@@ -329,3 +329,5 @@ gaps are in the open issues.
   so no name is needed from Google. It is stricter than the standard.
 - **Light first:** everyone sees the light look until they choose the dark one, whatever the device says (the
   owner, 2026-12-26).
+- **Deleting one person for good on request:** the admin's page has none for a player with results. Players and
+  their results stay in the archive, and a request that comes by email is handled by hand (the owner, 2026-12-26).

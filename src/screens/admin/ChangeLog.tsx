@@ -3,6 +3,7 @@ import { TAKE_BACK_MS } from '../../../shared/lock';
 import { sameSeason, seasonDoc } from '../../../shared/seasonDoc';
 import { undoChange, type Change, type Overview } from '../../admin/api';
 import { seasonLabel } from '../../domain/competitions';
+import { playerById } from '../../domain/stats';
 import { useI18n } from '../../i18n/context';
 import { leagueStore, useLeague } from '../../league';
 import { Button } from '../../ui/Button';
@@ -24,7 +25,7 @@ interface Props {
  * it since.
  */
 export function ChangeLog({ token, overview, error, onUndone }: Props) {
-  const { t, language } = useI18n();
+  const { t, language, name } = useI18n();
   const league = useLeague();
   const [shown, setShown] = useState(false);
   const [failure, setFailure] = useState<unknown>(null);
@@ -53,8 +54,9 @@ export function ChangeLog({ token, overview, error, onUndone }: Props) {
     const fresh = undoes === null && looked - at < TAKE_BACK_MS;
     return !opening && (open || fresh) && sameSeason(now, after);
   };
-  const what = ({ before, after, undoes, opening, site }: Change) => {
-    if (site) return t.admin.acts[site];
+  const what = ({ before, after, undoes, opening, site, player: id }: Change) => {
+    const player = id === null ? undefined : playerById(league, id);
+    if (site) return player ? `${t.admin.acts[site]}: ${name(player)}` : t.admin.acts[site];
     const season = after ?? before;
     const label = season
       ? `${t.competition[season.competition]} ${seasonLabel(season.year, season.competition)}`
@@ -82,6 +84,7 @@ export function ChangeLog({ token, overview, error, onUndone }: Props) {
                 <time dateTime={new Date(change.at).toISOString()}>
                   {momentOf(language, change.at)}
                 </time>
+                {change.site && change.by && <small>{t.admin.by(change.by)}</small>}
               </span>
               {canUndo(change) && (
                 <Button disabled={busy} onClick={() => void undo(change.id)}>

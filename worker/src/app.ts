@@ -57,10 +57,10 @@ const ROUTES: [method: string, path: string, run: Handler][] = [
   ['DELETE', '/admin/errors/*', settleError],
   ['POST', '/admin/pictures', addPicture],
   ['POST', '/admin/manager', nameManager],
+  ['POST', '/admin/player/remove', removePlayer],
   // for admins and the managers they named: each asks `managerOf` first
   ['GET', '/admin/people', people],
   ['POST', '/admin/player', addPlayer],
-  ['POST', '/admin/player/remove', removePlayer],
   ['POST', '/admin/medal', giveMedal],
   ['POST', '/admin/invite', invite],
   ['POST', '/admin/group', inviteGroup],

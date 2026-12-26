@@ -1,17 +1,11 @@
-import { accountCode } from '../../shared/account';
-import {
-  ERRORS_SHOWN,
-  isMessageDays,
-  parseMessage,
-  type SiteAct,
-  type SiteOverview,
-} from '../../shared/site';
+import { ERRORS_SHOWN, isMessageDays, parseMessage, type SiteOverview } from '../../shared/site';
 import { deviceErrors, sumsOfUse } from './devices';
 import type { Env } from './env';
 import { fieldsOf, HttpError, json } from './http';
 import { limitReads } from './league';
+import { logged } from './log';
 import { adminOf } from './session';
-import { all, asRow, first, int, intOrNull, text, type Sql, type Statement } from './sql';
+import { all, asRow, first, int, intOrNull, text, type Sql } from './sql';
 
 /** The site as a whole: what an admin says to everyone, its numbers and health, and stopping sign-in. */
 
@@ -75,14 +69,6 @@ async function overview(env: Env): Promise<Response> {
     uses,
   } satisfies SiteOverview);
 }
-
-/** Its line in the log: that it was done, by whom and when; a message's words are not kept. */
-const logged = (env: Env, user: string, act: SiteAct): Statement =>
-  env.DB.prepare('INSERT INTO changes (at, by_code, season_id, site) VALUES (?1, ?2, 0, ?3)').bind(
-    Date.now(),
-    accountCode(user),
-    act,
-  );
 
 /** GET /admin/site */
 export async function readSite(request: Request, env: Env): Promise<Response> {

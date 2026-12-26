@@ -14,10 +14,11 @@ old `gh-pages` branch), dated by that deploy.
 ### Added
 
 - The daily check also tells the owner when a hundred requests in a day were refused for passing a limit, which may be abuse. A sum alone, with nothing about who.
+- The log also has what was done to players: added, deleted, connected, disconnected, links made or cancelled, and who manages them.
 
 ### Changed
 
-- Disconnecting a player's account, and deleting a player who never played, ask first. The second is now called deleting and not removing, since it is for good.
+- Disconnecting a player's account, and deleting a player who never played, ask first. The second is now called deleting and not removing, since it is for good, and only an admin can do it.
 
 ### Security
 
