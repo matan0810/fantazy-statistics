@@ -82,8 +82,8 @@ with its revision, `GET /health`, the screenshots added since it exists, and the
 `package.json`; `API_URL=http://localhost:8787 npm run dev` uses one on this machine.
 
 `.github/workflows/deploy-worker.yml` deploys it from `master` once two repository secrets
-exist: `CLOUDFLARE_API_TOKEN` (an account token named after the site: the "Edit Cloudflare
-Workers" card plus D1 → Edit, and Account Analytics → Read for the daily check) and `CLOUDFLARE_ACCOUNT_ID`. The first run makes the database,
+exist: `CLOUDFLARE_API_TOKEN` (an account token with the repository's name: Workers →
+Editor, D1 → Edit, and Account Analytics → Read for the daily check) and `CLOUDFLARE_ACCOUNT_ID`. The first run makes the database,
 applies `worker/migrations/` and brings `src/data/` in; later runs never touch the league.
 
 `.github/workflows/daily.yml` looks once a day for new failures and for how close the site is to
