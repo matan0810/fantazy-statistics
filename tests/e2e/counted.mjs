@@ -8,10 +8,19 @@ export async function counted({ url, open, step }) {
     if (prepare) await context.addInitScript(prepare);
     const told = [];
     page.on('request', (r) => r.url().endsWith('/uses') && told.push(r));
-    for (let i = 0; i < 2; i++) {
-      await page.goto(url);
-      await page.reload({ waitUntil: 'networkidle' });
-    }
+    // The code that counts has come and run: then whatever it tells was asked for already.
+    const ran = async (go) => {
+      const [code] = await Promise.all([
+        page.waitForResponse((r) => /\/reportUses-[\w-]+\.js$/.test(r.url())),
+        go(),
+      ]);
+      await page.evaluate(async (file) => {
+        await import(file);
+        await new Promise((done) => setTimeout(done));
+      }, code.url());
+    };
+    await ran(() => page.goto(url));
+    await ran(() => page.reload());
     await context.close();
     return told;
   };
