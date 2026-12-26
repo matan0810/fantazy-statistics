@@ -88,7 +88,8 @@ export interface Alert {
 }
 
 export function github(repo: string, token: string) {
-  const issues = `https://api.github.com/repos/${repo}/issues`;
+  const repository = `https://api.github.com/repos/${repo}`;
+  const issues = `${repository}/issues`;
   return {
     /** The issues opened so far under a label, the newest first. */
     told: async (label: string): Promise<Told[]> =>
@@ -100,8 +101,14 @@ export function github(repo: string, token: string) {
           closedAt: issue.closed_at ? Date.parse(String(issue.closed_at)) : null,
         }),
       ),
-    tell: (label: string, { title, body }: Alert) =>
-      ask('GitHub', issues, token, { title, body, labels: [label] }),
+    tell: async (label: string, { title, body }: Alert): Promise<void> => {
+      // An issue is found again by its label, so the label is there first; it often is already.
+      await ask('GitHub', `${repository}/labels`, token, {
+        name: label,
+        color: 'B60205',
+      }).catch(() => undefined);
+      await ask('GitHub', issues, token, { title, body, labels: [label] });
+    },
   };
 }
 

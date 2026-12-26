@@ -49,6 +49,19 @@ describe('an alert', () => {
   });
 });
 
+it('an alert is told under its label, whether the label is new or not', async () => {
+  const sent: [string, unknown][] = [];
+  vi.stubGlobal('fetch', async (url: string, { body }: { body: string }) => {
+    sent.push([url.slice(url.lastIndexOf('/')), JSON.parse(body)]);
+    return new Response('{}', { status: url.endsWith('/labels') ? 422 : 201 });
+  });
+  await github('me/site', 'token').tell('usage', { title: 'a', body: 'b' });
+  expect(sent).toEqual([
+    ['/labels', { name: 'usage', color: 'B60205' }],
+    ['/issues', { title: 'a', body: 'b', labels: ['usage'] }],
+  ]);
+});
+
 describe('the free plan', () => {
   it('is told of at half and at four fifths, the highest line alone', () => {
     const at = (share: number) =>
