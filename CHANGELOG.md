@@ -11,6 +11,8 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+## [3.15.0] - 2026-12-26
+
 ### Added
 
 - Milestones, for everyone and not only for winners: the jump of the season, a personal best, a return after years away, and the 5th, 10th and 20th season. They are in the final table and on the player's page.
