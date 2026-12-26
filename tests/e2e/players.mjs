@@ -148,9 +148,20 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
   await medal(owner, 'קלשון').click();
   await button(owner, 'שמירה').click();
   await list.locator('img[src$="medals/trident.webp"]').waitFor();
-  await act('נתי', 'ניתוק החשבון');
+  // Both ask first, with the focus on Cancel, and Cancel changes nothing.
+  const asked = async (name, action, yes) => {
+    await act(name, action);
+    await owner.page.waitForFunction(() => document.activeElement?.textContent === 'ביטול');
+    await look(owner, `${action}, asked`);
+    await owner.page.keyboard.press('Enter');
+    await dialog.waitFor({ state: 'hidden' });
+    await list.getByText(name).first().waitFor();
+    await act(name, action);
+    await dialog.getByRole('button', { name: yes, exact: true }).click();
+  };
+  await asked('נתי', 'ניתוק החשבון', 'ניתוק');
   await list.getByText('מחובר', { exact: true }).waitFor({ state: 'detached' });
-  await act('תמר', 'הסרת השחקן');
+  await asked('תמר', 'מחיקת השחקן', 'מחיקה');
   await list.getByText('תמר').waitFor({ state: 'detached' });
   await guest.page.reload();
   await title(guest, 'רק עוד צעד אחד');
@@ -165,7 +176,9 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
   await button(owner, 'כן, אני מתן').click();
   await title(owner, 'המדליה שלי');
   await medal(owner, 'שף').waitFor();
-  step('players: the owner gives a medal, disconnects an account and removes who never played');
+  step(
+    'players: the owner gives a medal, disconnects an account and deletes who never played, asked first',
+  );
 
   // ---- one link for everyone
   await owner.page.goto(`${url}#/admin/players`);

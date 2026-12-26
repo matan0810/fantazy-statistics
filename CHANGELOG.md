@@ -11,6 +11,18 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Added
+
+- The daily check also tells the owner when a hundred requests in a day were refused for passing a limit, which may be abuse. A sum alone, with nothing about who.
+
+### Changed
+
+- Disconnecting a player's account, and deleting a player who never played, ask first. The second is now called deleting and not removing, since it is for good.
+
+### Security
+
+- Signing in refuses a request with a field it does not know, as every other address does.
+
 ## [3.16.0] - 2026-12-26
 
 ### Added

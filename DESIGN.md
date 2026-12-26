@@ -395,19 +395,20 @@ The admin's page (`src/screens/admin/AdminHome.tsx`) follows the order of all th
   allowed again; whoever is signed in goes on.
 - **Once a day** (`daily.yml`) the site is checked for failures of the server not told of before, and for
   passing 50% or 80% of what Cloudflare gives for free: the database, and the day's requests, rows read
-  and rows written, of the whole account. Each opens one issue. The issues are public, so they hold
+  and rows written, of the whole account; and for 100 requests in a day refused for passing a limit of
+  the server's own, which may be abuse. Each opens one issue. The issues are public, so they hold
   fixed words and numbers alone; what failed is on the admin's page.
 
 ### Players, their medals and colours
 
 - **A new player** is added at `#/admin/players`: a nickname in both languages and a free medal. Their
   colour is the first one nobody has. From then on they have a line in every season being entered.
-  Up to 40 players. One with no result can be removed; one with a result is part of the league's
+  Up to 40 players. One with no result can be deleted, for good; one with a result is part of the league's
   history and cannot. Names are not changed on the site.
 - **The link for everyone** (`#/join/group/<code>`) is sent once, to the group. Whoever opens it signs
   in with Google and says which player they are, of those nobody is yet. It works for a week, for
   any number of people; a new one replaces it, and it can be cancelled. Whoever chose a wrong name
-  is disconnected from the list and chooses again.
+  is disconnected from the list and chooses again. Disconnecting, like deleting a player, asks first.
 - **A personal link** (`#/join/<id>/<code>`) is for one player. It works once, for a week, and a new one
   replaces it. Opening it is not enough: the player signs in and confirms it is them, so whoever
   sends it can look at it first.
@@ -423,6 +424,8 @@ The admin's page (`src/screens/admin/AdminHome.tsx`) follows the order of all th
   ([project-template#5](https://github.com/matan0810/project-template/issues/5)): the last line of the
   settings, in red, a window that opens on Cancel, and a word to type. The window says what goes and what stays. It says "nothing
   was deleted" only when the server said so.
+- **Nobody is hidden.** Whoever is disconnected, or deletes their account, stays in the league's history in
+  sight, by their nickname; a player with no result who is deleted is gone at once.
 - **A manager** is a connected player whom an admin named. A manager does everything on the players'
   page: adds players, sends and cancels links, gives medals and colours to whoever does not sign
   in, and disconnects accounts. Never the results, the log or naming managers, and never

@@ -1,9 +1,8 @@
 import { accountCode, DEVICE_SECRET, TOKEN } from '../../shared/account';
 import { CONFIRM_MS } from '../../shared/lock';
 import { sha256 } from '../../shared/hash';
-import { isObject } from '../../shared/parse';
 import type { Env } from './env';
-import { HttpError, json, noContent, readJson } from './http';
+import { fieldsOf, HttpError, json, noContent } from './http';
 import { hasPepper, keyed } from './pepper';
 import { address, hit } from './rate';
 import { first, int, text } from './sql';
@@ -39,8 +38,7 @@ export async function giveCode(
 /** POST /auth/session {code, secret}: the session's token, for the browser that began the sign-in alone. */
 export async function startSession(request: Request, env: Env): Promise<Response> {
   await hit(env, 'session', address(request), 60, 60 * 60);
-  const body = await readJson(request, 1000);
-  const { code, secret } = isObject(body) ? body : {};
+  const { code, secret } = await fieldsOf(request, ['code', 'secret']);
   if (typeof code !== 'string' || !TOKEN.test(code)) throw new HttpError(400, 'Invalid code');
   if (typeof secret !== 'string' || !DEVICE_SECRET.test(secret))
     throw new HttpError(400, 'Invalid code');

@@ -3,7 +3,7 @@ import { env } from '../worker/test/client';
 import { recordError } from '../worker/src/errors';
 import { FREE } from '../shared/site';
 import { alertOf, NEW_FAILURES, since } from './failures';
-import { crossed, dayOf, untold } from './usage';
+import { crossed, dayOf, REFUSALS, untold } from './usage';
 import { cloudflare, github, numbersOnly, type Told } from './watch';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -19,13 +19,16 @@ afterEach(() => vi.unstubAllGlobals());
 
 /** An alert is these words, numbers and nothing else: the repository is public. */
 const WORDS =
-  /^(?:Free plan: (?:the database|requests in a day|rows read in a day|rows written in a day) passed \d+%|[\d,]+ of [\d,]+\.|Server failures: [\d,]+|Kinds: [\d,]+\. Times: [\d,]+\.\n\nMore is on the admin's page, under Health\. Close this issue once handled\.)$/;
+  /^(?:Free plan: (?:the database|requests in a day|rows read in a day|rows written in a day) passed \d+%|Refusals for limits in a day passed 100|[\d,]+ requests were refused for passing a limit\.|[\d,]+ of [\d,]+\.|Server failures: [\d,]+|Kinds: [\d,]+\. Times: [\d,]+\.\n\nMore is on the admin's page, under Health\. Close this issue once handled\.)$/;
 
 describe('an alert', () => {
   it('holds fixed words and numbers alone', () => {
     const full = { requests: 1e6, rowsRead: 1e9, rowsWritten: 1e6 };
-    const alerts = [...crossed({ databaseBytes: 5e8, day: full }), alertOf(3, 1200)];
-    expect(alerts).toHaveLength(5);
+    const alerts = [
+      ...crossed({ databaseBytes: 5e8, refusals: 2345, day: full }),
+      alertOf(3, 1200),
+    ];
+    expect(alerts).toHaveLength(6);
     for (const alert of alerts) {
       expect(alert?.title).toMatch(WORDS);
       expect(alert?.body).toMatch(WORDS);
@@ -65,7 +68,7 @@ it('an alert is told under its label, whether the label is new or not', async ()
 describe('the free plan', () => {
   it('is told of at half and at four fifths, the highest line alone', () => {
     const at = (share: number) =>
-      crossed({ databaseBytes: FREE.databaseBytes * share }).map((c) => c.title);
+      crossed({ databaseBytes: FREE.databaseBytes * share, refusals: 0 }).map((c) => c.title);
     expect(at(0.49)).toEqual([]);
     expect(at(0.5)).toEqual(['Free plan: the database passed 50%']);
     expect(at(0.95)).toEqual(['Free plan: the database passed 80%']);
@@ -74,6 +77,7 @@ describe('the free plan', () => {
   it('is told of once: the database for good, a busy day again after a month', () => {
     const lines = crossed({
       databaseBytes: FREE.databaseBytes / 2,
+      refusals: 0,
       day: { requests: FREE.requestsPerDay, rowsRead: 0, rowsWritten: 0 },
     });
     const told = lines.map(({ title }) => issue({ title, open: false, createdAt: 0 }));
@@ -97,6 +101,17 @@ describe('the free plan', () => {
     expect(dayOf(answer({}))).toEqual({ requests: 0, rowsRead: 0, rowsWritten: 0 });
     expect(dayOf({ data: null, errors: [{ message: 'no' }] })).toBeUndefined();
   });
+});
+
+it('refusals for limits are told of from a hundred in a day, and of yesterday alone', () => {
+  const titles = (refusals: number) =>
+    crossed({ databaseBytes: 0, refusals }).map((line) => line.title);
+  expect(titles(99)).toEqual([]);
+  expect(titles(100)).toEqual(['Refusals for limits in a day passed 100']);
+  env.DB.raw.exec("INSERT INTO refusals VALUES ('2026-12-24', 5), ('2026-12-25', 7)");
+  const on = (day: string) => ({ ...env.DB.raw.prepare(REFUSALS).get(Date.parse(day)) });
+  expect(on('2026-12-26T06:00:00Z')).toEqual({ refusals: 7 });
+  expect(on('2026-12-28T06:00:00Z')).toEqual({ refusals: 0 });
 });
 
 describe('failures of the server', () => {

@@ -11,6 +11,7 @@ import {
   endOf,
   locationOf,
   SECRET,
+  send,
   signIn,
   trade,
   visit,
@@ -96,6 +97,10 @@ describe('signing in', () => {
       expect((await trade(wrong)).status).toBe(400);
       expect((await trade(end, wrong)).status).toBe(400);
     }
+    // A field it does not know is refused, and the code is not spent on it.
+    const more = await send('/auth/session', { code: end, secret: SECRET, player: 1 });
+    expect(more.status).toBe(400);
+    expect(count('sign_in_codes')).toBe(1);
     later(3 * MINUTE);
     expect((await trade(end)).status).toBe(401);
   });
@@ -122,6 +127,11 @@ describe('signing in', () => {
     const refused = await begin();
     expect(refused.status).toBe(429);
     expect(Number(refused.headers.get('Retry-After'))).toBeGreaterThan(3000);
+    // Counted by the day alone, with nothing of who was refused.
+    await begin();
+    expect(env.DB.raw.prepare('SELECT * FROM refusals').all()).toEqual([
+      { day: new Date().toISOString().slice(0, 10), count: 2 },
+    ]);
   });
 });
 

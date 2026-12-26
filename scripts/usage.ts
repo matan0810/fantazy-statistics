@@ -3,7 +3,7 @@ import { FREE } from '../shared/site.ts';
 import { isJson, numberAt, numbersOnly, setUp, type Alert, type Told } from './watch.ts';
 
 /**
- * How close is the site to what is free? Run by .github/workflows/daily.yml: each line crossed
+ * How close is the site to what is free, and was it asked for more than it allows? Run by .github/workflows/daily.yml: each line crossed
  * opens one issue, which GitHub tells the owner of on the phone. The day's numbers are of the
  * whole Cloudflare account, since that is what the free plan counts.
  *
@@ -11,6 +11,8 @@ import { isJson, numberAt, numbersOnly, setUp, type Alert, type Told } from './w
  */
 export interface Usage {
   databaseBytes: number;
+  /** Requests refused yesterday (UTC) for passing a limit of ours: many may be abuse. */
+  refusals: number;
   /** Yesterday (UTC); undefined where the token may not read it. */
   day?: { requests: number; rowsRead: number; rowsWritten: number } | undefined;
 }
@@ -21,10 +23,16 @@ export interface Crossed extends Alert {
 }
 
 const LINES = [50, 80];
+const REFUSALS_LINE = 100;
 const LABEL = 'usage';
 
+/** The sum of the day before ?1, a time in milliseconds. */
+export const REFUSALS = `
+  SELECT coalesce(sum(count), 0) AS refusals FROM refusals
+  WHERE day = date(?1 / 1000, 'unixepoch', '-1 day')`;
+
 /** Every line crossed now, the highest of each measure alone. */
-export function crossed({ databaseBytes, day }: Usage): Crossed[] {
+export function crossed({ databaseBytes, refusals, day }: Usage): Crossed[] {
   const line = (used: number, free: number) =>
     LINES.filter((percent) => used * 100 >= free * percent).at(-1);
   const measure = (
@@ -44,6 +52,15 @@ export function crossed({ databaseBytes, day }: Usage): Crossed[] {
       true,
       (n) => numbersOnly`Free plan: the database passed ${n}%`,
     ),
+    ...(refusals >= REFUSALS_LINE
+      ? [
+          {
+            title: numbersOnly`Refusals for limits in a day passed ${REFUSALS_LINE}`,
+            body: numbersOnly`${refusals} requests were refused for passing a limit.`,
+            once: false,
+          },
+        ]
+      : []),
     ...(day
       ? [
           ...measure(
@@ -118,7 +135,10 @@ async function main() {
     start: `${day}T00:00:00Z`,
     end: `${dateOf(Date.now())}T00:00:00Z`,
   };
+  const refusals = numberAt(await cloud.row(REFUSALS, [Date.now()]), 'refusals');
+  if (refusals === undefined) throw new Error('No numbers in the answer');
   const usage: Usage = {
+    refusals,
     databaseBytes: await cloud.databaseBytes(),
     day: await cloud
       .analytics(DAY_QUERY, variables)

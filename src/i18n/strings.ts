@@ -475,8 +475,13 @@ const he = {
     managerText: (name: string) =>
       `המינוי של ${name} מאפשר להוסיף שחקנים, לשלוח קישורים, לשנות מדליות וצבעים ולנתק חשבונות. תוצאות, עונות ומינוי מנהלים נשארים רק אצלך. אפשר לבטל בכל רגע.`,
     adminOnly: 'את זה יכול לעשות רק האדמין.',
-    removePlayer: 'הסרת השחקן',
-    hasResults: 'לשחקן יש תוצאות, ולכן אי אפשר להסיר אותו.',
+    disconnectText: (name: string) =>
+      `החשבון של ${name} מתנתק. השם, המדליה והתוצאות נשארים באתר, וכדי להתחבר שוב צריך קישור.`,
+    disconnectYes: 'ניתוק',
+    removePlayer: 'מחיקת השחקן',
+    removeText: (name: string) => `השם, המדליה והצבע של ${name} נמחקים מהאתר. אי אפשר לבטל את זה.`,
+    removeYes: 'מחיקה',
+    hasResults: 'לשחקן יש תוצאות, ולכן אי אפשר למחוק אותו.',
     medalOf: (name: string) => `המדליה של ${name}`,
     inviteFor: (name: string) => `קישור אישי: ${name}`,
     inviteText: (name: string) =>
@@ -1084,8 +1089,14 @@ const en: Strings = {
     managerText: (name) =>
       `${name} will be able to add players, send links, change medals and colours, and disconnect accounts. Results, seasons and naming managers stay with you alone. It can be taken back at any time.`,
     adminOnly: 'Only the site’s admin can do this.',
-    removePlayer: 'Remove the player',
-    hasResults: 'The player has results, so they cannot be removed.',
+    disconnectText: (name) =>
+      `${name}’s account is disconnected. The name, the medal and the results stay on the site, and connecting again takes a link.`,
+    disconnectYes: 'Disconnect',
+    removePlayer: 'Delete the player',
+    removeText: (name) =>
+      `${name}’s name, medal and colour are deleted from the site. This cannot be undone.`,
+    removeYes: 'Delete',
+    hasResults: 'The player has results, so they cannot be deleted.',
     medalOf: (name) => `${name}’s medal`,
     inviteFor: (name) => `Personal link: ${name}`,
     inviteText: (name) =>

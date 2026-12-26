@@ -112,10 +112,11 @@ which visitor it came from.
   request (method, known path, status), with no address, header or body; Cloudflare's own
   per-request log is off.
 - **Too many requests.** Sixty reads a minute from one address, counted by Cloudflare's rate
-  limiter, not in the database.
+  limiter, not in the database. The other limits are counted in it, and so is how many requests a day
+  they refused: a sum for each day, with nothing of who, for 30 days.
 - **SQL.** Outside values reach a query only as bound parameters. The first data is written with every
   quote escaped (`scripts/leagueSeed.ts`), from files that passed `shared/parse.ts`.
-- **Deploying.** `CLOUDFLARE_API_TOKEN` (this account's Workers Scripts and D1, edit) and the
+- **Deploying.** `CLOUDFLARE_API_TOKEN` (this account's Workers → Editor and D1 → Edit) and the
   account id are repository secrets, used only by `deploy-worker.yml`, `deploy.yml` and `daily.yml`, which run from `master`
   with read-only access to the repository's code. The token may also read the account's analytics (numbers), for `daily.yml`.
 

@@ -80,3 +80,10 @@ it('deletes a picture nothing holds, after a day', async () => {
   await cleanUp(env, Date.now() + 2 * DAY);
   expect(count('pictures')).toBe(2);
 });
+
+it('keeps the sums of refusals for thirty days', async () => {
+  const now = Date.UTC(2026, 11, 26, 12);
+  env.DB.raw.exec("INSERT INTO refusals VALUES ('2026-11-25', 1), ('2026-11-26', 1)");
+  await cleanUp(env, now);
+  expect(env.DB.raw.prepare('SELECT day FROM refusals').all()).toEqual([{ day: '2026-11-26' }]);
+});
