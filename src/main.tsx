@@ -7,6 +7,7 @@ import { leagueStore } from './league';
 import { serviceWorkerUrl } from './security/scriptUrl';
 import './styles/global.css';
 import './styles/interaction.css';
+import { ErrorBoundary } from './ui/ErrorBoundary';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
@@ -15,7 +16,9 @@ const show = () =>
   createRoot(root).render(
     <StrictMode>
       <LanguageProvider>
-        <App />
+        <ErrorBoundary>
+          <App />
+        </ErrorBoundary>
       </LanguageProvider>
     </StrictMode>,
   );

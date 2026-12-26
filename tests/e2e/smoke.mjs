@@ -13,6 +13,7 @@ import { preview } from 'vite';
 import { accessible } from './accessible.mjs';
 import { admin } from './admin.mjs';
 import { startApi } from './api.mjs';
+import { crash } from './crash.mjs';
 import { interactive } from './interactive.mjs';
 import { moved } from './moved.mjs';
 import { players } from './players.mjs';
@@ -1008,7 +1009,7 @@ async function main() {
   };
   await Promise.all([desktop(), phoneIn('he-IL'), phoneIn('en-US'), withoutNetwork()]);
   await Promise.all([interactive(play), security(), admin(play), players(play)]);
-  await accessible(play);
+  await Promise.all([accessible(play), crash(play)]);
   await moved({ browser, step });
   await theServer();
 

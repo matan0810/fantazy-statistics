@@ -180,6 +180,12 @@ const he = {
   showFewer: 'פחות',
 
   // records
+  crash: {
+    title: 'משהו השתבש',
+    text: 'המסך הזה לא נפתח. אפשר לחזור לדף הבית ולהמשיך משם.',
+    home: 'לדף הבית',
+  },
+
   recordsTitle: 'שיאים',
   pickChapter: 'פרק',
   recordChapter: {
@@ -738,6 +744,12 @@ const en: Strings = {
   together: 'Seasons together',
   showAllSeasons: (n) => `All ${n} seasons`,
   showFewer: 'Show fewer',
+
+  crash: {
+    title: 'Something went wrong',
+    text: 'This screen did not open. Go to the home page and carry on from there.',
+    home: 'Go home',
+  },
 
   recordsTitle: 'Records',
   pickChapter: 'Chapter',
