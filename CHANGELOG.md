@@ -11,6 +11,8 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+## [3.14.0] - 2026-12-26
+
 ### Added
 
 - The trophies in the opening picture turn too: under a mouse, with a tap, or dragged aside. The others no longer dim.
