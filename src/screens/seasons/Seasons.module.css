@@ -27,8 +27,17 @@
   max-width: 660px;
 }
 
-.show > a {
-  min-width: 240px;
+.steps {
+  display: flex;
+  gap: 10px;
+}
+
+.steps a {
+  min-width: 200px;
+}
+
+.steps button:disabled {
+  opacity: 0.3;
 }
 
 .years {

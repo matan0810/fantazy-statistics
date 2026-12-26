@@ -100,7 +100,7 @@ sharp corners and a great deal of space.
 - **Settings** (`#/settings`) is what each person sets for themselves: _Display_, the look, the colour and the
   language; _Account_, which player it is, signing out, and last of all deleting. The account is there only
   for whoever is signed in. **About** is about the site alone: what it holds, all the data as
-  a file, what is new (the releases), how to write to the owner, the credits the fonts and drawings require, with their full texts in
+  a file, the credits the fonts and drawings require, with their full texts in
   `public/licenses.txt`, and its version. The foot of every page has the
   version, which leads there, and a link to the privacy page. That page is one for all the owner's sites (`src/ui/PrivacyLink.tsx`); the site has no text of its own on
   privacy, so the two cannot disagree. The same link is beside every sign-in.
@@ -113,10 +113,10 @@ sharp corners and a great deal of space.
   back closes it. The rooms' own lists, Seasons and Players, open the page at once, since that is
   what one came to them for. So do the ways to set players against each other.
 - **The way back.** A page reached from the middle of another one says so in a line above it, "Back
-  to Champions League 25/26", and returns to the very place. From its room's own list it says
-  nothing: the lit room does.
+  to Champions League 25/26", and returns to the very place. A player or a season
+  reached from its list, or by its address, has the way to that list there: "Back to Players".
 - **The Seasons room.** The years of a competition, each with its champion, beside the podium of the
-  one that is chosen, all on one screen of a computer; the button under it opens the whole season.
+  one that is chosen, all on one screen of a computer; the button under it opens the whole season, between arrows to the years beside it; the arrow keys and a swipe on the podium do the same.
   The years are a column at the side where reading ends, so in Hebrew at the left (the owner, 2026-12-25).
   Under 1000px they are a strip over the podium that a finger moves, the newest at the right and in sight.
 - **A season's head.** The competition, and under it the year between two buttons, the years beside

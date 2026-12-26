@@ -21,6 +21,24 @@
   text-align: end;
 }
 
+/* The champion: a soft light along the row, and the name and the points in gold. */
+.table .row[data-winner] {
+  background-color: rgb(var(--glow) / 5%);
+}
+
+.table .row[data-winner] > td {
+  border-block-color: var(--gold-line);
+}
+
+.row[data-winner] .name,
+.row[data-winner] .points {
+  color: var(--gold-text);
+}
+
+.row[data-winner] .name {
+  font-size: 1.8rem;
+}
+
 .who {
   display: flex;
   align-items: center;

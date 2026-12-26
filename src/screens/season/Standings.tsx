@@ -32,6 +32,7 @@ export function Standings({ table }: { table: Placing[] }) {
             <tr
               key={p.player.id}
               className={`${styles.row} lit`}
+              data-winner={p.result.rank === 1 ? '' : undefined}
               onClick={(e) => !e.defaultPrevented && openPeek(href)}
             >
               <td className={styles.rank}>

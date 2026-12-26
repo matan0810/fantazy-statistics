@@ -234,6 +234,11 @@ button:disabled {
   transform: scaleX(-1);
 }
 
+/* Inside a part that runs left to right in both languages, as time does, they follow it. */
+[dir='rtl'] [dir='ltr'] .chevron:not(.back) {
+  transform: none;
+}
+
 @keyframes rise {
   from {
     opacity: 0;

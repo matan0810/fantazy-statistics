@@ -15,7 +15,9 @@ old `gh-pages` branch), dated by that deploy.
 
 - The trophies in the opening picture turn too: under a mouse, with a tap, or dragged aside. The others no longer dim.
 - All the league's data can be downloaded from About, as a spreadsheet and as JSON.
-- About leads to what is new in each version, and to a way to write to the owner.
+- A player's page has a way back to the list of players, and a season's to the seasons.
+- In Seasons the years can be turned one at a time: arrows beside the button, the arrow keys, or a swipe on the podium.
+- The champion stands out softly in a season's final table, in gold.
 - Once a week the site and its server are checked, and the owner is told if they do not answer.
 
 ### Changed

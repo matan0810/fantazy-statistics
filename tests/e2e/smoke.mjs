@@ -141,14 +141,6 @@ async function main() {
     const book = await save('אקסל');
     assert.ok(book.startsWith('PK') && book.includes('rightToLeft="1"'), 'a right-to-left book');
     assert.equal(book.split('<row ').length - 1, 101 + 1 + data.players.length + 1);
-    assert.match(
-      (await page.getByRole('link', { name: 'מה חדש' }).getAttribute('href')) ?? '',
-      /github\.com\/.*\/releases$/,
-    );
-    assert.match(
-      (await page.getByRole('link', { name: 'יצירת קשר' }).getAttribute('href')) ?? '',
-      /^mailto:/,
-    );
     const licences = await page.getByRole('link', { name: 'רישיונות' }).getAttribute('href');
     const text = await (await page.request.get(new URL(licences ?? '', url).href)).text();
     assert.match(text, /game-icons\.net[\s\S]*GNU GENERAL PUBLIC LICENSE[\s\S]*SIL OPEN FONT/);
@@ -331,6 +323,14 @@ async function main() {
     await years.getByRole('button', { name: /2020/ }).waitFor();
     await page.getByRole('button', { name: 'אלופות' }).click();
     await years.getByRole('button', { name: '25/26 גבי', pressed: true }).waitFor();
+    // The years are also turned one at a time, by the arrows under the podium and the keys.
+    const year = page.getByRole('list', { name: 'עונות' }).locator('[aria-pressed="true"]');
+    await page.getByRole('button', { name: 'עונה קודמת: 24/25' }).click();
+    assert.match(await year.innerText(), /24\/25/);
+    await page.keyboard.press('ArrowRight');
+    await page.getByRole('button', { name: 'עונה קודמת: 24/25' }).waitFor();
+    assert.match(await year.innerText(), /25\/26/);
+    assert.ok(await page.getByRole('button', { name: 'עונה הבאה', exact: true }).isDisabled());
     await page.getByRole('link', { name: 'לעונה המלאה' }).click();
     await page.getByRole('heading', { level: 1, name: /ליגת האלופות\s*25\/26/ }).waitFor();
     assert.match(page.url(), /#\/season\/22$/);
@@ -341,7 +341,7 @@ async function main() {
     await page.keyboard.press('ArrowRight');
     await page.getByRole('heading', { level: 1, name: /24\/25/ }).waitFor();
     const wayBack = page.getByRole('navigation', { name: 'הדרך חזרה' }).getByRole('link');
-    assert.equal(await wayBack.count(), 0, 'from its own list a season says nothing of a way back');
+    assert.equal(await wayBack.innerText(), 'חזרה לעונות');
     step(
       'desktop: the years beside their podium, a season, and the ones on either side of its year',
     );
@@ -948,16 +948,26 @@ async function main() {
     step(`phone ${locale}: back returns to the same place on the page`);
 
     // A finger turns the seasons as pages: to the later one, which is on the right.
-    await phone.goto(`${url}#/season/4`);
-    await phone.getByRole('heading', { level: 1, name: /15\/16/ }).waitFor();
     const swiper = await context.newCDPSession(phone);
     const [fromX, toX] = [260, 120];
     const at = (x) => [{ x, y: 300 }];
-    await swiper.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(fromX) });
-    await swiper.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(toX) });
-    await swiper.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    const swipe = async () => {
+      const send = (type, touchPoints) =>
+        swiper.send('Input.dispatchTouchEvent', { type, touchPoints });
+      await send('touchStart', at(fromX));
+      await send('touchMove', at(toX));
+      await send('touchEnd', []);
+    };
+    await phone.goto(`${url}#/season/4`);
+    await phone.getByRole('heading', { level: 1, name: /15\/16/ }).waitFor();
+    await swipe();
     await phone.getByRole('heading', { level: 1, name: /16\/17/ }).waitFor();
-    step(`phone ${locale}: a swipe turns to the next season`);
+    await phone.goto(`${url}#/seasons/ucl/4`);
+    const chosen = phone.locator('main ul [aria-pressed="true"]');
+    await chosen.filter({ hasText: '15/16' }).waitFor();
+    await swipe();
+    await chosen.filter({ hasText: '16/17' }).waitFor();
+    step(`phone ${locale}: a swipe turns to the next season, on its page and in the room`);
     await context.close();
   };
 

@@ -22,8 +22,6 @@ const he = {
   accents: { gold: 'זהב', blue: 'כחול', green: 'ירוק', wine: 'בורדו' },
   languageLabel: 'שפה',
   about: 'אודות',
-  news: 'מה חדש',
-  contact: 'יצירת קשר',
   settings: {
     title: 'הגדרות',
     display: 'תצוגה',
@@ -578,8 +576,6 @@ const en: Strings = {
   accents: { gold: 'Gold', blue: 'Blue', green: 'Green', wine: 'Burgundy' },
   languageLabel: 'Language',
   about: 'About',
-  news: "What's new",
-  contact: 'Contact',
   settings: {
     title: 'Settings',
     display: 'Display',

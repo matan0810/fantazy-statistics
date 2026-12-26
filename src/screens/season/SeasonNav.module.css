@@ -83,11 +83,6 @@
   color: var(--gold);
 }
 
-/* It points along time, and time does not turn round with the language. */
-.years .nav a.later svg {
-  transform: none;
-}
-
 @media (max-width: 420px) {
   .nav a {
     gap: 6px;

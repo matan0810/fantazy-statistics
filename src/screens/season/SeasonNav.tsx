@@ -1,7 +1,7 @@
-import { useEffect } from 'react';
 import type { Season } from '../../../shared/types';
 import { seasonLabel } from '../../domain/competitions';
 import { routeHash } from '../../domain/routes';
+import { useArrowKeys } from '../../hooks/useArrowKeys';
 import { navigate } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
 import { ChevronIcon } from '../../ui/icons';
@@ -19,24 +19,11 @@ interface Props {
 export function SeasonNav({ earlier, later }: Props) {
   const { t } = useI18n();
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (
-        e.altKey ||
-        e.ctrlKey ||
-        e.metaKey ||
-        (e.target as HTMLElement).closest('input, textarea, dialog')
-      )
-        return;
-      const next = { ArrowLeft: earlier, ArrowRight: later }[e.key];
-      if (next) {
-        e.preventDefault();
-        navigate({ name: 'season', id: next.id });
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [earlier, later]);
+  useArrowKeys((to) => {
+    const next = to === 'left' ? earlier : later;
+    if (next) navigate({ name: 'season', id: next.id });
+    return next !== undefined;
+  });
 
   const label = (s: Season) => seasonLabel(s.year, s.competition);
   return (
