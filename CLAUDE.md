@@ -314,11 +314,12 @@ alone.
 
 ## 10. Exemptions from the standard
 
-A rule of the standard that is neither followed nor listed here is a gap to close, not a choice. The
-gaps that wait for the owner's decision are in
-[issue 13](https://github.com/matan0810/fantazy-statistics/issues/13).
+A rule of the standard that is neither followed nor listed here is a gap to close, not a choice; such
+gaps are in the open issues.
 
 - **Hosting:** the site is on Cloudflare, not GitHub Pages, at a free address and so an origin of its own (the
   owner, 2026-12-24).
 - **Sign-in** asks Google for `openid` alone, without `profile`: a person here is one of the league's players,
   so no name is needed from Google. It is stricter than the standard.
+- **Light first:** everyone sees the light look until they choose the dark one, whatever the device says (the
+  owner, 2026-12-26).

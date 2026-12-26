@@ -97,6 +97,8 @@ sharp corners and a great deal of space.
   their own name and medal instead of both, one button, and it opens the same menu with their pages first (My medal, and
   for an admin the admin area; `src/admin/role.ts`). It is a small list under its button, on a
   phone too. What it shows is only a hint; the server asks who it is at every request.
+- **No "how to use" page:** the screens explain themselves, and About says what the site is (the owner,
+  2026-12-26).
 - **Settings** (`#/settings`) is what each person sets for themselves: _Display_, the look, the colour and the
   language; _Account_, which player it is, signing out, and last of all deleting. The account is there only
   for whoever is signed in. **About** is about the site alone: what it holds, all the data as
