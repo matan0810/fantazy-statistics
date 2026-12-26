@@ -56,7 +56,7 @@ describe('the group’s link', () => {
     env.DB.raw.prepare('UPDATE group_invite SET created_at = created_at - ?').run(INVITE_MS + 1);
     expect(await works(late)).toBe(404);
     expect(await people(token)).toMatchObject({ group: false });
-    await cleanUp(env.DB);
+    await cleanUp(env);
     expect(count('group_invite')).toBe(0);
   });
 

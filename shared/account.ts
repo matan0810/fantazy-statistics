@@ -39,3 +39,6 @@ export function parseMe(raw: unknown): Me {
   const manager = player !== null && raw.manager === true;
   return { code: raw.code, admin: raw.admin === true, player, manager };
 }
+
+/** An account nobody uses for this many years is deleted, never a site admin's; the settings say so. */
+export const IDLE_YEARS = 8;

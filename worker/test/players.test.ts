@@ -92,7 +92,7 @@ describe('a personal link', () => {
     const code = await inviteTo(await admin(), 2);
     env.DB.raw.prepare('UPDATE invites SET created_at = created_at - ?').run(INVITE_MS + 1);
     expect((await send('/me/player', { player: 2, code }, await signIn('nati'))).status).toBe(404);
-    await cleanUp(env.DB);
+    await cleanUp(env);
     expect(count('invites')).toBe(0);
   });
 

@@ -92,12 +92,13 @@ export async function signOut(request: Request, env: Env): Promise<Response> {
   return noContent();
 }
 
+/** The codes in `ADMIN_USERS`, without dashes: how the admins' ids begin. */
+export const adminCodes = (env: Env): string[] =>
+  (env.ADMIN_USERS ?? '').split(',').map((code) => code.toLowerCase().replace(/[\s-]/g, ''));
+
 /** Whether `ADMIN_USERS` names this account by its code. */
 export const isAdmin = (env: Env, user: string) =>
-  (env.ADMIN_USERS ?? '')
-    .split(',')
-    .map((code) => code.toLowerCase().replace(/[\s-]/g, ''))
-    .includes(accountCode(user).replaceAll('-', ''));
+  adminCodes(env).includes(accountCode(user).replaceAll('-', ''));
 
 /** The admin making a request: every admin address asks this before anything else. */
 export async function adminOf(request: Request, env: Env): Promise<string> {

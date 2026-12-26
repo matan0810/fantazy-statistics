@@ -7,5 +7,5 @@ import type { Env } from './env';
 export default {
   fetch: handle,
   // The schedule of wrangler.jsonc: deletions that happen on time, not on a request.
-  scheduled: async (_event: unknown, env: Env): Promise<void> => cleanUp(env.DB),
+  scheduled: async (_event: unknown, env: Env): Promise<void> => cleanUp(env),
 };

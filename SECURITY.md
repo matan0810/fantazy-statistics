@@ -10,22 +10,22 @@ repository to the live site (only reviewed work reaches it).
 
 ## What the site stores on a device
 
-In `localStorage`, all optional (the site works without storage):
+In `localStorage`, all optional (the site works without storage). The names are in `src/saved.ts`:
 
-| Key                           | What                                                                                                                    |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `hall-of-fame:language`       | The language chosen in the menu                                                                                         |
-| `hall-of-fame:look`           | The look chosen in the menu, light or dark                                                                              |
-| `hall-of-fame:colour`         | The site's colour chosen in the settings                                                                                |
-| `hall-of-fame:records-filter` | The competitions counted on Records and at home                                                                         |
-| `hall-of-fame:opened`         | The seasons already opened, so a new podium is revealed once                                                            |
-| `hall-of-fame:quiz-best`      | The best score in the quiz                                                                                              |
-| `hall-of-fame:league`         | The latest league from the server, to open at once and offline                                                          |
-| `hall-of-fame:account`        | Whoever signed in: the session's token                                                                                  |
-| `hall-of-fame:role`           | What whoever signed in is (admin, manager, player, neither) and which player, so the header shows their medal and pages |
-| `hall-of-fame:sign-in`        | Only while signing in: a random secret that proves the same browser finished it                                         |
-| `hall-of-fame:sign-in-for`    | Only while signing in: the page to come back to, one of a closed list; a link to join among them                        |
-| `hall-of-fame:draft:<season>` | Admins only: a season being typed, until it is published                                                                |
+| Key                                 | What                                                                                                                    |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `fantazy-statistics:language`       | The language chosen in the menu                                                                                         |
+| `fantazy-statistics:look`           | The look chosen in the menu, light or dark                                                                              |
+| `fantazy-statistics:colour`         | The site's colour chosen in the settings                                                                                |
+| `fantazy-statistics:records-filter` | The competitions counted on Records and at home                                                                         |
+| `fantazy-statistics:opened`         | The seasons already opened, so a new podium is revealed once                                                            |
+| `fantazy-statistics:quiz-best`      | The best score in the quiz                                                                                              |
+| `fantazy-statistics:league`         | The latest league from the server, to open at once and offline                                                          |
+| `fantazy-statistics:account`        | Whoever signed in: the session's token                                                                                  |
+| `fantazy-statistics:role`           | What whoever signed in is (admin, manager, player, neither) and which player, so the header shows their medal and pages |
+| `fantazy-statistics:sign-in`        | Only while signing in: a random secret that proves the same browser finished it                                         |
+| `fantazy-statistics:sign-in-for`    | Only while signing in: the page to come back to, one of a closed list; a link to join among them                        |
+| `fantazy-statistics:draft:<season>` | Admins only: a season being typed, until it is published                                                                |
 
 The service worker keeps a copy of the site's own files in the Cache Storage
 (`hall-of-fame-v2`). Scroll positions for the back button live in memory only, per tab.
@@ -118,7 +118,7 @@ for: the scope is `openid` alone, so Google sends no name and no email.
   last used; for a player, which player they are and whether they manage the players; sessions, states, codes, links to join and the address in a rate counter, each as such a hash too.
   The pepper is made by the first deploy and lives only in Cloudflare.
 - **Deleted on time** by the Worker's schedule, every ten minutes: states, codes, links to join and counters when
-  their time ends, sessions after a year, accounts unused for 24 months, the log after a year.
+  their time ends, sessions after a year, accounts unused for 8 years (an admin's stays), the log after a year.
   "Delete the account" does it at once, and takes the account's code off the log.
 - **Limits**: 30 sign-ins and 60 code trades an hour from one address, 60 admin calls a minute.
 

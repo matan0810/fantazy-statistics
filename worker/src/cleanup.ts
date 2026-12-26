@@ -1,19 +1,26 @@
+import { IDLE_YEARS } from '../../shared/account';
 import { INVITE_MS } from '../../shared/medals';
 import { SIGN_IN_MS } from './auth';
-import { CODE_MS } from './session';
-import type { Sql } from './sql';
+import type { Env } from './env';
+import { adminCodes, CODE_MS } from './session';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-export const IDLE_ACCOUNT_MS = 730 * DAY_MS;
+/** Leap years are not cut short. */
+export const IDLE_ACCOUNT_MS = IDLE_YEARS * 365.25 * DAY_MS;
 export const LOG_MS = 365 * DAY_MS;
 export const LOG_ROWS = 1000;
 
+/** Unused for too long, and not an admin's: before ?1, and a code that is not in the JSON list ?2. */
+const IDLE = 'last_seen_at < ?1 AND substr(id, 1, 12) NOT IN (SELECT value FROM json_each(?2))';
+
 /**
  * Deletes what has had its time, on the Worker's schedule (`wrangler.jsonc`), so nothing waits
- * for a request: sign-ins under way, codes, links to join, sessions, counters, accounts nobody used, the old
+ * for a request: sign-ins under way, codes, links to join, sessions, counters, accounts nobody used but an admin's, the old
  * end of the log, and pictures that no season and no change in the log holds.
  */
-export async function cleanUp(sql: Sql, now: number = Date.now()): Promise<void> {
+export async function cleanUp(env: Env, now: number = Date.now()): Promise<void> {
+  const sql = env.DB;
+  const idle = [now - IDLE_ACCOUNT_MS, JSON.stringify(adminCodes(env))] as const;
   await sql.batch([
     sql.prepare('DELETE FROM sign_ins WHERE created_at < ?1').bind(now - SIGN_IN_MS),
     sql.prepare('DELETE FROM sign_in_codes WHERE created_at < ?1').bind(now - CODE_MS),
@@ -25,10 +32,10 @@ export async function cleanUp(sql: Sql, now: number = Date.now()): Promise<void>
     sql
       .prepare(
         `UPDATE changes SET by_code = NULL WHERE replace(by_code, '-', '') IN
-           (SELECT substr(id, 1, 12) FROM users WHERE last_seen_at < ?1)`,
+           (SELECT substr(id, 1, 12) FROM users WHERE ${IDLE})`,
       )
-      .bind(now - IDLE_ACCOUNT_MS),
-    sql.prepare('DELETE FROM users WHERE last_seen_at < ?1').bind(now - IDLE_ACCOUNT_MS),
+      .bind(...idle),
+    sql.prepare(`DELETE FROM users WHERE ${IDLE}`).bind(...idle),
     sql
       .prepare(
         'DELETE FROM changes WHERE at < ?1 OR id <= (SELECT coalesce(max(id), 0) FROM changes) - ?2',
