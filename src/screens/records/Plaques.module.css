@@ -104,3 +104,17 @@
     margin-block-start: 2px;
   }
 }
+
+/* The smallest phones: the figure goes under the words, which get the width. */
+@media (max-width: 360px) {
+  .plaque {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'medals label' 'medals who' 'medals sub' 'medals value';
+  }
+
+  .value {
+    justify-self: start;
+    margin-block-start: 8px;
+    font-size: 1.7rem;
+  }
+}

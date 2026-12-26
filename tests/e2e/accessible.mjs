@@ -1,5 +1,5 @@
 // Every screen, by day and in the dark, on a desktop and a phone, passes axe-core's rules:
-// contrast, names, roles, headings, landmarks.
+// contrast, names, roles, headings, landmarks. It also fits the width, down to the smallest phones.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -28,7 +28,53 @@ const SCREENS = [
   '#/settings',
 ];
 
-export async function accessible({ url, open, step }) {
+// Nothing in the header is cut by the screen's edge, and nothing covers anything else.
+async function headerFits(page, where) {
+  const wrong = await page.evaluate(() => {
+    const parts = [...document.querySelectorAll('#root > header :is(a, button)')]
+      .map((el) => ({ name: el.textContent.trim(), el, box: el.getBoundingClientRect() }))
+      .filter(({ box }) => box.width > 0);
+    const cut = parts.filter(
+      ({ el, box }) =>
+        box.left < 0 || box.right > innerWidth || el.scrollWidth > el.clientWidth + 1,
+    );
+    const covered = parts.filter(({ box: a }, i) =>
+      parts
+        .slice(i + 1)
+        .some(
+          ({ box: b }) =>
+            a.left < b.right - 1 &&
+            b.left < a.right - 1 &&
+            a.top < b.bottom - 1 &&
+            b.top < a.bottom - 1,
+        ),
+    );
+    return [...cut.map((p) => `cut: ${p.name}`), ...covered.map((p) => `covered: ${p.name}`)];
+  });
+  assert.deepEqual(wrong, [], `${where}: the header`);
+}
+
+// The page clips what sticks out sideways, so words that do are looked for. A chart that is
+// turned to, a strip that scrolls and a table for screen readers may hold more than they show.
+async function wordsFit(page, where) {
+  const out = await page.evaluate(() => {
+    const scrolls = (el) =>
+      el && (/auto|scroll/.test(getComputedStyle(el).overflowX) || scrolls(el.parentElement));
+    return [...document.querySelectorAll('main *')]
+      .filter(
+        (el) =>
+          !el.children.length && el.textContent.trim() && !el.closest('svg, .visually-hidden'),
+      )
+      .filter((el) => {
+        const { left, right, width } = el.getBoundingClientRect();
+        return width > 0 && (left < -1 || right > innerWidth + 1) && !scrolls(el);
+      })
+      .map((el) => el.textContent.trim());
+  });
+  assert.deepEqual(out, [], `${where}: cut by the edge`);
+}
+
+export async function accessible({ url, open, step, noOverflow }) {
   const check = async (width, look, locale) => {
     const tag = `${width}px ${look} ${locale}`;
     // Contrast is measured on the final colours, not halfway through a fade.
@@ -43,6 +89,9 @@ export async function accessible({ url, open, step }) {
     for (const screen of SCREENS) {
       await page.goto(url + screen);
       await page.locator('main h1').first().waitFor();
+      await headerFits(page, `${tag} ${screen}`);
+      await wordsFit(page, `${tag} ${screen}`);
+      await noOverflow(page, `${tag} ${screen}`);
       // Run by the test tool, not by the page: the page's policy allows no such script.
       await page.evaluate(`${AXE};0`);
       const wrong = await page.evaluate(async () => {
@@ -61,6 +110,11 @@ export async function accessible({ url, open, step }) {
     check(1280, 'dark', 'en-US'),
     check(390, 'dark', 'he-IL'),
     check(390, 'light', 'en-US'),
+    check(360, 'light', 'he-IL'),
+    check(320, 'dark', 'en-US'),
+    check(320, 'light', 'he-IL'),
   ]);
-  step('every screen is accessible: desktop and phone, by day and in the dark, both languages');
+  step(
+    'every screen fits and is accessible: desktop, phone and the smallest phones, by day and in the dark, both languages',
+  );
 }

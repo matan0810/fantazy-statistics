@@ -65,3 +65,13 @@
     font-size: 1rem;
   }
 }
+
+@media (max-width: 360px) {
+  .head {
+    column-gap: 10px;
+  }
+
+  .score {
+    font-size: 3.2rem;
+  }
+}

@@ -56,3 +56,11 @@
     font-size: 1.9rem;
   }
 }
+
+/* The smallest phones: a long league's name takes two lines. */
+@media (max-width: 360px) {
+  .season {
+    text-wrap: balance;
+    white-space: normal;
+  }
+}

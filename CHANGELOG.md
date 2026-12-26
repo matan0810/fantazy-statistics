@@ -21,6 +21,11 @@ old `gh-pages` branch), dated by that deploy.
 - The records page is designed anew: plaques of one size, opening with progress, with no giant record at the top.
 - A record that is shared names everyone who holds it.
 
+### Fixed
+
+- On the smallest phones a player's figures, a champion's competition and the names of a duel were cut by the screen's edge.
+- A screen that fails says so and leads home, instead of leaving a blank page.
+
 ### Removed
 
 - The records of most podiums (the medal table has it), best average (newer seasons score more, so it misled) and closest title (the same season as the heartbreak).
