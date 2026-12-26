@@ -22,4 +22,7 @@ export interface Env {
   ACCOUNT_PEPPER?: string;
   /** The admins' account codes, comma separated (shared/account.ts). No admin without it. */
   ADMIN_USERS?: string;
+  /** The version deployed, and when, in milliseconds: set by the deploy. */
+  VERSION?: string;
+  DEPLOYED_AT?: string;
 }

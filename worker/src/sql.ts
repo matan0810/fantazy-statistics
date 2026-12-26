@@ -10,7 +10,8 @@ export type Value = string | number | null;
 export interface Statement {
   bind(...values: Value[]): Statement;
   first(): Promise<unknown>;
-  all(): Promise<{ results: unknown[] }>;
+  /** `meta` is D1's own account of the query; the tests' database has none. */
+  all(): Promise<{ results: unknown[]; meta?: unknown }>;
   run(): Promise<unknown>;
 }
 
@@ -23,7 +24,7 @@ export interface Sql {
 /** A row read back is checked like any outside data: a bad one is a server error. */
 export type Row = Record<string, unknown>;
 
-function asRow(value: unknown): Row | undefined {
+export function asRow(value: unknown): Row | undefined {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
     ? Object.fromEntries(Object.entries(value))
     : undefined;

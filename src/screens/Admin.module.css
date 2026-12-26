@@ -296,3 +296,41 @@
   overflow-wrap: anywhere;
   user-select: all;
 }
+
+/* ---- the site as a whole ---- */
+
+.wide {
+  width: 100%;
+}
+
+.under {
+  color: var(--text);
+  font-family: var(--label);
+  font-size: 1.15rem;
+}
+
+.said {
+  color: var(--text);
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+}
+
+/* Folded away and in red: nobody comes here on an ordinary day. */
+.danger > summary {
+  min-height: var(--tap);
+  color: var(--danger);
+  font-family: var(--label);
+  font-size: 1.15rem;
+  line-height: var(--tap);
+  cursor: pointer;
+}
+
+.danger[open] > :not(summary, dialog) {
+  margin-block-end: 16px;
+}
+
+@media (hover: hover) {
+  .danger > summary:hover {
+    color: var(--text);
+  }
+}

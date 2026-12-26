@@ -2,6 +2,14 @@ import { parseMe, TOKEN, type Me } from '../../shared/account';
 import type { Correction } from '../../shared/correction';
 import type { MedalName } from '../../shared/medals';
 import { isObject, PICTURE_PATH } from '../../shared/parse';
+import {
+  isSiteAct,
+  parseSiteOverview,
+  type MessageDays,
+  type SiteAct,
+  type SiteMessage,
+  type SiteOverview,
+} from '../../shared/site';
 import { parseSeasonDoc, type SeasonDoc } from '../../shared/seasonDoc';
 
 /** The calls to the server of whoever is signed in. Every answer is checked before anything uses it. */
@@ -166,6 +174,8 @@ export interface Change {
   undoes: number | null;
   /** A line of the time when a locked season could be opened: nothing changed in it. */
   opening: boolean;
+  /** Something done to the site itself, and to no season. */
+  site: SiteAct | null;
 }
 
 /** A season that can be changed now, and until when. */
@@ -196,6 +206,7 @@ export function parseChange(raw: unknown): Change {
     after: docOrNull(raw.after),
     undoes: typeof undoes === 'number' ? undoes : null,
     opening: raw.opening === true,
+    site: isSiteAct(raw.site) ? raw.site : null,
   };
 }
 
@@ -218,3 +229,14 @@ export async function askOverview(token: string): Promise<Overview> {
     changes: answer.changes.map(parseChange),
   };
 }
+
+/** The site as a whole. Every change to it is answered with how it stands now. */
+const siteCall = async (token: string, method: string, path: string, body?: object) =>
+  parseSiteOverview(await ask(token, method, path, body));
+export const askSite = (token: string): Promise<SiteOverview> =>
+  siteCall(token, 'GET', '/admin/site');
+export const putMessage = (token: string, message: SiteMessage & { days: MessageDays }) =>
+  siteCall(token, 'POST', '/admin/message', message);
+export const takeMessageDown = (token: string) => siteCall(token, 'DELETE', '/admin/message');
+export const pauseSignIn = (token: string, paused: boolean) =>
+  siteCall(token, 'POST', '/admin/pause', { paused });

@@ -168,7 +168,8 @@ export async function undo(request: Request, env: Env): Promise<Response> {
     throw new HttpError(400, 'Invalid request');
   const row = await first(env.DB.prepare('SELECT * FROM changes WHERE id = ?1').bind(change));
   if (!row) throw new HttpError(404, 'Not found');
-  if (textOrNull(row, 'reason') !== null) throw new HttpError(400, 'Nothing to undo');
+  if (textOrNull(row, 'reason') !== null || textOrNull(row, 'site') !== null)
+    throw new HttpError(400, 'Nothing to undo');
   const { league, revision } = await current(env);
   const id = int(row, 'season_id');
   const now = seasonDoc(league, id);
@@ -224,6 +225,7 @@ export async function overview(request: Request, env: Env): Promise<Response> {
       after: kept(row, 'after'),
       undoes: intOrNull(row, 'undoes'),
       opening: textOrNull(row, 'reason') !== null,
+      site: textOrNull(row, 'site'),
     })),
   });
 }

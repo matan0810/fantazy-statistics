@@ -3,7 +3,8 @@ import { isObject } from '../../shared/parse';
 import type { Env } from './env';
 import { hasPepper, keyed } from './pepper';
 import { address, hit } from './rate';
-import { giveCode } from './session';
+import { giveCode, isAdmin } from './session';
+import { isPaused } from './site';
 import { first, text } from './sql';
 import { base64url, fromBase64url, newToken } from './tokens';
 
@@ -123,5 +124,7 @@ export async function finishSignIn(request: Request, env: Env): Promise<Response
   const sub = readIdToken(idToken, clientId, await nonceOf(env, state), now);
   if (!sub) return toSite(env, { error: 'failed' });
   const user = await keyed(env, `google:${sub}`);
+  // An admin always comes in, or nobody could allow it again.
+  if (!isAdmin(env, user) && (await isPaused(env.DB))) return toSite(env, { error: 'paused' });
   return toSite(env, await giveCode(env, user, text(started, 'device'), now));
 }

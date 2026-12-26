@@ -9,7 +9,7 @@ export const TOKEN = /^[\w-]{43}$/;
 export const DEVICE_SECRET = /^[0-9a-f]{64}$/;
 
 /** Why a sign-in came back with no code. */
-export const SIGN_IN_ERRORS = ['unavailable', 'expired', 'cancelled', 'failed'] as const;
+export const SIGN_IN_ERRORS = ['unavailable', 'paused', 'expired', 'cancelled', 'failed'] as const;
 export type SignInError = (typeof SIGN_IN_ERRORS)[number];
 export const isSignInError = (v: unknown): v is SignInError =>
   SIGN_IN_ERRORS.some((error) => error === v);

@@ -293,6 +293,9 @@ latest version plus every Unreleased line marked live.
 
 - _How it is found:_ `uptime.yml` asks the site and the server for the league once a week, or when run
   by hand from the Actions tab, and opens an issue labelled `site-down`, which it closes once all is well.
+  `daily.yml` opens one labelled `failures` or `usage`; what failed is on the admin's page, under Health.
+  **The repository is public: an alert holds fixed words and numbers only** (the owner, 2026-12-26), no
+  address, no id and no text of an error (`scripts/watch.ts`).
 - _Rollback first:_ in the repository's Actions tab the owner can re-run the Deploy run of the
   previous release, which publishes that version again.
 - _Hotfix:_ fix on `dev` with a test that reproduces the bug, add a `Fixed` line to the

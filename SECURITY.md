@@ -33,8 +33,8 @@ The service worker keeps a copy of the site's own files in the Cache Storage
 ## Hosts
 
 The site talks to its own address and to one host more: its server,
-`pantheon-api.mey-apps.workers.dev` (`api` in `package.json`), for the latest results and the
-screenshots added since. The request carries no cookie, no identifier and no choice of the visitor's; as with any request,
+`pantheon-api.mey-apps.workers.dev` (`api` in `package.json`), for the latest results, the
+screenshots added since and the admin's message to everyone. The request carries no cookie, no identifier and no choice of the visitor's; as with any request,
 Cloudflare sees the internet address it came from. Fonts are bundled, there are no analytics and
 no third-party scripts. The browser test fails on a request to any other host. A new outside
 host needs a reason and a line here, and a change to the policy below. Whoever signs in is sent
@@ -89,7 +89,13 @@ about visitors.
 - **Screenshots** must be JPEG by their first bytes. They are served as `image/jpeg`, `nosniff`,
   as an attachment and with a policy that runs nothing, so none can act as a page. The site draws
   each picture anew before sending it, which drops where and when it was taken.
-- **Errors and logs name nothing.** An unexpected error is a plain 500. One line is logged per
+- **Stopping sign-in** (`worker/src/site.ts`) keeps out all but the admins, for when something is wrong. It is
+  checked on Google's way back, before an account is made.
+- **Alerts are public**, as the repository is: the issues that `daily.yml` and `uptime.yml` open, and those
+  runs' logs, hold fixed words and numbers alone (`scripts/watch.ts`). The query that looks for failures
+  asks the database for counts and nothing else.
+- **Errors and logs name nothing.** An unexpected error is a plain 500, counted by the address's shape and
+  the kind of error alone (`worker/src/errors.ts`), until 90 days pass without it. One line is logged per
   request (method, known path, status), with no address, header or body; Cloudflare's own
   per-request log is off.
 - **Too many requests.** Sixty reads a minute from one address, counted by Cloudflare's rate
@@ -97,8 +103,8 @@ about visitors.
 - **SQL.** Outside values reach a query only as bound parameters. The first data is written with every
   quote escaped (`scripts/leagueSeed.ts`), from files that passed `shared/parse.ts`.
 - **Deploying.** `CLOUDFLARE_API_TOKEN` (this account's Workers Scripts and D1, edit) and the
-  account id are repository secrets, used only by `deploy-worker.yml` and `deploy.yml`, which run from `master`
-  with read-only access to the repository.
+  account id are repository secrets, used only by `deploy-worker.yml`, `deploy.yml` and `daily.yml`, which run from `master`
+  with read-only access to the repository's code. The token may also read the account's analytics (numbers), for `daily.yml`.
 
 Checked by `worker/test/`.
 

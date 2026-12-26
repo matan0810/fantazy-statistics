@@ -1,0 +1,19 @@
+.facts {
+  width: 100%;
+  margin: 0;
+}
+
+.facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 20px;
+  padding-block: 10px;
+  border-block-end: 1px solid var(--line);
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--text);
+}

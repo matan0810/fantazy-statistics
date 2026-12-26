@@ -83,8 +83,11 @@ with its revision, `GET /health`, the screenshots added since it exists, and the
 
 `.github/workflows/deploy-worker.yml` deploys it from `master` once two repository secrets
 exist: `CLOUDFLARE_API_TOKEN` (an account token named after the site: the "Edit Cloudflare
-Workers" card plus D1 → Edit) and `CLOUDFLARE_ACCOUNT_ID`. The first run makes the database,
+Workers" card plus D1 → Edit, and Account Analytics → Read for the daily check) and `CLOUDFLARE_ACCOUNT_ID`. The first run makes the database,
 applies `worker/migrations/` and brings `src/data/` in; later runs never touch the league.
+
+`.github/workflows/daily.yml` looks once a day for new failures and for how close the site is to
+Cloudflare's free limits, and `uptime.yml` once a week that it answers; both tell the owner by an issue.
 
 Results and players are entered at `#/admin` on the site. For signing in, set up once, in a browser:
 
@@ -119,6 +122,7 @@ brand.json                   the site's name and tagline, in both languages
 src/data/                    players, seasons, results, proofs (JSON)
 src/domain/                  pure logic, no React: statistics, records, routes
 src/league/                  which copy of the league is shown, and asking the server
+src/news/                    the admin's message to everyone
 src/i18n/                    Hebrew and English strings, language provider
 src/charts/                  the rank lines chart (SVG) and its geometry
 src/screens/                 one file per screen, its parts in a folder of its name
@@ -136,9 +140,9 @@ worker/                      the server: src/, migrations/ (append-only), test/
 art/                         how those pictures are made, and how to add a medal to the gallery
 scripts/                     version bump, release plan, check after a deploy, app icons and link card (brand.ts), the server's
                              database, first data and the way back (ensure-d1.ts, seed-league.ts,
-                             pull-league.ts)
+                             pull-league.ts), the daily and weekly checks (failures.ts, usage.ts, uptime.ts)
 tests/                       service worker tests; e2e/ browser smoke test, on the real server code
-.github/workflows/           checks.yml (shared), ci.yml, deploy.yml, deploy-worker.yml
+.github/workflows/           checks.yml (shared), ci.yml, deploy.yml, deploy-worker.yml, daily.yml, uptime.yml
 ```
 
 ## Credits

@@ -1,0 +1,60 @@
+import { ERROR_DAYS, FREE, type SiteOverview } from '../../../shared/site';
+import { useI18n } from '../../i18n/context';
+import { Facts } from './Facts';
+import { momentOf } from './moment';
+import styles from '../Admin.module.css';
+
+/** What runs and since when, how full the database is, and what failed on the server. */
+export function Health({ site }: { site: SiteOverview }) {
+  const { t, language } = useI18n();
+  const { version, deployedAt, bytes, errors } = site;
+  const number = (n: number, options: Intl.NumberFormatOptions) =>
+    new Intl.NumberFormat(language, { maximumFractionDigits: 1, ...options }).format(n);
+  const since = (v: string, at: number) => `${v} · ${momentOf(language, at)}`;
+  return (
+    <section className={styles.block} aria-labelledby="health">
+      <h2 id="health">{t.admin.health}</h2>
+      <Facts
+        rows={[
+          [t.admin.siteVersion, since(__APP_VERSION__, __BUILT_AT__)],
+          [
+            t.admin.serverVersion,
+            version && deployedAt ? since(version, deployedAt) : t.admin.unknown,
+          ],
+          [
+            t.admin.database,
+            bytes === null
+              ? t.admin.unknown
+              : t.admin.used(
+                  number(bytes / 1e6, {}),
+                  number(bytes / FREE.databaseBytes, { style: 'percent' }),
+                ),
+          ],
+          ...(errors.length ? [] : [[t.admin.serverErrors, t.admin.noErrors(ERROR_DAYS)] as const]),
+        ]}
+      />
+      {errors.length > 0 && (
+        <>
+          <h3 id="errors" className={styles.under}>
+            {t.admin.serverErrors}
+          </h3>
+          <ul className={styles.log} aria-labelledby="errors">
+            {errors.map(({ path, kind, count, lastAt }) => (
+              <li key={`${path} ${kind}`}>
+                <span>
+                  <bdi dir="ltr">
+                    {path} · {kind}
+                  </bdi>
+                  <time dateTime={new Date(lastAt).toISOString()}>
+                    {momentOf(language, lastAt)}
+                  </time>
+                </span>
+                <span className="num">×{count}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}

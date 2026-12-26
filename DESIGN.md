@@ -369,6 +369,26 @@ A medal this copy of the site does not have yet shows as the player's initial.
 - **Screenshots** are shrunk on the device to 1800 pixels at most and under 500 KB, as JPEG, up to
   ten a season. One that no season and no change in the log holds is deleted after a day.
 
+### The site as a whole
+
+The admin's page (`src/screens/admin/AdminHome.tsx`) follows the order of all the owner's sites
+(`SERVER.md` in `project-template`, "The admin's page"): what the league needs, then these.
+
+- **The site in numbers**: accounts, connected players and seasons open for corrections. Totals only,
+  never a name.
+- **A message to everyone** (`shared/site.ts`): one line of up to 120 characters under the header, in Hebrew and, if
+  wanted, in English, for a day, 3, 7 or 30. It goes by itself, and can be taken down sooner. The
+  site asks for it on opening and on coming back to it; with no answer nothing is shown.
+- **Health**: the versions of the site and of the server and when each was published, how much of the
+  free database is used, and the server's failures: where, what kind, how many times and when last. One not seen for 90 days is deleted.
+- **The log** has a line for each of these acts too, with nothing to undo.
+- **Stopping sign-in** is folded away in red, and asks first. Nobody but an admin can sign in until it is
+  allowed again; whoever is signed in goes on.
+- **Once a day** (`daily.yml`) the site is checked for failures of the server not told of before, and for
+  passing 50% or 80% of what Cloudflare gives for free: the database, and the day's requests, rows read
+  and rows written, of the whole account. Each opens one issue. The issues are public, so they hold
+  fixed words and numbers alone; what failed is on the admin's page.
+
 ### Players, their medals and colours
 
 - **A new player** is added at `#/admin/players`: a nickname in both languages and a free medal. Their

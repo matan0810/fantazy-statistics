@@ -1,4 +1,5 @@
 import { IDLE_YEARS } from '../../shared/account';
+import { ERROR_DAYS } from '../../shared/site';
 import { INVITE_MS } from '../../shared/medals';
 import { SIGN_IN_MS } from './auth';
 import type { Env } from './env';
@@ -15,8 +16,8 @@ const IDLE = 'last_seen_at < ?1 AND substr(id, 1, 12) NOT IN (SELECT value FROM 
 
 /**
  * Deletes what has had its time, on the Worker's schedule (`wrangler.jsonc`), so nothing waits
- * for a request: sign-ins under way, codes, links to join, sessions, counters, accounts nobody used but an admin's, the old
- * end of the log, and pictures that no season and no change in the log holds.
+ * for a request: sign-ins under way, codes, links to join, sessions, counters, a message to everyone
+ * whose time is over, failures not seen for long, accounts nobody used but an admin's, the old end of the log, and pictures that no season and no change in the log holds.
  */
 export async function cleanUp(env: Env, now: number = Date.now()): Promise<void> {
   const sql = env.DB;
@@ -28,6 +29,8 @@ export async function cleanUp(env: Env, now: number = Date.now()): Promise<void>
     sql.prepare('DELETE FROM group_invite WHERE created_at < ?1').bind(now - INVITE_MS),
     sql.prepare('DELETE FROM sessions WHERE expires_at < ?1').bind(now),
     sql.prepare('DELETE FROM counters WHERE until < ?1').bind(now),
+    sql.prepare('DELETE FROM site_state WHERE until < ?1').bind(now),
+    sql.prepare('DELETE FROM server_errors WHERE last_at < ?1').bind(now - ERROR_DAYS * DAY_MS),
     // The code in the log is the start of the account's id, with dashes (shared/account.ts).
     sql
       .prepare(

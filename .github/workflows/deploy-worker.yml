@@ -90,7 +90,9 @@ jobs:
             fi
             ADMIN_USERS=""
           fi
-          npx wrangler deploy --config worker/wrangler.jsonc --var "ADMIN_USERS:$ADMIN_USERS"
+          npx wrangler deploy --config worker/wrangler.jsonc --var "ADMIN_USERS:$ADMIN_USERS" \
+            --var "VERSION:$(node -p 'require("./package.json").version')" \
+            --var "DEPLOYED_AT:$(date +%s)000"
 
       # After the deploy: the first time, there is no Worker to hold a secret before it.
       - name: Hand the Google sign-in secrets to the Worker

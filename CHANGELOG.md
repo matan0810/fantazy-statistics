@@ -11,12 +11,24 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Added
+
+- A message to everyone: the admin writes one line, in Hebrew and if wanted in English, and it stands at the top of the site for a day, 3, 7 or 30.
+- The admin's page shows the site in numbers (totals only) and its health: the versions of the site and the server, how full the database is, and the server's failures.
+- The admin can stop signing in if something goes wrong. Whoever is signed in goes on, and an admin always comes in.
+- Once a day the site checks itself for new failures and for how close it is to what is free, and tells the owner on GitHub, in numbers only.
+
 ### Changed
 
 - The language and signing out are in the menu, one press away from any page, and no longer in the settings.
 - An account is deleted after 8 years without use, not 24 months, and never an admin's. The settings say so.
+- The log of changes opens by a button, and also has what was done to the site itself.
 - Adding a player asks for a nickname, not a name.
 - What the site saves on a device has new names, like the owner's other sites. What was saved before is not carried over: the look, the colour and the language are chosen again, and whoever was signed in signs in again.
+
+### Security
+
+- The issue that says the site is down is public, and no longer holds addresses: which of the two did not answer, and its status number.
 
 ## [3.15.0] - 2026-12-26
 

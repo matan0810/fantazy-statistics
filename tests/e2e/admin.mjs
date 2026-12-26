@@ -69,6 +69,7 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   assert.match(code, /^[0-9a-f]{4}(-[0-9a-f]{4}){2}$/);
   api.admit(code);
   await page.reload();
+  await button('הצגת היומן').click();
   await page.getByText('עוד לא היו שינויים.').waitFor();
   await page.getByRole('button', { name: 'תפריט' }).click();
   await page.getByRole('dialog').getByRole('link', { name: 'מסך אדמין' }).click();
@@ -136,7 +137,9 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   await page.waitForURL(/#\/season\/24$/);
   await page.getByRole('table').getByText('E2E City').waitFor();
   await page.goto(`${url}#/admin`);
+  const showLog = () => button('הצגת היומן').click();
   const log = page.getByRole('region', { name: 'יומן השינויים' }).getByRole('listitem');
+  await showLog();
   await log.nth(1).waitFor();
   assert.equal(await button('ביטול השינוי').count(), 1, 'only the last change can be undone');
   await fits('the log');
@@ -175,11 +178,63 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   await page.getByLabel('של מי הטעות?').waitFor();
   assert.match(page.url(), /#\/admin\/22$/, 'back to the season, not to the start');
   await page.goto(`${url}#/admin`);
+  await showLog();
   await log.getByText(/^נתי, נקודות: /).waitFor();
   await fits('the log with a correction');
   await log.getByRole('button', { name: 'ביטול השינוי' }).first().click();
   await log.getByText('ביטול שינוי: ליגת האלופות 25/26').waitFor();
   step('admin: a past season never opens; one value is corrected after confirming with Google');
+
+  // ---- the site as a whole: numbers, a message to everyone, health, stopping sign-in
+  const region = (name) => page.getByRole('region', { name });
+  await region('האתר במספרים').getByText('0 מתוך 9').waitFor();
+  await region('תקינות').getByText('לא היו ב-90 הימים האחרונים').waitFor();
+  const banner = visitor.getByRole('complementary', { name: 'A message to everyone' });
+  assert.equal(await banner.count(), 0);
+  assert.ok(await button('פרסום ההודעה').isDisabled(), 'an empty message is not published');
+  await page
+    .getByLabel('בעברית', { exact: true })
+    .fill('העונה החדשה מתחילה ביום שלישי בשעה שמונה בערב');
+  await page.getByLabel('באנגלית (לא חובה)').fill('The new season starts on Tuesday at eight');
+  await button('3 ימים').click();
+  await fits('a message being written');
+  await button('פרסום ההודעה').click();
+  await page.getByRole('complementary', { name: 'הודעה לכולם' }).waitFor();
+  await log.getByText('פורסמה הודעה לכולם').waitFor();
+  assert.equal(
+    await log.first().getByRole('button').count(),
+    0,
+    'a message is taken down in its place, not undone from the log',
+  );
+  await fits('a message to everyone');
+  await visitor.reload();
+  await banner.getByText('The new season starts on Tuesday at eight').waitFor();
+  await noOverflow(visitor, 'a visitor with a message');
+  await button('הורדת ההודעה').click();
+  await button('פרסום ההודעה').waitFor();
+  await visitor.reload();
+  await visitor.getByRole('heading', { level: 1 }).waitFor();
+  await banner.waitFor({ state: 'detached' });
+  step('admin: a message to everyone, in each language, until it is taken down');
+
+  await page.getByText('פעולות מסוכנות').click();
+  await button('עצירת הכניסה לאתר').click();
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.textContent),
+    'ביטול',
+    'the safe button has the focus',
+  );
+  await fits('stopping sign-in');
+  await page.getByRole('dialog').getByRole('button', { name: 'עצירת הכניסה לאתר' }).click();
+  await page.getByText('הכניסה לאתר עצורה. רק האדמין יכול להיכנס.').waitFor();
+  api.signsIn('a cousin');
+  await visitor.goto(`${url}#/my-medal`);
+  await visitor.getByRole('button', { name: 'Sign in with Google' }).click();
+  await visitor.getByText('Signing in is stopped for now. Try again later.').waitFor();
+  api.signsIn('the owner');
+  await button('להחזיר את הכניסה').click();
+  await log.getByText('הכניסה לאתר חזרה לפעול').waitFor();
+  step('admin: signing in is stopped and allowed again, and who tries meanwhile is told');
 
   // ---- a copy, and leaving
   await page.goto(`${url}#/admin`);

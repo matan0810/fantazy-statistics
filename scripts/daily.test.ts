@@ -1,0 +1,124 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { env } from '../worker/test/client';
+import { recordError } from '../worker/src/errors';
+import { FREE } from '../shared/site';
+import { alertOf, NEW_FAILURES, since } from './failures';
+import { crossed, dayOf, untold } from './usage';
+import { cloudflare, github, numbersOnly, type Told } from './watch';
+
+const DAY = 24 * 60 * 60 * 1000;
+const issue = (over: Partial<Told> = {}): Told => ({
+  title: 'x',
+  open: true,
+  createdAt: 1000,
+  closedAt: null,
+  ...over,
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+/** An alert is these words, numbers and nothing else: the repository is public. */
+const WORDS =
+  /^(?:Free plan: (?:the database|requests in a day|rows read in a day|rows written in a day) passed \d+%|[\d,]+ of [\d,]+\.|Server failures: [\d,]+|Kinds: [\d,]+\. Times: [\d,]+\.\n\nMore is on the admin's page, under Health\. Close this issue once handled\.)$/;
+
+describe('an alert', () => {
+  it('holds fixed words and numbers alone', () => {
+    const full = { requests: 1e6, rowsRead: 1e9, rowsWritten: 1e6 };
+    const alerts = [...crossed({ databaseBytes: 5e8, day: full }), alertOf(3, 1200)];
+    expect(alerts).toHaveLength(5);
+    for (const alert of alerts) {
+      expect(alert?.title).toMatch(WORDS);
+      expect(alert?.body).toMatch(WORDS);
+    }
+  });
+
+  it('refuses to be made with anything that is not a number', () => {
+    const text: unknown = 'GET /me';
+    // As a mistake past the types would.
+    const hand = numbersOnly as (words: TemplateStringsArray, ...values: unknown[]) => string;
+    expect(() => hand`Failed: ${text}`).toThrow();
+    expect(() => numbersOnly`Failed: ${NaN}`).toThrow();
+  });
+
+  it('fails without naming an address, an account or a database', async () => {
+    vi.stubGlobal('fetch', async () => new Response('secret words', { status: 403 }));
+    await expect(cloudflare('pantheon', 'account-id', 'token')).rejects.toThrow(
+      /^Cloudflare answered 403$/,
+    );
+    await expect(github('me/site', 'token').told('usage')).rejects.toThrow(/^GitHub answered 403$/);
+  });
+});
+
+describe('the free plan', () => {
+  it('is told of at half and at four fifths, the highest line alone', () => {
+    const at = (share: number) =>
+      crossed({ databaseBytes: FREE.databaseBytes * share }).map((c) => c.title);
+    expect(at(0.49)).toEqual([]);
+    expect(at(0.5)).toEqual(['Free plan: the database passed 50%']);
+    expect(at(0.95)).toEqual(['Free plan: the database passed 80%']);
+  });
+
+  it('is told of once: the database for good, a busy day again after a month', () => {
+    const lines = crossed({
+      databaseBytes: FREE.databaseBytes / 2,
+      day: { requests: FREE.requestsPerDay, rowsRead: 0, rowsWritten: 0 },
+    });
+    const told = lines.map(({ title }) => issue({ title, open: false, createdAt: 0 }));
+    expect(untold(lines, [], 0)).toHaveLength(2);
+    expect(untold(lines, told, 29 * DAY)).toEqual([]);
+    expect(untold(lines, told, 31 * DAY).map((l) => l.title)).toEqual([
+      'Free plan: requests in a day passed 80%',
+    ]);
+  });
+
+  it('reads the day, an empty one too, and knows when it may not', () => {
+    const answer = (sets: object) => ({ data: { viewer: { accounts: [sets] } } });
+    expect(
+      dayOf(
+        answer({
+          workersInvocationsAdaptive: [{ sum: { requests: 7 } }],
+          d1AnalyticsAdaptiveGroups: [{ sum: { rowsRead: 8, rowsWritten: 9 } }],
+        }),
+      ),
+    ).toEqual({ requests: 7, rowsRead: 8, rowsWritten: 9 });
+    expect(dayOf(answer({}))).toEqual({ requests: 0, rowsRead: 0, rowsWritten: 0 });
+    expect(dayOf({ data: null, errors: [{ message: 'no' }] })).toBeUndefined();
+  });
+});
+
+describe('failures of the server', () => {
+  const fail = async (path: string, at: number) => {
+    vi.useFakeTimers({ now: at, toFake: ['Date'] });
+    await recordError(env.DB, path, 'TypeError');
+    vi.useRealTimers();
+  };
+  const fresh = (told: Told[]) => {
+    const [first, last] = since(told);
+    return {
+      ...env.DB.raw.prepare(NEW_FAILURES).get(first, last),
+    };
+  };
+
+  it('are told once, and again when a new kind comes or a handled one returns', async () => {
+    expect(fresh([])).toEqual({ kinds: 0, times: 0 });
+    expect(alertOf(0, 0)).toBeUndefined();
+    await fail('GET /me', 500);
+    await fail('GET /me', 600);
+    expect(fresh([])).toEqual({ kinds: 1, times: 2 });
+
+    // Told of at 1000, and still open: the same one again is no news, another is.
+    await fail('GET /me', 1500);
+    expect(fresh([issue()])).toEqual({ kinds: 0, times: 0 });
+    await fail('GET /league', 1600);
+    expect(fresh([issue()])).toEqual({ kinds: 1, times: 1 });
+
+    // Handled at 2000: whatever failed until then is over, and what fails later is told.
+    const handled = [
+      issue({ createdAt: 1700, open: false, closedAt: 2000 }),
+      issue({ open: false, closedAt: 1650 }),
+    ];
+    expect(fresh(handled)).toEqual({ kinds: 0, times: 0 });
+    await fail('GET /me', 2500);
+    expect(fresh(handled)).toEqual({ kinds: 1, times: 4 });
+  });
+});

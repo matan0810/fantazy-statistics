@@ -9,14 +9,30 @@ import { goTo } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
 import { leagueStore, useLeague } from '../../league';
 import { Button, ButtonLink } from '../../ui/Button';
+import { useSite } from '../../hooks/useSite';
 import { ChangeLog } from './ChangeLog';
+import { Health } from './Health';
+import { MessageForm } from './MessageForm';
+import { SiteNumbers } from './SiteNumbers';
+import { StopSignIn } from './StopSignIn';
+import { errorText } from './errorText';
 import styles from '../Admin.module.css';
 
-/** What the owner can do: a new season, a correction, the log, and a copy of everything. */
+/**
+ * What the owner can do. The order is the one of all the owner's sites: what the league needs, the
+ * site in numbers, a message to everyone, health, the log, and what is dangerous last.
+ */
 export function AdminHome({ token }: { token: string }) {
   const { t } = useI18n();
   const league = useLeague();
   const { overview, error, load } = useOverview(token);
+  const site = useSite(token);
+  // Whatever is done to the site has its line in the log.
+  const run: typeof site.run = async (call) => {
+    const problem = await site.run(call);
+    if (problem === null) await load();
+    return problem;
+  };
   const draft = hasDraft(null, league);
   const isOpen = (id: number) => overview?.open.some((o) => o.season === id);
   const download = () => {
@@ -66,12 +82,23 @@ export function AdminHome({ token }: { token: string }) {
           {t.admin.toPlayers}
         </ButtonLink>
       </section>
+      {site.error !== null && <p role="alert">{errorText(t, site.error)}</p>}
+      {site.overview && (
+        <>
+          <SiteNumbers site={site.overview} open={overview?.open.length ?? null} />
+          <MessageForm token={token} now={site.overview.message} busy={site.busy} run={run} />
+          <Health site={site.overview} />
+        </>
+      )}
       <ChangeLog token={token} overview={overview} error={error} onUndone={load} />
       <section className={styles.block} aria-labelledby="copy">
         <h2 id="copy">{t.admin.copy}</h2>
         <p>{t.admin.copyText}</p>
         <Button onClick={download}>{t.admin.download}</Button>
       </section>
+      {site.overview && (
+        <StopSignIn token={token} paused={site.overview.paused} busy={site.busy} run={run} />
+      )}
     </>
   );
 }

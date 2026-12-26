@@ -86,6 +86,7 @@ export default defineConfig({
   plugins: [react(), securityHeaders(), brandHead()],
   define: {
     __APP_VERSION__: JSON.stringify(version),
+    __BUILT_AT__: String(Date.now()),
     __API_ORIGIN__: JSON.stringify(API_ORIGIN),
     __SITE_NAME__: JSON.stringify(new URL(homepage).hostname),
   },

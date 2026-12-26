@@ -1,5 +1,6 @@
 import type { Env } from './env';
 import { corsHeaders, guard, HttpError, json } from './http';
+import { recordError } from './errors';
 import { finishSignIn, startSignIn } from './auth';
 import { correct, overview, saveSeason, undo } from './changes';
 import { getLeague } from './league';
@@ -15,6 +16,7 @@ import {
   people,
 } from './people';
 import { addPlayer, chooseLook, giveMedal, removePlayer } from './players';
+import { clearMessage, getSite, readSite, setMessage, setPause } from './site';
 import { deleteMe, me, signOut, startSession } from './session';
 
 /** The service's name, as the health address reports it. */
@@ -26,6 +28,7 @@ type Handler = (request: Request, env: Env) => Promise<Response>;
 const ROUTES: [method: string, path: string, run: Handler][] = [
   ['GET', '/health', async () => json({ ok: true, service: SERVICE })],
   ['GET', '/league', getLeague],
+  ['GET', '/site', getSite],
   ['GET', '/proof/*', getPicture],
   // signing in
   ['GET', '/auth/google', startSignIn],
@@ -43,6 +46,10 @@ const ROUTES: [method: string, path: string, run: Handler][] = [
   ['POST', '/admin/undo', undo],
   ['POST', '/admin/correct', correct],
   ['GET', '/admin/overview', overview],
+  ['GET', '/admin/site', readSite],
+  ['POST', '/admin/message', setMessage],
+  ['DELETE', '/admin/message', clearMessage],
+  ['POST', '/admin/pause', setPause],
   ['POST', '/admin/pictures', addPicture],
   ['POST', '/admin/manager', nameManager],
   // for admins and the managers they named: each asks `managerOf` first
@@ -73,14 +80,17 @@ async function route(request: Request, env: Env): Promise<Response> {
  * one log line. An unknown path is not logged as sent, since it could hold anything.
  */
 export async function handle(request: Request, env: Env): Promise<Response> {
+  const { pathname } = new URL(request.url);
+  const known = ROUTES.find(([, path]) => matches(path, pathname))?.[1] ?? '(unknown)';
   const answer =
     request.method === 'OPTIONS'
       ? new Response(null, { status: 204 })
-      : await guard(() => route(request, env));
+      : await guard(
+          () => route(request, env),
+          (kind) => recordError(env.DB, `${request.method} ${known}`, kind),
+        );
   for (const [name, value] of Object.entries(corsHeaders(request, env)))
     answer.headers.set(name, value);
-  const { pathname } = new URL(request.url);
-  const known = ROUTES.find(([, path]) => matches(path, pathname));
-  console.log(request.method, known ? known[1] : '(unknown)', answer.status);
+  console.log(request.method, known, answer.status);
   return answer;
 }

@@ -1,5 +1,6 @@
 import { isObject } from '../../shared/parse';
 import type { Env } from './env';
+import { kindOf } from './errors';
 
 /** An error that is the caller's to see: its status and its (safe) message. */
 export class HttpError extends Error {
@@ -81,14 +82,21 @@ export function notModified(headers: Record<string, string>): Response {
  * Runs a handler and turns what it throws into an answer. An `HttpError` says what it chose
  * to say; anything else is a plain 500 that names nothing: no message, no stack, no data.
  */
-export async function guard(run: () => Promise<Response>): Promise<Response> {
+export async function guard(
+  run: () => Promise<Response>,
+  /** Told the kind of a failure that is the server's own. */
+  failed: (kind: string) => Promise<void>,
+): Promise<Response> {
   try {
     return await run();
   } catch (error) {
-    if (error instanceof HttpError)
+    if (error instanceof HttpError) {
+      if (error.status >= 500) await failed(`HTTP ${error.status}`);
       return json({ error: error.message }, error.status, error.headers);
+    }
     // Only the kind of error is logged, never its message, which may hold data.
-    console.error('unhandled', error instanceof Error ? error.name : typeof error);
+    console.error('unhandled', kindOf(error));
+    await failed(kindOf(error));
     return json({ error: 'Something went wrong' }, 500);
   }
 }

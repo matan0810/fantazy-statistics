@@ -8,6 +8,7 @@ import { pageName } from './i18n/pageName';
 import { BackLink } from './layout/BackLink';
 import { Footer } from './layout/Footer';
 import { Header } from './layout/Header';
+import { SiteMessage } from './layout/SiteMessage';
 import { Peek } from './peek/Peek';
 import { AboutScreen } from './screens/AboutScreen';
 import { DuelScreen } from './screens/DuelScreen';
@@ -44,6 +45,7 @@ export function App() {
   return (
     <>
       <Header route={route} />
+      <SiteMessage />
       <BackLink route={route} origin={origin} />
       {route.name === 'home' && <Home />}
       {route.name === 'seasons' && <SeasonsScreen {...route} />}
