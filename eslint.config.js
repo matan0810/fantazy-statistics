@@ -15,6 +15,8 @@ export default tseslint.config(
     languageOptions: {
       globals: globals.browser,
     },
+    // The site asks in a window of its own (CLAUDE.md, section 4).
+    rules: { 'no-alert': 'error' },
   },
   {
     // A screen that read the built-in league would miss every result entered since.

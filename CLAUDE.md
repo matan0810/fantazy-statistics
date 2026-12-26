@@ -10,9 +10,12 @@ This file is binding. Follow it on every task, in every session.
 ## 1. Ground rules
 
 - The owner writes in Hebrew. Answer in Hebrew.
+- The standard of all the owner's projects is `CLAUDE.md` and `SERVER.md` in `project-template`. What this
+  project does otherwise is written in section 10.
 - Everything in the repository is in English: docs, code comments, commit messages. The only
   Hebrew is interface text (`src/i18n/strings.ts`) and the league's data (names, teams).
 - Keep the site simple. A new feature earns a control only if it cannot be a default.
+- **No cost unless the owner agrees.** No paid service or API without the owner's yes.
 - Single source of truth: every fact lives in one place, and everywhere else links to it.
   Planned work is in the issues, versions in `package.json`, changes in `CHANGELOG.md`,
   rules and numbers in `DESIGN.md`, league data on the server (section 3, Updating results). Never copy one into another.
@@ -22,6 +25,31 @@ This file is binding. Follow it on every task, in every session.
 - Never rewrite published history: no force push, no rebase of `dev` or `master`.
 - No model names or IDs in commits, docs or code.
 - No secrets in the repository.
+
+### Working with the owner
+
+- **Decisions are the owner's.** Look, wording, scope and what counts as a feature: when a
+  request leaves one of these open, ask before building. Offer two to four options with a
+  recommendation, not a survey.
+- **Ideas first, then building.** When asked for ideas (features, names, statistics, a logo),
+  present a numbered list, each with what it is and why, checked against the real data where
+  that applies, and build only what the owner picks.
+- **Show, don't describe, a visual choice.** For a look decision, render the options and send
+  screenshots before touching the product: always both a desktop (1280×800) and a phone
+  (390px), and say in plain words what each picture shows.
+- **One question at a time.** A question about a wording and a question about a release are
+  asked apart: a yes to one is not a yes to the other.
+- **Words that speak for the owner are the owner's:** the privacy page's above all. A change to
+  it is shown word for word and approved before it ships, and every fact in it is checked
+  against the code first (what is stored, where, for how long, what deletes it).
+- **Check, then claim.** A number or a claim about the product is checked against the code
+  or the data before it is said. **Say when you were wrong.** If a number, a claim or an
+  earlier recommendation turns out wrong, say so plainly in the report and correct it.
+- **The owner often works from a phone.** Instructions for them are steps in a browser
+  (a settings page, a workflow run), with the exact link, never terminal commands.
+- **Report** after every task, in Hebrew: what changed, how it was tested, what was not
+  tested, what the owner must do by hand, and whether it is on `dev` or live. Never call
+  something live without having checked the deploy.
 
 ## 2. Branches
 
@@ -62,6 +90,14 @@ If `master` has commits that `dev` lacks, stop and tell the owner; that should n
    - Any UI change is checked in a real browser: `npm run build && npm run e2e` (extend
      `tests/e2e/smoke.mjs` for new screens or flows, and add a new screen to `accessible.mjs`), and look at screenshots: desktop
      1280×800 and a 390px phone, Hebrew and English, no page errors and no sideways scroll.
+   - A bug fix starts with a test that fails without the fix.
+   - The smallest phones too, 320px and 360px wide (the owner, 2026-12-26): no sideways scroll, and in the
+     bar nothing is cut and nothing covers anything else. The browser test checks it.
+   - Speed is measured, not assumed: a change made for speed, or one that may cost it, is
+     measured before and after on a slow connection. An "optimisation" that splits files can
+     easily make the first screen slower.
+   - Browser tests wait for a condition, never for a fixed time, and fail in seconds, not
+     after a long default timeout.
 5. **Record.** Add a line under `## [Unreleased]` in `CHANGELOG.md` for every change a visitor
    or the owner would notice, under Added, Changed, Fixed, Removed or Security. Update
    `README.md` when setup, commands or layout change, `SECURITY.md` when what is stored or
@@ -96,6 +132,10 @@ A new season is a new `id`; never renumber one, since addresses (`#/season/12`) 
 Postponed work and ideas are GitHub issues, not TODO comments: one issue per topic, with what
 was found and the options. Close the issue when the work ships, with the version.
 
+**Before opening an issue, read the open ones.** A topic that touches an existing issue goes
+there, as a section or a comment, never as a new one (the owner, 2026-12-18); a new issue is
+only for a topic no open issue covers.
+
 ### Definition of done
 
 Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to `dev`, CI on
@@ -121,6 +161,21 @@ Checks green, browser checked when the UI changed, CHANGELOG updated, pushed to 
   that English has every Hebrew key.
 - Buttons have a visible label or an `aria-label`; interactive elements are real `<button>`s
   and `<a>`s. Every screen has its own address.
+- **What can be pressed looks it and answers** (the owner, 2026-12-25): with a mouse and with a
+  finger alike, at once, and quietly. One way of showing it across the whole site, light movement
+  where it fits the site and none for those who ask their device for less, and nothing that can be done or
+  learned only with a mouse. How it looks here is in `DESIGN.md`.
+- **A picture that answers a drag is not dragged away** (the owner, 2026-12-25), and only such a one:
+  something the visitor turns, swipes, moves or draws on. The browser's own drag of a picture or a
+  link carries out a ghost of it instead, so both the picture and any link around it get
+  `draggable={false}`, and a browser test drags it, also while it is still moving. Every other picture and
+  link keeps the browser's own ways: saving, copying, dragging to another tab.
+- A screen that fails says so and offers a way home (`src/ui/ErrorBoundary.tsx`), never a blank page.
+- **The site asks in its own window** (the owner, 2026-12-26), never in the browser's `alert`, `confirm`
+  or `prompt` (the linter refuses them): the question, a button that says what it does and not "OK", and
+  _Cancel_, which has the focus. What cannot be undone is red, and what deletes other people's things
+  waits for a typed word. The working example is `src/ui/AskProvider.tsx` in
+  `matan0810/douze`.
 - The server (`worker/`) follows `SERVER.md` in `project-template`. `worker/src/index.ts`
   exports only the handlers, the logic is in `app.ts`; every address is in its `ROUTES`, and
   anything else is refused, with a test. Migrations are numbered and never edited once on
@@ -162,7 +217,9 @@ at the time.
 
 You are NOT a privacy advisor. Never give legal opinions, never decide whether a change "needs to be mentioned" in the privacy policy, and never draft privacy policy wording or edit `privacy.html` on your own.
 
-The shared policy (`matan0810.github.io/privacy.html`) already covers general server data (keyed Google ID hash, hashed session token, created/last-used dates, normal user-created app content, ≤1-day hashed IP, ≤7-day IP-free logs, 24-month inactive deletion, 30-day Cloudflare backups) and local device storage (UI preferences, sign-in state, drafts, offline cache).
+The shared policy (`matan0810.github.io/privacy.html`) already covers general server data (keyed Google ID hash, hashed session token, created/last-used dates, normal user-created app content, ≤1-day hashed IP, ≤7-day IP-free logs, deletion of unused accounts, 30-day Cloudflare backups) and local device storage (UI preferences, sign-in state, drafts, offline cache). Its text comes from the owner and goes in word for word; a sentence that does not match the code is reported with the code's facts, not rewritten.
+
+**Unused accounts:** the standard is 8 years (`SERVER.md`, "Sign-in"; the owner, 2026-12-26). The page's general part says 24 months, and changes only when Douze, Family bingo and Pantheon all keep 8.
 
 **Ignore (do not flag):** new `localStorage`/`sessionStorage` UI preferences/drafts/cache, anonymous aggregate counters (no user/IP link), new views/stats over data already visible to the same group, normal non-sensitive user-created game fields, or shorter retention.
 
@@ -171,7 +228,7 @@ The shared policy (`matan0810.github.io/privacy.html`) already covers general se
 1. Stores a new category of personal data (email, phone, real name, photos/uploads, push tokens, device/error reports, raw IP) or extends retention.
 2. Changes what is kept, anonymized, or deleted on account deletion, or changes links/placement of the privacy policy near sign-in or home footer.
 3. Sends user data to or loads runtime assets from a new third party (analytics, error tracker, AI API, email/push, external font/CDN, new host/DB).
-4. Changes visibility (private/group → public, admin inspection UI) or stores data about people who didn't sign up.
+4. Changes visibility (private/group → public, admin inspection UI) or stores data about people who didn't sign up, beyond a nickname a group's manager adds (approved as the standard by the owner, 2026-12-26; a site's part of the page has to say so before it ships).
 5. Adds tracking cookies/storage, ads/payments, sensitive data, or features aimed at children under 13.
 
 **Format when flagging:** list only facts from code — (a) exact data/fields touched, (b) retention/TTL, (c) who can see it, (d) what happens on account deletion, (e) open questions for privacy review.
@@ -254,3 +311,14 @@ push `dev`, and note it in the CHANGELOG if it matters to visitors. An update th
 build is not merged: add an `ignore` for it in `dependabot.yml` with the reason, and tell the
 owner. `playwright` is pinned to the version preinstalled in cloud sessions; do not upgrade it
 alone.
+
+## 10. Exemptions from the standard
+
+A rule of the standard that is neither followed nor listed here is a gap to close, not a choice. The
+gaps that wait for the owner's decision are in
+[issue 13](https://github.com/matan0810/fantazy-statistics/issues/13).
+
+- **Hosting:** the site is on Cloudflare, not GitHub Pages, at a free address and so an origin of its own (the
+  owner, 2026-12-24).
+- **Sign-in** asks Google for `openid` alone, without `profile`: a person here is one of the league's players,
+  so no name is needed from Google. It is stricter than the standard.
