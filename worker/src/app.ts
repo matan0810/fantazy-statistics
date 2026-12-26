@@ -1,6 +1,7 @@
 import type { Env } from './env';
 import { corsHeaders, guard, HttpError, json } from './http';
 import { recordError } from './errors';
+import { addDeviceError, countUses } from './devices';
 import { finishSignIn, startSignIn } from './auth';
 import { correct, overview, saveSeason, undo } from './changes';
 import { getLeague } from './league';
@@ -16,7 +17,7 @@ import {
   people,
 } from './people';
 import { addPlayer, chooseLook, giveMedal, removePlayer } from './players';
-import { clearMessage, getSite, readSite, setMessage, setPause } from './site';
+import { clearMessage, getSite, readSite, setMessage, setPause, settleError } from './site';
 import { deleteMe, me, signOut, startSession } from './session';
 
 /** The service's name, as the health address reports it. */
@@ -30,6 +31,9 @@ const ROUTES: [method: string, path: string, run: Handler][] = [
   ['GET', '/league', getLeague],
   ['GET', '/site', getSite],
   ['GET', '/proof/*', getPicture],
+  // from visitors' devices, with nothing of who
+  ['POST', '/errors', addDeviceError],
+  ['POST', '/uses', countUses],
   // signing in
   ['GET', '/auth/google', startSignIn],
   ['GET', '/auth/google/callback', finishSignIn],
@@ -50,6 +54,7 @@ const ROUTES: [method: string, path: string, run: Handler][] = [
   ['POST', '/admin/message', setMessage],
   ['DELETE', '/admin/message', clearMessage],
   ['POST', '/admin/pause', setPause],
+  ['DELETE', '/admin/errors/*', settleError],
   ['POST', '/admin/pictures', addPicture],
   ['POST', '/admin/manager', nameManager],
   // for admins and the managers they named: each asks `managerOf` first

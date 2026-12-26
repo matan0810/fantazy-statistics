@@ -13,6 +13,7 @@ import { preview } from 'vite';
 import { accessible } from './accessible.mjs';
 import { admin } from './admin.mjs';
 import { startApi } from './api.mjs';
+import { counted } from './counted.mjs';
 import { crash } from './crash.mjs';
 import { interactive } from './interactive.mjs';
 import { moved } from './moved.mjs';
@@ -1000,6 +1001,7 @@ async function main() {
   // server's part changes the league everyone else reads, and runs alone.
   const play = {
     url,
+    api,
     open,
     step,
     noOverflow,
@@ -1010,7 +1012,7 @@ async function main() {
   };
   await Promise.all([desktop(), phoneIn('he-IL'), phoneIn('en-US'), withoutNetwork()]);
   await Promise.all([interactive(play), security(), admin(play), players(play)]);
-  await Promise.all([accessible(play), crash(play)]);
+  await Promise.all([accessible(play), crash(play), counted(play)]);
   await moved({ browser, step });
   await theServer();
 

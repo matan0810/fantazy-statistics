@@ -46,6 +46,7 @@ describe('admin addresses', () => {
     ['POST', '/admin/message'],
     ['DELETE', '/admin/message'],
     ['POST', '/admin/pause'],
+    ['DELETE', '/admin/errors/1'],
     ['POST', '/admin/pictures'],
     ['POST', '/admin/player'],
     ['POST', '/admin/player/remove'],

@@ -1,5 +1,7 @@
+import { DEVICE_ERRORS_SHOWN, parseDeviceError, type DeviceError } from './errorReport.ts';
 import { isObject } from './parse.ts';
 import { cleanText } from './seasonDoc.ts';
+import { parseUseSums, type Use, type UseSums } from './usage.ts';
 
 /** What an admin says to everyone, and what they see of the site as a whole. */
 
@@ -28,7 +30,7 @@ export function parseMessage(raw: unknown): SiteMessage | null | undefined {
 export const isMessageDays = (v: unknown): v is MessageDays => MESSAGE_DAYS.some((n) => n === v);
 
 /** What can be done to the site itself, as the log names it. */
-export const SITE_ACTS = ['message', 'message-down', 'stop', 'resume'] as const;
+export const SITE_ACTS = ['message', 'message-down', 'stop', 'resume', 'error-done'] as const;
 export type SiteAct = (typeof SITE_ACTS)[number];
 export const isSiteAct = (v: unknown): v is SiteAct => SITE_ACTS.some((act) => act === v);
 
@@ -68,6 +70,10 @@ export interface SiteOverview {
   version: string | null;
   deployedAt: number | null;
   errors: ServerError[];
+  /** Errors on visitors' devices. */
+  deviceErrors: DeviceError[];
+  /** Devices, each once a day. */
+  uses: Record<Use, UseSums>;
 }
 
 const isCount = (v: unknown): v is number =>
@@ -88,10 +94,16 @@ function parseError(raw: unknown): ServerError {
 /** The server's answer to an admin, checked; throws on anything else. */
 export function parseSiteOverview(raw: unknown): SiteOverview {
   if (!isObject(raw)) throw new Error('Invalid overview');
-  const { accounts, connected, bytes, version, deployedAt, errors } = raw;
+  const { accounts, connected, bytes, version, deployedAt, errors, deviceErrors } = raw;
   const said = parseMessage(raw.message);
   const until = isObject(raw.message) ? raw.message.until : null;
-  if (said === undefined || !isCount(accounts) || !isCount(connected) || !Array.isArray(errors))
+  if (
+    said === undefined ||
+    !isCount(accounts) ||
+    !isCount(connected) ||
+    !Array.isArray(errors) ||
+    !Array.isArray(deviceErrors)
+  )
     throw new Error('Invalid overview');
   return {
     message: said && isCount(until) ? { ...said, until } : null,
@@ -102,5 +114,7 @@ export function parseSiteOverview(raw: unknown): SiteOverview {
     version: typeof version === 'string' && /^\d+\.\d+\.\d+$/.test(version) ? version : null,
     deployedAt: isCount(deployedAt) ? deployedAt : null,
     errors: errors.slice(0, ERRORS_SHOWN).map(parseError),
+    deviceErrors: deviceErrors.slice(0, DEVICE_ERRORS_SHOWN).map(parseDeviceError),
+    uses: parseUseSums(raw.uses),
   };
 }

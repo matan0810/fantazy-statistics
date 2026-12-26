@@ -240,3 +240,5 @@ export const putMessage = (token: string, message: SiteMessage & { days: Message
 export const takeMessageDown = (token: string) => siteCall(token, 'DELETE', '/admin/message');
 export const pauseSignIn = (token: string, paused: boolean) =>
   siteCall(token, 'POST', '/admin/pause', { paused });
+export const settleError = (token: string, id: number) =>
+  siteCall(token, 'DELETE', `/admin/errors/${id}`);

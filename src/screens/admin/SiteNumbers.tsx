@@ -21,9 +21,12 @@ export function SiteNumbers({ site, open }: Props) {
         rows={[
           [t.admin.accounts, String(site.accounts)],
           [t.admin.connectedPlayers, t.admin.outOf(site.connected, players.length)],
+          [t.admin.visits, t.admin.sums(site.uses.visit)],
+          [t.admin.signedInVisits, t.admin.sums(site.uses.account)],
           ...(open === null ? [] : [[t.admin.openSeasons, String(open)] as const]),
         ]}
       />
+      <p>{t.admin.visitsHint}</p>
     </section>
   );
 }

@@ -6,6 +6,7 @@ import {
   type SiteAct,
   type SiteOverview,
 } from '../../shared/site';
+import { deviceErrors, sumsOfUse } from './devices';
 import type { Env } from './env';
 import { fieldsOf, HttpError, json } from './http';
 import { limitReads } from './league';
@@ -38,7 +39,7 @@ export async function getSite(request: Request, env: Env): Promise<Response> {
 }
 
 async function overview(env: Env): Promise<Response> {
-  const [message, paused, totals, errors] = await Promise.all([
+  const [message, paused, totals, errors, onDevices, uses] = await Promise.all([
     messageNow(env.DB),
     isPaused(env.DB),
     env.DB.prepare(
@@ -50,6 +51,8 @@ async function overview(env: Env): Promise<Response> {
         'SELECT path, kind, count, last_at FROM server_errors ORDER BY last_at DESC LIMIT ?1',
       ).bind(ERRORS_SHOWN),
     ),
+    deviceErrors(env),
+    sumsOfUse(env),
   ]);
   const counted = asRow(totals.results[0]) ?? {};
   // D1 says how big the database is with every answer.
@@ -68,6 +71,8 @@ async function overview(env: Env): Promise<Response> {
       count: int(row, 'count'),
       lastAt: int(row, 'last_at'),
     })),
+    deviceErrors: onDevices,
+    uses,
   } satisfies SiteOverview);
 }
 
@@ -124,5 +129,20 @@ export async function setPause(request: Request, env: Env): Promise<Response> {
       paused ? put(env, 'pause', true, null) : clear(env, 'pause'),
       logged(env, user, paused ? 'stop' : 'resume'),
     ]);
+  return overview(env);
+}
+
+/** DELETE /admin/errors/<id>: an error of devices dealt with. Met again, it comes back. */
+export async function settleError(request: Request, env: Env): Promise<Response> {
+  const user = await adminOf(request, env);
+  const id = /\/(\d{1,15})$/.exec(new URL(request.url).pathname)?.[1];
+  const found =
+    id !== undefined &&
+    (await first(env.DB.prepare('SELECT id FROM device_errors WHERE id = ?1').bind(Number(id))));
+  if (!found) throw new HttpError(404, 'Not found');
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM device_errors WHERE id = ?1').bind(Number(id)),
+    logged(env, user, 'error-done'),
+  ]);
   return overview(env);
 }

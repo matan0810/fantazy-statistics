@@ -5,10 +5,15 @@ import { isMissing } from './domain/routes';
 import { LanguageProvider } from './i18n/LanguageProvider';
 import { leagueStore } from './league';
 import { siteNews } from './news';
+import { sendError } from './report/sendError';
 import { serviceWorkerUrl } from './security/scriptUrl';
 import './styles/global.css';
 import './styles/interaction.css';
 import { ErrorBoundary } from './ui/ErrorBoundary';
+
+// What no screen caught. What one did comes from the ErrorBoundary.
+window.addEventListener('error', (e) => sendError(e.error));
+window.addEventListener('unhandledrejection', (e) => sendError(e.reason));
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');

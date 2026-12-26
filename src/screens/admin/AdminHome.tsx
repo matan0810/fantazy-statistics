@@ -87,7 +87,7 @@ export function AdminHome({ token }: { token: string }) {
         <>
           <SiteNumbers site={site.overview} open={overview?.open.length ?? null} />
           <MessageForm token={token} now={site.overview.message} busy={site.busy} run={run} />
-          <Health site={site.overview} />
+          <Health token={token} site={site.overview} busy={site.busy} run={run} />
         </>
       )}
       <ChangeLog token={token} overview={overview} error={error} onUndone={load} />

@@ -1,8 +1,8 @@
 # Security
 
 The site is static: HTML, a script, a stylesheet, fonts and images served by Cloudflare. It
-asks one small server of ours for the latest results. Visitors have no account and send nothing
-anywhere. Two kinds of people sign in: the admins, who enter the results, and players, who change
+asks one small server of ours for the latest results. Visitors have no account; their devices tell it
+of the site's errors and of a visit, with nothing about who (below). Two kinds of people sign in: the admins, who enter the results, and players, who change
 their own medal and colour; an admin may name some of them managers of the players.
 What there is to protect is small but real: the visitors' browsers (no script but ours may
 run in the page), the league's record (only the owner changes it), and the path from the
@@ -12,20 +12,22 @@ repository to the live site (only reviewed work reaches it).
 
 In `localStorage`, all optional (the site works without storage). The names are in `src/saved.ts`:
 
-| Key                                 | What                                                                                                                    |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `fantazy-statistics:language`       | The language chosen in the menu                                                                                         |
-| `fantazy-statistics:look`           | The look chosen in the menu, light or dark                                                                              |
-| `fantazy-statistics:colour`         | The site's colour chosen in the settings                                                                                |
-| `fantazy-statistics:records-filter` | The competitions counted on Records and at home                                                                         |
-| `fantazy-statistics:opened`         | The seasons already opened, so a new podium is revealed once                                                            |
-| `fantazy-statistics:quiz-best`      | The best score in the quiz                                                                                              |
-| `fantazy-statistics:league`         | The latest league from the server, to open at once and offline                                                          |
-| `fantazy-statistics:account`        | Whoever signed in: the session's token                                                                                  |
-| `fantazy-statistics:role`           | What whoever signed in is (admin, manager, player, neither) and which player, so the header shows their medal and pages |
-| `fantazy-statistics:sign-in`        | Only while signing in: a random secret that proves the same browser finished it                                         |
-| `fantazy-statistics:sign-in-for`    | Only while signing in: the page to come back to, one of a closed list; a link to join among them                        |
-| `fantazy-statistics:draft:<season>` | Admins only: a season being typed, until it is published                                                                |
+| Key                                 | What                                                                                                                                                       |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fantazy-statistics:language`       | The language chosen in the menu                                                                                                                            |
+| `fantazy-statistics:look`           | The look chosen in the menu, light or dark                                                                                                                 |
+| `fantazy-statistics:colour`         | The site's colour chosen in the settings                                                                                                                   |
+| `fantazy-statistics:records-filter` | The competitions counted on Records and at home                                                                                                            |
+| `fantazy-statistics:opened`         | The seasons already opened, so a new podium is revealed once                                                                                               |
+| `fantazy-statistics:quiz-best`      | The best score in the quiz                                                                                                                                 |
+| `fantazy-statistics:league`         | The latest league from the server, to open at once and offline                                                                                             |
+| `fantazy-statistics:account`        | Whoever signed in: the session's token                                                                                                                     |
+| `fantazy-statistics:role`           | What whoever signed in is (admin, manager, player, neither) and which player, so the header shows their medal and pages                                    |
+| `fantazy-statistics:sign-in`        | Only while signing in: a random secret that proves the same browser finished it                                                                            |
+| `fantazy-statistics:sign-in-for`    | Only while signing in: the page to come back to, one of a closed list; a link to join among them                                                           |
+| `fantazy-statistics:errors-sent`    | The errors of this version already told to the server (the file and the cleaned message, up to 20), so each is told once. Stays when an account is deleted |
+| `fantazy-statistics:counted`        | The day, and which of `visit` and `account` were counted on it. Stays when an account is deleted                                                           |
+| `fantazy-statistics:draft:<season>` | Admins only: a season being typed, until it is published                                                                                                   |
 
 The service worker keeps a copy of the site's own files in the Cache Storage
 (`hall-of-fame-v2`). Scroll positions for the back button live in memory only, per tab.
@@ -34,8 +36,9 @@ The service worker keeps a copy of the site's own files in the Cache Storage
 
 The site talks to its own address and to one host more: its server,
 `pantheon-api.mey-apps.workers.dev` (`api` in `package.json`), for the latest results, the
-screenshots added since and the admin's message to everyone. The request carries no cookie, no identifier and no choice of the visitor's; as with any request,
-Cloudflare sees the internet address it came from. Fonts are bundled, there are no analytics and
+screenshots added since and the admin's message to everyone. It is also told of the site's errors on a device and of a visit (`src/report/`). No request of a
+visitor's carries a cookie, an identifier or a choice of theirs; as with any request,
+Cloudflare sees the internet address it came from. Fonts are bundled, there are no third-party analytics and
 no third-party scripts. The browser test fails on a request to any other host. A new outside
 host needs a reason and a line here, and a change to the policy below. Whoever signs in is sent
 to Google's own page and back; no script of Google's runs here.
@@ -53,8 +56,8 @@ removes what the site had saved there: the session, the choices and the offline 
 ## The server
 
 The Worker `pantheon-api` (`worker/`, on Cloudflare) keeps the league in a D1 database, as the site
-shows it to all, with the screenshots, the log of changes and the admins' accounts. Nothing is kept
-about visitors.
+shows it to all, with the screenshots, the log of changes and the admins' accounts. Nothing kept says
+which visitor it came from.
 
 - **Closed by default.** Only the addresses in `worker/src/app.ts` are answered; any other
   path or method is refused.
@@ -94,6 +97,16 @@ about visitors.
 - **Alerts are public**, as the repository is: the issues that `daily.yml` and `uptime.yml` open, and those
   runs' logs, hold fixed words and numbers alone (`scripts/watch.ts`). The query that looks for failures
   asks the database for counts and nothing else.
+- **Errors on devices** (`POST /errors`): the browser's message, at most 200 characters, cleaned on both ends of quoted
+  text, addresses, e-mails, long numbers and codes and every letter that is not Latin; the site's
+  file, line and column; the first part of the page's address (`player`, never which); the version of the site; the browser's name, major
+  version and system; and whether the screen fell. A name in Latin letters without quotes would stay (known, accepted
+  by the owner, 2026-12-26). One row per error with a count of devices, deleted 90 days after it was
+  first met, or by the admin.
+- **Visits** (`POST /uses`): `visit` and `account`, kept as a day's sums, deleted after 400 days.
+- Neither looks at a session or keeps one, so deleting an account leaves both as they are; only admins read them. Errors are
+  limited to 20 an hour from an address and 500 a day from everyone, visits to 300 and 10,000. The
+  counter holds the address as a keyed hash until the hour ends.
 - **Errors and logs name nothing.** An unexpected error is a plain 500, counted by the address's shape and
   the kind of error alone (`worker/src/errors.ts`), until 90 days pass without it. One line is logged per
   request (method, known path, status), with no address, header or body; Cloudflare's own
@@ -148,6 +161,7 @@ for: the scope is `openid` alone, so Google sends no name and no email.
 | A manager reaching the results, or making more managers                              | `adminOf` on every such address; the screens show them the players alone.                                                                                                                                                                                                                                                                                                          | unit (`worker/test/people.test.ts`, `admin.test.ts`), e2e                                                                                                                                          |
 | An admin's mistake, or a lost phone                                                  | A preview, the log and undo; the league as a file. The owner takes the code off `ADMIN_USERS`, and the phone can do nothing.                                                                                                                                                                                                                                                       | unit, e2e                                                                                                                                                                                          |
 | An admin tricked by a page that frames the site                                      | `frame-ancestors 'none'` and `X-Frame-Options`, sent with every file (`vite.config.ts`), and the screens behind the sign-in show nothing inside a frame.                                                                                                                                                                                                                           | unit (`hosting/hosting.test.ts`); the deploy checks the live site                                                                                                                                  |
+| A flood of errors or visits, or a person's data inside them                          | Limits by address and for everyone; bodies capped, of exactly the known fields and forms, the message cleaned again by the server                                                                                                                                                                                                                                                  | unit (`worker/test/devices.test.ts`, `errorReport.test.ts`), e2e                                                                                                                                   |
 | Secrets in the repository                                                            | None. The Cloudflare and Google keys are GitHub Actions secrets, handed to the steps that use them; the hashing key is made in Cloudflare and never leaves it.                                                                                                                                                                                                                     | review; GitHub secret scanning (below)                                                                                                                                                             |
 
 ## Known limits, accepted

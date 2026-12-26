@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
+import { useCounted } from './hooks/useCounted';
 import { useLongPress } from './hooks/useLongPress';
 import { usePointerLight } from './hooks/usePointerLight';
 import { useRoute } from './hooks/useRoute';
@@ -32,6 +33,7 @@ const AdminScreen = lazy(() =>
 export function App() {
   usePointerLight();
   useLongPress();
+  useCounted();
   const league = useLeague();
   const { route, origin } = useRoute(league);
   const { t, name } = useI18n();

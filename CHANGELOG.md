@@ -17,6 +17,8 @@ old `gh-pages` branch), dated by that deploy.
 - The admin's page shows the site in numbers (totals only) and its health: the versions of the site and the server, how full the database is, and the server's failures.
 - The admin can stop signing in if something goes wrong. Whoever is signed in goes on, and an admin always comes in.
 - Once a day the site checks itself for new failures and for how close it is to what is free, and tells the owner on GitHub, in numbers only.
+- An error the site meets on someone's device reaches the admin's page: what failed, where in the code, and the kind of browser, with nothing about who. Kept 90 days.
+- The admin sees how many visits there were in a week and in a month, and how many of them signed in. Sums alone, with nothing about who; a browser that asks not to be followed is not counted.
 
 ### Changed
 

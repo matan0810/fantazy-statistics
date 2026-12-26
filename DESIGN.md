@@ -381,6 +381,15 @@ The admin's page (`src/screens/admin/AdminHome.tsx`) follows the order of all th
   site asks for it on opening and on coming back to it; with no answer nothing is shown.
 - **Health**: the versions of the site and of the server and when each was published, how much of the
   free database is used, and the server's failures: where, what kind, how many times and when last. One not seen for 90 days is deleted.
+- **Errors on devices** (`shared/errorReport.ts`, `src/report/`): an error of the site's own code, whether a whole
+  screen fell or not, is told to the server once per device and version, up to 20 different ones. Errors of
+  the network, an extension, a page the browser translated or a browser too old are not sent. The
+  same error is one row with a count, for 90 days; under Health the admin reads them and marks one
+  as dealt with, and it comes back if met again. It is maintenance and not following, so it does
+  not depend on the browser's "do not track" (the owner, 2026-12-26).
+- **Visits** (`shared/usage.ts`): a device counts once a day that it came, and that it was signed in.
+  An admin's and those of a browser that asks not to be followed are not counted. The page shows sums of a week and of a
+  month; a day's sums are kept 400 days.
 - **The log** has a line for each of these acts too, with nothing to undo.
 - **Stopping sign-in** is folded away in red, and asks first. Nobody but an admin can sign in until it is
   allowed again; whoever is signed in goes on.

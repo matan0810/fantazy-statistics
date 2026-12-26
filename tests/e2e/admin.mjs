@@ -188,7 +188,26 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   // ---- the site as a whole: numbers, a message to everyone, health, stopping sign-in
   const region = (name) => page.getByRole('region', { name });
   await region('האתר במספרים').getByText('0 מתוך 9').waitFor();
-  await region('תקינות').getByText('לא היו ב-90 הימים האחרונים').waitFor();
+  await region('תקינות').getByText('לא היו ב-90 הימים האחרונים').nth(1).waitFor();
+  await region('האתר במספרים')
+    .getByText(/^\d+ בשבוע, \d+ בחודש$/)
+    .first()
+    .waitFor();
+  const now = Date.now();
+  api.sql(
+    `INSERT INTO device_errors (version, message, file, at, screen, browsers, crash, devices, first_at, last_at)
+     VALUES ('3.15.0', 'TypeError: Cannot read properties of undefined (reading ''season'')',
+       'index-A1b2C3.js', '1:20345', 'season', 'Chrome 140 · Android, Safari 18 · iOS', 1, 2, ${now}, ${now})`,
+  );
+  await page.reload();
+  await button('הצגת התקלות במכשירים').click();
+  await region('תקינות').getByText('2 מכשירים · המסך קרס').waitFor();
+  await fits('an error on devices');
+  await button('טופל').click();
+  await button('טופל').waitFor({ state: 'detached' });
+  await showLog();
+  await log.getByText('תקלה במכשיר סומנה כטופלה').waitFor();
+  step('admin: visits are counted, and an error on devices is read and dealt with');
   const banner = visitor.getByRole('complementary', { name: 'A message to everyone' });
   assert.equal(await banner.count(), 0);
   assert.ok(await button('פרסום ההודעה').isDisabled(), 'an empty message is not published');

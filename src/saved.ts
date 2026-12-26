@@ -21,6 +21,10 @@ export const SAVED = {
   /** Only while signing in: proof that this browser is the one that began, and the page to come back to. */
   signIn: saved('sign-in'),
   signInFor: saved('sign-in-for'),
+  /** The errors this device already told the server, so each is counted once. */
+  errorsSent: saved('errors-sent'),
+  /** What this device already counted today, so each is counted once. */
+  counted: saved('counted'),
   /** A season being typed; the season's id, or `new`, comes after it. */
   draft: saved('draft'),
 };

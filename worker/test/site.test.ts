@@ -100,6 +100,8 @@ describe('the numbers and the health', () => {
       version: null,
       deployedAt: null,
       errors: [],
+      deviceErrors: [],
+      uses: { visit: { week: 0, month: 0 }, account: { week: 0, month: 0 } },
     });
     env.VERSION = '3.16.0';
     env.DEPLOYED_AT = '1800000000000';

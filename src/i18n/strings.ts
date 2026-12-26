@@ -1,6 +1,7 @@
 import brand from '../../brand.json' with { type: 'json' };
 import type { SiteAct } from '../../shared/site';
 import type { CompetitionId } from '../../shared/types';
+import type { UseSums } from '../../shared/usage';
 import { isolate } from './isolate.ts';
 import type { RecordChapterId } from '../domain/routes';
 
@@ -518,8 +519,13 @@ const he = {
       'message-down': 'ההודעה לכולם הורדה',
       stop: 'הכניסה לאתר נעצרה',
       resume: 'הכניסה לאתר חזרה לפעול',
+      'error-done': 'תקלה במכשיר סומנה כטופלה',
     } satisfies Record<SiteAct, string>,
     numbers: 'האתר במספרים',
+    visits: 'ביקורים',
+    signedInVisits: 'מהם של מחוברים',
+    sums: ({ week, month }: UseSums) => `${week} בשבוע, ${month} בחודש`,
+    visitsHint: 'כל מכשיר נספר פעם אחת ביום. הביקורים שלך לא נספרים.',
     accounts: 'חשבונות',
     connectedPlayers: 'שחקנים מחוברים',
     openSeasons: 'עונות פתוחות לתיקון',
@@ -540,6 +546,11 @@ const he = {
     database: 'מסד הנתונים',
     used: (mb: string, share: string) => `${mb} מגה, ${share} מהמקום החינמי`,
     serverErrors: 'תקלות בשרת',
+    deviceErrors: 'תקלות במכשירים',
+    errorsShow: 'הצגת התקלות במכשירים',
+    metOn: (n: number) => (n === 1 ? 'מכשיר אחד' : `${n} מכשירים`),
+    fell: 'המסך קרס',
+    settled: 'טופל',
     noErrors: (days: number) => `לא היו ב-${days} הימים האחרונים`,
     danger: 'פעולות מסוכנות',
     stop: 'עצירת הכניסה לאתר',
@@ -1121,8 +1132,13 @@ const en: Strings = {
       'message-down': 'The message to everyone was taken down',
       stop: 'Signing in was stopped',
       resume: 'Signing in was allowed again',
+      'error-done': 'An error on devices was dealt with',
     },
     numbers: 'The site in numbers',
+    visits: 'Visits',
+    signedInVisits: 'Of them signed in',
+    sums: ({ week, month }) => `${week} in a week, ${month} in a month`,
+    visitsHint: 'Each device is counted once a day. Your own visits are not counted.',
     accounts: 'Accounts',
     connectedPlayers: 'Connected players',
     openSeasons: 'Seasons open for corrections',
@@ -1143,6 +1159,11 @@ const en: Strings = {
     database: 'The database',
     used: (mb, share) => `${mb} MB, ${share} of the free space`,
     serverErrors: 'Failures of the server',
+    deviceErrors: 'Errors on devices',
+    errorsShow: 'Show the errors on devices',
+    metOn: (n) => (n === 1 ? 'one device' : `${n} devices`),
+    fell: 'the screen fell',
+    settled: 'Dealt with',
     noErrors: (days) => `None in the last ${days} days`,
     danger: 'Dangerous actions',
     stop: 'Stop signing in',

@@ -101,6 +101,8 @@ export async function startApi(site) {
     /** A change to the league, as entering a result will make it. */
     sql: (...statements) =>
       env.DB.raw.exec([...statements, 'UPDATE state SET revision = revision + 1'].join(';\n')),
+    /** What the server's database holds. */
+    read: (query) => env.DB.raw.prepare(query).all(),
     /** The league with the champion's team of season 22 renamed, a revision later. */
     changed: (team) => ({
       revision: builtIn.revision + 1,

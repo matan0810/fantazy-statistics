@@ -122,6 +122,7 @@ brand.json                   the site's name and tagline, in both languages
 src/data/                    players, seasons, results, proofs (JSON)
 src/domain/                  pure logic, no React: statistics, records, routes
 src/league/                  which copy of the league is shown, and asking the server
+src/report/                  a device's errors and visits, told to the server
 src/news/                    the admin's message to everyone
 src/i18n/                    Hebrew and English strings, language provider
 src/charts/                  the rank lines chart (SVG) and its geometry

@@ -1,13 +1,23 @@
+import { DEVICE_ERROR_DAYS } from '../../../shared/errorReport';
 import { ERROR_DAYS, FREE, type SiteOverview } from '../../../shared/site';
 import { useI18n } from '../../i18n/context';
+import type { Run } from '../../hooks/useSite';
+import { DeviceErrors } from './DeviceErrors';
 import { Facts } from './Facts';
 import { momentOf } from './moment';
 import styles from '../Admin.module.css';
 
-/** What runs and since when, how full the database is, and what failed on the server. */
-export function Health({ site }: { site: SiteOverview }) {
+interface Props {
+  token: string;
+  site: SiteOverview;
+  busy: boolean;
+  run: Run;
+}
+
+/** What runs and since when, how full the database is, and what failed, on the server and on devices. */
+export function Health({ token, site, busy, run }: Props) {
   const { t, language } = useI18n();
-  const { version, deployedAt, bytes, errors } = site;
+  const { version, deployedAt, bytes, errors, deviceErrors } = site;
   const number = (n: number, options: Intl.NumberFormatOptions) =>
     new Intl.NumberFormat(language, { maximumFractionDigits: 1, ...options }).format(n);
   const since = (v: string, at: number) => `${v} · ${momentOf(language, at)}`;
@@ -31,6 +41,10 @@ export function Health({ site }: { site: SiteOverview }) {
                 ),
           ],
           ...(errors.length ? [] : [[t.admin.serverErrors, t.admin.noErrors(ERROR_DAYS)] as const]),
+          [
+            t.admin.deviceErrors,
+            deviceErrors.length ? String(deviceErrors.length) : t.admin.noErrors(DEVICE_ERROR_DAYS),
+          ],
         ]}
       />
       {errors.length > 0 && (
@@ -54,6 +68,9 @@ export function Health({ site }: { site: SiteOverview }) {
             ))}
           </ul>
         </>
+      )}
+      {deviceErrors.length > 0 && (
+        <DeviceErrors token={token} errors={deviceErrors} busy={busy} run={run} />
       )}
     </section>
   );

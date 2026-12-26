@@ -334,3 +334,13 @@
     color: var(--text);
   }
 }
+
+/* An error's own text can be one long word. */
+.wrap {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.wrap small {
+  display: block;
+}

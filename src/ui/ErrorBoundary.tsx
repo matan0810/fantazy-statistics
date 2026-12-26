@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { I18nContext } from '../i18n/context';
+import { sendError } from '../report/sendError';
 import { Button } from './Button';
 import styles from './ErrorBoundary.module.css';
 
@@ -18,6 +19,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('Unexpected render error:', error, info.componentStack);
+    sendError(error, true);
   }
 
   goHome = () => {
