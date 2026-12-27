@@ -33,8 +33,8 @@ export function replaceAddress(hash: string) {
   window.history.replaceState(window.history.state, '', hash);
 }
 
-const REPLACED = 'pantheon:replaced';
-const MOVED = 'pantheon:moved';
+const REPLACED = 'hall:replaced';
+const MOVED = 'hall:moved';
 
 /** Opens a page in place of this entry: from a window over the page, whose entry it takes. */
 export function moveInPlace(hash: string) {

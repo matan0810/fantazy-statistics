@@ -12,9 +12,9 @@ export const FAINT = '#9a9386';
 export const GOLD = '#c8a96a';
 export const LINE = '#26231e';
 export const METAL: Record<number, string> = { 1: '#c8a96a', 2: '#bfc3c9', 3: '#b98a62' };
-export const TITLE = '"Pantheon Title", serif';
-export const LABEL = '"Pantheon Label", "Pantheon Text", sans-serif';
-export const BODY = '"Pantheon Text", sans-serif';
+export const TITLE = '"Hall Title", serif';
+export const LABEL = '"Hall Label", "Hall Text", sans-serif';
+export const BODY = '"Hall Text", sans-serif';
 /** Where the picture came from, written at its foot. */
 export const SITE = __SITE_NAME__;
 

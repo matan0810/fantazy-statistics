@@ -74,7 +74,7 @@ def grid(V, nu, nv, name, flip=False):
 
 
 # meshes and textures of one run
-WORK = tempfile.mkdtemp(prefix="pantheon-")
+WORK = tempfile.mkdtemp(prefix="hall-")
 atexit.register(shutil.rmtree, WORK, ignore_errors=True)
 K = [0]
 

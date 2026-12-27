@@ -120,6 +120,16 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
   const corner = guest.page.getByRole('banner');
   await corner.getByRole('button', { name: 'תפריט' }).locator('img').waitFor();
   assert.equal(await corner.getByRole('link', { name: 'כניסה' }).count(), 0, 'already in');
+  // The site's name and a long name of theirs stand side by side on every phone.
+  const own = corner.getByRole('button', { name: 'תפריט' });
+  await own.locator('span').evaluate((span) => (span.textContent = 'אלכסנדרה-מרים'));
+  for (const width of [320, 360, 390]) {
+    await guest.page.setViewportSize({ width, height: 700 });
+    const site = await corner.locator('a[href="#/"] > span').boundingBox();
+    const me = await own.boundingBox();
+    assert.ok(site && me && me.x >= 0 && me.x + me.width <= site.x, `${width}px: names meet`);
+    if (width === 320) await shot?.(guest.page, 'long name');
+  }
   await guest.page.getByRole('button', { name: 'תפריט' }).click();
   await guest.page.getByRole('dialog').getByRole('link', { name: 'המדליה שלי' }).click();
   await title(guest, 'המדליה שלי');

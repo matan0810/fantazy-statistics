@@ -1,7 +1,7 @@
-# Pantheon · הפנתיאון
+# Hall of Fame · היכל התהילה
 
-The official name is Pantheon (the installed app's name); the Hebrew interface calls it
-הפנתיאון.
+The name is היכל התהילה in Hebrew and Hall of Fame in English, which is also the installed app's name. It was
+הפנתיאון, Pantheon, until 2026-12-27: the address, the Worker and the database on Cloudflare keep that name.
 
 The record of our family's fantasy league, uncles and cousins: every season of the Champions League, the World Cup, the
 Euro and the Israeli league, with its podium and final table, a page for every player, and

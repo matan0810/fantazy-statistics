@@ -288,7 +288,7 @@ const he = {
   quizAgain: 'סיבוב נוסף',
   quizShare: 'שליחה למשפחה',
   quizShareText: (score: number, n: number) =>
-    `${score} מתוך ${n} בחידון „של מי הקבוצה?” של הפנתיאון. מי עובר אותי?`,
+    `${score} מתוך ${n} בחידון „של מי הקבוצה?” של היכל התהילה. מי עובר אותי?`,
   copied: 'הטקסט הועתק',
   shareFailed: 'השליחה נכשלה. נסו שוב.',
 
@@ -466,7 +466,7 @@ const he = {
     group: 'קישור לכולם',
     groupText:
       'לשלוח לקבוצה של המשפחה. כל אחד נכנס ואומר איזה שחקן הוא, מתוך מי שעוד לא נכנס. הקישור עובד שבוע ומחליף כל קישור קודם לכולם. כדאי להציץ אחר כך ברשימה: אם מישהו בחר שם לא נכון, מנתקים אותו והוא בוחר שוב.',
-    groupWords: 'הפנתיאון של המשפחה: נכנסים, אומרים מי אתם, ובוחרים מדליה וצבע:',
+    groupWords: 'היכל התהילה של המשפחה: נכנסים, אומרים מי אתם, ובוחרים מדליה וצבע:',
     groupOut: 'יש קישור לכולם שעדיין עובד.',
     closeGroup: 'לבטל אותו',
     manages: 'מחובר, בניהול השחקנים',
@@ -486,7 +486,8 @@ const he = {
     inviteFor: (name: string) => `קישור אישי: ${name}`,
     inviteText: (name: string) =>
       `לשלוח רק אל ${name}. הקישור עובד פעם אחת, לשבוע, ומחליף כל קישור קודם.`,
-    inviteWords: (name: string) => `${name}, זה הקישור האישי שלך לפנתיאון. בוחרים בו מדליה וצבע:`,
+    inviteWords: (name: string) =>
+      `${name}, זה הקישור האישי שלך להיכל התהילה. בוחרים בו מדליה וצבע:`,
     send: 'שליחת הקישור',
     copied: 'הקישור הועתק.',
     copyByHand: 'לא הצלחנו להעתיק. אפשר לסמן את הקישור ולהעתיק ביד.',
@@ -912,7 +913,7 @@ const en: Strings = {
   quizAgain: 'Another round',
   quizShare: 'Send to the family',
   quizShareText: (score, n) =>
-    `${score} of ${n} in Pantheon's “Whose team is it?”. Who can beat me?`,
+    `${score} of ${n} in the Hall of Fame's “Whose team is it?”. Who can beat me?`,
   copied: 'Text copied',
   shareFailed: 'Sending failed. Please try again.',
 
@@ -1090,7 +1091,8 @@ const en: Strings = {
     group: 'Link for everyone',
     groupText:
       'Send it to the family’s group. Each person signs in and says which player they are, of those not in yet. It works for a week and replaces any link for everyone before it. Look at the list later: whoever chose a wrong name is disconnected, and chooses again.',
-    groupWords: 'The family’s Pantheon: come in, say who you are, and choose a medal and a colour:',
+    groupWords:
+      'The family’s Hall of Fame: come in, say who you are, and choose a medal and a colour:',
     groupOut: 'A link for everyone still works.',
     closeGroup: 'Cancel it',
     manages: 'Connected, manages the players',
@@ -1112,7 +1114,7 @@ const en: Strings = {
     inviteText: (name) =>
       `Send it to ${name} alone. It works once, for a week, and replaces any link before it.`,
     inviteWords: (name) =>
-      `${name}, this is your personal link to Pantheon. Choose your medal and colour:`,
+      `${name}, this is your personal link to the Hall of Fame. Choose your medal and colour:`,
     send: 'Send the link',
     copied: 'The link was copied.',
     copyByHand: 'It could not be copied. Select the link and copy it by hand.',

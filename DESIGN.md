@@ -1,4 +1,4 @@
-# Pantheon: design
+# Hall of Fame: design
 
 ## 1. Scope
 

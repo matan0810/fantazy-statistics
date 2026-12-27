@@ -6,7 +6,7 @@ import { moveInPlace, opensElsewhere } from './useRoute';
  * A look at a player or a season in a window over the page, without leaving it. The window is a
  * history entry of its own at the same address, so the phone's back closes it and stays.
  */
-const PEEKED = 'pantheon:peeked';
+const PEEKED = 'hall:peeked';
 /** Going back takes the browser a moment, and a second press must not go back twice. */
 let closing = false;
 

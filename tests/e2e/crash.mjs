@@ -31,12 +31,12 @@ export async function crash({ url, open, step, api }) {
     'these fields and no other',
   );
   await page.getByRole('button', { name: 'לדף הבית' }).click();
-  await page.getByRole('heading', { level: 1, name: 'הפנתיאון' }).waitFor();
+  await page.getByRole('heading', { level: 1, name: 'היכל התהילה' }).waitFor();
   // The same again, on this device and in this version: told once.
   await page.evaluate(() => (window.location.hash = '#/settings'));
   await page.getByRole('heading', { name: 'משהו השתבש' }).waitFor();
   await page.getByRole('button', { name: 'לדף הבית' }).click();
-  await page.getByRole('heading', { level: 1, name: 'הפנתיאון' }).waitFor();
+  await page.getByRole('heading', { level: 1, name: 'היכל התהילה' }).waitFor();
   assert.equal(told.length, 1);
   await context.close();
   step('a screen that fails says so, and the way home works');

@@ -20,8 +20,8 @@
 
 .brand {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
-  min-width: 0;
 }
 
 .wordmark {
@@ -82,6 +82,8 @@
   display: flex;
   align-items: center;
   gap: 18px;
+  /* a long name of whoever is signed in gives way to the site's */
+  min-width: 0;
   margin-inline-start: auto;
 }
 
@@ -136,12 +138,15 @@
   }
 }
 
+/* Most phones: the name leaves the way in its room. */
+@media (max-width: 480px) {
+  .name {
+    font-size: 1.2rem;
+  }
+}
+
 /* The narrowest phones: the name, the way in and the menu still stand side by side. */
 @media (max-width: 380px) {
-  .name {
-    font-size: 1.25rem;
-  }
-
   .wordmark {
     gap: 8px;
   }
@@ -156,5 +161,11 @@
     padding-inline: 6px;
     border-color: transparent;
     color: var(--gold-text);
+  }
+}
+
+@media (max-width: 340px) {
+  .name {
+    font-size: 1.1rem;
   }
 }

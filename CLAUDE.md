@@ -1,6 +1,6 @@
-# Pantheon: working procedure
+# Hall of Fame: working procedure
 
-Pantheon (הפנתיאון in Hebrew; repository `fantazy-statistics`) is the record of our fantasy league: every
+Hall of Fame (היכל התהילה in Hebrew; repository `fantazy-statistics`) is the record of our fantasy league: every
 season of four competitions, its podium and final table, player pages and all-time
 records, in Hebrew and English. A static React site on Cloudflare.
 Live at https://pantheon.mey-apps.workers.dev.

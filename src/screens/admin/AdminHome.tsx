@@ -40,7 +40,7 @@ export function AdminHome({ token }: { token: string }) {
     const text = JSON.stringify({ revision, ...toRaw(league) }, null, 2);
     downloadBlob(
       new Blob([text], { type: 'application/json' }),
-      fileName(`pantheon ${revision}`, 'json'),
+      fileName(`hall-of-fame ${revision}`, 'json'),
     );
   };
   return (

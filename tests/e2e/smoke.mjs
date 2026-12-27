@@ -107,7 +107,7 @@ async function main() {
       .locator('meta[http-equiv="Content-Security-Policy"]')
       .getAttribute('content');
     assert.match(policy ?? '', /default-src 'none'.*script-src 'self'/, 'the page carries its CSP');
-    await page.getByRole('heading', { level: 1, name: 'הפנתיאון' }).waitFor();
+    await page.getByRole('heading', { level: 1, name: 'היכל התהילה' }).waitFor();
     await page.getByRole('link', { name: `v${version}` }).waitFor();
     assert.match(page.url(), /#\/$/);
     await noBrokenPictures(page, 'home');
@@ -116,7 +116,7 @@ async function main() {
       return [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family);
     });
     for (const family of ['Title', 'Label', 'Text'])
-      assert.ok(families.join().includes(`Pantheon ${family}`), `the ${family} typeface is in use`);
+      assert.ok(families.join().includes(`Hall ${family}`), `the ${family} typeface is in use`);
     step('desktop: home in Hebrew, right to left, with the version, typefaces and pictures');
 
     // What a chat shows for the site's link, and the credits its fonts and drawings require.
@@ -685,9 +685,9 @@ async function main() {
     });
     await offline.setOffline(true);
     await off.reload();
-    await off.getByRole('heading', { level: 1, name: 'Pantheon' }).waitFor();
+    await off.getByRole('heading', { level: 1, name: 'Hall of Fame' }).waitFor();
     const fonts = await off.evaluate(async () => {
-      const faces = await document.fonts.load('16px "Pantheon Title"', 'אבג');
+      const faces = await document.fonts.load('16px "Hall Title"', 'אבג');
       const saved = await (await caches.open('hall-of-fame-v2')).keys();
       return { loaded: faces.length, saved: saved.filter((r) => r.url.endsWith('.woff2')).length };
     });
@@ -739,15 +739,15 @@ async function main() {
       );
     });
     await evil.goto(url);
-    await evil.getByRole('heading', { level: 1, name: 'הפנתיאון' }).waitFor();
+    await evil.getByRole('heading', { level: 1, name: 'היכל התהילה' }).waitFor();
     assert.equal(await evil.evaluate(() => ({}).polluted), undefined, 'no prototype pollution');
     step('security: tampered saved choices fall back to the defaults');
 
     await evil.goto(`${url}#/season/<img src=x onerror=alert(1)>`);
-    await evil.getByRole('heading', { level: 1, name: 'הפנתיאון' }).waitFor();
+    await evil.getByRole('heading', { level: 1, name: 'היכל התהילה' }).waitFor();
     assert.match(evil.url(), /#\/$/, 'an address with markup is shown as home');
     await evil.goto(`${url}#/player/javascript:alert(1)`);
-    await evil.getByRole('heading', { level: 1, name: 'הפנתיאון' }).waitFor();
+    await evil.getByRole('heading', { level: 1, name: 'היכל התהילה' }).waitFor();
     step('security: addresses with markup or scripts open home');
 
     const html = await evil.evaluate(() => {
@@ -841,13 +841,16 @@ async function main() {
     });
     step(`phone ${locale}: the years are a strip, and the one shown is in sight`);
 
-    // On the narrowest phone the name and the way in do not meet.
-    await phone.setViewportSize({ width: 320, height: 700 });
-    const [brand, way] = await phone
-      .getByRole('banner')
-      .locator('a[href="#/"] > span, a[href="#/my-medal"]')
-      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
-    assert.ok(brand.right <= way.left || way.right <= brand.left, 'the header has room for both');
+    // On every phone the name and the way in do not meet.
+    for (const width of [320, 360, 381, 390]) {
+      await phone.setViewportSize({ width, height: 700 });
+      const [brand, way] = await phone
+        .getByRole('banner')
+        .locator('a[href="#/"] > span, a[href="#/my-medal"]')
+        .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+      const room = Math.max(way.left - brand.right, brand.left - way.right);
+      assert.ok(room >= 6, `${width}px: the header has room for both, ${room}px apart`);
+    }
 
     // Also on the widest screen that has the bar.
     await phone.setViewportSize({ width: 740, height: 360 });

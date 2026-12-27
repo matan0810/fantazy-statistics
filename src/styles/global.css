@@ -46,9 +46,9 @@
   --picture-blend: normal;
   --logo-filter: brightness(0.72) saturate(1.25);
 
-  --title: 'Pantheon Title', serif;
-  --label: 'Pantheon Label', 'Pantheon Text', sans-serif;
-  --body: 'Pantheon Text', sans-serif;
+  --title: 'Hall Title', serif;
+  --label: 'Hall Label', 'Hall Text', sans-serif;
+  --body: 'Hall Text', sans-serif;
 
   --radius-sm: 2px;
   --radius-md: 3px;

@@ -69,7 +69,7 @@ export function leagueSheets(league: League, t: Strings, name: Name): Sheet[] {
 
 /** The same for a backup or another program: people by name, never by the site's own numbers. */
 export const leagueData = (league: League, now: Date) => ({
-  app: 'pantheon',
+  app: 'hall-of-fame',
   /** Of this shape. */
   version: 1,
   downloadedAt: now.toISOString(),

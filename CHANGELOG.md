@@ -11,6 +11,10 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Changed
+
+- The site has a new name: היכל התהילה, and Hall of Fame in English, wherever the old one, הפנתיאון, stood. The address is the same.
+
 ## [3.17.1] - 2026-12-27
 
 ### Changed

@@ -35,7 +35,7 @@ export const CONTENT_SECURITY_POLICY = [
   "object-src 'none'",
   "require-trusted-types-for 'script'",
   // the one policy the site creates, for its service worker (src/security/scriptUrl.ts)
-  'trusted-types pantheon',
+  'trusted-types hall',
 ].join('; ');
 
 /**

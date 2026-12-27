@@ -6,14 +6,14 @@
    Label  Hillel    names, menus, small headings and every figure
    Text   Yehuda    sentences, team names, small print */
 @font-face {
-  font-family: 'Pantheon Title';
+  font-family: 'Hall Title';
   src: url('../assets/fonts/DorianCLM-Book.woff2') format('woff2');
   font-display: swap;
   unicode-range: U+2B, U+2D, U+2F-39, U+590-5FF, U+2013;
 }
 
 @font-face {
-  font-family: 'Pantheon Title';
+  font-family: 'Hall Title';
   src: url('../assets/fonts/JosefinSans-Light.woff2') format('woff2');
   font-display: swap;
   unicode-range:
@@ -21,14 +21,14 @@
 }
 
 @font-face {
-  font-family: 'Pantheon Label';
+  font-family: 'Hall Label';
   src: url('../assets/fonts/HillelCLM-Medium.woff2') format('woff2');
   font-display: swap;
   unicode-range: U+2B, U+2D, U+2F-39, U+590-5F2;
 }
 
 @font-face {
-  font-family: 'Pantheon Label';
+  font-family: 'Hall Label';
   src: url('../assets/fonts/JosefinSans-Light.woff2') format('woff2');
   font-display: swap;
   unicode-range:
@@ -36,14 +36,14 @@
 }
 
 @font-face {
-  font-family: 'Pantheon Text';
+  font-family: 'Hall Text';
   src: url('../assets/fonts/YehudaCLM-Light.woff2') format('woff2');
   font-display: swap;
   unicode-range: U+2B, U+2D, U+2F-39, U+590-5FF, U+2013;
 }
 
 @font-face {
-  font-family: 'Pantheon Text';
+  font-family: 'Hall Text';
   src: url('../assets/fonts/JosefinSans-Light.woff2') format('woff2');
   font-display: swap;
   unicode-range:
