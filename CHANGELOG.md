@@ -11,6 +11,8 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+## [3.17.1] - 2026-12-27
+
 ### Changed
 
 - The language is chosen in the settings, with the look and the colour, and no longer in the menu.
