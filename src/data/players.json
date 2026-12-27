@@ -4,7 +4,7 @@
   { "id": 3, "name": { "he": "דוד", "en": "David" }, "color": "#9cc463", "medal": "soccer-ball" },
   { "id": 4, "name": { "he": "מתן", "en": "Matan" }, "color": "#a785e0", "medal": "thor-hammer" },
   { "id": 5, "name": { "he": "אורי", "en": "Ori" }, "color": "#e09a52", "medal": "thunder-struck" },
-  { "id": 6, "name": { "he": "עומר", "en": "Omer" }, "color": "#45b48a", "medal": "crown" },
+  { "id": 6, "name": { "he": "עומר", "en": "Omer" }, "color": "#45b48a", "medal": "guitar" },
   { "id": 7, "name": { "he": "גיא", "en": "Guy" }, "color": "#c3cad4", "medal": "samurai-helmet" },
   { "id": 8, "name": { "he": "רותם", "en": "Rotem" }, "color": "#dcc25e", "medal": "galaxy" },
   { "id": 9, "name": { "he": "נעה", "en": "Noa" }, "color": "#5fbfd0", "medal": "tiger-head" }
