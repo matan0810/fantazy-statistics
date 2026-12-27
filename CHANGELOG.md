@@ -11,6 +11,8 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+## [3.17.0] - 2026-12-27
+
 ### Added
 
 - The daily check also tells the owner when a hundred requests in a day were refused for passing a limit, which may be abuse. A sum alone, with nothing about who.
