@@ -67,7 +67,7 @@ sharp corners and a great deal of space.
   bronze medal, on blocks of marble with gold veins (white by day, black in the dark), laid out second, first, third (it is a picture,
   so it does not mirror in Hebrew). Names are on the blocks, or under them on a phone. Old
   seasons with only a champion or only the first two on record hide the missing medals.
-  Used for seasons only; the home page's hall of legends is the full medal table.
+  Used for seasons only; the home page's legends table is the full medal table.
 - **The pictures** are rendered in 3D; their sources and how to make another medal are in
   [art/README.md](art/README.md).
 - **Logo.** The trophy in a winner's laurel wreath, a star above it, in the gold relief of the
@@ -76,8 +76,8 @@ sharp corners and a great deal of space.
   the browser's look; the tab's title is the site's name alone. Rendered by
   `art/logo.py`; `node scripts/brand.ts` writes the icons and the favicon.
 - **Link card.** What a chat shows for the site's address: `public/icons/card.jpg`, 1200 x 630,
-  the opening picture with the name and the tagline.
-- **Brand facts.** The name and the tagline are in `brand.json`, the colours in the tokens, the
+  the opening picture with the name. No tagline, here or on the site (the owner, 2026-12-27).
+- **Brand facts.** The name and the description a chat shows are in `brand.json`, the colours in the tokens, the
   address in `package.json`. The build writes the page's title, description and link tags from
   them, and `node scripts/brand.ts` draws the icons, the manifest and the link card. The
   drawings are committed; a unit test fails when one no longer matches what it was drawn from.

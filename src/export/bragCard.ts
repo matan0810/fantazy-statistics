@@ -27,7 +27,6 @@ export interface BragSpec {
   /** Three figures; `place` gives one its metal. */
   counts: { place: 1 | 2 | 3 | null; value: number; label: string }[];
   record: { label: string; value: string } | null;
-  tagline: string;
   rtl: boolean;
 }
 
@@ -107,7 +106,6 @@ export async function drawBragCard(spec: BragSpec): Promise<HTMLCanvasElement> {
     text(value, MID, 1186, fit(value, 30, BODY, ROOM), MUTED, 'center');
   }
 
-  text(spec.tagline, MID, 1252, fit(spec.tagline, 34, LABEL, ROOM), IVORY, 'center');
   text(SITE, MID, 1290, `22px ${BODY}`, FAINT, 'center');
   return canvas;
 }

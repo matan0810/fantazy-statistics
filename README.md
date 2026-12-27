@@ -11,7 +11,7 @@ Live at https://pantheon.mey-apps.workers.dev
 
 ## Features
 
-- **Home**: the reigning champions with their trophies, and the hall of legends, the medal table,
+- **Home**: the reigning champions with their trophies, and the legends, the medal table,
   which plays its history season by season.
 - **Seasons**: the years of each competition beside the podium of the one that is chosen, and a page for every season: a marble
   podium with the competition's trophy, title margin and average, and the final table with the gap

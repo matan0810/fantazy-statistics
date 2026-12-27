@@ -14,8 +14,8 @@ In `localStorage`, all optional (the site works without storage). The names are 
 
 | Key                                 | What                                                                                                                                                       |
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fantazy-statistics:language`       | The language chosen in the menu                                                                                                                            |
-| `fantazy-statistics:look`           | The look chosen in the menu, light or dark                                                                                                                 |
+| `fantazy-statistics:language`       | The language chosen in the settings                                                                                                                        |
+| `fantazy-statistics:look`           | The look chosen in the settings, light or dark                                                                                                             |
 | `fantazy-statistics:colour`         | The site's colour chosen in the settings                                                                                                                   |
 | `fantazy-statistics:records-filter` | The competitions counted on Records and at home                                                                                                            |
 | `fantazy-statistics:opened`         | The seasons already opened, so a new podium is revealed once                                                                                               |

@@ -14,6 +14,11 @@ old `gh-pages` branch), dated by that deploy.
 ### Changed
 
 - The site has a new name: היכל התהילה, and Hall of Fame in English, wherever the old one, הפנתיאון, stood. The address is the same.
+- The table of all the players on the home page is called האגדות, The legends.
+
+### Removed
+
+- The line under the site's name, about eternal glory, from the home page, the link card and the bragging card.
 
 ## [3.17.1] - 2026-12-27
 

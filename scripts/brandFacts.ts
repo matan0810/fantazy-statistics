@@ -1,5 +1,5 @@
 /**
- * The brand's facts, each from its one source: the name and the tagline in brand.json, the
+ * The brand's facts, each from its one source: the name and the description in brand.json, the
  * colours in the design tokens (src/styles/global.css), the address in package.json. Read by
  * the build, for the page's title and link card, and by scripts/brand.ts, which draws them.
  */
@@ -28,7 +28,7 @@ function homepage(): string {
   return address;
 }
 
-export const { name, tagline } = brand;
+export const { name, description } = brand;
 
 interface Tag {
   tag: string;
@@ -52,7 +52,7 @@ export function headTags(): Tag[] {
   });
   return [
     { tag: 'title', children: name.he, injectTo: 'head' },
-    named('description', tagline.he),
+    named('description', description),
     named('theme-color', token('ink', 'light')),
     named('apple-mobile-web-app-title', name.en),
     property('og:type', 'website'),
@@ -60,13 +60,13 @@ export function headTags(): Tag[] {
     property('og:site_name', name.he),
     property('og:locale', 'he_IL'),
     property('og:title', `${name.he} · ${name.en}`),
-    property('og:description', tagline.he),
+    property('og:description', description),
     // chats fetch the picture from outside the site, so its address must be absolute
     property('og:image', `${address}/${CARD.path}`),
     property('og:image:type', 'image/jpeg'),
     property('og:image:width', String(CARD.width)),
     property('og:image:height', String(CARD.height)),
-    property('og:image:alt', `${name.he}: ${tagline.he}`),
+    property('og:image:alt', `${name.he}: ${description}`),
     named('twitter:card', 'summary_large_image'),
   ];
 }

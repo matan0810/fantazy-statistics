@@ -12,7 +12,7 @@ import { HistoryInvite } from './HistoryInvite';
 import { ShareMedals } from './ShareMedals';
 
 /**
- * The hall of legends: the medal table as it is today, and under it the film of how it came to
+ * The legends: the medal table as it is today, and under it the film of how it came to
  * be. It counts the competitions named under it, here and on the records page.
  */
 export function Legends() {

@@ -31,7 +31,6 @@ export function Hero() {
       <span className={`${styles.glint} glint`} aria-hidden="true" />
       <div className={styles.text}>
         <h1 className={styles.title}>{t.brand}</h1>
-        <p className={styles.lead}>{t.tagline}</p>
         <div className={styles.holding} aria-live="polite">
           {holder && (
             <PeekLink

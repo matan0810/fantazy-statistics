@@ -10,11 +10,10 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { STRINGS } from '../src/i18n/strings.ts';
-import { CARD, name, tagline, token } from './brandFacts.ts';
+import { CARD, description, name, token } from './brandFacts.ts';
 
 // the link card is a picture of the dark gallery; the icons stand on the light one's ivory
 const INK = token('ink', 'dark');
-const GOLD = token('gold', 'dark');
 
 /** One side of the wreath, from the bottom up: a few broad leaves on a circle. */
 const leaves = [0, 1, 2, 3, 4]
@@ -47,10 +46,9 @@ const cardHtml = () => `<html dir="rtl"><style>
 @font-face{font-family:B;src:url(${embed('src/assets/fonts/HillelCLM-Medium.woff2', 'font/woff2')})}
 body{margin:0;height:${CARD.height}px;overflow:hidden;background:${INK};color:${token('text', 'dark')}}
 img{position:absolute;left:0;top:-26px;width:1210px}
-div{position:absolute;right:64px;top:196px;width:500px;text-align:right}
+div{position:absolute;right:64px;top:203px;width:500px;text-align:right}
 h1{margin:0;font:112px/1 T}
-p{text-wrap:balance;margin:52px 0 0;padding-top:24px;border-top:1px solid ${GOLD};font:31px/1.3 B;color:${token('gold-text', 'dark')}}
-</style><body><img src="${embed('src/assets/art/hero.webp', 'image/webp')}"><div><h1>${name.he}</h1><p>${tagline.he}</p></div></body></html>`;
+</style><body><img src="${embed('src/assets/art/hero.webp', 'image/webp')}"><div><h1>${name.he}</h1></div></body></html>`;
 
 /** The logo a shade deeper than in the header, or its gold fades among a phone's icons. */
 const iconHtml = (size: number, share: number) =>
@@ -60,7 +58,7 @@ const iconHtml = (size: number, share: number) =>
 const manifest = () => ({
   name: name.en,
   short_name: name.en,
-  description: tagline.he,
+  description,
   lang: 'he',
   dir: 'rtl',
   id: './',

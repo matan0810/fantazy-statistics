@@ -87,7 +87,6 @@ export function bragSpec(
           value: PLAIN.has(record.id) ? '' : record.sub,
         }
       : null,
-    tagline: t.tagline,
     rtl: language === 'he',
   };
 }

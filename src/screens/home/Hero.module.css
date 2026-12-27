@@ -54,13 +54,6 @@
   max-width: 5em;
 }
 
-.lead {
-  text-wrap: balance;
-  margin-top: 14px;
-  color: var(--muted);
-  font-size: 1.25rem;
-}
-
 .holder {
   display: flex;
   flex-direction: column;
@@ -109,10 +102,6 @@
 
   .title {
     font-size: clamp(3rem, 16vw, 5.6rem);
-  }
-
-  .lead {
-    font-size: 1.06rem;
   }
 
   .holding {

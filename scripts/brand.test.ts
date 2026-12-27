@@ -1,7 +1,7 @@
 import { readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { fingerprint, pictures, textFiles } from './brandDrawings';
-import { CARD, headTags, name, tagline } from './brandFacts';
+import { CARD, headTags, name, description } from './brandFacts';
 import lock from './brand.lock.json';
 
 const publicFile = (path: string) => new URL(`../public/${path}`, import.meta.url);
@@ -30,8 +30,8 @@ describe('the page head', () => {
 
   it('names the site and its card, with the card at an absolute address', () => {
     expect(content('og:title')).toContain(name.he);
-    expect(content('og:description')).toBe(tagline.he);
-    expect(content('description')).toBe(tagline.he);
+    expect(content('og:description')).toBe(description);
+    expect(content('description')).toBe(description);
     expect(content('og:image')).toBe(`${content('og:url')}${CARD.path}`);
     expect(content('og:image')).toMatch(/^https:\/\//);
     expect(content('twitter:card')).toBe('summary_large_image');

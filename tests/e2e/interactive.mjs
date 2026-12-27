@@ -65,7 +65,7 @@ async function desktop({ url, open, step, readDownload }) {
 
   // ---- the medal table through the years
   await page.goto(url);
-  const legends = page.getByRole('region', { name: 'היכל האגדות' });
+  const legends = page.getByRole('region', { name: 'האגדות', exact: true });
   const today = await legends.locator('tbody').innerText();
   assert.equal(await page.getByRole('slider').count(), 0, 'nothing to move by mistake');
   await legends.getByRole('button', { name: /איך הגענו לכאן/ }).click();

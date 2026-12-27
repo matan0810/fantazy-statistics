@@ -1,7 +1,7 @@
 /**
  * Writes the brand's files under public/: the app icons, the favicon, the web manifest and
  * the link card chats show for the site's address. They are committed; run it again after a
- * change to the name, the tagline, the mark, the colours or the opening picture (a unit test
+ * change to the name, the description, the mark, the colours or the opening picture (a unit test
  * says when):
  *
  *   node scripts/brand.ts        (needs the Chromium that Playwright uses)

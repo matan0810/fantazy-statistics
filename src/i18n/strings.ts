@@ -14,7 +14,6 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : `${n} 
 const he = {
   dir: 'rtl',
   brand: brand.name.he,
-  tagline: brand.tagline.he,
   league: 'פנטזי ליג',
   menu: 'תפריט',
   siteMessage: 'הודעה לכולם',
@@ -74,7 +73,7 @@ const he = {
 
   founded: (year: number) => `מאז ${year}`,
   wallTitle: 'האלופים המכהנים',
-  legendsTitle: 'היכל האגדות',
+  legendsTitle: 'האגדות',
   legendsHint: 'כל השחקנים: אליפויות, ואחריהן מקומות שניים ושלישיים',
   memberSince: (season: string) => `בליגה מאז ${season}`,
   trophyCabinet: 'ארון הגביעים',
@@ -649,7 +648,6 @@ export type Strings = typeof he;
 const en: Strings = {
   dir: 'ltr',
   brand: brand.name.en,
-  tagline: brand.tagline.en,
   league: 'Fantasy League',
   menu: 'Menu',
   siteMessage: 'A message to everyone',
@@ -707,7 +705,7 @@ const en: Strings = {
 
   founded: (year) => `Since ${year}`,
   wallTitle: 'Reigning champions',
-  legendsTitle: 'Hall of legends',
+  legendsTitle: 'The legends',
   legendsHint: 'Every player: titles first, then seconds and thirds',
   memberSince: (season) => `In the league since ${season}`,
   trophyCabinet: 'Trophy cabinet',
