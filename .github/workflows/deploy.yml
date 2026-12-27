@@ -61,11 +61,15 @@ jobs:
           persist-credentials: false
       # Pages serves 404.html for every address it does not have.
       - run: cp hosting/moved/index.html hosting/moved/404.html
+      # A name for each attempt: a run started again would find two files of one name, and stop.
       - uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: hosting/moved
       - id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
   release:
     needs: [site, moved]
