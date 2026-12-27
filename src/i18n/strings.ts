@@ -24,7 +24,8 @@ const he = {
   accent: 'צבע',
   accents: { gold: 'זהב', blue: 'כחול', green: 'ירוק', wine: 'בורדו' },
   /** Each language is written in its own name, so whoever needs it can find it. */
-  otherLanguage: { language: 'en', label: 'English' } as { language: Language; label: string },
+  languages: { he: 'עברית', en: 'English' },
+  language: 'שפה',
   about: 'אודות',
   settings: {
     title: 'הגדרות',
@@ -656,7 +657,8 @@ const en: Strings = {
   looks: { light: 'Light', dark: 'Dark' },
   accent: 'Colour',
   accents: { gold: 'Gold', blue: 'Blue', green: 'Green', wine: 'Burgundy' },
-  otherLanguage: { language: 'he', label: 'עברית' },
+  languages: { he: 'עברית', en: 'English' },
+  language: 'Language',
   about: 'About',
   settings: {
     title: 'Settings',

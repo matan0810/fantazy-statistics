@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { useWho } from '../admin/role';
 import { useI18n } from '../i18n/context';
+import { LANGUAGES, type Language } from '../i18n/strings';
 import {
   COLOURS,
   setColour,
@@ -18,7 +19,7 @@ const Account = lazy(() => import('./settings/Account'));
 
 /** What is each person's own to set on this device, and the account they signed in with. */
 export function SettingsScreen() {
-  const { t } = useI18n();
+  const { t, language, setLanguage } = useI18n();
   const look = useLook();
   const colour = useColour();
   const { signedIn } = useWho();
@@ -28,6 +29,12 @@ export function SettingsScreen() {
       <h1>{t.settings.title}</h1>
       <section>
         <h2>{t.settings.display}</h2>
+        <Choice<Language>
+          label={t.language}
+          value={language}
+          options={LANGUAGES.map((value) => ({ value, label: t.languages[value], lang: value }))}
+          onChange={setLanguage}
+        />
         <Choice<Look>
           label={t.look}
           value={look}

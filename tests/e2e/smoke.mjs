@@ -606,7 +606,13 @@ async function main() {
     step('desktop: the site in another colour, remembered');
 
     await page.getByRole('button', { name: 'תפריט' }).click();
-    await menu.getByRole('button', { name: 'English' }).click();
+    assert.equal(
+      await menu.getByText('English').count(),
+      0,
+      'the language is in the settings alone',
+    );
+    await page.keyboard.press('Escape');
+    await page.getByRole('group', { name: 'שפה' }).getByRole('button', { name: 'English' }).click();
     assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');
     await page.getByRole('heading', { level: 1, name: 'Settings' }).waitFor();
     await page.goto(`${url}#/records`);

@@ -16,7 +16,7 @@ import styles from './SiteMenu.module.css';
  * their own pages in it. The order is the one of all the owner's sites, signing out last and apart.
  */
 export function SiteMenu() {
-  const { t, name, setLanguage } = useI18n();
+  const { t, name } = useI18n();
   const league = useLeague();
   const { signedIn, role, player: id } = useWho();
   const [open, setOpen] = useState(false);
@@ -47,10 +47,6 @@ export function SiteMenu() {
       {label}
     </a>
   );
-  const changeLanguage = () => {
-    setLanguage(t.otherLanguage.language);
-    close();
-  };
   // Signed out here at once, also when the server cannot be told.
   const signOut = () => {
     const token = readToken();
@@ -96,14 +92,6 @@ export function SiteMenu() {
       >
         {signedIn && page(mine, t.mine.title)}
         {page({ name: 'settings' }, t.settings.title)}
-        <button
-          type="button"
-          className={styles.page}
-          lang={t.otherLanguage.language}
-          onClick={changeLanguage}
-        >
-          {t.otherLanguage.label}
-        </button>
         {page({ name: 'about' }, t.about)}
         {role === 'admin' && page({ name: 'admin' }, t.admin.title)}
         {role === 'manager' && page({ name: 'admin', edit: 'players' }, t.admin.players)}

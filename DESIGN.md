@@ -93,13 +93,13 @@ sharp corners and a great deal of space.
   the cup. The room the reader is in has its sign filled, in gold. A wide screen keeps the words alone, in
   the header.
 - **Menu.** The end of the header is about the person. A visitor finds "Sign in" there, and a menu:
-  Settings, the other language by its own name, and About. Whoever is signed in finds their own name and
+  Settings and About. Whoever is signed in finds their own name and
   medal instead of both, one button, and it opens the same menu with My medal first, the admin area after About
   for an admin (`src/admin/role.ts`), and signing out last and apart. It is a small list under its button, on a
   phone too. What it shows is only a hint; the server asks who it is at every request.
 - **No "how to use" page:** the screens explain themselves, and About says what the site is (the owner,
   2026-12-26).
-- **Settings** (`#/settings`) is what each person sets for themselves: _Display_, the look and the
+- **Settings** (`#/settings`) is what each person sets for themselves: _Display_, the language, each by its own name, the look and the
   colour; _Account_, which player it is, that an account unused for 8 years is deleted, and last of all deleting it. The account is there only
   for whoever is signed in. **About** is about the site alone: what it holds, all the data as
   a file, the credits the fonts and drawings require, with their full texts in
