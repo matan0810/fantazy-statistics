@@ -174,11 +174,9 @@ export interface Change {
   undoes: number | null;
   /** A line of the time when a locked season could be opened: nothing changed in it. */
   opening: boolean;
-  /** Something done to the site itself or to a player, and to no season. */
+  /** Something done to the site itself or to a player, and to no season: the act alone, with nothing of who. */
   site: Act | null;
-  /** Which player it was done to; they may be deleted since. */
-  player: number | null;
-  /** The code of the account that did it; null once that account is deleted. */
+  /** The code of the account that changed the results; null once that account is deleted. */
   by: string | null;
 }
 
@@ -211,7 +209,6 @@ export function parseChange(raw: unknown): Change {
     undoes: typeof undoes === 'number' ? undoes : null,
     opening: raw.opening === true,
     site: isAct(raw.site) ? raw.site : null,
-    player: typeof raw.player === 'number' ? raw.player : null,
     by: typeof raw.by === 'string' ? raw.by : null,
   };
 }

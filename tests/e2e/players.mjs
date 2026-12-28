@@ -255,9 +255,12 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
   await owner.page.goto(`${url}#/admin`);
   await button(owner, 'הצגת היומן').click();
   const log = owner.page.getByRole('region', { name: 'יומן השינויים' }).getByRole('listitem');
-  await log.getByText('סיום ניהול השחקנים: נעה').waitFor();
-  await log.getByText('חשבון התחבר לשחקן: נעה').waitFor();
-  // The name went with the player: the line ends with what was done, and the date follows.
+  await log.getByText(/^סיום ניהול השחקנים\d/).waitFor();
+  await log
+    .getByText(/^חשבון התחבר לשחקן\d/)
+    .first()
+    .waitFor();
+  assert.equal(await log.getByText(/קוד חשבון|נעה/).count(), 0, 'nothing of who');
   await log.getByText(/^נמחק שחקן\d/).waitFor();
   assert.equal(await log.first().getByRole('button').count(), 0, 'nothing to undo');
   await noOverflow(owner.page, 'the log of the players');

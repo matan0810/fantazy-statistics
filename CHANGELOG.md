@@ -11,6 +11,14 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Changed
+
+- The admins' log says what was done to players and to the site, and when, and no longer who did it or to which player, in its older lines too. Beside a change of results it shows the code of the account that made it.
+
+### Security
+
+- Limits on requests are counted by Cloudflare in memory, for a minute, and no longer in the database, which keeps no hash of any address.
+
 ## [3.18.0] - 2026-12-27
 
 ### Changed

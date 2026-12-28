@@ -29,6 +29,8 @@ export function corsHeaders(request: Request, env: Env): Record<string, string> 
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+    // Without this the browser hides from the site how long a refusal lasts.
+    'Access-Control-Expose-Headers': 'Retry-After',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };

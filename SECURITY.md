@@ -70,14 +70,15 @@ which visitor it came from.
 - **A personal link** holds a 256-bit code in the part of the address that is not sent to any
   server. It works once, for its own player, for a week, and only for someone signed in who
   confirms; making a new one or disconnecting the player voids it. Whoever is sent it can wear that
-  player's medal and no more, and the admin can disconnect them. Twenty tries an hour to an account.
+  player's medal and no more, and the admin can disconnect them.
 - **The link for everyone** holds such a code too, kept as a keyed hash, and one works at a time, for
   a week or until it is cancelled. Whoever gets hold of it can sign in as a player nobody is yet and
   wear their medal, no more; the list shows who is connected, and disconnecting undoes it. This is
   the price of one link for a family's group, and it is accepted. It never takes a player who is
   connected.
-- **The log** also has what was done to players (`worker/src/log.ts`): what, the player's id, when and the code
-  of the account that did it, a player who connected included. No name and no code of a link. Admins alone read it.
+- **The log** also has what was done to the site and to players (`worker/src/log.ts`): the act and its time,
+  and nothing of who did it or to whom. Only a change of results keeps the code of the account that made it, until
+  that account is deleted. Admins alone read it.
 - **Managers** (`managerOf` in `worker/src/session.ts`) are named by an admin alone and reach only the
   players' addresses (`worker/src/people.ts`, `players.ts`). Every address of the results, the log, deleting a player and
   naming managers asks `adminOf` and refuses them. They cannot disconnect an admin or another
@@ -107,15 +108,16 @@ which visitor it came from.
   first met, or by the admin.
 - **Visits** (`POST /uses`): `visit` and `account`, kept as a day's sums, deleted after 400 days.
 - Neither looks at a session or keeps one, so deleting an account leaves both as they are; only admins read them. Errors are
-  limited to 20 an hour from an address and 500 a day from everyone, visits to 300 and 10,000. The
-  counter holds the address as a keyed hash until the hour ends.
+  limited to 500 a day from everyone and visits to 10,000, two plain sums in the database that end with
+  the day, besides the limits by address below.
 - **Errors and logs name nothing.** An unexpected error is a plain 500, counted by the address's shape and
   the kind of error alone (`worker/src/errors.ts`), until 90 days pass without it. One line is logged per
   request (method, known path, status), with no address, header or body; Cloudflare's own
   per-request log is off.
-- **Too many requests.** Sixty reads a minute from one address, counted by Cloudflare's rate
-  limiter, not in the database. The other limits are counted in it, and so is how many requests a day
-  they refused: a sum for each day, with nothing of who, for 30 days.
+- **Too many requests.** Limits by address and by account (`shared/limits.ts`) are Cloudflare's own rate
+  limiters: handed a keyed hash, they count in memory for a minute and store nothing. One that fails or is slow lets
+  the request through. The database holds how many requests a day were refused: a sum for each day, with nothing of
+  who, for 30 days.
 - **SQL.** Outside values reach a query only as bound parameters. The first data is written with every
   quote escaped (`scripts/leagueSeed.ts`), from files that passed `shared/parse.ts`.
 - **Deploying.** `CLOUDFLARE_API_TOKEN` (this account's Workers → Editor and D1 → Edit) and the
@@ -137,12 +139,11 @@ for: the scope is `openid` alone, so Google sends no name and no email.
   token is sent as a header, not a cookie, so no other site can act with it. It lasts a year or
   until signing out.
 - **What is kept**: the account as `HMAC-SHA256(ACCOUNT_PEPPER, Google's id)`, when it was made and
-  last used; for a player, which player they are and whether they manage the players; sessions, states, codes, links to join and the address in a rate counter, each as such a hash too.
+  last used; for a player, which player they are and whether they manage the players; sessions, states, codes and links to join, each as such a hash too.
   The pepper is made by the first deploy and lives only in Cloudflare.
 - **Deleted on time** by the Worker's schedule, every ten minutes: states, codes, links to join and counters when
   their time ends, sessions after a year, accounts unused for 8 years (an admin's stays), the log after a year or a thousand lines.
   "Delete the account" does it at once, and takes the account's code off the log.
-- **Limits**: 30 sign-ins and 60 code trades an hour from one address, 60 admin calls a minute.
 
 ## Threats and what answers them
 

@@ -2,7 +2,7 @@ import { DEVICE_SECRET, type SignInError } from '../../shared/account';
 import { isObject } from '../../shared/parse';
 import type { Env } from './env';
 import { hasPepper, keyed } from './pepper';
-import { address, hit } from './rate';
+import { address, limited } from './rate';
 import { giveCode, isAdmin } from './session';
 import { isPaused } from './site';
 import { first, text } from './sql';
@@ -49,7 +49,7 @@ export async function startSignIn(request: Request, env: Env): Promise<Response>
     return toSite(env, { error: 'unavailable' });
   const device = new URL(request.url).searchParams.get('device') ?? '';
   if (!DEVICE_SECRET.test(device)) return toSite(env, { error: 'failed' });
-  await hit(env, 'sign-in', address(request), 30, 60 * 60);
+  await limited(env, 'SIGN_IN_LIMITER', address(request), 'sign-in');
   const state = newToken();
   const verifier = newToken();
   await env.DB.prepare(

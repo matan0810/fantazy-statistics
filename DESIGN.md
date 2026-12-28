@@ -362,7 +362,8 @@ A medal this copy of the site does not have yet shows as the player's initial.
   at a time, of those on record: the points, team or coach of one player. New points move the
   places by themselves. Each correction takes signing in with Google again, up to ten minutes
   before, and shows exactly what will change before it is made. It can be taken back for a day, and
-  that is final. The log says what changed, value by value; nobody types a reason.
+  that is final. The log says what changed, value by value, and the code of the account that changed it;
+  nobody types a reason.
 - **The log** keeps each change with the season before and after it, for a year or the last
   thousand. A change can be undone while its season is open (or as above) and still as it left it; undoing is a change
   too, and can be undone.
@@ -392,8 +393,8 @@ The admin's page (`src/screens/admin/AdminHome.tsx`) follows the order of all th
   month; a day's sums are kept 400 days.
 - **The log** has a line for each of these acts too, and for what is done to players: added, deleted, a personal
   link made, an account connected or disconnected, managing given or ended, and the link for everyone made or
-  cancelled. It says what, to which player, when, and by which account's code; admins alone read it, and there is
-  nothing to undo in it (the owner, 2026-12-26). A player deleted since has no name in it.
+  cancelled. It says what and when, and nothing of who did it or to whom; admins alone read it, and there is
+  nothing to undo in it (the owner, 2026-12-28).
 - **Stopping sign-in** is folded away in red, and asks first. Nobody but an admin can sign in until it is
   allowed again; whoever is signed in goes on.
 - **Once a day** (`daily.yml`) the site is checked for failures of the server not told of before, and for

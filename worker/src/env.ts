@@ -1,18 +1,17 @@
+import type { Limiter } from '../../shared/limits';
 import type { Sql } from './sql';
 
-/** Cloudflare's own rate limiter: counts per key and minute, and stores nothing of ours. */
-export interface Limiter {
+/** One of Cloudflare's rate limiters (`shared/limits.ts`): it counts in memory, and stores nothing. */
+export interface RateLimiter {
   limit(options: { key: string }): Promise<{ success: boolean }>;
 }
 
 /** What Cloudflare hands the Worker: the variables and bindings of `wrangler.jsonc`. */
-export interface Env {
+export interface Env extends Record<Limiter, RateLimiter> {
   /** The origins allowed to call the API from a browser, comma separated. */
   ALLOWED_ORIGINS: string;
   /** The D1 database (`worker/migrations/`). */
   DB: Sql;
-  /** Reads per address. */
-  READ_LIMITER: Limiter;
   /** The site's address, where a sign-in comes back to (its hash addresses follow). */
   SITE_URL: string;
   /** Google's OAuth client: sign-in is unavailable until both are set, and all else works. */

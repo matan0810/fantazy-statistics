@@ -58,10 +58,15 @@ it('slows down an address that asks too much', async () => {
       return { success: false };
     },
   };
-  const answer = await call('/league', { headers: { 'CF-Connecting-IP': '10.0.0.7' } });
+  const answer = await call('/league', {
+    headers: { 'CF-Connecting-IP': '10.0.0.7', Origin: SITE },
+  });
   expect(answer.status).toBe(429);
   expect(answer.headers.get('Retry-After')).toBe('60');
-  expect(keys).toEqual(['10.0.0.7']);
+  // Without it the browser hides the time from the site.
+  expect(answer.headers.get('Access-Control-Expose-Headers')).toBe('Retry-After');
+  // Cloudflare is handed a keyed hash, never the address.
+  expect(keys).toEqual([expect.stringMatching(/^[0-9a-f]{64}$/)]);
 });
 
 it('names nothing when it breaks, and logs no address and no unknown path', async () => {

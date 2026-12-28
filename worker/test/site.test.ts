@@ -3,7 +3,7 @@ import { parseSiteOverview } from '../../shared/site';
 import { cleanUp } from '../src/cleanup';
 import entry from '../src/index';
 import { call, env } from './client';
-import { admin, as, codeOf, count, send, signIn, visit } from './google';
+import { admin, as, count, send, signIn, visit } from './google';
 
 const DAY = 24 * 60 * 60 * 1000;
 const HELLO = { he: 'העונה החדשה מתחילה ביום שלישי', en: 'The new season starts on Tuesday' };
@@ -63,7 +63,7 @@ describe('the message to everyone', () => {
     const token = await admin();
     await send('/admin/message', { ...HELLO, days: 1 }, token);
     const { changes } = await (await as(token, '/admin/overview')).json();
-    expect(changes[0]).toMatchObject({ by: await codeOf('the owner'), season: 0, site: 'message' });
+    expect(changes[0]).toMatchObject({ by: null, season: 0, site: 'message' });
     expect((await send('/admin/undo', { change: changes[0].id }, token)).status).toBe(400);
   });
 });

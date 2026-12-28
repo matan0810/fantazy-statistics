@@ -1,7 +1,7 @@
 import { isObject, PICTURE_PATH } from '../../shared/parse';
 import type { Env } from './env';
 import { HttpError, json, readJson } from './http';
-import { limitReads } from './league';
+import { address, limited } from './rate';
 import { adminOf } from './session';
 import { first, text } from './sql';
 
@@ -28,7 +28,7 @@ export async function addPicture(request: Request, env: Env): Promise<Response> 
  * browser keeps it. It can only be shown inside a page or saved, never opened as a page.
  */
 export async function getPicture(request: Request, env: Env): Promise<Response> {
-  await limitReads(request, env);
+  await limited(env, 'READ_LIMITER', address(request));
   const { pathname } = new URL(request.url);
   const row = PICTURE_PATH.test(pathname)
     ? await first(env.DB.prepare('SELECT data FROM pictures WHERE path = ?1').bind(pathname))

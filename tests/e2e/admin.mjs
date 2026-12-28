@@ -142,6 +142,10 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   await showLog();
   await log.nth(1).waitFor();
   assert.equal(await button('ביטול השינוי').count(), 1, 'only the last change can be undone');
+  await log
+    .first()
+    .getByText(/^קוד חשבון: /)
+    .waitFor();
   await fits('the log');
   await button('ביטול השינוי').click();
   await log.nth(2).waitFor();

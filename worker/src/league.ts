@@ -1,7 +1,7 @@
 import type { RawLeague } from '../../shared/parse';
 import type { Env } from './env';
 import { HttpError, json, notModified } from './http';
-import { address } from './rate';
+import { address, limited } from './rate';
 import { all, first, int, intOrNull, text, textOrNull, type Sql } from './sql';
 
 /** Goes up when the shape of the answer changes, so no device keeps a copy in the old one. */
@@ -53,15 +53,9 @@ export async function readLeague(sql: Sql): Promise<RawLeague> {
 const names = (header: string | null, tag: string) =>
   (header ?? '').split(',').some((entry) => entry.trim().replace(/^W\//, '') === tag);
 
-/** Sixty reads a minute from one address, counted by Cloudflare and written nowhere of ours. */
-export async function limitReads(request: Request, env: Env): Promise<void> {
-  if (!(await env.READ_LIMITER.limit({ key: address(request) })).success)
-    throw new HttpError(429, 'Too many requests', { 'Retry-After': '60' });
-}
-
 /** GET /league (`shared/leagueDoc.ts`): open to all, as the site is. A device that has the latest gets a bare 304. */
 export async function getLeague(request: Request, env: Env): Promise<Response> {
-  await limitReads(request, env);
+  await limited(env, 'READ_LIMITER', address(request));
   const state = await first(env.DB.prepare('SELECT revision FROM state WHERE id = 1'));
   const revision = state ? int(state, 'revision') : 0;
   // An empty league would look like a real answer: better none, and the site keeps its own.

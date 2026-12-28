@@ -2,7 +2,7 @@ import { ERRORS_SHOWN, isMessageDays, parseMessage, type SiteOverview } from '..
 import { deviceErrors, sumsOfUse } from './devices';
 import type { Env } from './env';
 import { fieldsOf, HttpError, json } from './http';
-import { limitReads } from './league';
+import { address, limited } from './rate';
 import { logged } from './log';
 import { adminOf } from './session';
 import { all, asRow, first, int, intOrNull, text, type Sql } from './sql';
@@ -27,7 +27,7 @@ export const isPaused = async (sql: Sql): Promise<boolean> =>
 
 /** GET /site: what everyone is told, signed in or not. */
 export async function getSite(request: Request, env: Env): Promise<Response> {
-  await limitReads(request, env);
+  await limited(env, 'READ_LIMITER', address(request));
   const now = await messageNow(env.DB);
   return json({ message: now && { he: now.he, en: now.en } });
 }
@@ -86,41 +86,41 @@ const clear = (env: Env, key: 'message' | 'pause') =>
 
 /** POST /admin/message {he, en, days}: one line at the top of the site, for that long. */
 export async function setMessage(request: Request, env: Env): Promise<Response> {
-  const user = await adminOf(request, env);
+  await adminOf(request, env);
   const { he, en, days } = await fieldsOf(request, ['he', 'en', 'days']);
   const message = parseMessage({ he, en });
   if (!message || !isMessageDays(days)) throw new HttpError(400, 'Invalid message');
   await env.DB.batch([
     put(env, 'message', message, Date.now() + days * DAY_MS),
-    logged(env, user, 'message'),
+    logged(env, 'message'),
   ]);
   return overview(env);
 }
 
 /** DELETE /admin/message */
 export async function clearMessage(request: Request, env: Env): Promise<Response> {
-  const user = await adminOf(request, env);
+  await adminOf(request, env);
   if (await messageNow(env.DB))
-    await env.DB.batch([clear(env, 'message'), logged(env, user, 'message-down')]);
+    await env.DB.batch([clear(env, 'message'), logged(env, 'message-down')]);
   return overview(env);
 }
 
 /** POST /admin/pause {paused}: stops signing in for all but the admins, or allows it again. */
 export async function setPause(request: Request, env: Env): Promise<Response> {
-  const user = await adminOf(request, env);
+  await adminOf(request, env);
   const { paused } = await fieldsOf(request, ['paused']);
   if (typeof paused !== 'boolean') throw new HttpError(400, 'Invalid request');
   if (paused !== (await isPaused(env.DB)))
     await env.DB.batch([
       paused ? put(env, 'pause', true, null) : clear(env, 'pause'),
-      logged(env, user, paused ? 'stop' : 'resume'),
+      logged(env, paused ? 'stop' : 'resume'),
     ]);
   return overview(env);
 }
 
 /** DELETE /admin/errors/<id>: an error of devices dealt with. Met again, it comes back. */
 export async function settleError(request: Request, env: Env): Promise<Response> {
-  const user = await adminOf(request, env);
+  await adminOf(request, env);
   const id = /\/(\d{1,15})$/.exec(new URL(request.url).pathname)?.[1];
   const found =
     id !== undefined &&
@@ -128,7 +128,7 @@ export async function settleError(request: Request, env: Env): Promise<Response>
   if (!found) throw new HttpError(404, 'Not found');
   await env.DB.batch([
     env.DB.prepare('DELETE FROM device_errors WHERE id = ?1').bind(Number(id)),
-    logged(env, user, 'error-done'),
+    logged(env, 'error-done'),
   ]);
   return overview(env);
 }

@@ -10,7 +10,7 @@ import { cleanText, LIMITS } from '../../shared/seasonDoc';
 import type { Env } from './env';
 import { fieldsOf, HttpError, json } from './http';
 import { logged } from './log';
-import { hit } from './rate';
+import { limited } from './rate';
 import { adminOf, managerOf, memberOf, userOf } from './session';
 import { all, first, int, text, type Statement } from './sql';
 
@@ -92,7 +92,7 @@ function nameOf(value: unknown): string {
 
 /** POST /admin/player {he, en, medal}: a new player, in the next free colour. */
 export async function addPlayer(request: Request, env: Env): Promise<Response> {
-  const { user } = await managerOf(request, env);
+  await managerOf(request, env);
   const body = await fieldsOf(request, ['he', 'en', 'medal']);
   const [he, en] = [nameOf(body.he), nameOf(body.en)];
   const players = await all(env.DB.prepare('SELECT * FROM players'));
@@ -109,13 +109,13 @@ export async function addPlayer(request: Request, env: Env): Promise<Response> {
     env.DB.prepare(
       'INSERT INTO players (id, name_he, name_en, color, medal) VALUES (?1, ?2, ?3, ?4, ?5)',
     ).bind(id, he, en, colour, medal),
-    logged(env, user, 'player-new', id),
+    logged(env, 'player-new'),
   ]);
 }
 
 /** POST /admin/player/remove {player}: only one with no result, so no season can lose anyone. Admins alone: it is for good. */
 export async function removePlayer(request: Request, env: Env): Promise<Response> {
-  const user = await adminOf(request, env);
+  await adminOf(request, env);
   const player = await known(env, (await fieldsOf(request, ['player'])).player);
   const played = await first(
     env.DB.prepare('SELECT season_id FROM results WHERE player_id = ?1 LIMIT 1').bind(player),
@@ -123,7 +123,7 @@ export async function removePlayer(request: Request, env: Env): Promise<Response
   if (played) throw new HttpError(423, 'The player has results');
   return write(env, player, [
     env.DB.prepare('DELETE FROM players WHERE id = ?1').bind(player),
-    logged(env, user, 'player-delete', player),
+    logged(env, 'player-delete'),
   ]);
 }
 
@@ -137,7 +137,7 @@ export async function giveMedal(request: Request, env: Env): Promise<Response> {
 /** POST /me/medal {medal, color?}: one's own, and nobody else's: the player is the session's, not the body's. */
 export async function chooseLook(request: Request, env: Env): Promise<Response> {
   const user = await userOf(request, env);
-  await hit(env, 'medal', user, 30, 60 * 60);
+  await limited(env, 'WRITE_LIMITER', user, 'medal');
   const member = await memberOf(env, user);
   if (!member) throw new HttpError(403, 'Not a player');
   return wear(env, member.player, await fieldsOf(request, ['medal'], ['color']));

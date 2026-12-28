@@ -5,7 +5,7 @@ import { fieldsOf, HttpError, json, noContent } from './http';
 import { logged } from './log';
 import { keyed } from './pepper';
 import { known, taken } from './players';
-import { hit } from './rate';
+import { limited } from './rate';
 import { adminOf, isAdmin, managerOf, memberOf, userOf } from './session';
 import { all, first, int, text } from './sql';
 import { newToken } from './tokens';
@@ -19,7 +19,7 @@ const inviteHash = (env: Env, code: string) => keyed(env, `invite:${code}`);
 
 /** POST /admin/invite {player}: the code of a personal link, in place of the one before it. */
 export async function invite(request: Request, env: Env): Promise<Response> {
-  const { user } = await managerOf(request, env);
+  await managerOf(request, env);
   const player = await known(env, (await fieldsOf(request, ['player'])).player);
   const member = env.DB.prepare('SELECT user FROM members WHERE player_id = ?1').bind(player);
   if (await first(member)) throw taken();
@@ -29,14 +29,14 @@ export async function invite(request: Request, env: Env): Promise<Response> {
       `INSERT INTO invites (player_id, code_hash, created_at) VALUES (?1, ?2, ?3)
        ON CONFLICT (player_id) DO UPDATE SET code_hash = ?2, created_at = ?3`,
     ).bind(player, await inviteHash(env, code), Date.now()),
-    logged(env, user, 'invite', player),
+    logged(env, 'invite'),
   ]);
   return json({ code });
 }
 
 /** POST /admin/group {}: the code of the group's link, in place of the one before it. */
 export async function inviteGroup(request: Request, env: Env): Promise<Response> {
-  const { user } = await managerOf(request, env);
+  await managerOf(request, env);
   await fieldsOf(request, []);
   const code = newToken();
   await env.DB.batch([
@@ -44,19 +44,16 @@ export async function inviteGroup(request: Request, env: Env): Promise<Response>
       `INSERT INTO group_invite (id, code_hash, created_at) VALUES (1, ?1, ?2)
        ON CONFLICT (id) DO UPDATE SET code_hash = ?1, created_at = ?2`,
     ).bind(await groupHash(env, code), Date.now()),
-    logged(env, user, 'group'),
+    logged(env, 'group'),
   ]);
   return json({ code });
 }
 
 /** DELETE /admin/group: the group's link stops working; whoever came in with it stays. */
 export async function closeGroup(request: Request, env: Env): Promise<Response> {
-  const { user } = await managerOf(request, env);
+  await managerOf(request, env);
   if (await first(env.DB.prepare('SELECT id FROM group_invite')))
-    await env.DB.batch([
-      env.DB.prepare('DELETE FROM group_invite'),
-      logged(env, user, 'group-closed'),
-    ]);
+    await env.DB.batch([env.DB.prepare('DELETE FROM group_invite'), logged(env, 'group-closed')]);
   return noContent();
 }
 
@@ -77,14 +74,14 @@ export async function disconnect(request: Request, env: Env): Promise<Response> 
     ...['members', 'invites'].map((table) =>
       env.DB.prepare(`DELETE FROM ${table} WHERE player_id = ?1`).bind(player),
     ),
-    ...(member ? [logged(env, by.user, 'disconnect', player)] : []),
+    ...(member ? [logged(env, 'disconnect')] : []),
   ]);
   return noContent();
 }
 
 /** POST /admin/manager {player, manager}: names a connected player a manager, or no longer. Admins alone. */
 export async function nameManager(request: Request, env: Env): Promise<Response> {
-  const user = await adminOf(request, env);
+  await adminOf(request, env);
   const { player, manager } = await fieldsOf(request, ['player', 'manager']);
   if (typeof manager !== 'boolean') throw new HttpError(400, 'Invalid request');
   const id = await known(env, player);
@@ -95,7 +92,7 @@ export async function nameManager(request: Request, env: Env): Promise<Response>
     ),
   );
   if (!done) throw new HttpError(409, 'Not connected');
-  await logged(env, user, manager ? 'manager' : 'manager-end', id).run();
+  await logged(env, manager ? 'manager' : 'manager-end').run();
   return noContent();
 }
 
@@ -141,7 +138,7 @@ function codeOf(value: unknown): string {
 /** POST /me/group {code}: the group's link, opened: which players have an account already. */
 export async function openGroup(request: Request, env: Env): Promise<Response> {
   const user = await userOf(request, env);
-  await hit(env, 'join', user, 20, 60 * 60);
+  await limited(env, 'WRITE_LIMITER', user, 'join');
   await checkGroup(env, codeOf((await fieldsOf(request, ['code'])).code));
   const members = await all(env.DB.prepare('SELECT player_id FROM members ORDER BY player_id'));
   return json({ members: members.map((row) => int(row, 'player_id')) });
@@ -153,7 +150,7 @@ export async function openGroup(request: Request, env: Env): Promise<Response> {
  */
 export async function join(request: Request, env: Env): Promise<Response> {
   const user = await userOf(request, env);
-  await hit(env, 'join', user, 20, 60 * 60);
+  await limited(env, 'WRITE_LIMITER', user, 'join');
   const body = await fieldsOf(request, ['player', 'code'], ['group']);
   const code = codeOf(body.code);
   if (typeof body.player !== 'number') throw new HttpError(400, 'Invalid link');
@@ -181,7 +178,7 @@ export async function join(request: Request, env: Env): Promise<Response> {
   // A personal link still out for them would be of no use.
   await env.DB.batch([
     env.DB.prepare('DELETE FROM invites WHERE player_id = ?1').bind(player),
-    logged(env, user, 'join', player),
+    logged(env, 'join'),
   ]);
   return json({ player });
 }

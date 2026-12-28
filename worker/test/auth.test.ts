@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TOKEN } from '../../shared/account';
 import { challenge } from '../src/auth';
 import { call, env, SITE } from './client';
+import { deployedLimiters } from './local';
 import {
   admin,
   as,
@@ -102,6 +103,7 @@ describe('signing in', () => {
     expect(more.status).toBe(400);
     expect(count('sign_in_codes')).toBe(1);
     later(3 * MINUTE);
+    Object.assign(env, deployedLimiters());
     expect((await trade(end)).status).toBe(401);
   });
 
@@ -121,12 +123,13 @@ describe('signing in', () => {
     expect((await call('/league')).status).toBe(200);
   });
 
-  it('allows thirty starts an hour from one address', async () => {
-    for (let i = 0; i < 30; i++) expect(endOf(await call('/auth/google?device=x'))).toBe('failed');
-    for (let i = 0; i < 30; i++) expect((await begin()).status).toBe(302);
+  it('allows ten starts a minute from one address, and keeps nothing of it', async () => {
+    for (let i = 0; i < 10; i++) expect(endOf(await call('/auth/google?device=x'))).toBe('failed');
+    for (let i = 0; i < 10; i++) expect((await begin()).status).toBe(302);
     const refused = await begin();
     expect(refused.status).toBe(429);
-    expect(Number(refused.headers.get('Retry-After'))).toBeGreaterThan(3000);
+    expect(refused.headers.get('Retry-After')).toBe('60');
+    expect(env.DB.raw.prepare('SELECT * FROM counters').all()).toEqual([]);
     // Counted by the day alone, with nothing of who was refused.
     await begin();
     expect(env.DB.raw.prepare('SELECT * FROM refusals').all()).toEqual([

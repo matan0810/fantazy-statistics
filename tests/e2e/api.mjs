@@ -42,6 +42,7 @@ export async function startApi(site) {
     { builtIn },
     { readLeague },
     { knownLeague },
+    { noLimits },
   ] = await Promise.all(
     [
       '/worker/src/app.ts',
@@ -50,6 +51,7 @@ export async function startApi(site) {
       '/src/domain/league.ts',
       '/worker/src/league.ts',
       '/worker/test/knownLeague.ts',
+      '/worker/test/local.ts',
     ].map((file) => vite.ssrLoadModule(file)),
   );
   const env = {
@@ -58,7 +60,7 @@ export async function startApi(site) {
     GOOGLE_CLIENT_ID: CLIENT,
     GOOGLE_CLIENT_SECRET: 'e2e-secret',
     ACCOUNT_PEPPER: 'a pepper for the browser test alone',
-    READ_LIMITER: { limit: async () => ({ success: true }) },
+    ...noLimits(),
   };
   let sub = 'the owner';
   const reset = () => {

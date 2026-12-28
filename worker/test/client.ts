@@ -4,6 +4,7 @@ import { builtIn } from '../../src/domain/league';
 import { handle } from '../src/app';
 import type { Env } from '../src/env';
 import { knownLeague } from './knownLeague';
+import { deployedLimiters } from './local';
 import { testDatabase } from './sqlite';
 
 export const SITE = 'https://site.test';
@@ -12,7 +13,7 @@ export const SITE = 'https://site.test';
 export const env: Env & { DB: ReturnType<typeof testDatabase> } = {
   ALLOWED_ORIGINS: `${SITE},http://localhost:5173`,
   DB: testDatabase(),
-  READ_LIMITER: { limit: async () => ({ success: true }) },
+  ...deployedLimiters(),
   SITE_URL: `${SITE}/pantheon/`,
   GOOGLE_CLIENT_ID: 'client-id',
   GOOGLE_CLIENT_SECRET: 'client-secret',
@@ -22,7 +23,7 @@ export const env: Env & { DB: ReturnType<typeof testDatabase> } = {
 beforeEach(() => {
   env.DB = testDatabase();
   env.DB.raw.exec(leagueSeed(knownLeague(builtIn)));
-  env.READ_LIMITER = { limit: async () => ({ success: true }) };
+  Object.assign(env, deployedLimiters());
   vi.spyOn(console, 'log').mockImplementation(() => undefined);
 });
 

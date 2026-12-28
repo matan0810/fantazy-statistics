@@ -331,3 +331,7 @@ gaps are in the open issues.
   owner, 2026-12-26).
 - **Deleting one person for good on request:** the admin's page has none for a player with results. Players and
   their results stay in the archive, and a request that comes by email is handled by hand (the owner, 2026-12-26).
+- **The admins' log** keeps, beside a change of results alone, the code of the account that made it: such a change can
+  be undone, and it helps to know whose it was (the owner, 2026-12-28).
+- **Report a problem:** the site has none. It is one family's, and whoever meets a problem writes to the owner (the
+  owner, 2026-12-28).

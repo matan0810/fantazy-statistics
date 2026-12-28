@@ -4,7 +4,7 @@ import { sha256 } from '../../shared/hash';
 import type { Env } from './env';
 import { fieldsOf, HttpError, json, noContent } from './http';
 import { hasPepper, keyed } from './pepper';
-import { address, hit } from './rate';
+import { address, limited } from './rate';
 import { first, int, text } from './sql';
 import { newToken } from './tokens';
 
@@ -37,7 +37,7 @@ export async function giveCode(
 
 /** POST /auth/session {code, secret}: the session's token, for the browser that began the sign-in alone. */
 export async function startSession(request: Request, env: Env): Promise<Response> {
-  await hit(env, 'session', address(request), 60, 60 * 60);
+  await limited(env, 'SIGN_IN_LIMITER', address(request), 'session');
   const { code, secret } = await fieldsOf(request, ['code', 'secret']);
   if (typeof code !== 'string' || !TOKEN.test(code)) throw new HttpError(400, 'Invalid code');
   if (typeof secret !== 'string' || !DEVICE_SECRET.test(secret))
@@ -102,7 +102,7 @@ export const isAdmin = (env: Env, user: string) =>
 export async function adminOf(request: Request, env: Env): Promise<string> {
   const user = await userOf(request, env);
   if (!isAdmin(env, user)) throw new HttpError(403, 'Not allowed');
-  await hit(env, 'admin', user, 60, 60);
+  await limited(env, 'WRITE_LIMITER', user, 'admin');
   return user;
 }
 
@@ -117,7 +117,7 @@ export async function managerOf(
   const user = await userOf(request, env);
   const admin = isAdmin(env, user);
   if (!admin && !(await memberOf(env, user))?.manager) throw new HttpError(403, 'Not allowed');
-  await hit(env, 'admin', user, 60, 60);
+  await limited(env, 'WRITE_LIMITER', user, 'admin');
   return { user, admin };
 }
 

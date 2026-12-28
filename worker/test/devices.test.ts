@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ERROR_BROWSERS_MAX, ERRORS_PER_DAY, ERRORS_PER_HOUR } from '../../shared/errorReport';
+import { ERROR_BROWSERS_MAX, ERRORS_PER_DAY } from '../../shared/errorReport';
+import { PER_MINUTE } from '../../shared/limits';
 import { parseSiteOverview } from '../../shared/site';
 import { dayOfUse, USES_PER_DAY } from '../../shared/usage';
 import { cleanUp } from '../src/cleanup';
@@ -92,11 +93,9 @@ describe('errors on devices', () => {
   });
 
   it('are limited, from an address and from everyone', async () => {
-    for (let i = 0; i < ERRORS_PER_HOUR; i++) expect((await send()).status).toBe(204);
+    for (let i = 0; i < PER_MINUTE.ERROR_LIMITER; i++) expect((await send()).status).toBe(204);
     expect((await send()).status).toBe(429);
-    env.DB.raw
-      .prepare("UPDATE counters SET count = ? WHERE key LIKE 'errors:%'")
-      .run(ERRORS_PER_DAY);
+    env.DB.raw.prepare("UPDATE counters SET count = ? WHERE key = 'errors'").run(ERRORS_PER_DAY);
     expect((await send({}, '10.0.0.9')).status).toBe(429);
   });
 

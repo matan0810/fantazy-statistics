@@ -1,8 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { INVITE_MS } from '../../shared/medals';
 import { cleanUp } from '../src/cleanup';
 import { env } from './client';
-import { admin, as, codeOf as accountOf, count, send, signIn } from './google';
+import { admin, as, count, send, signIn } from './google';
 
 const codeOf = async (answer: Response): Promise<string> => {
   expect(answer.status).toBe(200);
@@ -148,16 +149,12 @@ describe('a manager', () => {
 describe('the log of the players', () => {
   const lines = async (token: string) => {
     const { changes } = await (await as(token, '/admin/overview')).json();
-    return changes
-      .reverse()
-      .map((c: Record<string, unknown>) => ({ act: c.site, player: c.player, by: c.by }));
+    return changes.reverse().map((c: Record<string, unknown>) => c.site);
   };
 
-  it('says what was done, to which player and by whom, and no name', async () => {
+  it('says what was done and when, and nothing of who did it or to whom', async () => {
     const token = await admin();
-    const owner = await accountOf('the owner');
     const nati = await member(2, 'nati');
-    const theirs = await accountOf('nati');
     await send('/admin/player', { he: 'תמר', en: 'Tamar', medal: 'lion' }, token);
     await send('/admin/invite', { player: 10 }, token);
     await send('/admin/manager', { player: 2, manager: true }, token);
@@ -169,28 +166,42 @@ describe('the log of the players', () => {
     await send('/admin/player/remove', { player: 10 }, token);
     // Refused, and so not there.
     await send('/admin/player/remove', { player: 4 }, token);
-    const line = (act: string, player: number | null, by = owner) => ({ act, player, by });
     expect(await lines(token)).toEqual([
-      line('group', null),
-      line('join', 2, theirs),
-      line('player-new', 10),
-      line('invite', 10),
-      line('manager', 2),
-      line('group-closed', null, theirs),
-      line('manager-end', 2),
-      line('disconnect', 2),
-      line('player-delete', 10),
+      'group',
+      'join',
+      'player-new',
+      'invite',
+      'manager',
+      'group-closed',
+      'manager-end',
+      'disconnect',
+      'player-delete',
     ]);
-    const kept = JSON.stringify(env.DB.raw.prepare('SELECT * FROM changes').all());
-    expect(kept).not.toMatch(/תמר|Tamar/);
+    const kept: Record<string, unknown>[] = env.DB.raw.prepare('SELECT * FROM changes').all();
+    for (const row of kept) {
+      const filled = Object.keys(row).filter((key) => row[key] !== null && row[key] !== 0);
+      expect(filled.sort()).toEqual(['at', 'id', 'site']);
+    }
   });
 
-  it('is only for admins, has nothing to undo, and forgets the code of a deleted account', async () => {
+  it('is only for admins, and has nothing to undo', async () => {
     const token = await admin();
     const nati = await member(2, 'nati');
     expect((await as(nati, '/admin/overview')).status).toBe(403);
     expect((await send('/admin/undo', { change: 2 }, token)).status).toBe(400);
-    expect((await as(nati, '/me', 'DELETE')).status).toBe(204);
-    expect((await lines(token))[1]).toEqual({ act: 'join', player: 2, by: null });
   });
+});
+
+it('lines of the log from before lose who and whom, and a change of results keeps who', () => {
+  const add = env.DB.raw.prepare(
+    'INSERT INTO changes (at, by_code, season_id, site, player_id) VALUES (1, ?, ?, ?, ?)',
+  );
+  add.run('abcd-abcd-abcd', 0, 'invite', 4);
+  add.run('abcd-abcd-abcd', 22, null, null);
+  env.DB.raw.exec(readFileSync('worker/migrations/0012_log_of_acts.sql', 'utf8'));
+  const left = env.DB.raw.prepare('SELECT by_code, player_id FROM changes ORDER BY id').all();
+  expect(left.map((row) => ({ ...row }))).toEqual([
+    { by_code: null, player_id: null },
+    { by_code: 'abcd-abcd-abcd', player_id: null },
+  ]);
 });

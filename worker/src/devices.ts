@@ -3,7 +3,6 @@ import {
   ERROR_BODY_MAX,
   ERROR_BROWSERS_MAX,
   ERRORS_PER_DAY,
-  ERRORS_PER_HOUR,
   parseErrorReport,
   type DeviceError,
 } from '../../shared/errorReport';
@@ -13,14 +12,13 @@ import {
   parseUses,
   USE_BODY_MAX,
   USES_PER_DAY,
-  USES_PER_HOUR,
   WEEK_DAYS,
   type Use,
   type UseSums,
 } from '../../shared/usage';
 import type { Env } from './env';
 import { HttpError, noContent, readJson } from './http';
-import { address, hit } from './rate';
+import { address, capped, limited } from './rate';
 import { all, int, text } from './sql';
 
 /**
@@ -28,14 +26,13 @@ import { all, int, text } from './sql';
  * looks at a session, so nothing ties what is kept to an account; both are limited by address and for everyone together.
  */
 
-const HOUR = 60 * 60;
-const DAY_MS = 24 * HOUR * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** POST /errors: the same error in the same version is one row, however many devices meet it. */
 export async function addDeviceError(request: Request, env: Env): Promise<Response> {
   const now = Date.now();
-  await hit(env, 'error', address(request), ERRORS_PER_HOUR, HOUR, now);
-  await hit(env, 'errors', 'everyone', ERRORS_PER_DAY, 24 * HOUR, now);
+  await limited(env, 'ERROR_LIMITER', address(request));
+  await capped(env, 'errors', ERRORS_PER_DAY, now);
   const error = parseErrorReport(await readJson(request, ERROR_BODY_MAX));
   if (!error) throw new HttpError(400, 'Not an error');
   const { version, message, file, at, screen, browser, crash } = error;
@@ -61,8 +58,8 @@ export async function addDeviceError(request: Request, env: Env): Promise<Respon
 /** POST /uses: what a device did today for the first time, added to the day's sums. */
 export async function countUses(request: Request, env: Env): Promise<Response> {
   const now = Date.now();
-  await hit(env, 'use', address(request), USES_PER_HOUR, HOUR, now);
-  await hit(env, 'uses', 'everyone', USES_PER_DAY, 24 * HOUR, now);
+  await limited(env, 'USE_LIMITER', address(request));
+  await capped(env, 'uses', USES_PER_DAY, now);
   const uses = parseUses(await readJson(request, USE_BODY_MAX));
   if (!uses) throw new HttpError(400, 'Not a use');
   await env.DB.batch(
