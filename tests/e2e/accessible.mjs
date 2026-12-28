@@ -26,6 +26,7 @@ const SCREENS = [
   '#/quiz',
   '#/about',
   '#/settings',
+  '#/how-to-use',
 ];
 
 // Nothing in the header is cut by the screen's edge, and nothing covers anything else.

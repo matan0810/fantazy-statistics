@@ -26,6 +26,43 @@ const he = {
   languages: { he: 'עברית', en: 'English' },
   language: 'שפה',
   about: 'אודות',
+  guide: {
+    title: 'מדריך',
+    home: {
+      title: 'בית',
+      text: 'מי מחזיק עכשיו בכל גביע, וטבלת האגדות: כל השחקנים, לפי אליפויות.',
+    },
+    seasons: { title: 'עונות', text: 'בוחרים תחרות ושנה, ורואים את הפודיום ואת הטבלה הסופית.' },
+    players: {
+      title: 'שחקנים',
+      text: 'ארון הגביעים של כל אחד. יש שם גם ראש בראש, גרף לאורך השנים וחידון.',
+    },
+    records: { title: 'שיאים', text: 'הקפיצות, הקרבות, הסיפורים והרצפים של הליגה.' },
+    settings: { title: 'הגדרות', text: 'אילו תחרויות נספרות, וגם שפה, מראה וצבע.' },
+    questions: 'שאלות',
+    answers: [
+      [
+        'למה ליגת העל לא נספרת באגדות ובשיאים?',
+        'בהתחלה נספרות ליגת האלופות, המונדיאל והיורו. בהגדרות אפשר להוסיף את ליגת העל או להוריד תחרות אחרת. הבחירה נשמרת במכשיר שלכם ולא משפיעה על אחרים.',
+      ],
+      [
+        'למה בעמוד השחקנים יש יותר אליפויות?',
+        'שם, ובעמוד של כל שחקן, נספרות תמיד כל ארבע התחרויות.',
+      ],
+      [
+        'חייבים להיכנס עם חשבון?',
+        'לא. הכול פתוח לצפייה. הכניסה עם Google היא לשחקני הליגה, כדי לבחור מדליה וצבע.',
+      ],
+      [
+        'איך מחליפים מדליה וצבע?',
+        'פותחים את הקישור ששלח האדמין, נכנסים עם Google ומאשרים מי אתם. מאז זה מחכה בתפריט, תחת ״המדליה שלי״.',
+      ],
+      [
+        'איך משתפים בוואטסאפ?',
+        'לוחצים על ״שיתוף״ בעמוד של עונה או מתחת לטבלת האגדות, ומקבלים תמונה מוכנה או טבלה לאקסל. בעמוד של שחקן יש גם ״כרטיס להשוויץ״.',
+      ],
+    ] as [question: string, answer: string][],
+  },
   settings: {
     title: 'הגדרות',
     display: 'תצוגה',
@@ -661,6 +698,52 @@ const en: Strings = {
   languages: { he: 'עברית', en: 'English' },
   language: 'Language',
   about: 'About',
+  guide: {
+    title: 'Guide',
+    home: {
+      title: 'Home',
+      text: 'Who holds each trophy now, and the legends: every player, by titles.',
+    },
+    seasons: {
+      title: 'Seasons',
+      text: 'Choose a competition and a year to see its podium and final table.',
+    },
+    players: {
+      title: 'Players',
+      text: 'Everyone’s trophies. Also head to head, a chart over the years, and a quiz.',
+    },
+    records: {
+      title: 'Records',
+      text: 'The league’s leaps, close fights, stories and streaks.',
+    },
+    settings: {
+      title: 'Settings',
+      text: 'Which competitions count, and the language, look and colour.',
+    },
+    questions: 'Questions',
+    answers: [
+      [
+        'Why is the Israeli league not in the legends and the records?',
+        'At first the Champions League, the World Cup and the Euro count. In the settings you can add the Israeli league, or leave another one out. The choice stays on your device and changes nothing for others.',
+      ],
+      [
+        'Why are there more titles on the Players page?',
+        'There, and on each player’s own page, all four competitions always count.',
+      ],
+      [
+        'Do I need an account?',
+        'No. Everything is open to see. Signing in with Google is for the league’s players, to choose a medal and a colour.',
+      ],
+      [
+        'How do I change my medal and colour?',
+        'Open the link the admin sent, sign in with Google and confirm who you are. From then on it is in the menu, under “My medal”.',
+      ],
+      [
+        'How do I share on WhatsApp?',
+        'Press “Share” on a season’s page or under the legends table for a picture or a spreadsheet. A player’s page also has a “Bragging card”.',
+      ],
+    ],
+  },
   settings: {
     title: 'Settings',
     display: 'Display',

@@ -23,6 +23,8 @@ export type Route =
   | { name: 'duel'; ids: [number, number] }
   | { name: 'quiz' }
   | { name: 'about' }
+  /** The guide: the rooms in five steps, and questions. */
+  | { name: 'how-to-use' }
   /** The owner's area: its home, the players, a new season, or one being corrected. */
   | { name: 'admin'; edit?: number | 'new' | 'players' }
   /** A player's personal link, which connects whoever opens it to them, once. */
@@ -68,6 +70,7 @@ export function parseRoute(hash: string, league: League): Route {
     name === 'players' ||
     name === 'quiz' ||
     name === 'about' ||
+    name === 'how-to-use' ||
     name === 'my-medal' ||
     name === 'settings'
   )
@@ -114,6 +117,7 @@ export function routeHash(route: Route): string {
     case 'players':
     case 'quiz':
     case 'about':
+    case 'how-to-use':
     case 'my-medal':
     case 'settings':
       return `#/${route.name}`;

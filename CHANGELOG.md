@@ -11,6 +11,10 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Added
+
+- A short guide to the site, in the menu: what is in each room, and answers to common questions.
+
 ### Changed
 
 - The competitions counted in the legends table and in the records are chosen once, in the settings, and no longer on each page. What was chosen before is kept.

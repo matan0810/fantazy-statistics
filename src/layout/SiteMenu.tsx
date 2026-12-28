@@ -91,6 +91,7 @@ export function SiteMenu() {
         onClick={(e) => e.target === ref.current && close()}
       >
         {signedIn && page(mine, t.mine.title)}
+        {page({ name: 'how-to-use' }, t.guide.title)}
         {page({ name: 'settings' }, t.settings.title)}
         {page({ name: 'about' }, t.about)}
         {role === 'admin' && page({ name: 'admin' }, t.admin.title)}

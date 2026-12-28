@@ -13,6 +13,7 @@ import { SiteMessage } from './layout/SiteMessage';
 import { Peek } from './peek/Peek';
 import { AboutScreen } from './screens/AboutScreen';
 import { DuelScreen } from './screens/DuelScreen';
+import { GuideScreen } from './screens/GuideScreen';
 import { Home } from './screens/Home';
 import { LinesScreen } from './screens/LinesScreen';
 import { NoConnection } from './screens/NoConnection';
@@ -59,6 +60,7 @@ export function App() {
       {route.name === 'duel' && <DuelScreen key={route.ids.join()} ids={route.ids} />}
       {route.name === 'quiz' && <QuizScreen />}
       {route.name === 'settings' && <SettingsScreen />}
+      {route.name === 'how-to-use' && <GuideScreen />}
       {route.name === 'about' && <AboutScreen />}
       {(route.name === 'admin' ||
         route.name === 'signed-in' ||

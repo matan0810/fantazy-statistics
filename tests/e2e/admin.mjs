@@ -36,7 +36,11 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   await visitor.goto(url);
   await visitor.getByRole('button', { name: 'Menu' }).click();
   const theirs = visitor.getByRole('dialog').getByRole('link');
-  assert.deepEqual(await theirs.allInnerTexts(), ['Settings', 'About'], 'no admin for a visitor');
+  assert.deepEqual(
+    await theirs.allInnerTexts(),
+    ['Guide', 'Settings', 'About'],
+    'no admin for a visitor',
+  );
   await theirs.last().click();
   assert.equal(
     await visitor
@@ -272,7 +276,7 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   await page.getByRole('button', { name: 'תפריט' }).click();
   // The order of all the owner's sites: signing out is last.
   const lines = await page.getByRole('dialog').locator('a, button').allInnerTexts();
-  assert.deepEqual(lines, ['המדליה שלי', 'הגדרות', 'אודות', 'מסך אדמין', 'יציאה מהחשבון']);
+  assert.deepEqual(lines, ['המדליה שלי', 'מדריך', 'הגדרות', 'אודות', 'מסך אדמין', 'יציאה מהחשבון']);
   await fits('the menu, signed in');
   const [ended] = await Promise.all([
     page.waitForRequest((r) => r.method() === 'DELETE' && r.url().endsWith('/auth/session')),

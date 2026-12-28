@@ -623,7 +623,20 @@ async function main() {
       0,
       'the language is in the settings alone',
     );
-    await page.keyboard.press('Escape');
+    await menu.getByRole('link', { name: 'מדריך' }).click();
+    await page.getByRole('heading', { level: 1, name: 'מדריך' }).waitFor();
+    const answer = page.getByText('בהגדרות אפשר להוסיף את ליגת העל');
+    assert.equal(await answer.isVisible(), false);
+    await page.getByText('למה ליגת העל לא נספרת').click();
+    await answer.waitFor();
+    const links = page.locator('main li').getByRole('link');
+    for (const [i, room] of ['#/', '#/seasons', '#/players', '#/records', '#/settings'].entries()) {
+      await page.goto(`${url}#/how-to-use`);
+      await links.nth(i).click();
+      await page.waitForURL(url + room);
+    }
+    await page.getByRole('heading', { level: 1, name: 'הגדרות' }).waitFor();
+    step('desktop: the guide opens from the menu, answers, and leads to every room');
     await page.getByRole('group', { name: 'שפה' }).getByRole('button', { name: 'English' }).click();
     assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');
     await page.getByRole('heading', { level: 1, name: 'Settings' }).waitFor();
@@ -816,6 +829,7 @@ async function main() {
       '#/records/margins',
       '#/about',
       '#/settings',
+      '#/how-to-use',
     ]) {
       await phone.goto(url + hash);
       await phone.locator('h1').first().waitFor();
