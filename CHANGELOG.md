@@ -11,6 +11,8 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+## [3.18.1] - 2026-12-28
+
 ### Changed
 
 - The admins' log says what was done to players and to the site, and when, and no longer who did it or to which player, in its older lines too. Beside a change of results it shows the code of the account that made it.
