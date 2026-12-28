@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { CompetitionFilter } from '../components/CompetitionFilter';
+import { NoneCounted } from '../components/NoneCounted';
 import { feats } from '../domain/feats';
 import { progress } from '../domain/milestones';
 import type { RecordChapterId } from '../domain/routes';
@@ -21,7 +21,7 @@ import styles from './Room.module.css';
 export function RecordsScreen({ chapter = 'progress' }: { chapter?: RecordChapterId }) {
   const { t, name } = useI18n();
   const league = useLeague();
-  const { active, filter, toggle } = useCompetitionFilter();
+  const { filter } = useCompetitionFilter();
   // Everything below is derived from the chosen competitions alone.
   const chapters = useMemo(
     () =>
@@ -39,7 +39,6 @@ export function RecordsScreen({ chapter = 'progress' }: { chapter?: RecordChapte
   return (
     <main className={styles.page}>
       <h1 className={styles.title}>{t.recordsTitle}</h1>
-      <CompetitionFilter active={active} onToggle={toggle} />
       {current ? (
         <>
           <Segmented
@@ -51,7 +50,7 @@ export function RecordsScreen({ chapter = 'progress' }: { chapter?: RecordChapte
           <Plaques key={current.id} cards={current.cards} />
         </>
       ) : (
-        <p className={styles.empty}>{t.noCompetitions}</p>
+        <NoneCounted />
       )}
     </main>
   );

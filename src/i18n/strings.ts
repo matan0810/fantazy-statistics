@@ -199,6 +199,7 @@ const he = {
     leaders: 'הפודיום',
   } satisfies Record<RecordChapterId, string>,
   filterLabel: 'תחרויות בחישוב',
+  filterWhere: 'קובע מה נספר בטבלת האגדות ובשיאים.',
   counted: {
     all: 'הכול',
     none: 'לא נבחרו',
@@ -255,7 +256,8 @@ const he = {
   waitValue: (n: number, season: string) => `${n} עונות עד האליפות הראשונה · ${season}`,
   loyalName: 'נאמן לשם',
   loyalValue: (team: string, n: number) => `„${isolate(team)}” · ${n} עונות`,
-  noCompetitions: 'בחרו תחרות כדי לראות כאן נתונים.',
+  noCompetitions: 'לא נבחרו תחרויות.',
+  toSettings: 'לבחירה בהגדרות',
 
   // duel
   duelTitle: 'ראש בראש',
@@ -826,6 +828,7 @@ const en: Strings = {
     leaders: 'Podium',
   },
   filterLabel: 'Competitions counted',
+  filterWhere: 'What the legends table and the records count.',
   counted: {
     all: 'All',
     none: 'None chosen',
@@ -881,7 +884,8 @@ const en: Strings = {
   waitValue: (n, season) => `${n} seasons before the first title · ${season}`,
   loyalName: 'Loyal to the name',
   loyalValue: (team, n) => `“${isolate(team)}” · ${n} seasons`,
-  noCompetitions: 'Choose a competition to see the figures here.',
+  noCompetitions: 'No competition is chosen.',
+  toSettings: 'Choose in the settings',
 
   duelTitle: 'Head to head',
   duelPick: (n) => (n === 1 ? 'First player' : 'Second player'),

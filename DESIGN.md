@@ -100,7 +100,7 @@ sharp corners and a great deal of space.
 - **No "how to use" page:** the screens explain themselves, and About says what the site is (the owner,
   2026-12-26).
 - **Settings** (`#/settings`) is what each person sets for themselves: _Display_, the language, each by its own name, the look and the
-  colour; _Account_, which player it is, that an account unused for 8 years is deleted, and last of all deleting it. The account is there only
+  colour; _Competitions counted_, for the legends and the records; _Account_, which player it is, that an account unused for 8 years is deleted, and last of all deleting it. The account is there only
   for whoever is signed in. **About** is about the site alone: what it holds, all the data as
   a file, the credits the fonts and drawings require, with their full texts in
   `public/licenses.txt`, and its version. The foot of every page has the
@@ -208,10 +208,10 @@ Across competitions the site uses titles, podiums and per-competition averages.
 - Seasons whose points were lost keep their order, medals and appearances, and are left out
   of everything based on points.
 - **Which competitions count.** The records page and the home page's legends share one
-  choice, remembered, and one line says it in words ("All but Israel"); pressing the line opens it to
-  change. By default the Israeli league is left out (a full-year season). A player's own page and
+  choice, made once in the settings and remembered on the device (the owner, 2026-12-28); the pages themselves
+  have no filter. By default the Israeli league is left out (a full-year season). A player's own page and
   the Players room count all four, and say so. Every competition may be turned off, and then the
-  page shows only a prompt to choose one.
+  page shows only a link to the settings.
 - **Records of the rest of the league**, so the page tells more than the leader's story:
   - _Eternal runner-up_: most second places (fewer seasons first on a tie).
   - _Biggest leap_: most places gained between a player's two consecutive seasons of one

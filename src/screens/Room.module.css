@@ -23,12 +23,6 @@
   color: var(--muted);
 }
 
-.empty {
-  padding-block: 40px;
-  color: var(--faint);
-  text-align: center;
-}
-
 .lines {
   display: flex;
   flex-direction: column;

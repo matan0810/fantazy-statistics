@@ -11,6 +11,10 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Changed
+
+- The competitions counted in the legends table and in the records are chosen once, in the settings, and no longer on each page. What was chosen before is kept.
+
 ## [3.18.1] - 2026-12-28
 
 ### Changed

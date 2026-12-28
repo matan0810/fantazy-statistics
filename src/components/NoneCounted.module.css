@@ -1,0 +1,12 @@
+.none {
+  padding-block: 40px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.none a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--gold-text);
+}

@@ -24,6 +24,13 @@
   gap: 20px;
 }
 
+/* The four colours beside the English label, on the narrowest phones. */
+@media (max-width: 340px) {
+  .options {
+    gap: 10px;
+  }
+}
+
 .options button {
   min-width: var(--tap);
   position: relative;

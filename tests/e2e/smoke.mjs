@@ -482,15 +482,23 @@ async function main() {
         .locator('.num')
         .innerText();
     assert.equal(await figure(), '9');
-    const counted = page.getByRole('button', { name: /תחרויות בחישוב/ });
-    assert.match(await counted.innerText(), /אלופות · מונדיאל · יורו/);
-    await counted.click();
-    const chip = (name) =>
-      page.getByRole('group', { name: 'תחרויות בחישוב' }).getByRole('button', { name });
-    await chip('ליגת העל').click();
+    const counts = (name) =>
+      page.getByRole('group', { name: 'תחרויות בחישוב' }).getByRole('checkbox', { name });
+    const chosen = () => page.getByRole('checkbox', { checked: true }).count();
+    await page.goto(`${url}#/settings`);
+    await counts('ליגת העל').waitFor();
+    assert.equal(await chosen(), 3);
+    assert.ok(
+      !(await counts('ליגת העל').isChecked()),
+      'the Israeli league is not counted at first',
+    );
+    await counts('ליגת העל').check();
+    await page.goto(`${url}#/records/leaders`);
+    await page.getByRole('heading', { level: 1, name: 'שיאים' }).waitFor();
     assert.equal(await figure(), '11');
-    assert.doesNotMatch(await counted.innerText(), /בלי/);
-    step('desktop: the old #/stats address opens records, and says what is counted');
+    await page.reload();
+    assert.equal(await figure(), '11', 'the choice is kept');
+    step('desktop: the old #/stats address opens records, which count what the settings say');
 
     // A move made the moment the first screen is drawn, before the site listens for one.
     const hasty = await page.context().newPage();
@@ -508,7 +516,6 @@ async function main() {
 
     await page.getByRole('button', { name: 'על קוצו של יוד' }).click();
     assert.match(page.url(), /#\/records\/margins$/);
-    await counted.click(); // closed, as it will be on the way back
     // back from a record returns to the same place on the page, not only the same page
     const battle = page.getByRole('link', { name: /קרב על כל נקודה/ });
     assert.match(await battle.innerText(), /המקום ה-4, לפני נתי/);
@@ -545,11 +552,16 @@ async function main() {
     await page.getByRole('link', { name: 'לעונה המלאה' }).click();
     await page.waitForURL(/#\/season\/4$/);
     await page.goBack();
-    await counted.click();
-    for (const name of ['ליגת האלופות', 'מונדיאל', 'יורו', 'ליגת העל']) await chip(name).click();
-    await page.getByText('בחרו תחרות כדי לראות כאן נתונים.').waitFor();
-    assert.equal(await page.locator('main li').count(), 0, 'nothing counted, nothing shown');
-    await chip('ליגת האלופות').click();
+    await page.goto(`${url}#/settings`);
+    for (const name of ['ליגת האלופות', 'מונדיאל', 'יורו', 'ליגת העל'])
+      await counts(name).uncheck();
+    for (const hash of ['#/records', '#/']) {
+      await page.goto(url + hash);
+      await page.getByText('לא נבחרו תחרויות.').waitFor();
+    }
+    await page.getByRole('link', { name: 'לבחירה בהגדרות' }).click();
+    await counts('ליגת האלופות').check();
+    await page.goto(`${url}#/records`);
     await page.locator('main li').first().waitFor();
     step(
       'desktop: a record leads to its season and names the runner-up; no competition, no figures',
