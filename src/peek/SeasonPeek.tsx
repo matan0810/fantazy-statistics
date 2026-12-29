@@ -4,7 +4,7 @@ import { standings } from '../domain/stats';
 import { useI18n } from '../i18n/context';
 import { isolate } from '../i18n/isolate';
 import { useLeague } from '../league';
-import { RankBadge } from '../ui/Badges';
+import { RankBadge } from '../ui/RankBadge';
 import { Medal } from '../ui/Medal';
 import styles from './Peek.module.css';
 

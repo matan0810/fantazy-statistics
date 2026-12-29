@@ -1,8 +1,8 @@
-import { seasonLabel } from '../../domain/competitions';
 import { routeHash } from '../../domain/routes';
 import type { HistoryEntry } from '../../domain/career';
 import { teamNames } from '../../domain/teamNames';
 import { useI18n } from '../../i18n/context';
+import { seasonTitle } from '../../i18n/seasonTitle';
 import styles from './TeamNames.module.css';
 import { PeekLink } from '../../peek/PeekLink';
 
@@ -16,7 +16,7 @@ export function TeamNames({ history }: { history: HistoryEntry[] }) {
           <PeekLink
             href={routeHash({ name: 'season', id: season.id })}
             data-place={result.rank ?? undefined}
-            title={`${t.competition[season.competition]} ${seasonLabel(season.year, season.competition)}`}
+            title={seasonTitle(t, season)}
           >
             <bdi>{team}</bdi>
           </PeekLink>

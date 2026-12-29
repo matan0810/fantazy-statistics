@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Player } from '../../../shared/types';
 import { BRAG, drawBragCard } from '../../export/bragCard';
 import { canShareFiles, downloadBlob, fileName, shareFile } from '../../export/download';
@@ -8,7 +8,7 @@ import { useLeague } from '../../league';
 import { Button } from '../../ui/Button';
 import { Dialog } from '../../ui/Dialog';
 import { DownloadIcon, ShareIcon } from '../../ui/icons';
-import { Toast } from '../../ui/Toast';
+import { useToast } from '../../ui/useToast';
 import styles from './BragCard.module.css';
 import { bragSpec } from './bragSpec';
 
@@ -17,8 +17,7 @@ export function BragCard({ player }: { player: Player }) {
   const { t, name, language } = useI18n();
   const league = useLeague();
   const [open, setOpen] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
-  const clear = useCallback(() => setToast(null), []);
+  const { toast, say } = useToast();
   const title = t.bragOf(name(player));
   const spec = useMemo(
     () => (open ? bragSpec(league, player, t, name, language) : null),
@@ -36,12 +35,12 @@ export function BragCard({ player }: { player: Player }) {
         drawn.current?.getContext('2d')?.drawImage(card, 0, 0);
         setReady(true);
       },
-      () => current && setToast(t.downloadFailed),
+      () => current && say(t.downloadFailed),
     );
     return () => {
       current = false;
     };
-  }, [spec, t]);
+  }, [spec, t, say]);
 
   const send = async (share: boolean) => {
     if (!drawn.current) return;
@@ -50,9 +49,9 @@ export function BragCard({ player }: { player: Player }) {
       const file = fileName(`${t.brand} ${name(player)}`, 'png');
       if (share && (await shareFile(blob, file, title))) return;
       downloadBlob(blob, file);
-      setToast(t.downloaded);
+      say(t.downloaded);
     } catch {
-      setToast(t.downloadFailed);
+      say(t.downloadFailed);
     }
   };
   const close = () => {
@@ -89,7 +88,7 @@ export function BragCard({ player }: { player: Player }) {
           </Button>
         </div>
       </Dialog>
-      <Toast message={toast} onDone={clear} />
+      {toast}
     </>
   );
 }

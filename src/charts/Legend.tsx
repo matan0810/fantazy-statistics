@@ -1,7 +1,7 @@
 import type { RankLine } from '../domain/rankChart';
 import { useI18n } from '../i18n/context';
 import { useTint } from '../look/tint';
-import { PlayerDot } from '../ui/Badges';
+import { PlayerDot } from '../ui/PlayerDot';
 import styles from './Legend.module.css';
 import { cssVars } from '../ui/cssVars';
 

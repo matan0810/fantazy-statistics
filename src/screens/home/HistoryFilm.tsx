@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react';
 import { MedalTable } from '../../components/MedalTable';
 import { seasonLabel } from '../../domain/competitions';
 import type { MedalFrame } from '../../domain/medalHistory';
 import { useMedalHistory } from '../../hooks/useMedalHistory';
+import { useModal } from '../../hooks/useModal';
 import { useI18n } from '../../i18n/context';
 import { Button } from '../../ui/Button';
 import { CloseIcon, PauseIcon, PlayIcon } from '../../ui/icons';
@@ -15,11 +15,8 @@ import { cssVars } from '../../ui/cssVars';
  */
 export function HistoryFilm({ frames, onClose }: { frames: MedalFrame[]; onClose: () => void }) {
   const { t, name } = useI18n();
-  const ref = useRef<HTMLDialogElement>(null);
+  const { ref, onClose: onClosed } = useModal(true, onClose);
   const { index, playing, toggle, seek } = useMedalHistory(frames.length);
-  useEffect(() => {
-    if (!ref.current?.open) ref.current?.showModal();
-  }, []);
 
   const frame = frames[index];
   if (!frame) return null;
@@ -30,7 +27,7 @@ export function HistoryFilm({ frames, onClose }: { frames: MedalFrame[]; onClose
   const line = champion ? t.historyChampion(competition, name(champion.player)) : competition;
   const action = playing ? t.historyPause : t.historyPlay;
   return (
-    <dialog ref={ref} className={styles.film} aria-label={t.historyTitle} onClose={onClose}>
+    <dialog ref={ref} className={styles.film} aria-label={t.historyTitle} onClose={onClosed}>
       <div className={styles.close}>
         <Button icon variant="quiet" aria-label={t.close} onClick={onClose}>
           <CloseIcon />

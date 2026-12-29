@@ -5,7 +5,7 @@ import { useI18n } from '../../i18n/context';
 import { Button } from '../../ui/Button';
 import { Dialog } from '../../ui/Dialog';
 import { LookPicker } from '../mine/LookPicker';
-import { errorText } from './errorText';
+import { Problem } from './Problem';
 import styles from '../Admin.module.css';
 
 interface Props {
@@ -17,10 +17,9 @@ interface Props {
 /** A medal and a colour for a player who does not sign in. */
 export function GiveMedal({ token, player, onClose }: Props) {
   const { t, name } = useI18n();
-  const { picker, problem, busy, changed, send } = useLookChoice(
+  const { picker, error, busy, changed, send } = useLookChoice(
     player,
     (medal, colour) => giveMedal(token, player.id, medal, colour),
-    (error) => errorText(t, error, { 409: t.mine.taken }),
     onClose,
   );
   return (
@@ -28,7 +27,7 @@ export function GiveMedal({ token, player, onClose }: Props) {
       <div className={styles.ask}>
         <LookPicker {...picker} />
         <div className={styles.dialogBar}>
-          {problem && <p role="alert">{problem}</p>}
+          <Problem error={error} here={{ 409: t.mine.taken }} />
           <Button variant="primary" disabled={busy || !changed} onClick={send}>
             {t.mine.wear}
           </Button>

@@ -1,7 +1,7 @@
 import type { League, Player } from '../../shared/types';
-import { seasonLabel } from '../domain/competitions';
 import type { Route } from '../domain/routes';
 import { playerById, seasonById } from '../domain/stats';
+import { seasonTitle } from './seasonTitle';
 import type { Strings } from './strings';
 
 /** What a screen is called: in the browser's tab, and in the way back to it. */
@@ -19,7 +19,7 @@ export function pageName(
       return t.nav[route.name];
     case 'season': {
       const s = seasonById(league, route.id);
-      return s ? `${t.competition[s.competition]} ${seasonLabel(s.year, s.competition)}` : '';
+      return s ? seasonTitle(t, s) : '';
     }
     case 'player': {
       const p = playerById(league, route.id);

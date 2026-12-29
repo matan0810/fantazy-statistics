@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { seasonLabel } from '../../domain/competitions';
 import type { Question } from '../../domain/quiz';
 import { useI18n } from '../../i18n/context';
+import { seasonTitle } from '../../i18n/seasonTitle';
 import { Button } from '../../ui/Button';
 import { Medal } from '../../ui/Medal';
 import styles from './QuestionCard.module.css';
@@ -67,7 +67,7 @@ export function QuestionCard({ question, number, of, onAnswer, onNext }: Props) 
               {picked === answer.id ? t.quizRight : t.quizWrong(name(answer))}
             </p>
             <p className={styles.where}>
-              {t.competition[season.competition]} {seasonLabel(season.year, season.competition)}
+              {seasonTitle(t, season)}
               {result.rank !== null && `, ${t.rankValue(result.rank)}`}
             </p>
           </>

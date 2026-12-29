@@ -64,14 +64,27 @@ export function createLeagueStore({ builtIn, load, read, write }: Parts) {
       .catch(() => undefined)
       .finally(() => (asking = undefined)));
 
+  /** After a change of our own: asks again if an answer on its way was from before it. */
+  const reach = async (revision: number): Promise<void> => {
+    for (let i = 0; i < 2 && doc.revision < revision; i++) await refresh();
+  };
+
   return {
     league: (): League => doc.league,
     revision: () => doc.revision,
     subscribe: changed.subscribe,
     refresh,
-    /** After a change of our own: asks again if an answer on its way was from before it. */
-    reach: async (revision: number): Promise<void> => {
-      for (let i = 0; i < 2 && doc.revision < revision; i++) await refresh();
+    reach,
+    /** Waits for a change of our own and for the league here to have it, or whatever refused it. */
+    follow: async <Saved extends { revision: number }>(change: Promise<Saved>): Promise<Saved> => {
+      try {
+        const saved = await change;
+        await reach(saved.revision);
+        return saved;
+      } catch (error) {
+        await refresh();
+        throw error;
+      }
     },
   };
 }

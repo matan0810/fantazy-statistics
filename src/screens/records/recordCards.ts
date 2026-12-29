@@ -1,9 +1,9 @@
-import { seasonLabel } from '../../domain/competitions';
 import { routeHash } from '../../domain/routes';
 import type { Feats } from '../../domain/feats';
 import type { Records } from '../../domain/records';
 import type { CompetitionId, Player } from '../../../shared/types';
 import type { Strings } from '../../i18n/strings';
+import { seasonTitle } from '../../i18n/seasonTitle';
 import type { RecordId } from './chapters';
 
 export interface RecordCardData {
@@ -12,9 +12,7 @@ export interface RecordCardData {
   player: Player;
   /** Whoever shares it, on a tie. */
   others?: Player[];
-  /** Shown as figures; `signed` values keep their sign in front in Hebrew. */
   value: string;
-  signed: boolean;
   sub: string;
   href: string;
 }
@@ -41,7 +39,6 @@ export function recordCards(
       label: t.mostTitles,
       player: r.mostTitles.player,
       value: String(r.mostTitles.value),
-      signed: false,
       sub: t.titleCount(r.mostTitles.value),
       href: player(r.mostTitles.player),
     });
@@ -51,7 +48,6 @@ export function recordCards(
       label: t.longestStreak,
       player: r.longestStreak.player,
       value: String(r.longestStreak.value),
-      signed: false,
       sub: t.streakValue(r.longestStreak.value, comp(r.longestStreak.competition)),
       href: player(r.longestStreak.player, r.longestStreak.competition),
     });
@@ -61,7 +57,6 @@ export function recordCards(
       label: t.mostSeconds,
       player: f.mostSeconds.player,
       value: String(f.mostSeconds.value),
-      signed: false,
       sub: t.secondsValue(f.mostSeconds.value),
       href: player(f.mostSeconds.player),
     });
@@ -73,8 +68,7 @@ export function recordCards(
       label: t.biggestWin,
       player: r.biggestWin.placing.player,
       value: `+${r.biggestWin.value}%`,
-      signed: true,
-      sub: `${comp(s.competition)} ${seasonLabel(s.year, s.competition)} · ${t.biggestValue(r.biggestWin.value, rival)}`,
+      sub: `${seasonTitle(t, s)} · ${t.biggestValue(r.biggestWin.value, rival)}`,
       href: routeHash({ name: 'season', id: s.id }),
     });
   }
@@ -86,12 +80,7 @@ export function recordCards(
       label: t.biggestLeap,
       player: placing.player,
       value: `+${value}`,
-      signed: true,
-      sub: t.leapValue(
-        `${comp(s.competition)} ${seasonLabel(s.year, s.competition)}`,
-        from,
-        placing.result.rank ?? 0,
-      ),
+      sub: t.leapValue(seasonTitle(t, s), from, placing.result.rank ?? 0),
       href: routeHash({ name: 'season', id: s.id }),
     });
   }
@@ -102,7 +91,6 @@ export function recordCards(
       label: t.rivalry,
       player: leader,
       value: `${wins}-${losses}`,
-      signed: true,
       sub: t.rivalryValue(name(rival), wins + losses),
       href: routeHash({ name: 'duel', ids: [leader.id, rival.id] }),
     });
@@ -115,7 +103,6 @@ export function recordCards(
       player: veteran,
       others,
       value: String(r.mostSeasons.value),
-      signed: false,
       sub: t.seasons,
       href: player(veteran),
     });

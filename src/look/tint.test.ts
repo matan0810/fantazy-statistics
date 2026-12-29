@@ -2,14 +2,13 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { COLOURS } from '../../shared/medals';
 import players from '../data/players.json';
-import { COMPETITIONS } from '../domain/competitions';
 import { COLOURS as SITE_COLOURS } from './look';
 import { contrast, LIGHT_PAGE, tint } from './tint';
 import { SAVED } from '../saved';
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const DARK_PAGE = '#090909';
-const colours = [...players, ...COMPETITIONS].map((c) => c.color);
+const colours = players.map((p) => p.color);
 
 describe('identity colours', () => {
   it.each(colours)('%s is seen on the light page and unchanged on the dark one', (colour) => {

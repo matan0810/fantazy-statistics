@@ -1,4 +1,5 @@
-import { inSheet, type heroSpot } from '../../domain/heroSpots';
+import type { heroSpot } from '../../domain/heroSpots';
+import { inSheet } from '../../domain/spin';
 
 /**
  * How many pixels of each side melt into the picture around it. Fewer than the room left around a
@@ -37,7 +38,7 @@ export function paintTurn(
   const context = canvas.getContext('2d');
   if (!context) return;
   const page = getComputedStyle(canvas);
-  const from = inSheet(n, { w, h });
+  const from = inSheet(n, { width: w, height: h });
   context.globalCompositeOperation = 'source-over';
   context.fillStyle = page.getPropertyValue('--ink');
   context.fillRect(0, 0, w, h);

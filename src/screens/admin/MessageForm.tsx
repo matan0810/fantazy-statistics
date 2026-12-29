@@ -7,36 +7,30 @@ import {
   type SiteOverview,
 } from '../../../shared/site';
 import { putMessage, takeMessageDown } from '../../admin/api';
+import { useSending } from '../../hooks/useSending';
 import type { Run } from '../../hooks/useSite';
 import { useI18n } from '../../i18n/context';
 import { Button } from '../../ui/Button';
 import { Segmented } from '../../ui/Segmented';
-import { errorText } from './errorText';
 import { momentOf } from './moment';
+import { Problem } from './Problem';
 import styles from '../Admin.module.css';
 
 interface Props {
   token: string;
   now: SiteOverview['message'];
-  busy: boolean;
   run: Run;
 }
 
 /** One line to everyone, at the top of the site for as long as is chosen here. */
-export function MessageForm({ token, now, busy, run }: Props) {
+export function MessageForm({ token, now, run }: Props) {
   const { t, language } = useI18n();
   const [he, setHe] = useState('');
   const [en, setEn] = useState('');
   const [days, setDays] = useState<MessageDays>(1);
-  const [problem, setProblem] = useState<unknown>(null);
-  const attempt = async (call: Parameters<Run>[0]) => {
-    const wrong = await run(call);
-    setProblem(wrong);
-    return wrong === null;
-  };
+  const { busy, error, send } = useSending();
   const publish = async () => {
-    const message = { he: cleanText(he), en: cleanText(en) || null, days };
-    if (!(await attempt(putMessage(token, message)))) return;
+    await run(putMessage(token, { he: cleanText(he), en: cleanText(en) || null, days }));
     setHe('');
     setEn('');
   };
@@ -66,7 +60,7 @@ export function MessageForm({ token, now, busy, run }: Props) {
             </p>
           )}
           <p>{t.admin.until(momentOf(language, now.until))}</p>
-          <Button disabled={busy} onClick={() => void attempt(takeMessageDown(token))}>
+          <Button disabled={busy} onClick={() => void send(() => run(takeMessageDown(token)))}>
             {t.admin.takeDown}
           </Button>
         </>
@@ -84,12 +78,12 @@ export function MessageForm({ token, now, busy, run }: Props) {
               onChange={setDays}
             />
           </div>
-          <Button disabled={busy || !cleanText(he)} onClick={() => void publish()}>
+          <Button disabled={busy || !cleanText(he)} onClick={() => void send(publish)}>
             {t.admin.putUp}
           </Button>
         </>
       )}
-      {problem !== null && <p role="alert">{errorText(t, problem)}</p>}
+      <Problem error={error} />
     </section>
   );
 }

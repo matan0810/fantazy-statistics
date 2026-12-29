@@ -42,12 +42,12 @@ export interface ImageSpec {
   eyebrow: string;
   title: string;
   subtitle: string;
-  accent: string;
   rows: ImageRow[];
   footer: string;
   rtl: boolean;
 }
 
+const STRONG_LINE = '#35322c';
 const W = 1080;
 const PAD = 96;
 const ROW = 112;
@@ -74,14 +74,14 @@ export async function renderImage(spec: ImageSpec): Promise<Blob> {
   };
 
   // header
-  text(spec.eyebrow, W / 2, PAD + 40, `26px ${LABEL}`, GOLD, 'center', W - PAD * 2);
+  text(spec.eyebrow, W / 2, PAD + 40, { font: `26px ${LABEL}`, fill: GOLD, max: W - PAD * 2 });
   const titleFont = fit(spec.title, 84, TITLE, W - PAD * 2);
-  text(spec.title, W / 2, PAD + 150, titleFont, IVORY, 'center');
+  text(spec.title, W / 2, PAD + 150, { font: titleFont, fill: IVORY });
   ctx.fillStyle = GOLD;
   ctx.fillRect(W / 2 - 32, PAD + 190, 64, 1.5);
-  text(spec.subtitle, W / 2, PAD + 242, `30px ${BODY}`, MUTED, 'center', W - PAD * 2);
+  text(spec.subtitle, W / 2, PAD + 242, { font: `30px ${BODY}`, fill: MUTED, max: W - PAD * 2 });
 
-  hairline(HEAD - 1, '#35322c');
+  hairline(HEAD - 1, STRONG_LINE);
   const top = spec.rows.reduce((m, r) => Math.max(m, r.value ?? 0), 0);
   spec.rows.forEach((row, i) => {
     const y = HEAD + i * ROW;
@@ -92,10 +92,10 @@ export async function renderImage(spec: ImageSpec): Promise<Blob> {
     const cy = y + ROW / 2;
     ctx.beginPath();
     ctx.arc(cx, cy, 24, 0, Math.PI * 2);
-    ctx.strokeStyle = metal ?? '#35322c';
+    ctx.strokeStyle = metal ?? STRONG_LINE;
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    text(String(row.rank ?? '?'), cx, cy + 10, `30px ${LABEL}`, metal ?? FAINT, 'center');
+    text(String(row.rank ?? '?'), cx, cy + 10, { font: `30px ${LABEL}`, fill: metal ?? FAINT });
 
     // the player's medal, name and sub line
     const medal = medals[i];
@@ -107,24 +107,31 @@ export async function renderImage(spec: ImageSpec): Promise<Blob> {
       ctx.fill();
     }
     const nameMax = W - PAD * 2 - TEXT - 240;
-    text(
-      row.name,
-      at(PAD + TEXT),
-      y + (row.sub ? 52 : 68),
-      `44px ${LABEL}`,
-      IVORY,
-      startAlign,
-      nameMax,
-    );
-    if (row.sub) text(row.sub, at(PAD + TEXT), y + 88, `25px ${BODY}`, MUTED, startAlign, nameMax);
+    text(row.name, at(PAD + TEXT), y + (row.sub ? 52 : 68), {
+      font: `44px ${LABEL}`,
+      fill: IVORY,
+      align: startAlign,
+      max: nameMax,
+    });
+    if (row.sub)
+      text(row.sub, at(PAD + TEXT), y + 88, {
+        font: `25px ${BODY}`,
+        fill: MUTED,
+        align: startAlign,
+        max: nameMax,
+      });
 
     // value at the end edge
     const vx = at(W - PAD);
     // the note is a signed number: isolate it so a minus sign stays in front in Hebrew
     const label = row.note ? `${row.valueLabel} · ⁦${row.note}⁩` : row.valueLabel;
     const value = row.value === null ? '—' : String(row.value);
-    text(value, vx, y + (label ? 56 : 72), `48px ${LABEL}`, metal ?? IVORY, endAlign);
-    if (label) text(label, vx, y + 90, `24px ${BODY}`, FAINT, endAlign);
+    text(value, vx, y + (label ? 56 : 72), {
+      font: `48px ${LABEL}`,
+      fill: metal ?? IVORY,
+      align: endAlign,
+    });
+    if (label) text(label, vx, y + 90, { font: `24px ${BODY}`, fill: FAINT, align: endAlign });
 
     if (row.ratio !== null && top > 0) {
       const track = W - PAD * 2 - TEXT - 240;
@@ -137,8 +144,12 @@ export async function renderImage(spec: ImageSpec): Promise<Blob> {
     hairline(y + ROW - 1);
   });
 
-  text(spec.footer, at(PAD), H - FOOT + 84, `34px ${TITLE}`, GOLD, startAlign);
-  text(SITE, at(W - PAD), H - FOOT + 82, `22px ${BODY}`, FAINT, endAlign);
+  text(spec.footer, at(PAD), H - FOOT + 84, {
+    font: `34px ${TITLE}`,
+    fill: GOLD,
+    align: startAlign,
+  });
+  text(SITE, at(W - PAD), H - FOOT + 82, { font: `22px ${BODY}`, fill: FAINT, align: endAlign });
 
   return toPng(canvas);
 }

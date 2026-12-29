@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
 
 /**
  * The browser's own modal <dialog>: focus is trapped, Esc closes it and focus returns to the
@@ -14,9 +14,17 @@ export function useModal(open: boolean, onClose: () => void) {
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
   }, [open]);
+  // Whoever stops showing the window, instead of closing it, would leave the focus nowhere.
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    return () => dialog?.close();
+  }, []);
   return {
     ref,
-    onClose,
+    // Not for a window that was opened again since.
+    onClose: () => {
+      if (ref.current && !ref.current.open) onClose();
+    },
     onPointerDown: (e: PointerEvent) => {
       began.current = e.target === e.currentTarget;
     },

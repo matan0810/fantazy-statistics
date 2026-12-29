@@ -3,10 +3,9 @@
  * it is a handful of small XML files in a zip. Text is written as text, so a cell that begins like
  * a formula stays the words that were typed.
  */
-import { DAY_MS } from '../../shared/time';
 import { zip } from './zip';
 
-export type Cell = string | number | Date | null;
+export type Cell = string | number | null;
 export interface Sheet {
   name: string;
   head: string[];
@@ -31,27 +30,22 @@ const text = (raw: string) =>
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '')
     .replace(/[&<>"]/g, (c) => ENTITIES[c] ?? c);
 
-/** Days since the end of 1899, by the clock on the wall here: a spreadsheet knows no time zones. */
-const serial = (at: Date) => (at.getTime() - at.getTimezoneOffset() * 60_000) / DAY_MS + 25_569;
-
 /** 0 is 'A', 26 is 'AA'. */
 const column = (k: number): string =>
   (k >= 26 ? column(Math.floor(k / 26) - 1) : '') + String.fromCharCode(65 + (k % 26));
 
-/** Styles, by their place in `STYLES`: plain, a heading, a time. */
+/** Styles, by their place in `STYLES`: plain and a heading. */
 const HEAD = 1;
-const TIME = 2;
-const STYLES = `${XML}<styleSheet xmlns="${MAIN}"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy hh:mm"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF0E4C4"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf numFmtId="164" applyNumberFormat="1" applyAlignment="1"><alignment vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+const STYLES = `${XML}<styleSheet xmlns="${MAIN}"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF0E4C4"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
 
 function cell(value: Cell, at: string, style = 0): string {
   const s = style ? ` s="${style}"` : '';
   if (value === null || value === '') return '';
-  if (value instanceof Date) return `<c r="${at}" s="${TIME}"><v>${serial(value)}</v></c>`;
   if (typeof value === 'number') return `<c r="${at}"${s}><v>${value}</v></c>`;
   return `<c r="${at}"${s} t="inlineStr"><is><t xml:space="preserve">${text(value)}</t></is></c>`;
 }
 
-const width = (value: Cell) => (value instanceof Date ? 16 : String(value ?? '').length);
+const width = (value: Cell) => String(value ?? '').length;
 
 function sheetXml({ head, rows }: Sheet, rtl: boolean): string {
   const all: Cell[][] = [head, ...rows];

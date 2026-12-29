@@ -3,6 +3,12 @@ import type { CompetitionId } from '../../shared/types';
 /** One picture of a trophy as it turns; art/spins.py draws them side by side in a sheet. */
 export const SPIN_FRAME = { width: 360, height: 405, columns: 6 };
 
+/** Where a picture of the turn is in its sheet, when each is this large. */
+export const inSheet = (n: number, frame: { width: number; height: number }) => ({
+  x: (n % SPIN_FRAME.columns) * frame.width,
+  y: Math.floor(n / SPIN_FRAME.columns) * frame.height,
+});
+
 export interface Spin {
   /** How many pictures there are. */
   steps: number;

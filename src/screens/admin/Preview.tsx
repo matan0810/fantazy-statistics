@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import type { SeasonDoc } from '../../../shared/seasonDoc';
 import type { League } from '../../../shared/types';
-import { seasonLabel } from '../../domain/competitions';
 import { summarize } from '../../domain/stats';
 import { useI18n } from '../../i18n/context';
 import { isolate } from '../../i18n/isolate';
+import { seasonTitle } from '../../i18n/seasonTitle';
 import { SeasonPodium } from '../season/SeasonPodium';
 import { Standings } from '../season/Standings';
 import styles from '../Admin.module.css';
@@ -20,9 +20,7 @@ export function Preview({ league, season }: { league: League; season: SeasonDoc 
   }, [league, season]);
   return (
     <div className={styles.preview} inert>
-      <h2>
-        {t.competition[season.competition]} {seasonLabel(season.year, season.competition)}
-      </h2>
+      <h2>{seasonTitle(t, season)}</h2>
       {season.name && <p>{isolate(season.name)}</p>}
       <SeasonPodium competition={season.competition} table={table} revealing={false} />
       <Standings table={table} />

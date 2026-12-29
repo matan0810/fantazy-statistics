@@ -4,7 +4,7 @@ import { closePeek, followPeek, usePeek } from '../hooks/usePeek';
 import { useI18n } from '../i18n/context';
 import { pageName } from '../i18n/pageName';
 import { useLeague } from '../league';
-import { ButtonLink } from '../ui/Button';
+import { ButtonLink } from '../ui/ButtonLink';
 import { Dialog } from '../ui/Dialog';
 import styles from './Peek.module.css';
 import { PlayerPeek } from './PlayerPeek';

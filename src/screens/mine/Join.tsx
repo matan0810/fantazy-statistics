@@ -1,13 +1,14 @@
-import { useState } from 'react';
 import { joinPlayer } from '../../admin/api';
 import { routeHash } from '../../domain/routes';
 import { playerById } from '../../domain/stats';
 import { goTo } from '../../hooks/useRoute';
+import { useSending } from '../../hooks/useSending';
 import { useI18n } from '../../i18n/context';
 import { useLeague } from '../../league';
-import { Button, ButtonLink } from '../../ui/Button';
+import { Button } from '../../ui/Button';
+import { ButtonLink } from '../../ui/ButtonLink';
 import { Medal } from '../../ui/Medal';
-import { errorText } from '../admin/errorText';
+import { Problem } from '../admin/Problem';
 import styles from '../Admin.module.css';
 
 interface Props {
@@ -29,20 +30,13 @@ export function Join({ id, code, token, me, onJoined }: Props) {
   const league = useLeague();
   const player = playerById(league, id);
   const already = me === null ? undefined : playerById(league, me);
-  const [problem, setProblem] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, send } = useSending();
   if (!player) return null;
   const mine = routeHash({ name: 'my-medal' });
   const join = async () => {
-    setBusy(true);
-    try {
-      await joinPlayer(token, id, code);
-      goTo(mine);
-      onJoined();
-    } catch (error) {
-      setProblem(errorText(t, error, { 404: t.mine.spent, 409: t.mine.spent }));
-      setBusy(false);
-    }
+    await joinPlayer(token, id, code);
+    goTo(mine);
+    onJoined();
   };
   return (
     <div className={styles.gate}>
@@ -56,8 +50,8 @@ export function Join({ id, code, token, me, onJoined }: Props) {
       ) : (
         <>
           <p>{t.mine.joinText}</p>
-          {problem && <p role="alert">{problem}</p>}
-          <Button variant="primary" disabled={busy} onClick={() => void join()}>
+          <Problem error={error} here={{ 404: t.mine.spent, 409: t.mine.spent }} />
+          <Button variant="primary" disabled={busy} onClick={() => void send(join)}>
             {t.mine.isMe(name(player))}
           </Button>
         </>

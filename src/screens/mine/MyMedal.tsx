@@ -1,15 +1,8 @@
-import type { Player } from '../../../shared/types';
-import { chooseMedal } from '../../admin/api';
-import { routeHash } from '../../domain/routes';
 import { playerById } from '../../domain/stats';
-import { useLookChoice } from '../../hooks/useLookChoice';
-import { goTo } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
 import { useLeague } from '../../league';
-import { Button } from '../../ui/Button';
 import { SignOut } from '../admin/SignOut';
-import { errorText } from '../admin/errorText';
-import { LookPicker } from './LookPicker';
+import { ChooseLook } from './ChooseLook';
 import { WhoAmI } from './WhoAmI';
 import styles from '../Admin.module.css';
 
@@ -28,7 +21,7 @@ export function MyMedal({ token, player: id, admin, onJoined, onLeave }: Props) 
   const { t } = useI18n();
   const league = useLeague();
   const player = id === null ? undefined : playerById(league, id);
-  if (player) return <Choose token={token} player={player} />;
+  if (player) return <ChooseLook token={token} player={player} />;
   if (admin) return <WhoAmI token={token} onJoined={onJoined} />;
   return (
     <div className={styles.gate}>
@@ -36,39 +29,5 @@ export function MyMedal({ token, player: id, admin, onJoined, onLeave }: Props) 
       <p>{t.mine.notPlayer}</p>
       <SignOut token={token} onLeave={onLeave} />
     </div>
-  );
-}
-
-function Choose({ token, player }: { token: string; player: Player }) {
-  const { t, name } = useI18n();
-  const { picker, problem, busy, changed, send, reset } = useLookChoice(
-    player,
-    (medal, colour) => chooseMedal(token, medal, colour),
-    (error) => errorText(t, error, { 409: t.mine.taken, 403: t.mine.notPlayer }),
-    () => goTo(routeHash({ name: 'player', id: player.id })),
-  );
-  return (
-    <>
-      <header className={styles.wearer}>
-        <div>
-          <h1 className={styles.title}>{t.mine.title}</h1>
-          <p>{name(player)}</p>
-        </div>
-      </header>
-      <p className={styles.hint}>{t.mine.chooseText}</p>
-      <LookPicker {...picker} />
-      {/* Only once there is something to save: until then it would cover the gallery. */}
-      {(changed || problem) && (
-        <div className={styles.bar}>
-          {problem && <p role="alert">{problem}</p>}
-          <Button variant="primary" disabled={busy || !changed} onClick={send}>
-            {busy ? t.mine.saving : t.mine.wear}
-          </Button>
-          <Button disabled={busy} onClick={reset}>
-            {t.cancel}
-          </Button>
-        </div>
-      )}
-    </>
   );
 }

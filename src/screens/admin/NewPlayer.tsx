@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { nextColour, type MedalName } from '../../../shared/medals';
 import { cleanText, LIMITS } from '../../../shared/seasonDoc';
 import { addPlayer } from '../../admin/api';
+import { useSending } from '../../hooks/useSending';
 import { useI18n } from '../../i18n/context';
 import { leagueStore, useLeague } from '../../league';
 import { Button } from '../../ui/Button';
 import { Dialog } from '../../ui/Dialog';
 import { MedalPicker } from '../mine/MedalPicker';
-import { errorText } from './errorText';
+import { Problem } from './Problem';
 import styles from '../Admin.module.css';
 
 /** A new player: a name in both languages and a medal. Their colour is the next one free. */
@@ -17,22 +18,12 @@ export function NewPlayer({ token, onClose }: { token: string; onClose: () => vo
   const [he, setHe] = useState('');
   const [en, setEn] = useState('');
   const [medal, setMedal] = useState<MedalName | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, send } = useSending();
   const player = { id: 0, name: { he, en }, color: nextColour(players.map((p) => p.color)), medal };
   const names = { he: cleanText(he), en: cleanText(en) };
-  const add = async () => {
-    if (!medal) return;
-    setBusy(true);
-    try {
-      const saved = await addPlayer(token, { ...names, medal });
-      await leagueStore.reach(saved.revision);
-      onClose();
-    } catch (error) {
-      setProblem(errorText(t, error, { 409: t.admin.playerTaken }));
-      await leagueStore.refresh();
-      setBusy(false);
-    }
+  const add = () => {
+    if (medal)
+      void send(() => leagueStore.follow(addPlayer(token, { ...names, medal })).then(onClose));
   };
   return (
     <Dialog open title={t.admin.newPlayer} onClose={onClose}>
@@ -59,11 +50,11 @@ export function NewPlayer({ token, onClose }: { token: string; onClose: () => vo
         </div>
         <MedalPicker player={player} chosen={medal} onChoose={setMedal} />
         <div className={styles.dialogBar}>
-          {problem && <p role="alert">{problem}</p>}
+          <Problem error={error} here={{ 409: t.admin.playerTaken }} />
           <Button
             variant="primary"
             disabled={busy || !medal || !names.he || !names.en}
-            onClick={() => void add()}
+            onClick={add}
           >
             {t.admin.addPlayer}
           </Button>

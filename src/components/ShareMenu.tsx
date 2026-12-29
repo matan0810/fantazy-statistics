@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { canShareFiles, downloadBlob, fileName, shareFile, sheetsBlob } from '../export/download';
 import type { Sheet } from '../export/xlsx';
 import { renderImage, type ImageSpec } from '../export/shareImage';
@@ -6,7 +6,7 @@ import { useI18n } from '../i18n/context';
 import { Button } from '../ui/Button';
 import { ImageIcon, ShareIcon, TableIcon } from '../ui/icons';
 import { Menu, type MenuItem } from '../ui/Menu';
-import { Toast } from '../ui/Toast';
+import { useToast } from '../ui/useToast';
 
 interface Props {
   /** Used for file names and the share title. */
@@ -19,15 +19,14 @@ interface Props {
 export function ShareMenu({ title, image, sheet }: Props) {
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
-  const clearToast = useCallback(() => setToast(null), []);
+  const { toast, say } = useToast();
 
   const withImage = async (act: (blob: Blob, file: string) => Promise<void> | void) => {
     setBusy(true);
     try {
       await act(await renderImage(image()), fileName(title, 'png'));
     } catch {
-      setToast(t.downloadFailed);
+      say(t.downloadFailed);
     } finally {
       setBusy(false);
     }
@@ -56,7 +55,7 @@ export function ShareMenu({ title, image, sheet }: Props) {
       onSelect: () =>
         void withImage((blob, file) => {
           downloadBlob(blob, file);
-          setToast(t.downloaded);
+          say(t.downloaded);
         }),
     },
     {
@@ -66,7 +65,7 @@ export function ShareMenu({ title, image, sheet }: Props) {
       icon: <TableIcon />,
       onSelect: () => {
         downloadBlob(sheetsBlob([sheet()], t.dir === 'rtl'), fileName(title, 'xlsx'));
-        setToast(t.downloaded);
+        say(t.downloaded);
       },
     },
   ];
@@ -83,7 +82,7 @@ export function ShareMenu({ title, image, sheet }: Props) {
           </Button>
         )}
       />
-      <Toast message={toast} onDone={clearToast} />
+      {toast}
     </>
   );
 }

@@ -1,9 +1,6 @@
-import { useEffect, useRef } from 'react';
 import type { Player } from '../../../shared/types';
 import { useI18n } from '../../i18n/context';
-import { Button } from '../../ui/Button';
-import { Dialog } from '../../ui/Dialog';
-import styles from '../Admin.module.css';
+import { Ask } from './Ask';
 
 export type PlayerAct = 'manager' | 'disconnect' | 'delete';
 
@@ -17,9 +14,6 @@ interface Props {
 /** Before a player is named a manager, is disconnected, or is deleted, having never played. */
 export function AskPlayer({ act, player, onYes, onClose }: Props) {
   const { t, name } = useI18n();
-  const cancel = useRef<HTMLButtonElement>(null);
-  // After the dialog's own effect, which opens it with the focus on its first button.
-  useEffect(() => cancel.current?.focus(), []);
   const who = name(player);
   const { title, text, yes } = {
     manager: {
@@ -39,24 +33,17 @@ export function AskPlayer({ act, player, onYes, onClose }: Props) {
     },
   }[act];
   return (
-    <Dialog open title={title} onClose={onClose}>
-      <div className={styles.ask}>
-        <p>{text}</p>
-        <div className={styles.actions}>
-          <Button ref={cancel} onClick={onClose}>
-            {t.cancel}
-          </Button>
-          <Button
-            variant={act === 'delete' ? 'danger' : 'primary'}
-            onClick={() => {
-              onYes();
-              onClose();
-            }}
-          >
-            {yes}
-          </Button>
-        </div>
-      </div>
-    </Dialog>
+    <Ask
+      title={title}
+      yes={yes}
+      danger={act === 'delete'}
+      onYes={() => {
+        onYes();
+        onClose();
+      }}
+      onClose={onClose}
+    >
+      <p>{text}</p>
+    </Ask>
   );
 }

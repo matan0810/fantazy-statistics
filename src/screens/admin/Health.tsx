@@ -10,12 +10,11 @@ import styles from '../Admin.module.css';
 interface Props {
   token: string;
   site: SiteOverview;
-  busy: boolean;
   run: Run;
 }
 
 /** What runs and since when, how full the database is, and what failed, there and on devices. */
-export function Health({ token, site, busy, run }: Props) {
+export function Health({ token, site, run }: Props) {
   const { t, language } = useI18n();
   const { version, deployedAt, bytes, errors, deviceErrors } = site;
   const number = (n: number, options: Intl.NumberFormatOptions) =>
@@ -69,9 +68,7 @@ export function Health({ token, site, busy, run }: Props) {
           </ul>
         </>
       )}
-      {deviceErrors.length > 0 && (
-        <DeviceErrors token={token} errors={deviceErrors} busy={busy} run={run} />
-      )}
+      {deviceErrors.length > 0 && <DeviceErrors token={token} errors={deviceErrors} run={run} />}
     </section>
   );
 }

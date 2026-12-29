@@ -11,7 +11,7 @@ export const MUTED = '#bdb6a8';
 export const FAINT = '#9a9386';
 export const GOLD = '#c8a96a';
 export const LINE = '#26231e';
-export const METAL: Record<number, string> = { 1: '#c8a96a', 2: '#bfc3c9', 3: '#b98a62' };
+export const METAL: Record<number, string> = { 1: GOLD, 2: '#bfc3c9', 3: '#b98a62' };
 export const TITLE = '"Hall Title", serif';
 export const LABEL = '"Hall Label", "Hall Text", sans-serif';
 export const BODY = '"Hall Text", sans-serif';
@@ -53,6 +53,13 @@ export function drawMedal(
   ctx.drawImage(medal, x - size / 2, y - size / 2, size, size);
 }
 
+interface Pen {
+  font: string;
+  fill: string;
+  align?: CanvasTextAlign;
+  max?: number;
+}
+
 /** A black sheet inside a gold hairline frame, and the pen to write on it. */
 export function sheet(width: number, height: number, rtl: boolean) {
   const canvas = document.createElement('canvas');
@@ -66,16 +73,8 @@ export function sheet(width: number, height: number, rtl: boolean) {
   ctx.lineWidth = 1;
   ctx.strokeRect(36.5, 36.5, width - 73, height - 73);
 
-  /** One line of text; past `max` it is cut with an ellipsis. */
-  const text = (
-    s: string,
-    x: number,
-    y: number,
-    font: string,
-    fill: string,
-    align: CanvasTextAlign,
-    max?: number,
-  ) => {
+  /** One line of text, in the middle of `x` unless said; past `max` it is cut with an ellipsis. */
+  const text = (s: string, x: number, y: number, { font, fill, align = 'center', max }: Pen) => {
     ctx.font = font;
     ctx.fillStyle = fill;
     ctx.textAlign = align;

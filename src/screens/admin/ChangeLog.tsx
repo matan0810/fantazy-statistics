@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { TAKE_BACK_MS } from '../../../shared/lock';
 import { sameSeason, seasonDoc } from '../../../shared/seasonDoc';
 import { undoChange, type Change, type Overview } from '../../admin/api';
-import { seasonLabel } from '../../domain/competitions';
+import { useSending } from '../../hooks/useSending';
 import { useI18n } from '../../i18n/context';
+import { seasonTitle } from '../../i18n/seasonTitle';
 import { leagueStore, useLeague } from '../../league';
 import { Button } from '../../ui/Button';
 import { Differences } from './Differences';
-import { errorText } from './errorText';
+import { Problem } from './Problem';
 import { momentOf } from './moment';
 import styles from '../Admin.module.css';
 
@@ -27,23 +28,12 @@ export function ChangeLog({ token, overview, error, onUndone }: Props) {
   const { t, language } = useI18n();
   const league = useLeague();
   const [shown, setShown] = useState(false);
-  const [failure, setFailure] = useState<unknown>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error: failure, send } = useSending();
   const changes = overview?.changes;
   const problem = failure ?? error;
 
-  const undo = async (id: number) => {
-    setBusy(true);
-    setFailure(null);
-    try {
-      const { revision } = await undoChange(token, id);
-      await leagueStore.reach(revision);
-      await onUndone();
-    } catch (reason) {
-      setFailure(reason);
-    }
-    setBusy(false);
-  };
+  const undo = (id: number) =>
+    void send(() => leagueStore.follow(undoChange(token, id)).then(onUndone));
 
   const [looked] = useState(Date.now);
   const canUndo = ({ season, at, after, undoes, opening, site }: Change) => {
@@ -56,9 +46,7 @@ export function ChangeLog({ token, overview, error, onUndone }: Props) {
   const what = ({ before, after, undoes, opening, site }: Change) => {
     if (site) return t.admin.acts[site];
     const season = after ?? before;
-    const label = season
-      ? `${t.competition[season.competition]} ${seasonLabel(season.year, season.competition)}`
-      : '';
+    const label = season ? seasonTitle(t, season) : '';
     if (opening) return t.admin.opened(label);
     if (undoes !== null) return t.admin.undone(label);
     return before ? t.admin.corrected(label) : t.admin.added(label);
@@ -67,7 +55,7 @@ export function ChangeLog({ token, overview, error, onUndone }: Props) {
     <section className={styles.block} aria-labelledby="log">
       <h2 id="log">{t.admin.log}</h2>
       {!shown && <Button onClick={() => setShown(true)}>{t.admin.logShow}</Button>}
-      {problem !== null && <p role="alert">{errorText(t, problem)}</p>}
+      <Problem error={problem} />
       {shown && !changes && problem === null && <p role="status">{t.loading}</p>}
       {shown && changes?.length === 0 && <p>{t.admin.logEmpty}</p>}
       {shown && changes && changes.length > 0 && (
@@ -85,7 +73,7 @@ export function ChangeLog({ token, overview, error, onUndone }: Props) {
                 {change.by && <small>{t.admin.by(change.by)}</small>}
               </span>
               {canUndo(change) && (
-                <Button disabled={busy} onClick={() => void undo(change.id)}>
+                <Button disabled={busy} onClick={() => undo(change.id)}>
                   {t.admin.undo}
                 </Button>
               )}

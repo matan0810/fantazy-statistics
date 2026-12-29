@@ -66,7 +66,7 @@ export async function drawBragCard(spec: BragSpec): Promise<HTMLCanvasElement> {
   const { canvas, ctx, text, fit } = sheet(W, H, spec.rtl);
   ctx.imageSmoothingQuality = 'high';
 
-  text(spec.brand, MID, 112, `40px ${TITLE}`, GOLD, 'center');
+  text(spec.brand, MID, 112, { font: `40px ${TITLE}`, fill: GOLD });
   if (medal) drawMedal(ctx, medal, spec.color, MID, 285, 270);
   else {
     ctx.beginPath();
@@ -74,38 +74,34 @@ export async function drawBragCard(spec: BragSpec): Promise<HTMLCanvasElement> {
     ctx.strokeStyle = spec.color;
     ctx.lineWidth = 2;
     ctx.stroke();
-    text(spec.name.charAt(0), MID, 330, `140px ${LABEL}`, IVORY, 'center');
+    text(spec.name.charAt(0), MID, 330, { font: `140px ${LABEL}`, fill: IVORY });
   }
-  text(spec.name, MID, 556, fit(spec.name, 150, TITLE, ROOM), IVORY, 'center');
+  text(spec.name, MID, 556, { font: fit(spec.name, 150, TITLE, ROOM), fill: IVORY });
 
   const shown = pictures.filter((p) => p !== null);
   if (shown.length) drawShelf(ctx, shown);
   else
-    text(
-      spec.waiting,
-      MID,
-      SHELF.top + SHELF.height / 2 + 14,
-      fit(spec.waiting, 44, BODY, ROOM),
-      MUTED,
-      'center',
-    );
+    text(spec.waiting, MID, SHELF.top + SHELF.height / 2 + 14, {
+      font: fit(spec.waiting, 44, BODY, ROOM),
+      fill: MUTED,
+    });
 
   // The first count stands where reading starts.
   spec.counts.forEach((count, i) => {
     const x = MID + (spec.rtl ? 1 - i : i - 1) * 270;
     const metal = (count.place && METAL[count.place]) || IVORY;
-    text(String(count.value), x, 1012, `84px ${LABEL}`, metal, 'center');
-    text(count.label, x, 1052, `28px ${BODY}`, MUTED, 'center', 250);
+    text(String(count.value), x, 1012, { font: `84px ${LABEL}`, fill: metal });
+    text(count.label, x, 1052, { font: `28px ${BODY}`, fill: MUTED, max: 250 });
   });
 
   if (spec.record) {
     ctx.fillStyle = GOLD;
     ctx.fillRect(MID - 32, 1084, 64, 1.5);
     const { label, value } = spec.record;
-    text(label, MID, 1144, fit(label, 50, LABEL, ROOM), GOLD, 'center');
-    text(value, MID, 1186, fit(value, 30, BODY, ROOM), MUTED, 'center');
+    text(label, MID, 1144, { font: fit(label, 50, LABEL, ROOM), fill: GOLD });
+    text(value, MID, 1186, { font: fit(value, 30, BODY, ROOM), fill: MUTED });
   }
 
-  text(SITE, MID, 1290, `22px ${BODY}`, FAINT, 'center');
+  text(SITE, MID, 1290, { font: `22px ${BODY}`, fill: FAINT });
   return canvas;
 }

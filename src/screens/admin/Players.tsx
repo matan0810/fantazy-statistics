@@ -15,10 +15,10 @@ import { useI18n } from '../../i18n/context';
 import { leagueStore, useLeague } from '../../league';
 import { Button } from '../../ui/Button';
 import { AskPlayer, type PlayerAct } from './AskPlayer';
-import { errorText } from './errorText';
 import { GiveMedal } from './GiveMedal';
 import { NewPlayer } from './NewPlayer';
 import { PlayerRow } from './PlayerRow';
+import { Problem } from './Problem';
 import { SendLink } from './SendLink';
 import styles from '../Admin.module.css';
 
@@ -43,14 +43,11 @@ export function Players({ token, admin }: Props) {
   const league = useLeague();
   const { answer: people, error, load } = useAnswer(askPeople, token);
   const [asked, setAsked] = useState<Asked>(null);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<unknown>(null);
   const close = () => setAsked(null);
   const run = (work: Promise<unknown>) => {
     setProblem(null);
-    void work.then(load).catch((reason: unknown) => {
-      setProblem(errorText(t, reason, { 423: t.admin.hasResults, 403: t.admin.adminOnly }));
-      return load();
-    });
+    void work.catch(setProblem).then(load);
   };
   const makeLink = (player: Player | null) =>
     run(
@@ -61,9 +58,8 @@ export function Players({ token, admin }: Props) {
   const acts: Record<PlayerAct, (id: number) => Promise<unknown>> = {
     manager: (id) => nameManager(token, id, true),
     disconnect: (id) => disconnectPlayer(token, id),
-    delete: (id) => removePlayer(token, id).then((s) => leagueStore.reach(s.revision)),
+    delete: (id) => leagueStore.follow(removePlayer(token, id)),
   };
-  const failed = problem ?? (error === null ? null : errorText(t, error));
   return (
     <>
       {admin && (
@@ -87,7 +83,11 @@ export function Players({ token, admin }: Props) {
           </button>
         </p>
       )}
-      {failed && <p role="alert">{failed}</p>}
+      {problem === null ? (
+        <Problem error={error} />
+      ) : (
+        <Problem error={problem} here={{ 423: t.admin.hasResults, 403: t.admin.adminOnly }} />
+      )}
       <ul className={styles.log} aria-label={t.admin.players}>
         {league.players.map((player) => (
           <PlayerRow

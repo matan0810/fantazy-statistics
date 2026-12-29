@@ -3,41 +3,27 @@ import type { MedalName } from '../../shared/medals';
 import type { Player } from '../../shared/types';
 import type { PlayerSaved } from '../admin/api';
 import { leagueStore } from '../league';
+import { useSending } from './useSending';
 
 /** A player's medal and colour while they are being chosen, and saving them. */
 export function useLookChoice(
   player: Player,
   save: (medal: MedalName, colour: string) => Promise<PlayerSaved>,
-  /** What went wrong, in words. */
-  explain: (error: unknown) => string,
   onSaved: () => void,
 ) {
   const [medal, setMedal] = useState<MedalName | null>(player.medal);
   const [colour, setColour] = useState(player.color);
-  const [problem, setProblem] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const send = async () => {
-    if (!medal) return;
-    setBusy(true);
-    try {
-      const saved = await save(medal, colour);
-      await leagueStore.reach(saved.revision);
-      onSaved();
-    } catch (error) {
-      setProblem(explain(error));
-      // Someone else has it by now: the choice shows only what is still free.
-      await leagueStore.refresh();
-      setBusy(false);
-    }
-  };
+  const { busy, error, clear, send } = useSending();
   return {
-    problem,
+    error,
     busy,
     changed: medal !== null && (medal !== player.medal || colour !== player.color),
-    send: () => void send(),
+    send: () => {
+      if (medal) void send(() => leagueStore.follow(save(medal, colour)).then(onSaved));
+    },
     /** Back to what the player wears now. */
     reset: () => {
-      setProblem(null);
+      clear();
       setMedal(player.medal);
       setColour(player.color);
     },
@@ -46,11 +32,11 @@ export function useLookChoice(
       medal,
       colour,
       onMedal: (next: MedalName) => {
-        setProblem(null);
+        clear();
         setMedal(next);
       },
       onColour: (next: string) => {
-        setProblem(null);
+        clear();
         setColour(next);
       },
     },

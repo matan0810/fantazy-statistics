@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Season } from '../../../shared/types';
 import { seasonLabel } from '../../domain/competitions';
-import { useArrowKeys } from '../../hooks/useArrowKeys';
 import { useI18n } from '../../i18n/context';
 import { Button } from '../../ui/Button';
 import { ChevronIcon } from '../../ui/icons';
@@ -17,11 +16,6 @@ interface Props {
 /** The way to the whole season, between arrows to the years beside it: the earlier on the left. */
 export function YearSteps({ earlier, later, onPick, children }: Props) {
   const { t } = useI18n();
-  useArrowKeys((to) => {
-    const next = to === 'left' ? earlier : later;
-    if (next) onPick(next.id);
-    return next !== undefined;
-  });
   const step = (season: Season | undefined, said: string, back: boolean) => (
     <Button
       icon

@@ -22,7 +22,8 @@ export function Plaques({ cards }: { cards: RecordCardData[] }) {
               <span className={styles.label}>{c.label}</span>
               <span className={styles.who}>{t.listed(holders.map(name))}</span>
               <span className={`${styles.value} num`}>
-                {c.signed ? <bdi dir="ltr">{c.value}</bdi> : c.value}
+                {/* A sign stays in front of its figure in Hebrew too. */}
+                <bdi dir="ltr">{c.value}</bdi>
               </span>
               <span className={styles.sub}>{c.sub}</span>
             </PeekLink>

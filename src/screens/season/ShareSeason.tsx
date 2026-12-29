@@ -1,6 +1,5 @@
 import type { Season } from '../../../shared/types';
 import { ShareMenu } from '../../components/ShareMenu';
-import { competition } from '../../domain/competitions';
 import type { Placing } from '../../domain/stats';
 import { standingsSheet } from '../../export/tables';
 import { useI18n } from '../../i18n/context';
@@ -27,7 +26,6 @@ export function ShareSeason({
         eyebrow: `${t.brand} · ${t.finalStandings}`,
         title,
         subtitle: [season.name, t.fieldCount(table.length)].filter(Boolean).join(' · '),
-        accent: competition(season.competition).color,
         rtl: language === 'he',
         footer: t.brand,
         rows: table.map((p) => ({

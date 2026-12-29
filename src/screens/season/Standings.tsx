@@ -7,7 +7,7 @@ import { useI18n } from '../../i18n/context';
 import { milestoneName } from '../../i18n/milestoneName';
 import { isolate } from '../../i18n/isolate';
 import { useLeague } from '../../league';
-import { RankBadge } from '../../ui/Badges';
+import { RankBadge } from '../../ui/RankBadge';
 import { Go } from '../../ui/Go';
 import { Medal } from '../../ui/Medal';
 import styles from './Standings.module.css';

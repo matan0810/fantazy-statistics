@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { seasonLabel } from '../../domain/competitions';
 import { routeHash } from '../../domain/routes';
 import type { HistoryEntry } from '../../domain/career';
 import { useMilestones } from '../../hooks/useMilestones';
 import { useI18n } from '../../i18n/context';
 import { isolate } from '../../i18n/isolate';
 import { milestoneName } from '../../i18n/milestoneName';
-import { RankBadge } from '../../ui/Badges';
+import { RankBadge } from '../../ui/RankBadge';
 import { Button } from '../../ui/Button';
-import { Row, Rows } from '../../ui/Row';
+import { Row } from '../../ui/Row';
+import { Rows } from '../../ui/Rows';
+import { SeasonName } from '../../ui/SeasonName';
 import styles from '../Player.module.css';
 
 const PREVIEW = 8;
@@ -31,12 +32,7 @@ export function History({ playerId, history }: { playerId: number; history: Hist
                 <RankBadge rank={result.rank} />
               </span>
             }
-            title={
-              <>
-                {t.competitionShort[season.competition]}{' '}
-                <span className="num">{seasonLabel(season.year, season.competition)}</span>
-              </>
-            }
+            title={<SeasonName season={season} />}
             sub={
               <>
                 {isolate(result.team ?? t.noTeamName)}

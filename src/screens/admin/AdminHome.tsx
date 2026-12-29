@@ -1,22 +1,24 @@
 import { toRaw } from '../../../shared/leagueDoc';
-import { COMPETITIONS, seasonLabel } from '../../domain/competitions';
+import { askOverview } from '../../admin/api';
+import { COMPETITIONS } from '../../domain/competitions';
 import { routeHash } from '../../domain/routes';
 import { seasonsOf } from '../../domain/stats';
-import { downloadBlob, fileName } from '../../export/download';
+import { downloadBlob, fileName, jsonBlob } from '../../export/download';
 import { hasDraft } from '../../hooks/useDraft';
-import { askOverview } from '../../admin/api';
 import { useAnswer } from '../../hooks/useAnswer';
 import { goTo } from '../../hooks/useRoute';
+import { useSite, type Run } from '../../hooks/useSite';
 import { useI18n } from '../../i18n/context';
+import { seasonTitle } from '../../i18n/seasonTitle';
 import { leagueStore, useLeague } from '../../league';
-import { Button, ButtonLink } from '../../ui/Button';
-import { useSite } from '../../hooks/useSite';
+import { Button } from '../../ui/Button';
+import { ButtonLink } from '../../ui/ButtonLink';
 import { ChangeLog } from './ChangeLog';
 import { Health } from './Health';
 import { MessageForm } from './MessageForm';
+import { Problem } from './Problem';
 import { SiteNumbers } from './SiteNumbers';
 import { StopSignIn } from './StopSignIn';
-import { errorText } from './errorText';
 import styles from '../Admin.module.css';
 
 /**
@@ -29,18 +31,16 @@ export function AdminHome({ token }: { token: string }) {
   const { answer: overview, error, load } = useAnswer(askOverview, token);
   const site = useSite(token);
   // Whatever is done to the site has its line in the log.
-  const run: typeof site.run = async (call) => {
-    const problem = await site.run(call);
-    if (problem === null) await load();
-    return problem;
+  const run: Run = async (call) => {
+    await site.run(call);
+    await load();
   };
   const draft = hasDraft(null, league);
   const isOpen = (id: number) => overview?.open.some((o) => o.season === id);
   const download = () => {
     const revision = leagueStore.revision();
-    const text = JSON.stringify({ revision, ...toRaw(league) }, null, 2);
     downloadBlob(
-      new Blob([text], { type: 'application/json' }),
+      jsonBlob({ revision, ...toRaw(league) }),
       fileName(`hall-of-fame ${revision}`, 'json'),
     );
   };
@@ -64,7 +64,7 @@ export function AdminHome({ token }: { token: string }) {
               <optgroup key={c.id} label={t.competition[c.id]}>
                 {seasonsOf(league, c.id).map((s) => (
                   <option key={s.id} value={s.id}>
-                    {t.competition[c.id]} {seasonLabel(s.year, c.id)}
+                    {seasonTitle(t, s)}
                     {overview && ` · ${isOpen(s.id) ? t.admin.open : t.admin.locked}`}
                   </option>
                 ))}
@@ -81,12 +81,12 @@ export function AdminHome({ token }: { token: string }) {
           {t.admin.toPlayers}
         </ButtonLink>
       </section>
-      {site.error !== null && <p role="alert">{errorText(t, site.error)}</p>}
+      <Problem error={site.error} />
       {site.overview && (
         <>
           <SiteNumbers site={site.overview} open={overview?.open.length ?? null} />
-          <MessageForm token={token} now={site.overview.message} busy={site.busy} run={run} />
-          <Health token={token} site={site.overview} busy={site.busy} run={run} />
+          <MessageForm token={token} now={site.overview.message} run={run} />
+          <Health token={token} site={site.overview} run={run} />
         </>
       )}
       <ChangeLog token={token} overview={overview} error={error} onUndone={load} />
@@ -95,9 +95,7 @@ export function AdminHome({ token }: { token: string }) {
         <p>{t.admin.copyText}</p>
         <Button onClick={download}>{t.admin.download}</Button>
       </section>
-      {site.overview && (
-        <StopSignIn token={token} paused={site.overview.paused} busy={site.busy} run={run} />
-      )}
+      {site.overview && <StopSignIn token={token} paused={site.overview.paused} run={run} />}
     </>
   );
 }

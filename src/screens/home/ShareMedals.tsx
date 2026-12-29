@@ -18,7 +18,6 @@ export function ShareMedals({ table, active }: { table: Career[]; active: Compet
         eyebrow: `${t.brand} · ${t.legendsTitle}`,
         title: t.medalTable,
         subtitle: countedText(active, t),
-        accent: '#c8a96a',
         rtl: language === 'he',
         footer: t.brand,
         rows: table.map((row, i) => ({

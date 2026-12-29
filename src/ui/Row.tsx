@@ -3,11 +3,6 @@ import { peekAt } from '../hooks/usePeek';
 import { Go } from './Go';
 import styles from './Row.module.css';
 
-/** The site's one kind of list: lines between hairlines, each opening a page. */
-export function Rows({ children }: { children: ReactNode }) {
-  return <ul className={styles.rows}>{children}</ul>;
-}
-
 interface Props {
   href: string;
   /** Shown in a window over the page first, instead of leaving it. */

@@ -1,7 +1,7 @@
-import { seasonLabel } from '../domain/competitions';
 import { routeHash } from '../domain/routes';
 import type { ChampionEntry } from '../domain/stats';
 import { useI18n } from '../i18n/context';
+import { seasonTitle } from '../i18n/seasonTitle';
 import styles from './ChampionCup.module.css';
 import { TurningTrophy } from './TurningTrophy';
 import { PeekLink } from '../peek/PeekLink';
@@ -19,9 +19,7 @@ export function ChampionCup({ entry }: { entry: ChampionEntry }) {
       draggable={false}
     >
       <TurningTrophy competition={season.competition} />
-      <span className={styles.season}>
-        {t.competition[season.competition]} {seasonLabel(season.year, season.competition)}
-      </span>
+      <span className={styles.season}>{seasonTitle(t, season)}</span>
       <span className={styles.name}>{name(champion.player)}</span>
       <span className={styles.team}>{team ?? ' '}</span>
       <span className={styles.points}>

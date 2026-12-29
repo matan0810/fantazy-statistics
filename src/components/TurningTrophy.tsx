@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import type { CompetitionId } from '../../shared/types';
-import { SPIN_FRAME, SPINS } from '../domain/spin';
+import { inSheet, SPIN_FRAME, SPINS } from '../domain/spin';
 import { useTurn } from '../hooks/useTurn';
 import { useLook } from '../look/look';
 import { spinSheet, useArt } from '../ui/art';
@@ -16,9 +16,9 @@ export function TurningTrophy({ competition }: { competition: CompetitionId }) {
     spin: SPINS[competition],
     showsOff: true,
     paint: (sheet, n) => {
-      const { width, height, columns } = SPIN_FRAME;
+      const { width, height } = SPIN_FRAME;
       const context = canvas.current?.getContext('2d');
-      const [x, y] = [(n % columns) * width, Math.floor(n / columns) * height];
+      const { x, y } = inSheet(n, SPIN_FRAME);
       context?.clearRect(0, 0, width, height);
       context?.drawImage(sheet, x, y, width, height, 0, 0, width, height);
     },

@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { MAIN_COMPETITION, seasonLabel } from '../../domain/competitions';
+import { MAIN_COMPETITION } from '../../domain/competitions';
 import { routeHash } from '../../domain/routes';
 import { HERO_TROPHIES, type HeroTrophy } from '../../domain/heroSpots';
 import { champions } from '../../domain/stats';
 import { useI18n } from '../../i18n/context';
 import { isolate } from '../../i18n/isolate';
+import { seasonTitle } from '../../i18n/seasonTitle';
 import { useLeague } from '../../league';
 import { PeekLink } from '../../peek/PeekLink';
 import { Go } from '../../ui/Go';
@@ -39,11 +40,7 @@ export function Hero() {
               data-tour="holder"
               href={routeHash({ name: 'season', id: holder.season.id })}
             >
-              <span className={styles.season}>
-                {t.reigning(
-                  `${t.competition[holder.season.competition]} ${seasonLabel(holder.season.year, holder.season.competition)}`,
-                )}
-              </span>
+              <span className={styles.season}>{t.reigning(seasonTitle(t, holder.season))}</span>
               <span className={styles.name}>
                 {name(holder.champion.player)} <Go />
               </span>

@@ -4,8 +4,9 @@ import { career as careerOf, MEDAL_KINDS } from '../domain/career';
 import { useI18n } from '../i18n/context';
 import { isolate } from '../i18n/isolate';
 import { useLeague } from '../league';
-import { MetalDot } from '../ui/Badges';
+import { MetalDot } from '../ui/MetalDot';
 import { Medal } from '../ui/Medal';
+import { SeasonName } from '../ui/SeasonName';
 import styles from './Peek.module.css';
 
 /** A player's medal, what they did in the season the reader is looking at, and what they won. */
@@ -35,8 +36,7 @@ export function PlayerPeek({ player, season }: { player: Player; season?: Season
         {here ? (
           <>
             <p className={styles.season}>
-              {t.competitionShort[here.season.competition]}{' '}
-              <span className="num">{seasonLabel(here.season.year, here.season.competition)}</span>
+              <SeasonName season={here.season} />
             </p>
             <p className={styles.place}>{place?.filter(Boolean).join(' · ')}</p>
             {here.result.team && <p className={styles.quiet}>{isolate(here.result.team)}</p>}

@@ -1,9 +1,8 @@
-import { useCallback, useState } from 'react';
 import { shareText } from '../../export/download';
 import { useI18n } from '../../i18n/context';
 import { Button } from '../../ui/Button';
 import { ShareIcon } from '../../ui/icons';
-import { Toast } from '../../ui/Toast';
+import { useToast } from '../../ui/useToast';
 import styles from './QuizResult.module.css';
 
 interface Props {
@@ -17,13 +16,12 @@ interface Props {
 /** The end of a round: the score, a word about it, and sending it to the family. */
 export function QuizResult({ score, of, best, onAgain }: Props) {
   const { t } = useI18n();
-  const [toast, setToast] = useState<string | null>(null);
-  const clear = useCallback(() => setToast(null), []);
+  const { toast, say } = useToast();
   const share = async () => {
     const url = `${window.location.origin}${import.meta.env.BASE_URL}#/quiz`;
     const done = await shareText(t.quizShareText(score, of), url);
-    if (done === 'copied') setToast(t.copied);
-    if (done === 'failed') setToast(t.shareFailed);
+    if (done === 'copied') say(t.copied);
+    if (done === 'failed') say(t.shareFailed);
   };
   const level = score >= of * 0.8 ? 'high' : score >= of * 0.5 ? 'middle' : 'low';
   return (
@@ -43,7 +41,7 @@ export function QuizResult({ score, of, best, onAgain }: Props) {
           {t.quizShare}
         </Button>
       </div>
-      <Toast message={toast} onDone={clear} />
+      {toast}
     </div>
   );
 }

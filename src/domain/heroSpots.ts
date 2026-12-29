@@ -1,5 +1,4 @@
 import spots from './heroSpots.json';
-import { SPIN_FRAME } from './spin';
 
 /** The hero picture is drawn twice, for a wide screen and for a phone. */
 export type HeroLayout = 'wide' | 'phone';
@@ -17,9 +16,3 @@ export function heroSpot(layout: HeroLayout, id: HeroTrophy) {
   const [x = 0, y = 0, w = 0, h = 0] = spot;
   return { x, y, w, h, width, height, frame: { w: w * SCALE, h: h * SCALE } };
 }
-
-/** Where a picture of the turn is in its sheet. */
-export const inSheet = (n: number, frame: { w: number; h: number }) => ({
-  x: (n % SPIN_FRAME.columns) * frame.w,
-  y: Math.floor(n / SPIN_FRAME.columns) * frame.h,
-});

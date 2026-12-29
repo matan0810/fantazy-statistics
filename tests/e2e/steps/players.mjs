@@ -165,6 +165,10 @@ export async function run({ url, open, step }) {
     await look(owner, `${action}, asked`);
     await owner.page.keyboard.press('Enter');
     await dialog.waitFor({ state: 'hidden' });
+    // The keyboard goes on from the player's menu, where the question began.
+    await owner.page.waitForFunction(
+      () => document.activeElement?.getAttribute('aria-haspopup') === 'menu',
+    );
     await list.getByText(name).first().waitFor();
     await act(name, action);
     await dialog.getByRole('button', { name: yes, exact: true }).click();

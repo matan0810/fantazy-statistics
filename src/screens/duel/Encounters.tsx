@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { seasonLabel } from '../../domain/competitions';
 import type { Encounter } from '../../domain/duel';
 import { routeHash } from '../../domain/routes';
 import { useI18n } from '../../i18n/context';
 import { Button } from '../../ui/Button';
 import { Go } from '../../ui/Go';
+import { SeasonName } from '../../ui/SeasonName';
 import styles from './Encounters.module.css';
 import { PeekLink } from '../../peek/PeekLink';
 
@@ -37,8 +37,7 @@ export function Encounters({ list }: { list: Encounter[] }) {
                 </span>
               ))}
               <span className={styles.season}>
-                {t.competitionShort[season.competition]}{' '}
-                <span className="num">{seasonLabel(season.year, season.competition)}</span>
+                <SeasonName season={season} />
               </span>
               <Go />
             </PeekLink>

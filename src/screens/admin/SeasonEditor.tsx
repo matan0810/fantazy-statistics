@@ -5,6 +5,7 @@ import { routeHash } from '../../domain/routes';
 import { playerById } from '../../domain/stats';
 import { useDraft } from '../../hooks/useDraft';
 import { goTo } from '../../hooks/useRoute';
+import { useSending } from '../../hooks/useSending';
 import { useI18n } from '../../i18n/context';
 import { leagueStore, useLeague } from '../../league';
 import { Button } from '../../ui/Button';
@@ -27,8 +28,9 @@ export function SeasonEditor({ token, id, until }: Props) {
   const league = useLeague();
   const { draft, touched, outdated, change, startOver, forget } = useDraft(league, id);
   const [previewing, setPreviewing] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  /** What is missing or wrong in what was typed. */
+  const [wrong, setWrong] = useState<string | null>(null);
+  const { busy, error, clear, send } = useSending();
   const top = useRef<HTMLHeadingElement>(null);
   const checked = check(draft, league, id);
 
@@ -38,30 +40,23 @@ export function SeasonEditor({ token, id, until }: Props) {
 
   const look = () => {
     if ('season' in checked) {
-      setProblem(null);
+      setWrong(null);
       setPreviewing(true);
       return;
     }
     const player = checked.player !== undefined && playerById(league, checked.player);
     const text = t.admin.problems[checked.problem];
-    setProblem(player ? `${name(player)}: ${text}` : text);
+    setWrong(player ? `${name(player)}: ${text}` : text);
   };
   const publish = async () => {
     if (!('season' in checked)) return;
-    setBusy(true);
-    setProblem(null);
-    try {
-      const saved = await saveSeason(token, id, leagueStore.revision(), checked.season);
-      forget();
-      await leagueStore.reach(saved.revision);
-      goTo(routeHash({ name: 'season', id: saved.season }));
-    } catch (error) {
-      setProblem(errorText(t, error));
-      // Whatever was changed meanwhile is brought in, so the next try is made over it.
-      await leagueStore.refresh();
-      setBusy(false);
-    }
+    const saved = await leagueStore.follow(
+      saveSeason(token, id, leagueStore.revision(), checked.season),
+    );
+    forget();
+    goTo(routeHash({ name: 'season', id: saved.season }));
   };
+  const problem = wrong ?? (error === null ? null : errorText(t, error));
 
   return (
     <>
@@ -77,7 +72,8 @@ export function SeasonEditor({ token, id, until }: Props) {
           league={league}
           draft={draft}
           onChange={(step) => {
-            setProblem(null);
+            setWrong(null);
+            clear();
             change(step);
           }}
         />
@@ -86,7 +82,11 @@ export function SeasonEditor({ token, id, until }: Props) {
         {(outdated || problem) && <p role="alert">{outdated ? t.admin.outdated : problem}</p>}
         {previewing ? (
           <>
-            <Button variant="primary" disabled={busy || outdated} onClick={() => void publish()}>
+            <Button
+              variant="primary"
+              disabled={busy || outdated}
+              onClick={() => void send(publish)}
+            >
               {busy ? t.admin.publishing : t.admin.publish}
             </Button>
             <Button disabled={busy} onClick={() => setPreviewing(false)}>

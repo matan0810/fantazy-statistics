@@ -2,18 +2,16 @@ import type { CompetitionId } from '../../shared/types';
 
 export interface Competition {
   id: CompetitionId;
-  /** Accent used for the competition's tags and charts. */
-  color: string;
   /** Runs across two calendar years (shown as 25/26) rather than one summer. */
   spansTwoYears: boolean;
 }
 
 /** In display order. Names live in i18n (`competition.<id>`). */
 export const COMPETITIONS: readonly Competition[] = [
-  { id: 'ucl', color: '#7d9be0', spansTwoYears: true },
-  { id: 'world-cup', color: '#d08a5a', spansTwoYears: false },
-  { id: 'euro', color: '#5eb5b8', spansTwoYears: false },
-  { id: 'ligat-haal', color: '#6fb38a', spansTwoYears: true },
+  { id: 'ucl', spansTwoYears: true },
+  { id: 'world-cup', spansTwoYears: false },
+  { id: 'euro', spansTwoYears: false },
+  { id: 'ligat-haal', spansTwoYears: true },
 ];
 
 /** The one a screen opens on, until another is asked for. */

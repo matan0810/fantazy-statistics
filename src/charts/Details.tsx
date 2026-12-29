@@ -1,9 +1,9 @@
-import { seasonLabel } from '../domain/competitions';
 import { routeHash } from '../domain/routes';
 import type { RankLine, RankPoint } from '../domain/rankChart';
 import { useI18n } from '../i18n/context';
-import { PlayerDot } from '../ui/Badges';
+import { PlayerDot } from '../ui/PlayerDot';
 import { Go } from '../ui/Go';
+import { SeasonName } from '../ui/SeasonName';
 import styles from './Details.module.css';
 
 interface Props {
@@ -24,8 +24,7 @@ export function Details({ line, point, link }: Props) {
         {name(line.player)}
       </div>
       <div className={styles.tipLine}>
-        {t.competitionShort[season.competition]}{' '}
-        <span className="num">{seasonLabel(season.year, season.competition)}</span>
+        <SeasonName season={season} />
       </div>
       <div className="num">
         {t.rankValue(rank)} / {field}

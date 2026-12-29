@@ -5,11 +5,12 @@ import { correctSeason } from '../../admin/api';
 import { routeHash } from '../../domain/routes';
 import { playerById } from '../../domain/stats';
 import { goTo } from '../../hooks/useRoute';
+import { useSending } from '../../hooks/useSending';
 import { useI18n } from '../../i18n/context';
 import { leagueStore, useLeague } from '../../league';
 import { Button } from '../../ui/Button';
 import { Differences } from './Differences';
-import { errorText } from './errorText';
+import { Problem } from './Problem';
 import styles from '../Admin.module.css';
 
 /** One wrong value of a locked season: whose, which, the right one, and a last look. */
@@ -21,8 +22,7 @@ export function FixValue({ token, id }: { token: string; id: number }) {
   const [field, setField] = useState('');
   const [typed, setTyped] = useState('');
   const [looking, setLooking] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, send } = useSending();
   if (!doc) return null;
 
   const result = doc.results.find((r) => String(r.player) === player);
@@ -36,30 +36,19 @@ export function FixValue({ token, id }: { token: string; id: number }) {
       : null;
   const after = fix ? corrected(doc, fix) : undefined;
 
-  const send = async () => {
-    if (!fix) return;
-    setBusy(true);
-    setProblem(null);
-    try {
-      const saved = await correctSeason(token, id, leagueStore.revision(), fix);
-      await leagueStore.reach(saved.revision);
+  if (looking && fix && after) {
+    const publish = async () => {
+      await leagueStore.follow(correctSeason(token, id, leagueStore.revision(), fix));
       goTo(routeHash({ name: 'season', id }));
-    } catch (error) {
-      setProblem(errorText(t, error));
-      await leagueStore.refresh();
-      setBusy(false);
-    }
-  };
-
-  if (looking && after)
+    };
     return (
       <>
         <h2>{t.admin.fixTitle}</h2>
         <Differences before={doc} after={after} />
         <p className={styles.hint}>{t.admin.fixOnly}</p>
-        {problem && <p role="alert">{problem}</p>}
+        <Problem error={error} />
         <div className={styles.actions}>
-          <Button variant="primary" disabled={busy} onClick={() => void send()}>
+          <Button variant="primary" disabled={busy} onClick={() => void send(publish)}>
             {t.admin.fix}
           </Button>
           <Button disabled={busy} onClick={() => setLooking(false)}>
@@ -68,6 +57,7 @@ export function FixValue({ token, id }: { token: string; id: number }) {
         </div>
       </>
     );
+  }
   return (
     <>
       <label className={styles.field}>

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { ADMIN, beginSignIn } from '../../admin/account';
-import { seasonLabel } from '../../domain/competitions';
 import { seasonById } from '../../domain/stats';
 import { useI18n } from '../../i18n/context';
+import { seasonTitle } from '../../i18n/seasonTitle';
 import { useLeague } from '../../league';
 import { Button } from '../../ui/Button';
 import { FixValue } from './FixValue';
@@ -23,11 +23,7 @@ export function Locked({ token, id, until }: Props) {
   return (
     <div className={styles.form}>
       <h1 className={styles.title}>{t.admin.lockedTitle}</h1>
-      {season && (
-        <p>
-          {t.competition[season.competition]} {seasonLabel(season.year, season.competition)}
-        </p>
-      )}
+      {season && <p>{seasonTitle(t, season)}</p>}
       <p className={styles.hint}>{t.admin.lockedText}</p>
       {until === null ? (
         <>

@@ -6,7 +6,7 @@ import styles from './PlayerChoice.module.css';
 interface Props {
   label: string;
   /** Players who are not to be chosen. */
-  without?: readonly number[];
+  without?: readonly number[] | undefined;
   chosen: number | null;
   onChoose: (id: number) => void;
 }

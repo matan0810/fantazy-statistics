@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
-import { seasonLabel } from '../domain/competitions';
 import { seasonById, seasonsOf, summarize } from '../domain/stats';
+import { useBeside } from '../hooks/useBeside';
 import { usePodiumReveal } from '../hooks/usePodiumReveal';
 import { navigate } from '../hooks/useRoute';
-import { useSwipe } from '../hooks/useSwipe';
 import { useI18n } from '../i18n/context';
+import { seasonTitle } from '../i18n/seasonTitle';
 import { useLeague } from '../league';
 import { proofUrl } from '../league/proofUrl';
 import { Button } from '../ui/Button';
@@ -26,18 +26,14 @@ export function SeasonScreen({ id }: { id: number }) {
     summary?.standings.map((p) => p.result.rank).filter((rank) => rank !== null && rank <= 3),
   );
   const { canReveal, revealing, reveal } = usePodiumReveal(id, places.size);
-  const list = season ? seasonsOf(league, season.competition) : [];
-  const at = list.findIndex((s) => s.id === id);
-  const later = list[at - 1];
-  const earlier = list[at + 1];
-  // Pages lie along time, the later on the right, and a finger draws the next one in.
-  const swipe = useSwipe((to) => {
-    const next = to === 'left' ? later : earlier;
-    if (next) navigate({ name: 'season', id: next.id });
-  });
+  const { earlier, later, swipe } = useBeside(
+    season ? seasonsOf(league, season.competition) : [],
+    id,
+    (next) => navigate({ name: 'season', id: next }),
+  );
   if (!season || !summary) return null;
 
-  const title = `${t.competition[season.competition]} ${seasonLabel(season.year, season.competition)}`;
+  const title = seasonTitle(t, season);
   const proofs = (league.proofs.get(season.id) ?? []).map(proofUrl);
   const { standings: table, margin, average } = summary;
   const facts = [

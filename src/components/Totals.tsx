@@ -1,6 +1,6 @@
 import { MEDAL_KINDS, type Career } from '../domain/career';
 import { useI18n } from '../i18n/context';
-import { MetalDot } from '../ui/Badges';
+import { MetalDot } from '../ui/MetalDot';
 import styles from './Totals.module.css';
 
 /** What a player won, in figures: titles, second and third places, and seasons played. */
