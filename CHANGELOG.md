@@ -11,6 +11,8 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+## [3.19.0] - 2026-12-29
+
 ### Added
 
 - A guide to the site: five short steps that light the real buttons and say what each is for. It opens by itself once, and again from the menu.
