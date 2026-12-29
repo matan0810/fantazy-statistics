@@ -3,7 +3,7 @@
  * (Trusted Types). The site loads one script by hand, its service worker; this is the
  * only address the policy lets through.
  */
-export const POLICY_NAME = 'hall';
+const POLICY_NAME = 'hall';
 
 export function allowedScriptUrl(input: string, base: string): string {
   const expected = `${base}sw.js`;

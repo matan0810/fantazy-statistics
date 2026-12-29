@@ -11,7 +11,7 @@ import { adminCodes, CODE_MS } from './session';
 /** Leap years are not cut short. */
 export const IDLE_ACCOUNT_MS = IDLE_YEARS * 365.25 * DAY_MS;
 /** The daily check asks for yesterday's alone. */
-export const REFUSAL_DAYS = 30;
+const REFUSAL_DAYS = 30;
 export const LOG_MS = 365 * DAY_MS;
 export const LOG_ROWS = 1000;
 

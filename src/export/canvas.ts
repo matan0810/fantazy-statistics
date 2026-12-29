@@ -5,7 +5,7 @@ import { enamel } from '../ui/enamel';
  * writes in the reading direction. No libraries, works offline.
  */
 
-export const INK = '#090909';
+const INK = '#090909';
 export const IVORY = '#f0eadf';
 export const MUTED = '#bdb6a8';
 export const FAINT = '#9a9386';

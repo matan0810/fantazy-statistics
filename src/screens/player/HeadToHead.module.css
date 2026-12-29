@@ -50,19 +50,16 @@
 .bar {
   grid-column: 2 / -1;
   height: 3px;
+  --to: to right;
   background: linear-gradient(
-    to right,
+    var(--to),
     var(--gold) calc(var(--share) * 100%),
     color-mix(in srgb, var(--color) 60%, var(--ink)) calc(var(--share) * 100%)
   );
 }
 
 [dir='rtl'] .bar {
-  background: linear-gradient(
-    to left,
-    var(--gold) calc(var(--share) * 100%),
-    color-mix(in srgb, var(--color) 60%, var(--ink)) calc(var(--share) * 100%)
-  );
+  --to: to left;
 }
 
 @media (max-width: 800px) {

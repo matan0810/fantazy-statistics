@@ -34,7 +34,7 @@ const WORTH: readonly RecordId[] = [
 const PLAIN = new Set<RecordId>(['titles', 'seasons', 'seconds', 'thirds']);
 
 /** The best record a player holds, over every competition. */
-export function bestRecord(
+function bestRecord(
   league: League,
   player: Player,
   t: Strings,

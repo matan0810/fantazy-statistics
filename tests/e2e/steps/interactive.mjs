@@ -2,7 +2,7 @@
 // podium's ceremony and the card to brag with.
 
 import assert from 'node:assert/strict';
-import { DESKTOP, noOverflow, PHONE, saved } from '../lib.mjs';
+import { DESKTOP, noOverflow, PHONE, saved, untilTurning } from '../lib.mjs';
 
 export async function run(site) {
   await Promise.all([desktop(site), ...['he-IL', 'en-US'].map((locale) => phone(site, locale))]);
@@ -67,8 +67,7 @@ async function desktop({ url, open, step }) {
   const spot = await trophy.boundingBox();
   assert.ok(spot);
   const box = await trophy.evaluateHandle((el) => el.parentElement);
-  const turning = (yes) =>
-    page.waitForFunction(([el, on]) => el.hasAttribute('data-turning') === on, [box, yes]);
+  const turning = (yes) => untilTurning(page, box, yes);
   await turning(true);
   await turning(false);
   await page.mouse.move(spot.x + 20, spot.y + spot.height / 2);

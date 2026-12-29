@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import type { RankChart, RankLine, RankPoint } from '../domain/rankChart';
+import type { RankChart } from '../domain/rankChart';
 import { useElementWidth } from '../hooks/useElementWidth';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useReveal } from '../hooks/useReveal';
@@ -7,11 +7,13 @@ import { navigate } from '../hooks/useRoute';
 import { useI18n } from '../i18n/context';
 import { Details } from './Details';
 import details from './Details.module.css';
-import { inView, nearestPoint, xOf, yOf, type Frame } from './geometry';
+import { inView, nearestPoint, type Frame } from './geometry';
 import { Legend } from './Legend';
 import { Plot } from './Plot';
+import type { Probe } from './probe';
 import styles from './RankLines.module.css';
 import { RankTable } from './RankTable';
+import { Tip } from './Tip';
 import { useDrawn } from './useDrawn';
 import { useZoomPan } from './useZoomPan';
 import { fullView, isZoomed, refit, type View } from './zoom';
@@ -21,12 +23,6 @@ interface Props {
   chart: RankChart;
   /** Player page: this player's line stands out, there is no legend. */
   focus?: number;
-}
-
-interface Probe {
-  line: RankLine;
-  point: RankPoint;
-  pinned: boolean;
 }
 
 /** How far from a result a tap still means it, in pixels. */
@@ -131,19 +127,7 @@ export function RankLines({ chart, focus }: Props) {
             }}
           />
         )}
-        {told && !finger && (
-          <div
-            className={details.tip}
-            dir="auto"
-            data-pinned={told.pinned ? '' : undefined}
-            style={{
-              left: Math.min(Math.max(xOf(frame, told.point.index), 90), width - 90),
-              top: yOf(frame, told.point.rank),
-            }}
-          >
-            <Details line={told.line} point={told.point} link={told.pinned} />
-          </div>
-        )}
+        {told && !finger && <Tip frame={frame} probe={told} />}
       </div>
 
       {finger && (

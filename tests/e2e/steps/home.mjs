@@ -2,7 +2,7 @@
 // for the address, and the page about the site.
 
 import assert from 'node:assert/strict';
-import { DESKTOP, noBrokenPictures, saved, version } from '../lib.mjs';
+import { DESKTOP, noBrokenPictures, saved, untilTurning, version } from '../lib.mjs';
 
 export async function run({ url, open, step }) {
   const { context, page } = await open(DESKTOP, 'home');
@@ -76,14 +76,9 @@ export async function run({ url, open, step }) {
   const holder = page.getByRole('link', { name: /אלוף מונדיאל 2026/ }).first();
   await holder.waitFor();
   assert.match(await holder.innerText(), /מתן/);
-  const heroTurning = (yes) =>
-    page.waitForFunction(
-      ([el, wanted]) => el?.parentElement?.hasAttribute('data-turning') === wanted,
-      [heroTrophy, yes],
-    );
-  const heroTrophy = await trophy.elementHandle();
-  await heroTurning(true);
-  await heroTurning(false);
+  const place = await trophy.evaluateHandle((el) => el.parentElement);
+  await untilTurning(page, place, true);
+  await untilTurning(page, place, false);
   await holder.hover();
   assert.match(await holder.innerText(), /מתן/, 'the name stays when the mouse goes to it');
   await trophy.click();
@@ -104,11 +99,7 @@ export async function run({ url, open, step }) {
   // Dragged aside it turns, which is not a press; let go, it comes back to rest.
   const metal = cup.locator('.metal');
   const trophyBox = await metal.elementHandle();
-  const turning = (yes) =>
-    page.waitForFunction(
-      ([el, wanted]) => el?.hasAttribute('data-turning') === wanted,
-      [trophyBox, yes],
-    );
+  const turning = (yes) => untilTurning(page, trophyBox, yes);
   await turning(true); // by itself, once, as it comes into view
   await turning(false);
   const box = await metal.boundingBox();

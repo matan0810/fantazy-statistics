@@ -1,9 +1,9 @@
 // The rank lines: picking players, another competition, and the zoom, with a mouse and with fingers.
 
 import assert from 'node:assert/strict';
-import { DESKTOP, noBrokenPictures, PHONE } from '../lib.mjs';
+import { DESKTOP, fingers, noBrokenPictures, PHONE } from '../lib.mjs';
 
-export const run = (site) => Promise.all([desktop(site), fingers(site)]);
+export const run = (site) => Promise.all([desktop(site), phone(site)]);
 
 async function desktop({ url, open, step }) {
   const { context, page } = await open(DESKTOP, 'lines');
@@ -71,24 +71,24 @@ async function desktop({ url, open, step }) {
   await context.close();
 }
 
-async function fingers({ url, open, step }) {
+async function phone({ url, open, step }) {
   const { context, page } = await open(PHONE, 'lines, fingers');
   await page.goto(`${url}#/lines/ucl`);
   const chart = page.getByRole('img', { name: /ליגת האלופות/ });
   await chart.scrollIntoViewIfNeeded();
   const area = await chart.boundingBox();
   assert.ok(area);
-  const touch = await context.newCDPSession(page);
+  const touch = await fingers(page);
   /** Where the fingers are now, by their number, as parts of the chart's width. */
   const fingersAt = (type, places) =>
-    touch.send('Input.dispatchTouchEvent', {
+    touch(
       type,
-      touchPoints: Object.entries(places).map(([id, part]) => ({
+      Object.entries(places).map(([id, part]) => ({
         id: Number(id),
         x: area.x + area.width * part,
         y: area.y + 90,
       })),
-    });
+    );
   const zoomedOut = page.getByRole('button', { name: 'כל העונות', disabled: true });
   await zoomedOut.waitFor();
   await fingersAt('touchStart', { 1: 0.4 });

@@ -13,7 +13,7 @@ export type Colour = (typeof COLOURS)[number];
 const changed = signal();
 const root = () => document.documentElement;
 
-export const currentLook = (): Look => (root().dataset.look === 'dark' ? 'dark' : 'light');
+const currentLook = (): Look => (root().dataset.look === 'dark' ? 'dark' : 'light');
 
 /** The browser's own bars take the page's colour. */
 function colourBars() {
@@ -21,7 +21,7 @@ function colourBars() {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ink);
 }
 
-export const currentColour = (): Colour =>
+const currentColour = (): Colour =>
   COLOURS.find((colour) => colour === root().dataset.colour) ?? 'gold';
 
 export function setLook(look: Look) {

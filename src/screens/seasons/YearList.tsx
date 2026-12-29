@@ -38,7 +38,7 @@ export function YearList({ entries, shown, onPick }: Props) {
             <span className={`${styles.year} num`}>
               {seasonLabel(season.year, season.competition)}
             </span>{' '}
-            <span className={styles.champion}>{name(champion.player)}</span>
+            <span>{name(champion.player)}</span>
           </button>
         </li>
       ))}

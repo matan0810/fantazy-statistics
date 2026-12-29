@@ -199,7 +199,7 @@ export interface Overview {
 
 const docOrNull = (raw: unknown) => (raw === null ? null : parseSeasonDoc(raw));
 
-export function parseChange(raw: unknown): Change {
+function parseChange(raw: unknown): Change {
   const { id, at, season, before, after, undoes, opening, site, by } = object(raw);
   return {
     id: number(id),

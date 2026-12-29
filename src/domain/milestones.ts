@@ -23,12 +23,12 @@ export type Milestone = { placing: Placing } & (
 );
 
 /** Seasons of fewer players say little of how well one played. */
-export const FIELD_MIN = 4;
+const FIELD_MIN = 4;
 /** A smaller gain than this is chance, not a jump. */
-export const JUMP_MIN = 3;
+const JUMP_MIN = 3;
 /** A personal best needs a past to beat. */
-export const BEST_AFTER = 2;
-export const COMEBACK_YEARS = 3;
+const BEST_AFTER = 2;
+const COMEBACK_YEARS = 3;
 const ROUND = new Set([5, 10, 20, 30, 40, 50]);
 
 /** Everyone's points as percent above the season's average; null when the season cannot tell. */

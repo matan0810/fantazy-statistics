@@ -3,6 +3,7 @@ import type { League } from '../../../shared/types';
 import { placed, type Draft, type DraftRow } from '../../admin/draft';
 import { COMPETITIONS } from '../../domain/competitions';
 import { useI18n } from '../../i18n/context';
+import { Choice } from './Choice';
 import { Pictures } from './Pictures';
 import { ResultFields } from './ResultFields';
 import styles from '../Admin.module.css';
@@ -28,22 +29,15 @@ export function SeasonForm({ token, league, draft, onChange }: Props) {
   return (
     <form className={styles.form} onSubmit={(e) => e.preventDefault()}>
       <div className={styles.fields}>
-        <label className={styles.field}>
-          <span>{t.pickCompetition}</span>
-          <select
-            value={draft.competition}
-            onChange={(e) => {
-              const picked = COMPETITIONS.find((c) => c.id === e.target.value);
-              if (picked) set({ competition: picked.id });
-            }}
-          >
-            {COMPETITIONS.map((c) => (
-              <option key={c.id} value={c.id}>
-                {t.competition[c.id]}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Choice
+          label={t.pickCompetition}
+          value={draft.competition}
+          options={COMPETITIONS.map((c) => ({ value: c.id, label: t.competition[c.id] }))}
+          onChange={(id) => {
+            const picked = COMPETITIONS.find((c) => c.id === id);
+            if (picked) set({ competition: picked.id });
+          }}
+        />
         <label className={styles.field}>
           <span>{t.admin.year}</span>
           <input

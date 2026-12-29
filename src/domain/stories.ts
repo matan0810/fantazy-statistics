@@ -61,8 +61,8 @@ export interface Stories {
   loyalName: LoyalName | undefined;
 }
 
-export const FORM_SEASONS = 4;
-export const STEADY_MIN_SEASONS = 5;
+const FORM_SEASONS = 4;
+const STEADY_MIN_SEASONS = 5;
 
 const rankOf = (p: Placing) => p.result.rank ?? 0;
 /** 0 for first, 1 for last: places compare across fields of any size. */

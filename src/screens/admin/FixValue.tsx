@@ -9,6 +9,7 @@ import { useSending } from '../../hooks/useSending';
 import { useI18n } from '../../i18n/context';
 import { leagueStore, useLeague } from '../../league';
 import { Button } from '../../ui/Button';
+import { Choice } from './Choice';
 import { Differences } from './Differences';
 import { Problem } from './Problem';
 import styles from '../Admin.module.css';
@@ -60,49 +61,29 @@ export function FixValue({ token, id }: { token: string; id: number }) {
   }
   return (
     <>
-      <label className={styles.field}>
-        <span>{t.admin.who}</span>
-        <select
-          value={player}
-          onChange={(e) => {
-            setPlayer(e.target.value);
-            setField('');
+      <Choice
+        label={t.admin.who}
+        value={player}
+        options={doc.results.map((r) => {
+          const who = playerById(league, r.player);
+          return { value: String(r.player), label: who ? name(who) : '' };
+        })}
+        onChange={(next) => {
+          setPlayer(next);
+          setField('');
+          setTyped('');
+        }}
+      />
+      {result && (
+        <Choice
+          label={t.admin.what}
+          value={field}
+          options={fields.map((f) => ({ value: f, label: t[f] }))}
+          onChange={(next) => {
+            setField(next);
             setTyped('');
           }}
-        >
-          <option value="" disabled>
-            {t.admin.choose}
-          </option>
-          {doc.results.map((r) => {
-            const who = playerById(league, r.player);
-            return (
-              <option key={r.player} value={r.player}>
-                {who && name(who)}
-              </option>
-            );
-          })}
-        </select>
-      </label>
-      {result && (
-        <label className={styles.field}>
-          <span>{t.admin.what}</span>
-          <select
-            value={field}
-            onChange={(e) => {
-              setField(e.target.value);
-              setTyped('');
-            }}
-          >
-            <option value="" disabled>
-              {t.admin.choose}
-            </option>
-            {fields.map((f) => (
-              <option key={f} value={f}>
-                {t[f]}
-              </option>
-            ))}
-          </select>
-        </label>
+        />
       )}
       {from !== null && (
         <>

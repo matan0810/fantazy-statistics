@@ -25,7 +25,7 @@ export const endOf = (answer: Response) => {
   return locationOf(answer).slice(start.length);
 };
 
-export function google(claims: Record<string, unknown>, status = 200) {
+function google(claims: Record<string, unknown>, status = 200) {
   const token = vi.fn<typeof fetch>(
     async () =>
       new Response(

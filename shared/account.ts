@@ -18,7 +18,7 @@ export const isSignInError = (v: unknown): v is SignInError =>
  * How a person tells the owner which account is theirs: the first 12 hex digits of its stored
  * id, itself a keyed hash. It opens nothing. `ADMIN_USERS` lists the admins by it.
  */
-export const ACCOUNT_CODE = /^[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}$/;
+const ACCOUNT_CODE = /^[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}$/;
 
 export const accountCode = (user: string): string =>
   [user.slice(0, 4), user.slice(4, 8), user.slice(8, 12)].join('-');

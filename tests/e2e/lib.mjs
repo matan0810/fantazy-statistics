@@ -5,11 +5,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+import { project } from '../../scripts/project.ts';
 import { startApi } from './api.mjs';
 
-export const { version, api: API } = JSON.parse(
-  await readFile(new URL('../../package.json', import.meta.url)),
-);
+export const { version, homepage, api: API } = project();
 
 export const DESKTOP = { viewport: { width: 1280, height: 800 }, locale: 'he-IL' };
 export const PHONE = {
@@ -99,6 +98,17 @@ export const settled = (page) =>
     }
     return window.scrollY;
   });
+
+/** Waits until a trophy, by the element that holds it, begins to turn or is at rest again. */
+export const untilTurning = (page, box, yes) =>
+  page.waitForFunction(([el, on]) => el.hasAttribute('data-turning') === on, [box, yes]);
+
+/** Fingers on the screen: `send('touchMove', [{ x, y }])`, and none for the last one lifted. */
+export async function fingers(page) {
+  const session = await page.context().newCDPSession(page);
+  return (type, touchPoints = []) =>
+    session.send('Input.dispatchTouchEvent', { type, touchPoints });
+}
 
 /** The file that pressing something saves. */
 export async function saved(page, press) {

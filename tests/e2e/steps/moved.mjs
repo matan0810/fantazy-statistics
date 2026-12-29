@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname } from 'node:path';
-import { PATIENCE_MS } from '../lib.mjs';
+import { homepage, PATIENCE_MS } from '../lib.mjs';
 
 const ROOT = new URL('../../../', import.meta.url);
 const OLD = '/fantazy-statistics/';
@@ -15,7 +15,6 @@ const TYPES = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
 };
-const { homepage } = JSON.parse(await readFile(new URL('package.json', ROOT)));
 
 // The site as it was there: a page its service worker takes for the real one.
 const OLD_PAGE = `<!doctype html><title>old</title><div id="root">old site</div>

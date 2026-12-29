@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { devices } from 'playwright';
-import { noOverflow, settled } from '../lib.mjs';
+import { fingers, noOverflow, settled } from '../lib.mjs';
 
 export const run = (site) => Promise.all(['he-IL', 'en-US'].map((locale) => phone(site, locale)));
 
@@ -130,16 +130,12 @@ async function phone({ url, open, step }, locale) {
   await lines.scrollIntoViewIfNeeded();
   const area = await lines.boundingBox();
   assert.ok(area);
-  const touch = await phone.context().newCDPSession(phone);
-  const finger = (type, part) =>
-    touch.send('Input.dispatchTouchEvent', {
-      type,
-      touchPoints: type === 'touchEnd' ? [] : [{ x: area.x + area.width * part, y: area.y + 90 }],
-    });
+  const touch = await fingers(phone);
+  const slide = (type, part) => touch(type, [{ x: area.x + area.width * part, y: area.y + 90 }]);
   const link = phone.getByRole('link', { name: /לעמוד העונה|Open the season/ });
-  await finger('touchStart', 0.3);
-  await finger('touchMove', 0.4);
-  await finger('touchMove', 0.45);
+  await slide('touchStart', 0.3);
+  await slide('touchMove', 0.4);
+  await slide('touchMove', 0.45);
   await link.waitFor();
   const first = await link.getAttribute('href');
   assert.equal(
@@ -150,12 +146,12 @@ async function phone({ url, open, step }, locale) {
     '0px',
     'the line under the finger is whole at once',
   );
-  await finger('touchMove', 0.8);
+  await slide('touchMove', 0.8);
   await phone.waitForFunction(
     (was) => document.querySelector('a[href^="#/season/"]')?.getAttribute('href') !== was,
     first,
   );
-  await finger('touchEnd');
+  await touch('touchEnd');
   await link.click();
   await phone.waitForURL(/#\/season\/\d+$/);
   step(`phone ${locale}: a finger along the rank lines shows each season, and opens one`);
@@ -210,15 +206,10 @@ async function phone({ url, open, step }, locale) {
   step(`phone ${locale}: back returns to the same place on the page`);
 
   // A finger turns the seasons as pages: to the later one, which is on the right.
-  const swiper = await context.newCDPSession(phone);
-  const [fromX, toX] = [260, 120];
-  const at = (x) => [{ x, y: 300 }];
   const swipe = async () => {
-    const send = (type, touchPoints) =>
-      swiper.send('Input.dispatchTouchEvent', { type, touchPoints });
-    await send('touchStart', at(fromX));
-    await send('touchMove', at(toX));
-    await send('touchEnd', []);
+    await touch('touchStart', [{ x: 260, y: 300 }]);
+    await touch('touchMove', [{ x: 120, y: 300 }]);
+    await touch('touchEnd');
   };
   await phone.goto(`${url}#/season/4`);
   await phone.getByRole('heading', { level: 1, name: /15\/16/ }).waitFor();

@@ -30,11 +30,11 @@ export function parseMessage(raw: unknown): SiteMessage | null | undefined {
 export const isMessageDays = (v: unknown): v is MessageDays => MESSAGE_DAYS.some((n) => n === v);
 
 /** What can be done to the site itself, as the log names it. */
-export const SITE_ACTS = ['message', 'message-down', 'stop', 'resume', 'error-done'] as const;
+const SITE_ACTS = ['message', 'message-down', 'stop', 'resume', 'error-done'] as const;
 export type SiteAct = (typeof SITE_ACTS)[number];
 
 /** What can be done to a player, or to the link for everyone, as the log names it. */
-export const PLAYER_ACTS = [
+const PLAYER_ACTS = [
   'player-new',
   'player-delete',
   'invite',

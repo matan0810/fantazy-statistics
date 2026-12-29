@@ -85,24 +85,18 @@ export function placed(rows: DraftRow[]): DraftRow[] {
 export type Problem =
   'year' | 'taken' | 'nobody' | 'points' | 'rank' | 'rankTwice' | 'order' | 'invalid';
 
-type Checked = { season: SeasonDoc; league: League } | { problem: Problem; player?: number };
+interface Wrong {
+  problem: Problem;
+  /** Whose line it is in, when it is in one. */
+  player?: number;
+}
 
-/** The season as typed, with the league that has it; or the first thing that is wrong with it. */
-export function check(draft: Draft, league: League, id: number | null): Checked {
-  const year = numberIn(draft.year) ?? 0;
-  if (year < 2000 || year > 2100) return { problem: 'year' };
-  if (
-    league.seasons.some(
-      (s) => s.competition === draft.competition && s.year === year && s.id !== id,
-    )
-  )
-    return { problem: 'taken' };
-  const rows = draft.rows.filter(played);
-  if (!rows.length) return { problem: 'nobody' };
+/** What is wrong with the lines themselves: every figure that has to be there, and each place once. */
+function wrongInRows(rows: DraftRow[], pointsLost: boolean): Wrong | undefined {
   const ranks = new Set<number>();
   for (const { player, points, rank } of rows) {
     const value = numberIn(points);
-    if (!draft.pointsLost && (value === null || value > LIMITS.points))
+    if (!pointsLost && (value === null || value > LIMITS.points))
       return { problem: 'points', player };
     if (!rank.trim()) continue;
     const place = numberIn(rank);
@@ -110,22 +104,48 @@ export function check(draft: Draft, league: League, id: number | null): Checked 
     if (ranks.has(place)) return { problem: 'rankTwice', player };
     ranks.add(place);
   }
+  return undefined;
+}
+
+/** Whoever stands below someone with fewer points. */
+function wrongOrder(rows: DraftRow[]): Wrong | undefined {
   const byRank = rows
-    .filter((r) => r.rank.trim())
-    .sort((a, b) => (numberIn(a.rank) ?? 0) - (numberIn(b.rank) ?? 0));
-  if (!draft.pointsLost)
-    for (const [i, row] of byRank.entries()) {
-      const above = byRank[i - 1];
-      if (above && (numberIn(above.points) ?? 0) < (numberIn(row.points) ?? 0))
-        return { problem: 'order', player: row.player };
-    }
+    .filter((row) => row.rank.trim())
+    .sort((a, b) => Number(a.rank) - Number(b.rank));
+  const low = byRank.find((row, i) => {
+    const above = byRank[i - 1];
+    return above !== undefined && Number(above.points) < Number(row.points);
+  });
+  return low && { problem: 'order', player: low.player };
+}
+
+/** The first thing that is wrong with a season as typed, in the order of the form. */
+function wrongIn(draft: Draft, league: League, id: number | null): Wrong | undefined {
+  const { competition, pointsLost } = draft;
+  const year = numberIn(draft.year) ?? 0;
+  if (year < 2000 || year > 2100) return { problem: 'year' };
+  if (league.seasons.some((s) => s.competition === competition && s.year === year && s.id !== id))
+    return { problem: 'taken' };
+  const rows = draft.rows.filter(played);
+  if (!rows.length) return { problem: 'nobody' };
+  return wrongInRows(rows, pointsLost) ?? (pointsLost ? undefined : wrongOrder(rows));
+}
+
+/** The season as typed, with the league that has it; or the first thing that is wrong with it. */
+export function check(
+  draft: Draft,
+  league: League,
+  id: number | null,
+): { season: SeasonDoc; league: League } | Wrong {
+  const wrong = wrongIn(draft, league, id);
+  if (wrong) return wrong;
   try {
     const season = parseSeasonDoc({
       competition: draft.competition,
-      year,
+      year: numberIn(draft.year),
       name: cleanText(draft.name) || null,
       pointsLost: draft.pointsLost,
-      results: rows.map((r) => ({
+      results: draft.rows.filter(played).map((r) => ({
         player: r.player,
         rank: numberIn(r.rank),
         points: draft.pointsLost ? null : numberIn(r.points),

@@ -21,7 +21,7 @@ export function ChampionCup({ entry }: { entry: ChampionEntry }) {
       <TurningTrophy competition={season.competition} />
       <span className={styles.season}>{seasonTitle(t, season)}</span>
       <span className={styles.name}>{name(champion.player)}</span>
-      <span className={styles.team}>{team ?? ' '}</span>
+      <span>{team ?? ' '}</span>
       <span className={styles.points}>
         {points === null ? (
           t.pointsLost

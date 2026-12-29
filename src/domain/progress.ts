@@ -11,7 +11,7 @@ export interface Shared {
 }
 
 /** Whoever has the most, or undefined when nobody has any. */
-export function most(players: Player[]): Shared | undefined {
+function most(players: Player[]): Shared | undefined {
   const count = new Map<Player, number>();
   for (const player of players) count.set(player, (count.get(player) ?? 0) + 1);
   const value = Math.max(0, ...count.values());

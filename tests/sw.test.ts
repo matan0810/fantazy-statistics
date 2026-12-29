@@ -103,11 +103,16 @@ function sandbox(names = ['hall-of-fame-v2']) {
   };
 }
 
+/** A release as the host serves it: its page, and the script that the page names. */
+function publish(sw: ReturnType<typeof sandbox>, release: string) {
+  sw.routes.set(SCOPE, sitePage(release));
+  sw.routes.set(`${SCOPE}assets/${release}.js`, `the code of ${release}`);
+}
+
 describe('service worker', () => {
   it('installing saves the page, its script and the icons', async () => {
     const sw = sandbox();
-    sw.routes.set(SCOPE, sitePage('one'));
-    sw.routes.set(`${SCOPE}assets/one.js`, 'code');
+    publish(sw, 'one');
     await sw.install();
     expect(sw.stored()).toEqual([SCOPE, `${SCOPE}assets/one.js`, ...EXTRAS].sort());
   });
@@ -127,8 +132,7 @@ describe('service worker', () => {
     sw.routes.set(`${SCOPE}assets/font-a.woff2`, 'font');
     await sw.install();
     expect(sw.stored()).toContain(`${SCOPE}assets/font-a.woff2`);
-    sw.routes.set(SCOPE, sitePage('two'));
-    sw.routes.set(`${SCOPE}assets/two.js`, 'new');
+    publish(sw, 'two');
     await sw.open();
     expect(sw.stored()).not.toContain(`${SCOPE}assets/font-a.woff2`);
   });
@@ -150,16 +154,14 @@ describe('service worker', () => {
 
   it('leaves other pages of the site, such as the licences, to the network', async () => {
     const sw = sandbox();
-    sw.routes.set(SCOPE, sitePage('one'));
-    sw.routes.set(`${SCOPE}assets/one.js`, 'code');
+    publish(sw, 'one');
     await sw.install();
     expect(await sw.open(`${SCOPE}licenses.txt`)).toBeUndefined();
   });
 
   it('an error page from the host never replaces the saved site', async () => {
     const sw = sandbox();
-    sw.routes.set(SCOPE, sitePage('one'));
-    sw.routes.set(`${SCOPE}assets/one.js`, 'code');
+    publish(sw, 'one');
     await sw.install();
     sw.routes.set(SCOPE, ERROR_PAGE);
     expect(await sw.open()).toBe(sitePage('one'));
@@ -167,11 +169,9 @@ describe('service worker', () => {
 
   it('a new release replaces the page and drops the old script', async () => {
     const sw = sandbox();
-    sw.routes.set(SCOPE, sitePage('one'));
-    sw.routes.set(`${SCOPE}assets/one.js`, 'old');
+    publish(sw, 'one');
     await sw.install();
-    sw.routes.set(SCOPE, sitePage('two'));
-    sw.routes.set(`${SCOPE}assets/two.js`, 'new');
+    publish(sw, 'two');
     expect(await sw.open()).toBe(sitePage('two'));
     expect(sw.stored()).toContain(`${SCOPE}assets/two.js`);
     expect(sw.stored()).not.toContain(`${SCOPE}assets/one.js`);
@@ -181,11 +181,9 @@ describe('service worker', () => {
     vi.useFakeTimers();
     try {
       const sw = sandbox();
-      sw.routes.set(SCOPE, sitePage('one'));
-      sw.routes.set(`${SCOPE}assets/one.js`, 'old');
+      publish(sw, 'one');
       await sw.install();
-      sw.routes.set(SCOPE, sitePage('two'));
-      sw.routes.set(`${SCOPE}assets/two.js`, 'new');
+      publish(sw, 'two');
       const arrive = sw.slow();
       const opened = sw.open();
       await vi.advanceTimersByTimeAsync(2500);
@@ -199,8 +197,7 @@ describe('service worker', () => {
 
   it('with no network at all, the saved site opens', async () => {
     const sw = sandbox();
-    sw.routes.set(SCOPE, sitePage('one'));
-    sw.routes.set(`${SCOPE}assets/one.js`, 'code');
+    publish(sw, 'one');
     await sw.install();
     sw.routes.clear();
     expect(await sw.open()).toBe(sitePage('one'));
