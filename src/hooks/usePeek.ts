@@ -10,7 +10,7 @@ const PEEKED = 'hall:peeked';
 /** Going back takes the browser a moment, and a second press must not go back twice. */
 let closing = false;
 
-export function openPeek(hash: string) {
+function openPeek(hash: string) {
   if (peekOf(window.history.state)) return;
   window.history.pushState(withPeek(window.history.state, hash), '');
   window.dispatchEvent(new Event(PEEKED));
@@ -28,6 +28,11 @@ export function peekAt(e: MouseEvent<HTMLAnchorElement>) {
   e.preventDefault();
   openPeek(e.currentTarget.hash);
 }
+
+/** For the whole row around such a link: a press beside the link opens it too. */
+export const peekFrom = (hash: string) => (e: MouseEvent) => {
+  if (!e.defaultPrevented && !opensElsewhere(e)) openPeek(hash);
+};
 
 /** From the window to the page itself, which takes the window's entry: back skips the window. */
 export function followPeek(e: MouseEvent<HTMLAnchorElement>) {

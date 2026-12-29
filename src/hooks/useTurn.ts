@@ -164,8 +164,9 @@ export function useTurn<Box extends HTMLElement>(turning: Turning) {
       onPointerLeave: () => {
         if (!drag.current?.turning) drag.current = null;
       },
+      // The click that ends a turn is not a press. One of the keyboard has no pointer behind it.
       onClickCapture: (e: MouseEvent) => {
-        if (turned.current) e.preventDefault();
+        if (turned.current && e.detail > 0) e.preventDefault();
       },
       onDragStart: (e: { preventDefault: () => void }) => e.preventDefault(),
     },

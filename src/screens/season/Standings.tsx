@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { milestonesOfSeason } from '../../domain/milestones';
 import { routeHash } from '../../domain/routes';
 import type { Placing } from '../../domain/stats';
-import { openPeek } from '../../hooks/usePeek';
+import { peekFrom } from '../../hooks/usePeek';
 import { useI18n } from '../../i18n/context';
 import { milestoneName } from '../../i18n/milestoneName';
 import { isolate } from '../../i18n/isolate';
@@ -41,7 +41,7 @@ export function Standings({ table }: { table: Placing[] }) {
               key={p.player.id}
               className={`${styles.row} lit`}
               data-winner={p.result.rank === 1 ? '' : undefined}
-              onClick={(e) => !e.defaultPrevented && openPeek(href)}
+              onClick={peekFrom(href)}
             >
               <td className={styles.rank}>
                 <RankBadge rank={p.result.rank} />

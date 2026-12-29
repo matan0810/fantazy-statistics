@@ -71,7 +71,7 @@ export function HeroTrophy({ id, href, picked, onPick }: Props) {
         }}
         onClickCapture={(e) => {
           handlers.onClickCapture(e);
-          if (!firstTap.current || e.defaultPrevented) return;
+          if (!firstTap.current || e.detail === 0 || e.defaultPrevented) return;
           e.preventDefault();
           answer();
         }}

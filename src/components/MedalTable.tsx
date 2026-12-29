@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { routeHash } from '../domain/routes';
 import type { Career } from '../domain/stats';
-import { openPeek } from '../hooks/usePeek';
+import { peekFrom } from '../hooks/usePeek';
 import { useRowMoves } from '../hooks/useRowMoves';
 import { useI18n } from '../i18n/context';
 import { MedalPips, MetalDot, RankBadge } from '../ui/Badges';
@@ -71,7 +71,7 @@ export function MedalTable({ rows, champion, still = false }: Props) {
               className={`${styles.row} lit`}
               data-champion={row.player.id === champion ? '' : undefined}
               data-waiting={row.appearances === 0 ? '' : undefined}
-              onClick={still ? undefined : (e) => !e.defaultPrevented && openPeek(href)}
+              onClick={still ? undefined : peekFrom(href)}
             >
               <td>{row.appearances > 0 && <RankBadge rank={i + 1} />}</td>
               <td>
