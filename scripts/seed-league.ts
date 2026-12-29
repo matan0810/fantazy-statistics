@@ -6,20 +6,17 @@
  * Used by the Deploy Worker workflow. Running it again changes nothing (leagueSeed.ts). The
  * file is made when needed and never committed, so the data is not in the repository twice.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { parseLeagueDoc } from '../shared/leagueDoc.ts';
 import { leagueSeed } from './leagueSeed.ts';
+import { objectIn, readJson } from './project.ts';
 
 const [target] = process.argv.slice(2);
 if (!target) throw new Error('Usage: node scripts/seed-league.ts <file.sql>');
 
-const read = (name: string): unknown =>
-  JSON.parse(readFileSync(new URL(`../src/data/${name}.json`, import.meta.url), 'utf8'));
-const { revision } = JSON.parse(
-  readFileSync(new URL('../src/data/revision.json', import.meta.url), 'utf8'),
-);
+const read = (name: string) => readJson(`src/data/${name}.json`);
 const doc = parseLeagueDoc({
-  revision,
+  ...objectIn(read('revision'), 'revision.json'),
   players: read('players'),
   seasons: read('seasons'),
   results: read('results'),

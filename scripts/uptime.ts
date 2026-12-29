@@ -1,6 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { isMain, project } from './project.ts';
 
 // Is the site up? Run by .github/workflows/uptime.yml once a week. Down on every try, an issue
 // is opened, which GitHub tells the owner of on the phone; up again, the issue is closed. One
@@ -70,9 +69,7 @@ async function problemOf({ name, url, check }: Target): Promise<Problem[]> {
 }
 
 async function main() {
-  const all = targets(
-    JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')),
-  );
+  const all = targets(project());
   if (!all.length) return console.log('Not released yet: nothing to check.');
   let problems: Problem[] = [];
   for (let i = 0; i < TRIES; i++) {
@@ -92,19 +89,11 @@ async function main() {
   const step = nextStep(problems.length > 0, number !== '');
   if (step === 'open') {
     gh('label', 'create', LABEL, '--force', '--color', 'B60205', '--description', 'Not answering');
-    gh(
-      'issue',
-      'create',
-      '--title',
-      'The site is down',
-      '--label',
-      LABEL,
-      '--body',
-      issueBody(problems),
-    );
+    const issue = ['--title', 'The site is down', '--label', LABEL, '--body', issueBody(problems)];
+    gh('issue', 'create', ...issue);
   } else if (step === 'close') {
     gh('issue', 'close', number, '--comment', 'Everything answers again.');
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
+if (isMain(import.meta.url)) await main();

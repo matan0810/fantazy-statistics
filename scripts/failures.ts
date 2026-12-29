@@ -1,4 +1,4 @@
-import { pathToFileURL } from 'node:url';
+import { isMain } from './project.ts';
 import { numberAt, numbersOnly, setUp, type Alert, type Told } from './watch.ts';
 
 /**
@@ -48,4 +48,4 @@ async function main() {
   if (alert && issues) await issues.tell(LABEL, alert);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
+if (isMain(import.meta.url)) await main();

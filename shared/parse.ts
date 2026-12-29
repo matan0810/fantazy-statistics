@@ -13,7 +13,7 @@ import {
  * problem throws with the record at fault, so a bad edit fails the tests and never ships.
  */
 
-type Json = Record<string, unknown>;
+export type Json = Record<string, unknown>;
 
 export const isObject = (v: unknown): v is Json =>
   typeof v === 'object' && v !== null && !Array.isArray(v);

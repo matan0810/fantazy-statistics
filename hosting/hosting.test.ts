@@ -1,20 +1,19 @@
-import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { project, readText } from '../scripts/project';
 import { securityHeadersFile } from '../vite.config';
 
 // The address is a fact of package.json. Files that no build writes repeat it, so it is checked.
-const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const { homepage } = JSON.parse(read('package.json'));
+const { homepage } = project();
 
 it('is one address everywhere', () => {
-  expect(read('hosting/wrangler.jsonc')).toContain(
+  expect(readText('hosting/wrangler.jsonc')).toContain(
     `"name": "${new URL(homepage).hostname.split('.')[0]}"`,
   );
-  const server = read('worker/wrangler.jsonc');
+  const server = readText('worker/wrangler.jsonc');
   expect(server).toContain(`"SITE_URL": "${homepage}/"`);
   expect(server).toContain(`"ALLOWED_ORIGINS": "${homepage},http://localhost:5173"`);
   for (const file of ['index.html', 'moved.js'])
-    expect(read(`hosting/moved/${file}`).match(/https:\/\/[^'"/]+\//g)).toEqual(
+    expect(readText(`hosting/moved/${file}`).match(/https:\/\/[^'"/]+\//g)).toEqual(
       expect.arrayContaining([`${homepage}/`]),
     );
 });

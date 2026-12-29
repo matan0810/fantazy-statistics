@@ -3,29 +3,19 @@
  * colours in the design tokens (src/styles/global.css), the address in package.json. Read by
  * the build, for the page's title and link card, and by scripts/brand.ts, which draws them.
  */
-import { readFileSync } from 'node:fs';
 import brand from '../brand.json' with { type: 'json' };
+import { project, readText } from './project.ts';
 
 export const CARD = { path: 'icons/card.jpg', width: 1200, height: 630 } as const;
-
-const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
 /** A colour from the design tokens, such as `ink`: the light look's, or the dark one's. */
 export function token(name: string, look: 'light' | 'dark'): string {
   const rule = look === 'light' ? ':root' : ":root\\[data-look='dark'\\]";
   const found = new RegExp(`^${rule} \\{[^}]*--${name}:\\s*(#[0-9a-f]{6});`, 'm').exec(
-    read('src/styles/global.css'),
+    readText('src/styles/global.css'),
   );
   if (!found?.[1]) throw new Error(`src/styles/global.css: --${name} must be a #rrggbb colour`);
   return found[1];
-}
-
-function homepage(): string {
-  const pkg: unknown = JSON.parse(read('package.json'));
-  const address = typeof pkg === 'object' && pkg !== null && 'homepage' in pkg && pkg.homepage;
-  if (typeof address !== 'string' || !/^https:\/\/[^\s"<>]+[^/]$/.test(address))
-    throw new Error('package.json: homepage must be an https address with no slash at its end');
-  return address;
 }
 
 export const { name, description } = brand;
@@ -39,7 +29,7 @@ interface Tag {
 
 /** What a browser tab, a home screen and a chat (WhatsApp, Telegram) show for the address. */
 export function headTags(): Tag[] {
-  const address = homepage();
+  const address = project().homepage;
   const named = (key: string, content: string): Tag => ({
     tag: 'meta',
     attrs: { name: key, content },

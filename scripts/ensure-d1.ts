@@ -7,6 +7,7 @@
  * Used by the Deploy Worker workflow, so the id never has to be copied by hand.
  */
 import { readFile, writeFile } from 'node:fs/promises';
+import { isObject } from '../shared/parse.ts';
 
 const PLACEHOLDER = 'REPLACE_WITH_D1_DATABASE_ID';
 const API = 'https://api.cloudflare.com/client/v4';
@@ -16,19 +17,15 @@ const { CLOUDFLARE_API_TOKEN: token, CLOUDFLARE_ACCOUNT_ID: accountId } = proces
 if (!name || !configPath || !token || !accountId)
   throw new Error('Usage: node scripts/ensure-d1.ts <name> <config>, with Cloudflare env vars');
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 async function cloudflare(path: string, init: RequestInit = {}): Promise<unknown> {
   const response = await fetch(`${API}/accounts/${accountId}${path}`, {
     ...init,
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
   });
   const body: unknown = await response.json();
-  if (!isRecord(body) || body.success !== true) {
-    const errors = isRecord(body) && Array.isArray(body.errors) ? body.errors : [];
-    const reasons = errors.map((e) => (isRecord(e) ? String(e.message) : '')).join('; ');
+  if (!isObject(body) || body.success !== true) {
+    const errors = isObject(body) && Array.isArray(body.errors) ? body.errors : [];
+    const reasons = errors.map((e) => (isObject(e) ? String(e.message) : '')).join('; ');
     throw new Error(`Cloudflare API ${path} failed: ${reasons || response.status}`);
   }
   return body.result;
@@ -36,7 +33,7 @@ async function cloudflare(path: string, init: RequestInit = {}): Promise<unknown
 
 /** The id of a database record, if it is one with this name. */
 function idOf(value: unknown): string | undefined {
-  return isRecord(value) && value.name === name && typeof value.uuid === 'string'
+  return isObject(value) && value.name === name && typeof value.uuid === 'string'
     ? value.uuid
     : undefined;
 }

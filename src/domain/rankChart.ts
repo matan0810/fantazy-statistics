@@ -34,7 +34,7 @@ export function rankChart(league: League, competition: CompetitionId): RankChart
       const points = seasons.flatMap((season, index): RankPoint[] => {
         const table = tables[index] ?? [];
         const own = table.find((r) => r.player === player.id);
-        if (!own || own.rank === null) return [];
+        if (typeof own?.rank !== 'number') return [];
         return [{ index, season, rank: own.rank, field: table.length, points: own.points }];
       });
       return { player, points, titles: points.filter((p) => p.rank === 1).length };

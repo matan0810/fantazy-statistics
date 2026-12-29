@@ -9,27 +9,22 @@
  *
  * The Deploy workflow creates whichever of these releases do not exist yet.
  */
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { checkRelease, releasedSections } from './changelog.ts';
+import { pastReleases, project, readText } from './project.ts';
 
 const [currentCommit, notesDir] = process.argv.slice(2);
 if (!currentCommit || !notesDir) {
   throw new Error('Usage: node scripts/release-plan.ts <current commit> <notes directory>');
 }
 
-const root = new URL('../', import.meta.url);
-const read = (file: string) => readFile(new URL(file, root), 'utf8');
-
-const { version: currentVersion }: { version: string } = JSON.parse(await read('package.json'));
-const history: { version: string; commit: string }[] = JSON.parse(
-  await read('scripts/release-history.json'),
-);
+const { version: currentVersion } = project();
 const sections = new Map(
-  releasedSections(await read('CHANGELOG.md')).map((section) => [section.version, section]),
+  releasedSections(readText('CHANGELOG.md')).map((section) => [section.version, section]),
 );
 
-const releases = [...history, { version: currentVersion, commit: currentCommit }];
+const releases = [...pastReleases(), { version: currentVersion, commit: currentCommit }];
 await mkdir(notesDir, { recursive: true });
 
 for (const { version, commit } of releases) {

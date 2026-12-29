@@ -62,7 +62,7 @@ export function recordCards(
     });
   if (r.biggestWin) {
     const s = r.biggestWin.placing.season;
-    const rival = r.biggestWin.runnerUp ? name(r.biggestWin.runnerUp.player) : '—';
+    const rival = name(r.biggestWin.runnerUp.player);
     cards.push({
       id: 'biggest',
       label: t.biggestWin,

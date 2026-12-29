@@ -15,7 +15,11 @@ const doc = (revision: number, first = 'Gabi') => ({
   proofs,
 });
 
-function device({ saved = null as unknown, answer = undefined as unknown, builtIn = 1 } = {}) {
+function device({
+  saved = null,
+  answer,
+  builtIn = 1,
+}: { saved?: unknown; answer?: unknown; builtIn?: number } = {}) {
   let text = saved === null ? null : typeof saved === 'string' ? saved : JSON.stringify(saved);
   const store = createLeagueStore({
     builtIn: parseLeagueDoc(doc(builtIn, 'Built in')),

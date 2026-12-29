@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   applyRelease,
@@ -7,6 +6,7 @@ import {
   releasedSections,
   unreleasedNotes,
 } from './changelog';
+import { pastReleases, project, readJson, readText } from './project';
 
 const sample = `# Changelog
 
@@ -102,21 +102,20 @@ describe('checkRelease', () => {
 });
 
 describe('the project files', () => {
-  const changelog = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8');
-  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-  const lock = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
-  const history: { version: string; commit: string }[] = JSON.parse(
-    readFileSync(new URL('./release-history.json', import.meta.url), 'utf8'),
-  );
+  const changelog = readText('CHANGELOG.md');
+  const { version: current } = project();
+  const history = pastReleases();
 
   it('keep package.json and package-lock.json on the same version', () => {
-    expect(lock.version).toBe(pkg.version);
-    expect(lock.packages[''].version).toBe(pkg.version);
+    expect(readJson('package-lock.json')).toMatchObject({
+      version: current,
+      packages: { '': { version: current } },
+    });
   });
 
   it('have a CHANGELOG section for the current version and every past release', () => {
     const documented = releasedSections(changelog).map((section) => section.version);
-    expect(documented).toContain(pkg.version);
+    expect(documented).toContain(current);
     for (const { version } of history) expect(documented).toContain(version);
   });
 
@@ -130,7 +129,7 @@ describe('the project files', () => {
     const versions = history.map((entry) => entry.version);
     const sorted = [...versions].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     expect(versions).toEqual(sorted);
-    expect(versions).not.toContain(pkg.version);
+    expect(versions).not.toContain(current);
     for (const { commit } of history) expect(commit).toMatch(/^[0-9a-f]{40}$/);
   });
 });

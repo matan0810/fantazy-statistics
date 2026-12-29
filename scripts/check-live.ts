@@ -4,11 +4,10 @@
  *
  *   node scripts/check-live.ts
  */
-import { readFileSync } from 'node:fs';
+import { project, readText } from './project.ts';
 
-const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const { homepage, api }: { homepage: string; api: string } = JSON.parse(read('package.json'));
-const built = read('dist/index.html');
+const { homepage, api } = project();
+const built = readText('dist/index.html');
 
 /** What is not right yet, or undefined when all is. */
 async function trouble(): Promise<string | undefined> {

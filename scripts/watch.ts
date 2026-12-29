@@ -4,11 +4,9 @@
  * so what is told holds fixed words and numbers alone: no address, no id and no text of an
  * error. An issue is made only by `numbersOnly`, which refuses anything else.
  */
-type Json = Record<string, unknown>;
+import { isObject, type Json } from '../shared/parse.ts';
 
-export const isJson = (value: unknown): value is Json =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-const items = (value: unknown): Json[] => (Array.isArray(value) ? value.filter(isJson) : []);
+const items = (value: unknown): Json[] => (Array.isArray(value) ? value.filter(isObject) : []);
 
 const CLOUDFLARE = 'https://api.cloudflare.com/client/v4';
 
@@ -38,12 +36,12 @@ export async function cloudflare(name: string, account: string, token: string) {
   const databases = `${CLOUDFLARE}/accounts/${account}/d1/database`;
   const get = (url: string, body?: unknown) => ask('Cloudflare', url, token, body);
   const list = await get(`${databases}?name=${encodeURIComponent(name)}`);
-  const id = items(isJson(list) ? list.result : null).find((d) => d.name === name)?.uuid;
+  const id = items(isObject(list) ? list.result : null).find((d) => d.name === name)?.uuid;
   if (typeof id !== 'string') throw new Error('The database was not found');
   return {
     row: async (sql, params = []) => {
       const answer = await get(`${databases}/${id}/query`, { sql, params });
-      const [first] = items(isJson(answer) ? answer.result : null);
+      const [first] = items(isObject(answer) ? answer.result : null);
       const [row] = items(first?.results);
       if (!row) throw new Error(STRANGE);
       return row;
@@ -62,7 +60,7 @@ export function numberAt(value: unknown, ...path: string[]): number | undefined 
   let at: unknown = value;
   for (const key of path) {
     if (Array.isArray(at)) at = at[0];
-    at = isJson(at) ? at[key] : undefined;
+    at = isObject(at) ? at[key] : undefined;
   }
   return typeof at === 'number' && Number.isFinite(at) ? at : undefined;
 }
@@ -98,7 +96,7 @@ export function github(repo: string, token: string) {
           title: String(issue.title),
           open: issue.state === 'open',
           createdAt: Date.parse(String(issue.created_at)),
-          closedAt: issue.closed_at ? Date.parse(String(issue.closed_at)) : null,
+          closedAt: typeof issue.closed_at === 'string' ? Date.parse(issue.closed_at) : null,
         }),
       ),
     tell: async (label: string, { title, body }: Alert): Promise<void> => {

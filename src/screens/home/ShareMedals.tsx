@@ -9,7 +9,7 @@ import { medalOf } from '../../ui/enamel';
 /** The medal table as a picture or a spreadsheet. */
 export function ShareMedals({ table, active }: { table: Career[]; active: CompetitionId[] }) {
   const { t, name, language } = useI18n();
-  const most = table[0]?.titles || 1;
+  const most = Math.max(table[0]?.titles ?? 0, 1);
   return (
     <ShareMenu
       title={`${t.brand} · ${t.medalTable}`}

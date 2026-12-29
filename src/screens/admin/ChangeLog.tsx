@@ -39,7 +39,7 @@ export function ChangeLog({ token, overview, error, onUndone }: Props) {
   const canUndo = ({ season, at, after, undoes, opening, site }: Change) => {
     if (site) return false;
     const now = seasonDoc(league, season);
-    const open = !now || overview?.open.some((o) => o.season === season);
+    const open = !now || (overview?.open.some((o) => o.season === season) ?? false);
     const fresh = undoes === null && looked - at < TAKE_BACK_MS;
     return !opening && (open || fresh) && sameSeason(now, after);
   };

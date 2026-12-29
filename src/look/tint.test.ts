@@ -61,13 +61,13 @@ describe('the colours of the site', () => {
     const at = css.indexOf(`${selector} {`);
     if (at < 0) throw new Error(`No rule for ${selector}`);
     const body = css.slice(at, css.indexOf('}', at));
-    return Object.fromEntries(
-      [...body.matchAll(/--([\w-]+): (#\w{6});/g)].map((m) => [m[1], m[2]]),
+    return new Map(
+      [...body.matchAll(/--([\w-]+): (#\w{6});/g)].map(([, name, hex]) => [name, hex]),
     );
   };
   const base = { light: block(':root'), dark: block(":root[data-look='dark']") };
-  const token = (all: Record<string, string | undefined>, name: string) => {
-    const value = all[name];
+  const token = (all: ReadonlyMap<string | undefined, string | undefined>, name: string) => {
+    const value = all.get(name);
     if (!value) throw new Error(`No token ${name}`);
     return value;
   };
@@ -77,9 +77,9 @@ describe('the colours of the site', () => {
     (colour, look) => {
       const own =
         colour === 'gold'
-          ? {}
+          ? []
           : block(`:root${look === 'dark' ? "[data-look='dark']" : ''}[data-colour='${colour}']`);
-      const all = { ...base[look], ...own };
+      const all = new Map([...base[look], ...own]);
       for (const ground of ['ink', 'surface', 'surface-raised', 'surface-hover'])
         for (const text of ['text', 'muted', 'gold-text'])
           expect(

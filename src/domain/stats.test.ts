@@ -89,7 +89,7 @@ describe('records', () => {
 
   it('finds the most one-sided title', () => {
     const r = records(league, WITHOUT_LIGAT);
-    expect(r.biggestWin?.runnerUp?.result.rank).toBe(2);
+    expect(r.biggestWin?.runnerUp.result.rank).toBe(2);
     expect(r.biggestWin).toMatchObject({ value: 15.5, placing: { season: { id: 20 } } });
   });
 });

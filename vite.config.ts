@@ -1,13 +1,11 @@
 import react from '@vitejs/plugin-react';
-import { readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { headTags } from './scripts/brandFacts.ts';
+import { project } from './scripts/project.ts';
 import { serverOrigin } from './shared/origin.ts';
 
-const { version, api, homepage } = JSON.parse(
-  readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
-);
+const { version, api, homepage } = project();
 const API_ORIGIN = serverOrigin(process.env.API_URL ?? api);
 if (!API_ORIGIN) throw new Error('The server address must be https, or local');
 
