@@ -33,7 +33,6 @@ const he = {
     back: 'הקודם',
     skip: 'דילוג',
     done: 'סיום',
-    toMenu: 'פתיחת התפריט',
     steps: {
       holder: {
         title: 'מי מחזיק בגביע',
@@ -224,7 +223,10 @@ const he = {
     leaders: 'הפודיום',
   } satisfies Record<RecordChapterId, string>,
   filterLabel: 'תחרויות בחישוב',
-  filterWhere: 'קובע מה נספר בטבלת האגדות ובשיאים.',
+  filterWhere: 'מה נספר בטבלת האגדות ובשיאים.',
+  countedOn: 'בחישוב',
+  countedOff: 'לא בחישוב',
+  countedReset: 'חזרה לברירת המחדל',
   counted: {
     all: 'הכול',
     none: 'לא נבחרו',
@@ -693,7 +695,6 @@ const en: Strings = {
     back: 'Back',
     skip: 'Skip',
     done: 'Done',
-    toMenu: 'Open the menu',
     steps: {
       holder: {
         title: 'Who holds the trophy',
@@ -885,6 +886,9 @@ const en: Strings = {
   },
   filterLabel: 'Competitions counted',
   filterWhere: 'What the legends table and the records count.',
+  countedOn: 'Counts',
+  countedOff: 'Left out',
+  countedReset: 'Back to default',
   counted: {
     all: 'All',
     none: 'None chosen',

@@ -486,8 +486,8 @@ async function main() {
         .innerText();
     assert.equal(await figure(), '9');
     const counts = (name) =>
-      page.getByRole('group', { name: 'תחרויות בחישוב' }).getByRole('checkbox', { name });
-    const chosen = () => page.getByRole('checkbox', { checked: true }).count();
+      page.getByRole('group', { name: 'תחרויות בחישוב' }).getByRole('switch', { name });
+    const chosen = () => page.getByRole('switch', { checked: true }).count();
     // Chosen in the menu, over the page that follows it at once.
     const openCounted = async () => {
       await page.getByRole('button', { name: 'תפריט' }).click();
@@ -500,8 +500,16 @@ async function main() {
       !(await counts('ליגת העל').isChecked()),
       'the Israeli league is not counted at first',
     );
+    assert.equal(
+      await page.getByRole('dialog', { name: 'תפריט' }).count(),
+      0,
+      'the menu gives way to the window',
+    );
     await counts('ליגת העל').check();
-    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'חזרה לברירת המחדל' }).click();
+    assert.ok(!(await counts('ליגת העל').isChecked()), 'and back to the default');
+    await counts('ליגת העל').check();
+    await page.getByRole('button', { name: 'סיום' }).click();
     assert.equal(await figure(), '11');
     await page.reload();
     assert.equal(await figure(), '11', 'the choice is kept');

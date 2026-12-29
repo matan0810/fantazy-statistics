@@ -52,5 +52,6 @@ export function useCompetitionFilter() {
   const filter = useMemo(() => new Set(active), [active]);
   const toggle = (id: CompetitionId) =>
     choose(active.includes(id) ? active.filter((x) => x !== id) : [...active, id]);
-  return { active, filter, toggle };
+  const reset = () => choose([...DEFAULT_COMPETITIONS]);
+  return { active, filter, toggle, reset };
 }

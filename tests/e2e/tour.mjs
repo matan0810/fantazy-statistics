@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 // The first visit opens the tour: each step lights a real control, with its card inside the screen
-// and off the light. The last one opens the menu on the competitions counted. It opens once.
+// and off the light. The last one opens the competitions counted. It opens once.
 export async function tour({ url, open, step }) {
   const walk = async (options, stops) => {
     const { context, page } = await open(options, `tour ${options.viewport.width}`);
@@ -25,10 +25,10 @@ export async function tour({ url, open, step }) {
       }, stop);
       if (i < 4) await guide.getByRole('button', { name: /^(הבא|Next)$/ }).click();
     }
-    await guide.getByRole('button', { name: /פתיחת התפריט|Open the menu/ }).click();
+    await guide.getByRole('button', { name: /בחירת תחרויות|Choose competitions/ }).click();
     await page
-      .getByRole('dialog', { name: /תפריט|Menu/ })
-      .getByRole('checkbox')
+      .getByRole('dialog', { name: /תחרויות בחישוב|Competitions counted/ })
+      .getByRole('switch')
       .first()
       .waitFor();
     await page.reload();

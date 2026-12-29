@@ -19,7 +19,7 @@ export function Tour({ route }: { route: Route }) {
   return (
     <TourSteps
       onEnd={end}
-      onMenu={() => {
+      onCount={() => {
         end();
         openCounted();
       }}

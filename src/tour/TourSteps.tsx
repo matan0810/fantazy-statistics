@@ -22,12 +22,12 @@ function boxOf(stop: string): Box | null {
 
 interface Props {
   onEnd: () => void;
-  /** The last step leads to the menu itself, open on the competitions counted. */
-  onMenu: () => void;
+  /** The last step leads to the competitions counted themselves. */
+  onCount: () => void;
 }
 
 /** A few short steps over the page itself: each lights one real control and says what it is for. */
-export function TourSteps({ onEnd, onMenu }: Props) {
+export function TourSteps({ onEnd, onCount }: Props) {
   const { t } = useI18n();
   const [at, setAt] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -75,9 +75,9 @@ export function TourSteps({ onEnd, onMenu }: Props) {
           <Button
             ref={next}
             variant="primary"
-            onClick={last ? onMenu : () => setAt((step) => step + 1)}
+            onClick={last ? onCount : () => setAt((step) => step + 1)}
           >
-            {last ? t.tour.toMenu : t.tour.next}
+            {last ? t.chooseCompetitions : t.tour.next}
           </Button>
           {at > 0 && <Button onClick={() => setAt((step) => step - 1)}>{t.tour.back}</Button>}
           <Button variant="quiet" className={styles.skip} onClick={onEnd}>

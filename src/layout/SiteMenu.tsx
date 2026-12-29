@@ -24,9 +24,10 @@ export function SiteMenu() {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
   const [counting, setCounting] = useState(false);
-  const close = () => {
+  const close = () => setOpen(false);
+  const count = () => {
     setOpen(false);
-    setCounting(false);
+    setCounting(true);
   };
   const player = id == null ? undefined : playerById(league, id);
 
@@ -36,14 +37,7 @@ export function SiteMenu() {
     if (!open && dialog?.open) dialog.close();
   }, [open]);
 
-  useEffect(
-    () =>
-      onOpenCounted(() => {
-        setCounting(true);
-        setOpen(true);
-      }),
-    [],
-  );
+  useEffect(() => onOpenCounted(() => setCounting(true)), []);
 
   // Whoever signed in before their player was kept on the device: asked once, and kept.
   const unknown = signedIn && id === undefined;
@@ -107,7 +101,9 @@ export function SiteMenu() {
         onClick={(e) => e.target === ref.current && close()}
       >
         {signedIn && page(mine, t.mine.title)}
-        <Counted open={counting} onToggle={setCounting} />
+        <button type="button" className={styles.page} aria-haspopup="dialog" onClick={count}>
+          {t.filterLabel}
+        </button>
         {page({ name: 'how-to-use' }, t.tour.title)}
         {page({ name: 'settings' }, t.settings.title)}
         {page({ name: 'about' }, t.about)}
@@ -119,6 +115,7 @@ export function SiteMenu() {
           </button>
         )}
       </dialog>
+      <Counted open={counting} onClose={() => setCounting(false)} />
     </>
   );
 }

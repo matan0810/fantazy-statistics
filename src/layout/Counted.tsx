@@ -1,40 +1,48 @@
 import { COMPETITIONS } from '../domain/competitions';
-import { useCompetitionFilter } from '../hooks/useCompetitionFilter';
+import { DEFAULT_COMPETITIONS, useCompetitionFilter } from '../hooks/useCompetitionFilter';
 import { useI18n } from '../i18n/context';
-import { DownIcon } from '../ui/icons';
-import styles from './SiteMenu.module.css';
+import { useArt } from '../ui/art';
+import { Button } from '../ui/Button';
+import { Dialog } from '../ui/Dialog';
+import styles from './Counted.module.css';
 
-interface Props {
-  open: boolean;
-  onToggle: (open: boolean) => void;
-}
-
-/** Which competitions the legends and the records count: a line of the menu that unfolds in place. */
-export function Counted({ open, onToggle }: Props) {
+/**
+ * Which competitions the legends and the records count: a window of its own, so a press meant for
+ * a competition cannot land on a page of the menu. Each is a whole line, and says if it counts.
+ */
+export function Counted({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useI18n();
-  const { active, toggle } = useCompetitionFilter();
+  const { trophy } = useArt();
+  const { active, toggle, reset } = useCompetitionFilter();
+  const asAtFirst = active.join() === DEFAULT_COMPETITIONS.join();
   return (
-    <div className={styles.counted} data-open={open ? '' : undefined}>
-      <button
-        type="button"
-        className={styles.page}
-        aria-expanded={open}
-        onClick={() => onToggle(!open)}
-      >
-        {t.filterLabel}
-        <DownIcon />
-      </button>
-      {open && (
+    <Dialog open={open} title={t.filterLabel} onClose={onClose}>
+      <div className={styles.counted}>
+        <p id="counted-where">{t.filterWhere}</p>
         <div role="group" aria-label={t.filterLabel} aria-describedby="counted-where">
-          {COMPETITIONS.map(({ id }) => (
-            <label key={id} className={styles.page}>
-              {t.competition[id]}
-              <input type="checkbox" checked={active.includes(id)} onChange={() => toggle(id)} />
-            </label>
-          ))}
-          <p id="counted-where">{t.filterWhere}</p>
+          {COMPETITIONS.map(({ id }) => {
+            const on = active.includes(id);
+            return (
+              <label key={id} className={styles.line} data-on={on ? '' : undefined}>
+                <img src={trophy[id]} width={40} height={45} alt="" />
+                <span className={styles.name}>{t.competition[id]}</span>
+                <span className={styles.state} aria-hidden="true">
+                  {on ? t.countedOn : t.countedOff}
+                </span>
+                <input type="checkbox" role="switch" checked={on} onChange={() => toggle(id)} />
+              </label>
+            );
+          })}
         </div>
-      )}
-    </div>
+        <div className={styles.actions}>
+          <Button variant="primary" onClick={onClose}>
+            {t.tour.done}
+          </Button>
+          <Button variant="quiet" disabled={asAtFirst} onClick={reset}>
+            {t.countedReset}
+          </Button>
+        </div>
+      </div>
+    </Dialog>
   );
 }
