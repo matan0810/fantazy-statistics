@@ -2,24 +2,24 @@
 // of their own signs in with one and changes their medal, which is all they can do.
 
 import assert from 'node:assert/strict';
-import { startApi } from './api.mjs';
+import { startApi } from '../api.mjs';
+import { noBrokenPictures, noOverflow, PHONE, shot } from '../lib.mjs';
 
 /** The glass of a medal in the colour called חלודה (src/ui/enamel.ts). */
 const RUST = '#540200';
 
-export async function players({ url, open, step, noOverflow, noBrokenPictures, shot }) {
+export async function run({ url, open, step }) {
   const api = await startApi(url);
-  const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
   // Opening a link that was used is refused, and the browser says so in its console.
-  const owner = await open({ ...phone, locale: 'he-IL' }, 'players, owner', api, /status of 404/);
-  const guest = await open({ ...phone, locale: 'he-IL' }, 'players, player', api, /status of 404/);
+  const owner = await open(PHONE, 'players, owner', api, /status of 404/);
+  const guest = await open(PHONE, 'players, player', api, /status of 404/);
   const look = async ({ page }, name) => {
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 844 });
       await noOverflow(page, `players ${width}: ${name}`);
     }
     await noBrokenPictures(page, `players: ${name}`);
-    await shot?.(page, name);
+    await shot(page, name);
   };
   const button = ({ page }, name) => page.getByRole('button', { name, exact: true });
   const title = ({ page }, name) => page.getByRole('heading', { level: 1, name }).waitFor();
@@ -55,7 +55,7 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
     await owner.page.locator('h1').first().waitFor();
     await noOverflow(owner.page, `a new player: ${hash}`);
     await noBrokenPictures(owner.page, `a new player: ${hash}`);
-    if (hash === '#/player/10') await shot?.(owner.page, 'their page');
+    if (hash === '#/player/10') await shot(owner.page, 'their page');
     if (hash === '#/admin/new') await owner.page.getByLabel('נקודות, תמר').waitFor();
   }
   step('players: the owner adds a player, who is in every list and breaks no page');
@@ -127,7 +127,7 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
     const site = await corner.locator('a[href="#/"] > span').boundingBox();
     const me = await own.boundingBox();
     assert.ok(site && me && me.x >= 0 && me.x + me.width <= site.x, `${width}px: names meet`);
-    if (width === 320) await shot?.(guest.page, 'long name');
+    if (width === 320) await shot(guest.page, 'long name');
   }
   await guest.page.getByRole('button', { name: 'תפריט' }).click();
   assert.equal(await guest.page.getByRole('link', { name: 'התחברות' }).count(), 0, 'already in');
@@ -198,7 +198,7 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
   await look(owner, 'the link for everyone');
   await owner.page.keyboard.press('Escape');
   await owner.page.getByText('יש קישור לכולם שעדיין עובד').waitFor();
-  const cousin = await open({ ...phone, locale: 'he-IL' }, 'players, cousin', api);
+  const cousin = await open(PHONE, 'players, cousin', api);
   api.signsIn('noa');
   await cousin.page.goto(everyone);
   await title(cousin, 'איזה שחקן אתם?');
@@ -219,6 +219,11 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
   // ---- a manager
   await owner.page.reload();
   await act('נעה', 'מינוי לניהול השחקנים');
+  assert.equal(
+    await owner.page.evaluate(() => document.activeElement?.textContent),
+    'ביטול',
+    'this question too opens on Cancel',
+  );
   await look(owner, 'naming a manager');
   await button(owner, 'למנות את נעה').click();
   await list.getByText('מחובר, בניהול השחקנים').waitFor();

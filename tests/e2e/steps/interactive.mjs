@@ -1,20 +1,15 @@
 // The parts of the site to play with: the duel, the quiz, the history of the medal table, the
-// podium's ceremony and the card to brag with. Called by smoke.mjs.
+// podium's ceremony and the card to brag with.
 
 import assert from 'node:assert/strict';
+import { DESKTOP, noOverflow, PHONE, saved } from '../lib.mjs';
 
-export async function interactive({ url, open, step, noOverflow, readDownload }) {
-  await Promise.all([
-    desktop({ url, open, step, readDownload }),
-    ...['he-IL', 'en-US'].map((locale) => phone({ url, open, step, noOverflow, locale })),
-  ]);
+export async function run(site) {
+  await Promise.all([desktop(site), ...['he-IL', 'en-US'].map((locale) => phone(site, locale))]);
 }
 
-async function desktop({ url, open, step, readDownload }) {
-  const { context, page } = await open(
-    { viewport: { width: 1280, height: 800 }, locale: 'he-IL' },
-    'interactive',
-  );
+async function desktop({ url, open, step }) {
+  const { context, page } = await open(DESKTOP, 'interactive');
 
   // ---- the duel, from a player's page
   await page.goto(`${url}#/player/4/rivals`);
@@ -62,6 +57,33 @@ async function desktop({ url, open, step, readDownload }) {
   await page.getByRole('button', { name: 'סיבוב נוסף' }).click();
   await page.getByText('שאלה 1 מתוך 10').waitFor();
   step('interactive: a round of the quiz, counted right, and another one');
+
+  // ---- a trophy of the opening picture, dragged and then opened with the keyboard
+  await page.goto(url);
+  const trophy = page
+    .getByRole('group', { name: 'הגביעים' })
+    .getByRole('link', { name: 'מונדיאל', exact: true });
+  await trophy.hover();
+  const spot = await trophy.boundingBox();
+  assert.ok(spot);
+  const box = await trophy.evaluateHandle((el) => el.parentElement);
+  const turning = (yes) =>
+    page.waitForFunction(([el, on]) => el.hasAttribute('data-turning') === on, [box, yes]);
+  await turning(true);
+  await turning(false);
+  await page.mouse.move(spot.x + 20, spot.y + spot.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(spot.x + 90, spot.y + spot.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await turning(false);
+  assert.equal(await page.getByRole('dialog').count(), 0, 'a turn opens nothing');
+  await trophy.focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('dialog', { name: 'מונדיאל 2026' }).waitFor();
+  await page.keyboard.press('Escape');
+  // Closing it is a step back, which has to end before going anywhere else.
+  await page.waitForFunction(() => !window.history.state?.peek);
+  step('interactive: a trophy that was turned by hand still opens with a key');
 
   // ---- the medal table through the years
   await page.goto(url);
@@ -111,11 +133,9 @@ async function desktop({ url, open, step, readDownload }) {
   await page.goto(`${url}#/player/4`);
   await page.getByRole('button', { name: 'כרטיס להשוויץ' }).click();
   await page.locator('canvas[data-ready]').waitFor();
-  const [file] = await Promise.all([
-    page.waitForEvent('download'),
+  const card = await saved(page, () =>
     page.getByRole('dialog').getByRole('button', { name: 'הורדה' }).click(),
-  ]);
-  const card = await readDownload(file);
+  );
   assert.equal(card.subarray(1, 4).toString(), 'PNG');
   assert.deepEqual([card.readUInt32BE(16), card.readUInt32BE(20)], [1080, 1350]);
   assert.ok(card.length > 100_000, 'the medal and the trophies are on it');
@@ -123,11 +143,8 @@ async function desktop({ url, open, step, readDownload }) {
   await context.close();
 }
 
-async function phone({ url, open, step, noOverflow, locale }) {
-  const { context, page } = await open(
-    { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale },
-    `interactive phone ${locale}`,
-  );
+async function phone({ url, open, step }, locale) {
+  const { context, page } = await open({ ...PHONE, locale }, `interactive phone ${locale}`);
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 700 });
     for (const hash of ['', '#/duel/4/2', '#/duel/8/9', '#/quiz', '#/season/23']) {

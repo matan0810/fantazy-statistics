@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 // A visit is counted once a day for a device, by its name alone, and never for a browser that
 // asks not to be followed.
-export async function counted({ url, open, step }) {
+export async function run({ url, open, step }) {
   const visits = async (tag, prepare) => {
     const { context, page } = await open({ locale: 'en-US' }, tag);
     if (prepare) await context.addInitScript(prepare);

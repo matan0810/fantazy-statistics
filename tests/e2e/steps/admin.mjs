@@ -2,16 +2,16 @@
 // and another device that sees each change. A server of its own, since it changes the league.
 
 import assert from 'node:assert/strict';
-import { headerFits } from './accessible.mjs';
-import { startApi } from './api.mjs';
+import { startApi } from '../api.mjs';
+import { noOverflow, PHONE, saved, shot } from '../lib.mjs';
+import { headerFits } from './screens.mjs';
 
-const SCREENSHOT = new URL('../../public/proofs/champions/', import.meta.url);
+const SCREENSHOT = new URL('../../../public/proofs/champions/', import.meta.url);
 
-export async function admin({ url, open, step, noOverflow, readDownload }) {
+export async function run({ url, open, step }) {
   const api = await startApi(url);
-  const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
   const { context, page } = await open(
-    { ...phone, locale: 'he-IL' },
+    PHONE,
     'admin',
     api,
     // Deleting the account fails once, on purpose; the real server never answers 503.
@@ -65,7 +65,7 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
     'https://matan0810.github.io/privacy.html',
     'the shared privacy page is beside the sign-in',
   );
-  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/pan-phone.png` });
+  await shot(page, 'sign in');
   await fits('sign in');
   await button('כניסה עם Google').click();
   await title('המסך הזה פתוח רק לאדמין');
@@ -267,8 +267,7 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
 
   // ---- a copy, and leaving
   await page.goto(`${url}#/admin`);
-  const [file] = await Promise.all([page.waitForEvent('download'), button('הורדת הקובץ').click()]);
-  const copy = JSON.parse(await readDownload(file));
+  const copy = JSON.parse(await saved(page, () => button('הורדת הקובץ').click()));
   assert.equal(copy.seasons.length, 24);
   assert.equal(await button('מחיקת החשבון').count(), 0, 'deleting is not among the daily buttons');
   await page.getByRole('button', { name: 'תפריט' }).click();

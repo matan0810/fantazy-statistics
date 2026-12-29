@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { noOverflow } from '../lib.mjs';
 
 const AXE = await readFile(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 
@@ -79,7 +80,7 @@ async function wordsFit(page, where) {
   assert.deepEqual(out, [], `${where}: cut by the edge`);
 }
 
-export async function accessible({ url, open, step, noOverflow }) {
+export async function run({ url, open, step }) {
   const check = async (width, look, locale) => {
     const tag = `${width}px ${look} ${locale}`;
     // Contrast is measured on the final colours, not halfway through a fade.

@@ -1,9 +1,13 @@
-// A screen that fails says so and leads home, and the site goes on.
+// What fails says so, and the site goes on: a whole screen, or a part of one.
 import assert from 'node:assert/strict';
+import { startApi } from '../api.mjs';
 
-// The server is told of it, and of nothing about who met it.
-export async function crash({ url, open, step, api }) {
-  const { context, page } = await open({ locale: 'he-IL' }, 'crash', undefined, /e2e crash/);
+export const run = (site) => Promise.all([screen(site), part(site)]);
+
+// A screen that fails leads home. The server is told of it, and of nothing about who met it.
+async function screen({ url, open, step }) {
+  const api = await startApi(url);
+  const { context, page } = await open({ locale: 'he-IL' }, 'crash', api, /e2e crash/);
   const told = [];
   page.on('request', (r) => r.url().endsWith('/errors') && told.push(r.postDataJSON()));
   await page.goto(url);
@@ -40,4 +44,25 @@ export async function crash({ url, open, step, api }) {
   assert.equal(told.length, 1);
   await context.close();
   step('a screen that fails says so, and the way home works');
+}
+
+// Whoever is signed in has an account in the settings, which is a file of its own. With no
+// connection, or in a page left open over a release, the file does not come: the rest goes on.
+async function part({ url, open, step }) {
+  const { context, page } = await open(
+    { locale: 'he-IL', serviceWorkers: 'block' },
+    'a part that does not come',
+    undefined,
+    /ERR_FAILED|status of 401/, // the file held back, and the session, which is made up
+  );
+  await context.addInitScript(() =>
+    localStorage.setItem('fantazy-statistics:account', JSON.stringify('a'.repeat(43))),
+  );
+  await context.route('**/assets/Account-*.js', (route) => route.abort());
+  await page.goto(`${url}#/settings`);
+  await page.getByText(/^אין חיבור לשרת/).waitFor();
+  await page.getByRole('button', { name: 'English' }).click();
+  await page.getByRole('heading', { level: 1, name: 'Settings' }).waitFor();
+  await context.close();
+  step('the settings go on when the account in them cannot be loaded');
 }

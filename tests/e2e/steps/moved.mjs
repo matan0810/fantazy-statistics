@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname } from 'node:path';
+import { PATIENCE_MS } from '../lib.mjs';
 
-const ROOT = new URL('../../', import.meta.url);
+const ROOT = new URL('../../../', import.meta.url);
 const OLD = '/fantazy-statistics/';
 const TYPES = {
   '.html': 'text/html',
@@ -21,7 +22,7 @@ const OLD_PAGE = `<!doctype html><title>old</title><div id="root">old site</div>
 <script type="module" src="${OLD}assets/old.js"></script>`;
 const OLD_SCRIPT = `await navigator.serviceWorker.register('${OLD}sw.js');`;
 
-export async function moved({ browser, step }) {
+export async function run({ browser, step }) {
   let hasMoved = false;
   const file = async (path) => {
     if (hasMoved)
@@ -47,7 +48,7 @@ export async function moved({ browser, step }) {
   const old = `http://localhost:${server.address().port}${OLD}`;
 
   const context = await browser.newContext();
-  context.setDefaultTimeout(15_000);
+  context.setDefaultTimeout(PATIENCE_MS);
   await context.route(`${homepage}/**`, (route) =>
     route.fulfill({ contentType: 'text/html', body: '<h1>new site</h1>' }),
   );

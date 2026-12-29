@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 // The first visit opens the tour: each step lights a real control, with its card inside the screen
 // and off the light. The last one opens the competitions counted. It opens once.
-export async function tour({ url, open, step }) {
+export async function run({ url, open, step }) {
   const walk = async (options, stops) => {
     const { context, page } = await open(options, `tour ${options.viewport.width}`);
     await context.addInitScript(() => {
