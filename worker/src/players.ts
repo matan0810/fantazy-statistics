@@ -1,14 +1,8 @@
-import {
-  isColour,
-  isMedal,
-  MAX_PLAYERS,
-  nextColour,
-  type Colour,
-  type MedalName,
-} from '../../shared/medals';
+import { isColour, isMedal, MAX_PLAYERS, nextColour } from '../../shared/medals';
 import { cleanText, LIMITS } from '../../shared/seasonDoc';
 import type { Env } from './env';
 import { fieldsOf, HttpError, json } from './http';
+import { revisionNow } from './league';
 import { logged } from './log';
 import { limited } from './rate';
 import { adminOf, managerOf, memberOf, userOf } from './session';
@@ -31,8 +25,7 @@ async function write(env: Env, player: number, statements: Statement[]): Promise
     if (String(error).includes('UNIQUE')) throw taken();
     throw error;
   }
-  const state = await first(env.DB.prepare('SELECT revision FROM state WHERE id = 1'));
-  return json({ player, revision: state ? int(state, 'revision') : 0 });
+  return json({ player, revision: await revisionNow(env.DB) });
 }
 
 export async function known(env: Env, id: unknown): Promise<number> {
@@ -43,32 +36,25 @@ export async function known(env: Env, id: unknown): Promise<number> {
   return id;
 }
 
-/** A medal of the gallery that nobody else wears. */
-async function free(env: Env, medal: unknown, player: number): Promise<MedalName> {
-  if (!isMedal(medal)) throw new HttpError(400, 'Unknown medal');
-  const other = await first(
-    env.DB.prepare('SELECT id FROM players WHERE medal = ?1 AND id <> ?2').bind(medal, player),
-  );
-  if (other) throw taken();
-  return medal;
-}
+/** What a player wears is one of those there are, and theirs alone. */
+const WORN = { medal: isMedal, color: isColour };
 
-/** A colour of the palette that nobody else has, so two lines of a chart never look the same. */
-async function freeColour(env: Env, colour: unknown, player: number): Promise<Colour> {
-  if (!isColour(colour)) throw new HttpError(400, 'Unknown colour');
+/** The medal or the colour asked for, once it is one that no other player has. */
+async function free(env: Env, what: keyof typeof WORN, asked: unknown, player: number) {
+  if (typeof asked !== 'string' || !WORN[what](asked)) throw new HttpError(400, `Unknown ${what}`);
   const other = await first(
-    env.DB.prepare('SELECT id FROM players WHERE color = ?1 AND id <> ?2').bind(colour, player),
+    env.DB.prepare(`SELECT id FROM players WHERE ${what} = ?1 AND id <> ?2`).bind(asked, player),
   );
   if (other) throw taken();
-  return colour;
+  return asked;
 }
 
 /** A player's medal, and their colour when it is sent (a page saved before there was one sends none). */
 async function wear(env: Env, player: number, look: Record<string, unknown>) {
-  const medal = await free(env, look.medal, player);
+  const medal = await free(env, 'medal', look.medal, player);
   const set = env.DB.prepare('UPDATE players SET medal = ?1 WHERE id = ?2').bind(medal, player);
   if (look.color === undefined) return write(env, player, [set]);
-  const colour = await freeColour(env, look.color, player);
+  const colour = await free(env, 'color', look.color, player);
   return write(env, player, [
     set,
     // Two at the same moment for one colour: whoever is second keeps the one they had.
@@ -102,7 +88,7 @@ export async function addPlayer(request: Request, env: Env): Promise<Response> {
   const state = await first(env.DB.prepare('SELECT last_player FROM state WHERE id = 1'));
   const id =
     Math.max(state ? int(state, 'last_player') : 0, ...players.map((p) => int(p, 'id'))) + 1;
-  const medal = await free(env, body.medal, id);
+  const medal = await free(env, 'medal', body.medal, id);
   const colour = nextColour(players.map((p) => text(p, 'color')));
   return write(env, id, [
     env.DB.prepare('UPDATE state SET last_player = ?1 WHERE id = 1').bind(id),
@@ -113,7 +99,10 @@ export async function addPlayer(request: Request, env: Env): Promise<Response> {
   ]);
 }
 
-/** POST /admin/player/remove {player}: only one with no result, so no season can lose anyone. Admins alone: it is for good. */
+/**
+ * POST /admin/player/remove {player}: only one with no result, so no season can lose anyone.
+ * Admins alone: it is for good.
+ */
 export async function removePlayer(request: Request, env: Env): Promise<Response> {
   await adminOf(request, env);
   const player = await known(env, (await fieldsOf(request, ['player'])).player);
@@ -134,7 +123,10 @@ export async function giveMedal(request: Request, env: Env): Promise<Response> {
   return wear(env, await known(env, body.player), body);
 }
 
-/** POST /me/medal {medal, color?}: one's own, and nobody else's: the player is the session's, not the body's. */
+/**
+ * POST /me/medal {medal, color?}: one's own, and nobody else's: the player is the session's, not
+ * the body's.
+ */
 export async function chooseLook(request: Request, env: Env): Promise<Response> {
   const user = await userOf(request, env);
   await limited(env, 'WRITE_LIMITER', user, 'medal');

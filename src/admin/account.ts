@@ -1,5 +1,5 @@
 import { DEVICE_SECRET } from '../../shared/account';
-import { sha256 } from '../../shared/hash';
+import { randomHex, sha256 } from '../../shared/hash';
 import { endSession, openSession } from './api';
 import { read, readToken } from './token';
 import { SAVED } from '../saved';
@@ -12,9 +12,7 @@ export const signInBack = () => read(SAVED.signInFor, BACK) ?? ADMIN;
 
 /** Off to Google, through the server, and back. Throws where nothing can be stored. */
 export async function beginSignIn(back: string): Promise<void> {
-  const secret = [...crypto.getRandomValues(new Uint8Array(32))]
-    .map((byte) => byte.toString(16).padStart(2, '0'))
-    .join('');
+  const secret = randomHex();
   localStorage.setItem(SAVED.signIn, JSON.stringify(secret));
   localStorage.setItem(SAVED.signInFor, JSON.stringify(back));
   window.location.assign(`${__API_ORIGIN__}/auth/google?device=${await sha256(secret)}`);

@@ -18,7 +18,7 @@ export async function readLeague(sql: Sql): Promise<RawLeague> {
     all(sql.prepare('SELECT * FROM results ORDER BY season_id, rank IS NULL, rank, player_id')),
     all(sql.prepare('SELECT * FROM proofs ORDER BY season_id, position')),
   ]);
-  const paths: Record<string, string[]> = {};
+  const paths: Partial<Record<string, string[]>> = {};
   for (const row of proofs) (paths[int(row, 'season_id')] ??= []).push(text(row, 'path'));
   return {
     players: players.map((row) => ({
@@ -53,11 +53,19 @@ export async function readLeague(sql: Sql): Promise<RawLeague> {
 const names = (header: string | null, tag: string) =>
   (header ?? '').split(',').some((entry) => entry.trim().replace(/^W\//, '') === tag);
 
-/** GET /league (`shared/leagueDoc.ts`): open to all, as the site is. A device that has the latest gets a bare 304. */
+/** The number of the league's last change; 0 while there is no league yet. */
+export async function revisionNow(sql: Sql): Promise<number> {
+  const state = await first(sql.prepare('SELECT revision FROM state WHERE id = 1'));
+  return state ? int(state, 'revision') : 0;
+}
+
+/**
+ * GET /league (`shared/leagueDoc.ts`): open to all, as the site is. A device that has the latest
+ * gets a bare 304.
+ */
 export async function getLeague(request: Request, env: Env): Promise<Response> {
   await limited(env, 'READ_LIMITER', address(request));
-  const state = await first(env.DB.prepare('SELECT revision FROM state WHERE id = 1'));
-  const revision = state ? int(state, 'revision') : 0;
+  const revision = await revisionNow(env.DB);
   // An empty league would look like a real answer: better none, and the site keeps its own.
   if (revision === 0) throw new HttpError(503, 'No data yet');
 

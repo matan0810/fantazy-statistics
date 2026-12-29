@@ -1,13 +1,13 @@
 import { IDLE_YEARS } from '../../shared/account';
 import { DEVICE_ERROR_DAYS } from '../../shared/errorReport';
-import { dayOfUse, USE_KEEP_DAYS } from '../../shared/usage';
-import { ERROR_DAYS } from '../../shared/site';
 import { INVITE_MS } from '../../shared/medals';
+import { ERROR_DAYS } from '../../shared/site';
+import { DAY_MS } from '../../shared/time';
+import { dayOfUse, USE_KEEP_DAYS } from '../../shared/usage';
 import { SIGN_IN_MS } from './auth';
 import type { Env } from './env';
 import { adminCodes, CODE_MS } from './session';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 /** Leap years are not cut short. */
 export const IDLE_ACCOUNT_MS = IDLE_YEARS * 365.25 * DAY_MS;
 /** The daily check asks for yesterday's alone. */
@@ -19,27 +19,33 @@ export const LOG_ROWS = 1000;
 const IDLE = 'last_seen_at < ?1 AND substr(id, 1, 12) NOT IN (SELECT value FROM json_each(?2))';
 
 /**
- * Deletes what has had its time, on the Worker's schedule (`wrangler.jsonc`), so nothing waits
- * for a request: sign-ins under way, codes, links to join, sessions, counters, a message to everyone
- * whose time is over, failures not seen for long, errors of devices, old days' sums of use and of refusals, accounts nobody used but an admin's, the old end of the log, and pictures that no season and no change in the log holds.
+ * Deletes what has had its time, on the Worker's schedule (`wrangler.jsonc`), so nothing waits for
+ * a request: first what one column dates, then accounts nobody used but an admin's, the old end of
+ * the log, and pictures that no season and no change in the log holds.
  */
 export async function cleanUp(env: Env, now: number = Date.now()): Promise<void> {
   const sql = env.DB;
+  const daysAgo = (days: number) => now - days * DAY_MS;
+  /** What is before the third of each is over. A null is never before anything. */
+  const over: [table: string, column: string, before: number | string][] = [
+    ['sign_ins', 'created_at', now - SIGN_IN_MS],
+    ['sign_in_codes', 'created_at', now - CODE_MS],
+    ['invites', 'created_at', now - INVITE_MS],
+    ['group_invite', 'created_at', now - INVITE_MS],
+    ['sessions', 'expires_at', now],
+    ['counters', 'until', now],
+    // A message to everyone; signing in stays stopped until an admin allows it.
+    ['site_state', 'until', now],
+    ['server_errors', 'last_at', daysAgo(ERROR_DAYS)],
+    ['device_errors', 'first_at', daysAgo(DEVICE_ERROR_DAYS)],
+    ['uses', 'day', dayOfUse(daysAgo(USE_KEEP_DAYS))],
+    ['refusals', 'day', dayOfUse(daysAgo(REFUSAL_DAYS))],
+  ];
   const idle = [now - IDLE_ACCOUNT_MS, JSON.stringify(adminCodes(env))] as const;
   await sql.batch([
-    sql.prepare('DELETE FROM sign_ins WHERE created_at < ?1').bind(now - SIGN_IN_MS),
-    sql.prepare('DELETE FROM sign_in_codes WHERE created_at < ?1').bind(now - CODE_MS),
-    sql.prepare('DELETE FROM invites WHERE created_at < ?1').bind(now - INVITE_MS),
-    sql.prepare('DELETE FROM group_invite WHERE created_at < ?1').bind(now - INVITE_MS),
-    sql.prepare('DELETE FROM sessions WHERE expires_at < ?1').bind(now),
-    sql.prepare('DELETE FROM counters WHERE until < ?1').bind(now),
-    sql.prepare('DELETE FROM site_state WHERE until < ?1').bind(now),
-    sql.prepare('DELETE FROM server_errors WHERE last_at < ?1').bind(now - ERROR_DAYS * DAY_MS),
-    sql
-      .prepare('DELETE FROM device_errors WHERE first_at < ?1')
-      .bind(now - DEVICE_ERROR_DAYS * DAY_MS),
-    sql.prepare('DELETE FROM uses WHERE day < ?1').bind(dayOfUse(now - USE_KEEP_DAYS * DAY_MS)),
-    sql.prepare('DELETE FROM refusals WHERE day < ?1').bind(dayOfUse(now - REFUSAL_DAYS * DAY_MS)),
+    ...over.map(([table, column, before]) =>
+      sql.prepare(`DELETE FROM ${table} WHERE ${column} < ?1`).bind(before),
+    ),
     // The code in the log is the start of the account's id, with dashes (shared/account.ts).
     sql
       .prepare(
@@ -61,6 +67,6 @@ export async function cleanUp(env: Env, now: number = Date.now()): Promise<void>
            AND NOT EXISTS (SELECT 1 FROM changes
              WHERE instr(coalesce(before, '') || coalesce(after, ''), pictures.path))`,
       )
-      .bind(now - DAY_MS),
+      .bind(daysAgo(1)),
   ]);
 }

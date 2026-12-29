@@ -87,10 +87,26 @@ function readIdToken(token: unknown, clientId: string, nonce: string, now: numbe
 }
 
 /**
- * GET /auth/google/callback: Google's answer. The code is exchanged for an ID token straight
- * from Google over TLS, which OpenID Connect (Core, 3.1.3.7) lets a server trust without
- * checking its signature; its claims are checked all the same.
+ * The ID token Google gives for its code, or undefined when it gives none. It comes straight from
+ * Google over TLS, which OpenID Connect (Core, 3.1.3.7) lets a server trust without checking its
+ * signature; `readIdToken` checks its claims all the same.
  */
+async function exchange(fields: Record<string, string>): Promise<unknown> {
+  try {
+    const answer = await fetch(TOKEN_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ ...fields, grant_type: 'authorization_code' }),
+      signal: AbortSignal.timeout(ANSWER_MS),
+    });
+    const body: unknown = answer.ok ? await answer.json() : null;
+    return isObject(body) ? body.id_token : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** GET /auth/google/callback: back from Google, with a code or with nothing. */
 export async function finishSignIn(request: Request, env: Env): Promise<Response> {
   const params = new URL(request.url).searchParams;
   const state = params.get('state') ?? '';
@@ -105,22 +121,13 @@ export async function finishSignIn(request: Request, env: Env): Promise<Response
   if (!started) return toSite(env, { error: 'expired' });
   const code = params.get('code');
   if (!code) return toSite(env, { error: 'cancelled' });
-  const body: unknown = await fetch(TOKEN_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      code,
-      client_id: clientId,
-      client_secret: secret,
-      redirect_uri: callbackUrl(request),
-      grant_type: 'authorization_code',
-      code_verifier: text(started, 'verifier'),
-    }),
-    signal: AbortSignal.timeout(ANSWER_MS),
-  })
-    .then((answer) => (answer.ok ? answer.json() : null))
-    .catch(() => null);
-  const idToken = isObject(body) ? body.id_token : undefined;
+  const idToken = await exchange({
+    code,
+    client_id: clientId,
+    client_secret: secret,
+    redirect_uri: callbackUrl(request),
+    code_verifier: text(started, 'verifier'),
+  });
   const sub = readIdToken(idToken, clientId, await nonceOf(env, state), now);
   if (!sub) return toSite(env, { error: 'failed' });
   const user = await keyed(env, `google:${sub}`);

@@ -1,3 +1,5 @@
+import { DAY_MS } from './time.ts';
+
 /** The medals there are to wear: each is a drawing in art/masks/ and a picture in public/medals/. */
 export const MEDALS = [
   'shark-fin',
@@ -52,7 +54,7 @@ export type MedalName = (typeof MEDALS)[number];
 export const isMedal = (v: unknown): v is MedalName => MEDALS.some((name) => name === v);
 
 /** How long a link connects whoever opens it to a player: a personal one, or the group's. */
-export const INVITE_MS = 7 * 24 * 60 * 60 * 1000;
+export const INVITE_MS = 7 * DAY_MS;
 
 /** More would not fit a season's form, or a screen. */
 export const MAX_PLAYERS = 40;

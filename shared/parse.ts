@@ -18,6 +18,9 @@ type Json = Record<string, unknown>;
 export const isObject = (v: unknown): v is Json =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v);
+/** What can be counted: whole, exact and not below nothing. */
+export const isCount = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
 const isText = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
 export const isCompetition = (v: unknown): v is CompetitionId =>
   COMPETITION_IDS.some((id) => id === v);

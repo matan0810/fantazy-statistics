@@ -1,5 +1,6 @@
 import { pathToFileURL } from 'node:url';
 import { FREE } from '../shared/site.ts';
+import { DAY_MS } from '../shared/time.ts';
 import { isJson, numberAt, numbersOnly, setUp, type Alert, type Told } from './watch.ts';
 
 /**
@@ -87,7 +88,7 @@ export function crossed({ databaseBytes, refusals, day }: Usage): Crossed[] {
   ];
 }
 
-const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
+const MONTH_MS = 30 * DAY_MS;
 
 /** The lines the owner was not told of yet. */
 export const untold = (lines: Crossed[], told: Told[], now: number): Crossed[] =>
@@ -129,7 +130,7 @@ async function main() {
   if (!tools) return;
   const { account, cloud, issues } = tools;
   const dateOf = (at: number) => new Date(at).toISOString().slice(0, 10);
-  const day = dateOf(Date.now() - 24 * 60 * 60 * 1000);
+  const day = dateOf(Date.now() - DAY_MS);
   const variables = {
     account,
     day,

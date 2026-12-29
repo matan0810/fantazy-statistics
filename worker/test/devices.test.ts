@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DAY_MS } from '../../shared/time';
 import { ERROR_BROWSERS_MAX, ERRORS_PER_DAY } from '../../shared/errorReport';
 import { PER_MINUTE } from '../../shared/limits';
 import { parseSiteOverview } from '../../shared/site';
@@ -8,7 +9,6 @@ import { sumsOfUse } from '../src/devices';
 import { call, env } from './client';
 import { admin, as, count, signIn } from './google';
 
-const DAY = 24 * 60 * 60 * 1000;
 const ERROR = {
   message: 'TypeError: x is not a function',
   file: 'index-A1.js',
@@ -135,7 +135,7 @@ describe('use', () => {
     const add = (daysAgo: number, devices: number) =>
       env.DB.raw
         .prepare("INSERT INTO uses VALUES (?, 'visit', ?)")
-        .run(dayOfUse(now - daysAgo * DAY), devices);
+        .run(dayOfUse(now - daysAgo * DAY_MS), devices);
     [1, 10, 100, 1000, 10_000].forEach((n, i) => add([0, 6, 7, 29, 30][i] ?? 0, n));
     expect((await sumsOfUse(env, now)).visit).toEqual({ week: 11, month: 1111 });
   });
@@ -152,7 +152,7 @@ it('errors go 90 days after they were first met, and sums after 400 days', async
   await send();
   await post('/uses', { uses: ['visit'] });
   const left = async (days: number) => {
-    await cleanUp(env, Date.now() + days * DAY);
+    await cleanUp(env, Date.now() + days * DAY_MS);
     return [count('device_errors'), count('uses')];
   };
   expect(await left(89)).toEqual([1, 1]);

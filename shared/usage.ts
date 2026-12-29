@@ -1,4 +1,4 @@
-import { isObject } from './parse.ts';
+import { isCount, isObject } from './parse.ts';
 
 /**
  * What the site counts of its use: how many devices opened it on a day, and how many of them signed
@@ -41,7 +41,7 @@ export interface UseSums {
 export function parseUseSums(raw: unknown): Record<Use, UseSums> {
   const sums = (use: Use): UseSums => {
     const of = isObject(raw) ? raw[use] : undefined;
-    if (isObject(of) && typeof of.week === 'number' && typeof of.month === 'number')
+    if (isObject(of) && isCount(of.week) && isCount(of.month))
       return { week: of.week, month: of.month };
     throw new Error('Invalid sums of use');
   };

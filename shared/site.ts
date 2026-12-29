@@ -1,5 +1,5 @@
 import { DEVICE_ERRORS_SHOWN, parseDeviceError, type DeviceError } from './errorReport.ts';
-import { isObject } from './parse.ts';
+import { isCount, isObject } from './parse.ts';
 import { cleanText } from './seasonDoc.ts';
 import { parseUseSums, type Use, type UseSums } from './usage.ts';
 
@@ -92,9 +92,6 @@ export interface SiteOverview {
   /** Devices, each once a day. */
   uses: Record<Use, UseSums>;
 }
-
-const isCount = (v: unknown): v is number =>
-  typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
 
 function parseError(raw: unknown): ServerError {
   if (

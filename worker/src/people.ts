@@ -7,7 +7,7 @@ import { keyed } from './pepper';
 import { known, taken } from './players';
 import { limited } from './rate';
 import { adminOf, isAdmin, managerOf, memberOf, userOf } from './session';
-import { all, first, int, text } from './sql';
+import { all, first, int, text, type Statement } from './sql';
 import { newToken } from './tokens';
 
 // Which account is which player. A link connects them: a personal one, to one player, once; or the
@@ -67,9 +67,11 @@ export async function disconnect(request: Request, env: Env): Promise<Response> 
   const member = await first(
     env.DB.prepare('SELECT user, manager FROM members WHERE player_id = ?1').bind(player),
   );
-  if (member && !by.admin && text(member, 'user') !== by.user)
-    if (int(member, 'manager') === 1 || isAdmin(env, text(member, 'user')))
-      throw new HttpError(403, 'Not allowed');
+  if (member && !by.admin) {
+    const user = text(member, 'user');
+    const manages = int(member, 'manager') === 1 || isAdmin(env, user);
+    if (manages && user !== by.user) throw new HttpError(403, 'Not allowed');
+  }
   await env.DB.batch([
     ...['members', 'invites'].map((table) =>
       env.DB.prepare(`DELETE FROM ${table} WHERE player_id = ?1`).bind(player),
@@ -79,42 +81,54 @@ export async function disconnect(request: Request, env: Env): Promise<Response> 
   return noContent();
 }
 
-/** POST /admin/manager {player, manager}: names a connected player a manager, or no longer. Admins alone. */
+/**
+ * POST /admin/manager {player, manager}: names a connected player a manager, or no longer. Admins
+ * alone.
+ */
 export async function nameManager(request: Request, env: Env): Promise<Response> {
   await adminOf(request, env);
   const { player, manager } = await fieldsOf(request, ['player', 'manager']);
   if (typeof manager !== 'boolean') throw new HttpError(400, 'Invalid request');
   const id = await known(env, player);
-  const done = await first(
-    env.DB.prepare('UPDATE members SET manager = ?1 WHERE player_id = ?2 RETURNING player_id').bind(
-      manager ? 1 : 0,
-      id,
-    ),
+  const member = await first(
+    env.DB.prepare('SELECT manager FROM members WHERE player_id = ?1').bind(id),
   );
-  if (!done) throw new HttpError(409, 'Not connected');
-  await logged(env, manager ? 'manager' : 'manager-end').run();
+  if (!member) throw new HttpError(409, 'Not connected');
+  if (int(member, 'manager') !== Number(manager))
+    await env.DB.batch([
+      env.DB.prepare('UPDATE members SET manager = ?1 WHERE player_id = ?2').bind(
+        Number(manager),
+        id,
+      ),
+      logged(env, manager ? 'manager' : 'manager-end'),
+    ]);
   return noContent();
 }
 
-/** GET /admin/people: who is connected, who manages, which personal links and whether the group's still work. */
+const playersOf = async (found: Statement): Promise<number[]> =>
+  (await all(found)).map((row) => int(row, 'player_id'));
+/** The players someone is already. */
+const membersOf = (env: Env) =>
+  playersOf(env.DB.prepare('SELECT player_id FROM members ORDER BY player_id'));
+
+/**
+ * GET /admin/people: who is connected, who manages, which personal links still work, and whether
+ * the group's does.
+ */
 export async function people(request: Request, env: Env): Promise<Response> {
   await managerOf(request, env);
   const since = Date.now() - INVITE_MS;
-  const [members, invited, group] = await Promise.all([
-    all(env.DB.prepare('SELECT player_id, manager FROM members ORDER BY player_id')),
-    all(
+  const [members, managers, invited, group] = await Promise.all([
+    membersOf(env),
+    playersOf(env.DB.prepare('SELECT player_id FROM members WHERE manager = 1 ORDER BY player_id')),
+    playersOf(
       env.DB.prepare(
         'SELECT player_id FROM invites WHERE created_at >= ?1 ORDER BY player_id',
       ).bind(since),
     ),
     first(env.DB.prepare('SELECT id FROM group_invite WHERE created_at >= ?1').bind(since)),
   ]);
-  return json({
-    members: members.map((row) => int(row, 'player_id')),
-    managers: members.filter((row) => int(row, 'manager') === 1).map((r) => int(r, 'player_id')),
-    invited: invited.map((row) => int(row, 'player_id')),
-    group: Boolean(group),
-  });
+  return json({ members, managers, invited, group: group !== undefined });
 }
 
 const spent = () => new HttpError(404, 'The link was used or has expired');
@@ -140,8 +154,7 @@ export async function openGroup(request: Request, env: Env): Promise<Response> {
   const user = await userOf(request, env);
   await limited(env, 'WRITE_LIMITER', user, 'join');
   await checkGroup(env, codeOf((await fieldsOf(request, ['code'])).code));
-  const members = await all(env.DB.prepare('SELECT player_id FROM members ORDER BY player_id'));
-  return json({ members: members.map((row) => int(row, 'player_id')) });
+  return json({ members: await membersOf(env) });
 }
 
 /**

@@ -184,6 +184,15 @@ describe('the log of the players', () => {
     }
   });
 
+  it('says nothing of a manager who was one already', async () => {
+    const token = await admin();
+    await member(2, 'nati');
+    const before = count('changes');
+    for (const manager of [false, true, true])
+      expect((await send('/admin/manager', { player: 2, manager }, token)).status).toBe(204);
+    expect(count('changes') - before).toBe(1);
+  });
+
   it('is only for admins, and has nothing to undo', async () => {
     const token = await admin();
     const nati = await member(2, 'nati');

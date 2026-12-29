@@ -31,6 +31,7 @@ old `gh-pages` branch), dated by that deploy.
 - A window closes by a press outside it only when the press began there, so choosing text inside loses nothing that was typed.
 - The share menu and a player's menu work with the arrow keys, and the focus goes back to their button.
 - Naming a manager is asked like every other question, with Cancel in focus.
+- Naming a manager who is one already adds no line to the admins' log.
 - On a slow connection a new version is always saved for the next visit.
 - The longest wait for a title counts the seasons of one year in the order they are in everywhere else. The figure changes, from 5 to 4, only when both the Champions League and the Israeli league are counted.
 

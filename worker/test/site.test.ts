@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseSiteOverview } from '../../shared/site';
+import { DAY_MS } from '../../shared/time';
 import { cleanUp } from '../src/cleanup';
 import entry from '../src/index';
 import { call, env } from './client';
 import { admin, as, count, send, signIn, visit } from './google';
 
-const DAY = 24 * 60 * 60 * 1000;
 const HELLO = { he: 'העונה החדשה מתחילה ביום שלישי', en: 'The new season starts on Tuesday' };
 
 const seen = async () => (await call('/site')).json();
@@ -28,15 +28,15 @@ describe('the message to everyone', () => {
     expect(await seen()).toEqual({ message: null });
     const answer = await send('/admin/message', { ...HELLO, days: 3 }, token);
     const { message } = parseSiteOverview(await answer.json());
-    expect(Math.abs((message?.until ?? 0) - Date.now() - 3 * DAY)).toBeLessThan(5000);
+    expect(Math.abs((message?.until ?? 0) - Date.now() - 3 * DAY_MS)).toBeLessThan(5000);
     expect(await seen()).toEqual({ message: HELLO });
 
-    vi.useFakeTimers({ now: Date.now() + 3 * DAY + 5000, toFake: ['Date'] });
+    vi.useFakeTimers({ now: Date.now() + 3 * DAY_MS + 5000, toFake: ['Date'] });
     expect(await seen()).toEqual({ message: null });
     vi.useRealTimers();
-    await cleanUp(env, Date.now() + DAY);
+    await cleanUp(env, Date.now() + DAY_MS);
     expect(count('site_state')).toBe(1);
-    await cleanUp(env, Date.now() + 4 * DAY);
+    await cleanUp(env, Date.now() + 4 * DAY_MS);
     expect(count('site_state')).toBe(0);
 
     await send('/admin/message', { he: 'שלום', en: null, days: 1 }, token);
@@ -131,9 +131,9 @@ describe('the numbers and the health', () => {
       /aaaa|10\.0|gone|pictures/,
     );
     env.DB.raw.exec('ALTER TABLE gone RENAME TO pictures');
-    await cleanUp(env, Date.now() + 89 * DAY);
+    await cleanUp(env, Date.now() + 89 * DAY_MS);
     expect(count('server_errors')).toBe(2);
-    await cleanUp(env, Date.now() + 91 * DAY);
+    await cleanUp(env, Date.now() + 91 * DAY_MS);
     expect(count('server_errors')).toBe(0);
   });
 });

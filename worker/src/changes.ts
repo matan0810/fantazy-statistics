@@ -12,7 +12,7 @@ import {
 import type { League } from '../../shared/types';
 import type { Env } from './env';
 import { fieldsOf, HttpError, json } from './http';
-import { readLeague } from './league';
+import { readLeague, revisionNow } from './league';
 import { isOpen, openSeasons } from './locks';
 import { adminOf, confirmedUntil, spendConfirmation } from './session';
 import { all, first, int, intOrNull, textOrNull, type Row, type Statement } from './sql';
@@ -89,7 +89,7 @@ async function write(
   also: Statement[] = [],
 ): Promise<Response> {
   const { id, before, after, undoes } = change;
-  const kept = (doc: SeasonDoc | null) => (doc ? JSON.stringify(doc) : null);
+  const asSaved = (doc: SeasonDoc | null) => (doc ? JSON.stringify(doc) : null);
   try {
     await env.DB.batch([
       env.DB.prepare(
@@ -100,11 +100,10 @@ async function write(
       ...also,
       env.DB.prepare(
         'INSERT INTO changes (at, by_code, season_id, before, after, undoes) VALUES (?1, ?2, ?3, ?4, ?5, ?6)',
-      ).bind(Date.now(), accountCode(user), id, kept(before), kept(after), undoes),
+      ).bind(Date.now(), accountCode(user), id, asSaved(before), asSaved(after), undoes),
     ]);
   } catch (error) {
-    const now = await first(env.DB.prepare('SELECT revision FROM state WHERE id = 1'));
-    if (now && int(now, 'revision') !== revision) throw stale();
+    if ((await revisionNow(env.DB)) !== revision) throw stale();
     throw error;
   }
   return json({ season: id, revision: revision + 1 });
@@ -154,7 +153,8 @@ export async function saveSeason(request: Request, env: Env): Promise<Response> 
   return write(env, user, revision, { id, before, after, undoes: null });
 }
 
-const kept = (row: Row, key: string): SeasonDoc | null => {
+/** The season as a line of the log keeps it, before or after its change. */
+const seasonIn = (row: Row, key: 'before' | 'after'): SeasonDoc | null => {
   const saved = textOrNull(row, key);
   return saved === null ? null : parseSeasonDoc(JSON.parse(saved));
 };
@@ -178,8 +178,8 @@ export async function undo(request: Request, env: Env): Promise<Response> {
   // In a locked season only a fresh change is taken back, and a taking back stays.
   const fresh = Date.now() - int(row, 'at') < TAKE_BACK_MS && intOrNull(row, 'undoes') === null;
   if (now && !fresh && !(await isOpen(env.DB, id))) throw locked();
-  if (!sameSeason(now, kept(row, 'after'))) throw stale();
-  const before = kept(row, 'before');
+  if (!sameSeason(now, seasonIn(row, 'after'))) throw stale();
+  const before = seasonIn(row, 'before');
   fits(league, id, before);
   return write(env, user, revision, { id, before: now, after: before, undoes: change });
 }
@@ -208,7 +208,10 @@ export async function correct(request: Request, env: Env): Promise<Response> {
   return write(env, user, revision, change, [await spendConfirmation(request, env)]);
 }
 
-/** GET /admin/overview: the seasons that are open, until when one correction may be made, and the latest changes, newest first. */
+/**
+ * GET /admin/overview: the seasons that are open, until when one correction may be made, and the
+ * latest changes, newest first.
+ */
 export async function overview(request: Request, env: Env): Promise<Response> {
   await adminOf(request, env);
   const confirmed = await confirmedUntil(request, env);
@@ -223,8 +226,8 @@ export async function overview(request: Request, env: Env): Promise<Response> {
       at: int(row, 'at'),
       by: textOrNull(row, 'by_code'),
       season: int(row, 'season_id'),
-      before: kept(row, 'before'),
-      after: kept(row, 'after'),
+      before: seasonIn(row, 'before'),
+      after: seasonIn(row, 'after'),
       undoes: intOrNull(row, 'undoes'),
       opening: textOrNull(row, 'reason') !== null,
       site: textOrNull(row, 'site'),

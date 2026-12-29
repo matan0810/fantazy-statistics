@@ -1,4 +1,4 @@
-import { isObject } from './parse.ts';
+import { isCount, isObject } from './parse.ts';
 
 /**
  * An error the site met on a visitor's device: what the site sends and the Worker accepts. Nothing
@@ -94,8 +94,6 @@ export function parseErrorReport(raw: unknown): ErrorReport | undefined {
   const clean = cleanMessage(message);
   return clean ? { message: clean, file, at, screen, version, browser, crash } : undefined;
 }
-
-const isCount = (v: unknown): v is number => Number.isSafeInteger(v) && Number(v) >= 0;
 
 /** An error in the Worker's answer to an admin; throws on anything else. */
 export function parseDeviceError(raw: unknown): DeviceError {

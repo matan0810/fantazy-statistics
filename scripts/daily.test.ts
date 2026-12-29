@@ -2,11 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { env } from '../worker/test/client';
 import { recordError } from '../worker/src/errors';
 import { FREE } from '../shared/site';
+import { DAY_MS } from '../shared/time';
 import { alertOf, NEW_FAILURES, since } from './failures';
 import { crossed, dayOf, REFUSALS, untold } from './usage';
 import { cloudflare, github, numbersOnly, type Told } from './watch';
 
-const DAY = 24 * 60 * 60 * 1000;
 const issue = (over: Partial<Told> = {}): Told => ({
   title: 'x',
   open: true,
@@ -82,8 +82,8 @@ describe('the free plan', () => {
     });
     const told = lines.map(({ title }) => issue({ title, open: false, createdAt: 0 }));
     expect(untold(lines, [], 0)).toHaveLength(2);
-    expect(untold(lines, told, 29 * DAY)).toEqual([]);
-    expect(untold(lines, told, 31 * DAY).map((l) => l.title)).toEqual([
+    expect(untold(lines, told, 29 * DAY_MS)).toEqual([]);
+    expect(untold(lines, told, 31 * DAY_MS).map((l) => l.title)).toEqual([
       'Free plan: requests in a day passed 80%',
     ]);
   });

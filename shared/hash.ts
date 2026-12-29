@@ -1,5 +1,9 @@
-const hex = (bytes: ArrayBuffer): string =>
+/** Bytes in lower-case hex. */
+const hex = (bytes: ArrayBuffer | Uint8Array): string =>
   [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+/** 256 random bits, in hex. */
+export const randomHex = (): string => hex(crypto.getRandomValues(new Uint8Array(32)));
 
 /** SHA-256 of a text, in lower-case hex: Web Crypto, so the Worker and the tests share it. */
 export async function sha256(text: string): Promise<string> {

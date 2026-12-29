@@ -1,6 +1,7 @@
 import { accountCode, DEVICE_SECRET, TOKEN } from '../../shared/account';
 import { CONFIRM_MS } from '../../shared/lock';
 import { sha256 } from '../../shared/hash';
+import { DAY_MS } from '../../shared/time';
 import type { Env } from './env';
 import { fieldsOf, HttpError, json, noContent } from './http';
 import { hasPepper, keyed } from './pepper';
@@ -13,7 +14,7 @@ import { newToken } from './tokens';
 
 /** How long a finished sign-in's code may be traded for the session. */
 export const CODE_MS = 2 * 60 * 1000;
-const SESSION_MS = 365 * 24 * 60 * 60 * 1000;
+const SESSION_MS = 365 * DAY_MS;
 
 /** Makes or finds the account, and the code that opens one session for it, on one device. */
 export async function giveCode(
@@ -39,8 +40,12 @@ export async function giveCode(
 export async function startSession(request: Request, env: Env): Promise<Response> {
   await limited(env, 'SIGN_IN_LIMITER', address(request), 'session');
   const { code, secret } = await fieldsOf(request, ['code', 'secret']);
-  if (typeof code !== 'string' || !TOKEN.test(code)) throw new HttpError(400, 'Invalid code');
-  if (typeof secret !== 'string' || !DEVICE_SECRET.test(secret))
+  if (
+    typeof code !== 'string' ||
+    typeof secret !== 'string' ||
+    !TOKEN.test(code) ||
+    !DEVICE_SECRET.test(secret)
+  )
     throw new HttpError(400, 'Invalid code');
   const now = Date.now();
   const row = await first(
@@ -150,7 +155,10 @@ export async function memberOf(
   return row ? { player: int(row, 'player_id'), manager: int(row, 'manager') === 1 } : null;
 }
 
-/** GET /me: the account's code, which an admin gives the owner, whether it is one already, which player it is and whether they manage the players. */
+/**
+ * GET /me: the account's code, which an admin gives the owner, whether it is one already, which
+ * player it is and whether they manage the players.
+ */
 export async function me(request: Request, env: Env): Promise<Response> {
   const user = await userOf(request, env);
   const member = await memberOf(env, user);
@@ -165,11 +173,9 @@ export async function me(request: Request, env: Env): Promise<Response> {
 /** DELETE /me: the account and its sessions; what it changed stays in the log, with no one's code. */
 export async function deleteMe(request: Request, env: Env): Promise<Response> {
   const user = await userOf(request, env);
-  await env.DB.batch(forget(env, user));
+  await env.DB.batch([
+    env.DB.prepare('UPDATE changes SET by_code = NULL WHERE by_code = ?1').bind(accountCode(user)),
+    env.DB.prepare('DELETE FROM users WHERE id = ?1').bind(user),
+  ]);
   return noContent();
 }
-
-const forget = (env: Env, user: string) => [
-  env.DB.prepare('UPDATE changes SET by_code = NULL WHERE by_code = ?1').bind(accountCode(user)),
-  env.DB.prepare('DELETE FROM users WHERE id = ?1').bind(user),
-];

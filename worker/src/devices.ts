@@ -16,6 +16,7 @@ import {
   type Use,
   type UseSums,
 } from '../../shared/usage';
+import { DAY_MS } from '../../shared/time';
 import type { Env } from './env';
 import { HttpError, noContent, readJson } from './http';
 import { address, capped, limited } from './rate';
@@ -23,10 +24,9 @@ import { all, int, text } from './sql';
 
 /**
  * What visitors' devices tell of themselves: the errors they met and that they came. Neither call
- * looks at a session, so nothing ties what is kept to an account; both are limited by address and for everyone together.
+ * looks at a session, so nothing ties what is kept to an account; both are limited by address and
+ * for everyone together.
  */
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** POST /errors: the same error in the same version is one row, however many devices meet it. */
 export async function addDeviceError(request: Request, env: Env): Promise<Response> {

@@ -1,4 +1,5 @@
 import { ERRORS_SHOWN, isMessageDays, parseMessage, type SiteOverview } from '../../shared/site';
+import { DAY_MS } from '../../shared/time';
 import { deviceErrors, sumsOfUse } from './devices';
 import type { Env } from './env';
 import { fieldsOf, HttpError, json } from './http';
@@ -8,8 +9,6 @@ import { adminOf } from './session';
 import { all, asRow, first, int, intOrNull, text, type Sql } from './sql';
 
 /** The site as a whole: what an admin says to everyone, its numbers and health, and stopping sign-in. */
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 async function messageNow(sql: Sql) {
   const row = await first(
@@ -32,7 +31,8 @@ export async function getSite(request: Request, env: Env): Promise<Response> {
   return json({ message: now && { he: now.he, en: now.en } });
 }
 
-async function overview(env: Env): Promise<Response> {
+/** How the site stands now: the answer to an admin's question, and to every change they make. */
+async function siteNow(env: Env): Promise<Response> {
   const [message, paused, totals, errors, onDevices, uses] = await Promise.all([
     messageNow(env.DB),
     isPaused(env.DB),
@@ -73,7 +73,7 @@ async function overview(env: Env): Promise<Response> {
 /** GET /admin/site */
 export async function readSite(request: Request, env: Env): Promise<Response> {
   await adminOf(request, env);
-  return overview(env);
+  return siteNow(env);
 }
 
 const put = (env: Env, key: 'message' | 'pause', body: unknown, until: number | null) =>
@@ -94,7 +94,7 @@ export async function setMessage(request: Request, env: Env): Promise<Response> 
     put(env, 'message', message, Date.now() + days * DAY_MS),
     logged(env, 'message'),
   ]);
-  return overview(env);
+  return siteNow(env);
 }
 
 /** DELETE /admin/message */
@@ -102,7 +102,7 @@ export async function clearMessage(request: Request, env: Env): Promise<Response
   await adminOf(request, env);
   if (await messageNow(env.DB))
     await env.DB.batch([clear(env, 'message'), logged(env, 'message-down')]);
-  return overview(env);
+  return siteNow(env);
 }
 
 /** POST /admin/pause {paused}: stops signing in for all but the admins, or allows it again. */
@@ -115,7 +115,7 @@ export async function setPause(request: Request, env: Env): Promise<Response> {
       paused ? put(env, 'pause', true, null) : clear(env, 'pause'),
       logged(env, paused ? 'stop' : 'resume'),
     ]);
-  return overview(env);
+  return siteNow(env);
 }
 
 /** DELETE /admin/errors/<id>: an error of devices dealt with. Met again, it comes back. */
@@ -130,5 +130,5 @@ export async function settleError(request: Request, env: Env): Promise<Response>
     env.DB.prepare('DELETE FROM device_errors WHERE id = ?1').bind(Number(id)),
     logged(env, 'error-done'),
   ]);
-  return overview(env);
+  return siteNow(env);
 }

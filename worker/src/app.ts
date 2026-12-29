@@ -24,9 +24,10 @@ import { deleteMe, me, signOut, startSession } from './session';
 export const SERVICE = 'pantheon-api';
 
 type Handler = (request: Request, env: Env) => Promise<Response>;
+type Route = [method: string, path: string, run: Handler];
 
 /** Every address the API answers, by method and path (`*` ends an open one). Anything else is refused. */
-const ROUTES: [method: string, path: string, run: Handler][] = [
+const ROUTES: Route[] = [
   ['GET', '/health', async () => json({ ok: true, service: SERVICE })],
   ['GET', '/league', getLeague],
   ['GET', '/site', getSite],
@@ -74,9 +75,8 @@ const VISITED = ['/auth/google', '/auth/google/callback'];
 const matches = (path: string, pathname: string) =>
   path.endsWith('*') ? pathname.startsWith(path.slice(0, -1)) : path === pathname;
 
-async function route(request: Request, env: Env): Promise<Response> {
-  const { pathname } = new URL(request.url);
-  const here = ROUTES.filter(([, path]) => matches(path, pathname));
+/** Runs the one of an address's handlers that is for the request's method. */
+async function run(here: Route[], request: Request, env: Env): Promise<Response> {
   const found = here.find(([method]) => method === request.method);
   if (found) return found[2](request, env);
   if (here.length) throw new HttpError(405, 'Method not allowed');
@@ -89,12 +89,13 @@ async function route(request: Request, env: Env): Promise<Response> {
  */
 export async function handle(request: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(request.url);
-  const known = ROUTES.find(([, path]) => matches(path, pathname))?.[1] ?? '(unknown)';
+  const here = ROUTES.filter(([, path]) => matches(path, pathname));
+  const known = here[0]?.[1] ?? '(unknown)';
   const found =
     request.method === 'OPTIONS'
       ? new Response(null, { status: 204 })
       : await guard(
-          () => route(request, env),
+          () => run(here, request, env),
           (kind) => recordError(env.DB, `${request.method} ${known}`, kind),
         );
   const lost = request.method === 'GET' && VISITED.includes(known) && found.status >= 400;
