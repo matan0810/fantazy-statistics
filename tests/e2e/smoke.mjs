@@ -488,9 +488,8 @@ async function main() {
     const counts = (name) =>
       page.getByRole('group', { name: 'תחרויות בחישוב' }).getByRole('switch', { name });
     const chosen = () => page.getByRole('switch', { checked: true }).count();
-    // Chosen in the menu, over the page that follows it at once.
+    // Chosen at the head of the site, over the page that follows it at once.
     const openCounted = async () => {
-      await page.getByRole('button', { name: 'תפריט' }).click();
       await page.getByRole('button', { name: 'תחרויות בחישוב' }).click();
       await counts('ליגת העל').waitFor();
     };
@@ -500,20 +499,16 @@ async function main() {
       !(await counts('ליגת העל').isChecked()),
       'the Israeli league is not counted at first',
     );
-    assert.equal(
-      await page.getByRole('dialog', { name: 'תפריט' }).count(),
-      0,
-      'the menu gives way to the window',
-    );
     await counts('ליגת העל').check();
     await page.getByRole('button', { name: 'חזרה לברירת המחדל' }).click();
     assert.ok(!(await counts('ליגת העל').isChecked()), 'and back to the default');
     await counts('ליגת העל').check();
     await page.getByRole('button', { name: 'סיום' }).click();
+    await page.getByRole('button', { name: 'תחרויות בחישוב: 4 מתוך 4' }).waitFor();
     assert.equal(await figure(), '11');
     await page.reload();
     assert.equal(await figure(), '11', 'the choice is kept');
-    step('desktop: the old #/stats address opens records, which count what the menu says');
+    step('desktop: the old #/stats address opens records, which count what was chosen');
 
     // A move made the moment the first screen is drawn, before the site listens for one.
     const hasty = await page.context().newPage();

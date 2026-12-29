@@ -1,3 +1,27 @@
+/* The sign in the header, with how many count at its corner. */
+.sign {
+  position: relative;
+}
+
+button.sign > svg {
+  width: 23px;
+  height: 23px;
+  margin-inline-end: 9px;
+}
+
+.many {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-end: 0;
+  min-width: 16px;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--ink);
+  font-size: 0.75rem;
+  line-height: 16px;
+  text-align: center;
+}
+
 .counted {
   padding: 16px 20px 20px;
 }

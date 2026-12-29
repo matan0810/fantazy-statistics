@@ -2,6 +2,7 @@
 // and another device that sees each change. A server of its own, since it changes the league.
 
 import assert from 'node:assert/strict';
+import { headerFits } from './accessible.mjs';
 import { startApi } from './api.mjs';
 
 const SCREENSHOT = new URL('../../public/proofs/champions/', import.meta.url);
@@ -17,8 +18,9 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
     /status of 503/,
   );
   const fits = async (where) => {
-    for (const width of [320, 390]) {
+    for (const width of [320, 360, 390]) {
       await page.setViewportSize({ width, height: 844 });
+      await headerFits(page, `admin ${width}: ${where}`);
       await noOverflow(page, `admin ${width}: ${where}`);
     }
   };
@@ -276,15 +278,7 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   await page.getByRole('button', { name: 'תפריט' }).click();
   // The order of all the owner's sites: signing out is last.
   const lines = await page.getByRole('dialog').locator('a, button').allInnerTexts();
-  assert.deepEqual(lines, [
-    'המדליה שלי',
-    'תחרויות בחישוב',
-    'מדריך',
-    'הגדרות',
-    'אודות',
-    'מסך אדמין',
-    'יציאה מהחשבון',
-  ]);
+  assert.deepEqual(lines, ['המדליה שלי', 'מדריך', 'הגדרות', 'אודות', 'מסך אדמין', 'יציאה מהחשבון']);
   await fits('the menu, signed in');
   const [ended] = await Promise.all([
     page.waitForRequest((r) => r.method() === 'DELETE' && r.url().endsWith('/auth/session')),

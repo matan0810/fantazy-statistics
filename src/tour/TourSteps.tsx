@@ -5,7 +5,7 @@ import { placeCard, type Box } from './place';
 import styles from './Tour.module.css';
 
 /** The parts of the page the tour points at, by their `data-tour`; the words are in the strings. */
-const STOPS = ['holder', 'seasons', 'players', 'records', 'menu'] as const;
+const STOPS = ['holder', 'seasons', 'players', 'records', 'counted'] as const;
 /** The light is a little larger than what it is on. */
 const MARGIN = 6;
 

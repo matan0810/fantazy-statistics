@@ -25,6 +25,17 @@
   text-overflow: ellipsis;
 }
 
+/* On a phone it leaves room for the site's own. */
+@media (max-width: 480px) {
+  .me {
+    margin-inline-start: 4px;
+  }
+
+  .name {
+    max-width: 4em;
+  }
+}
+
 /* A small list under its button, no wider than its longest line needs. */
 .menu {
   width: max-content;

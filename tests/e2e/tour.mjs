@@ -37,7 +37,7 @@ export async function tour({ url, open, step }) {
     assert.equal(await guide.count(), 0, 'the tour opens by itself once');
     await context.close();
   };
-  const stops = ['holder', 'seasons', 'players', 'records', 'menu'];
+  const stops = ['holder', 'seasons', 'players', 'records', 'counted'];
   await Promise.all([
     walk({ viewport: { width: 1280, height: 800 }, locale: 'he-IL' }, stops),
     walk({ viewport: { width: 390, height: 844 }, locale: 'he-IL', hasTouch: true }, stops),

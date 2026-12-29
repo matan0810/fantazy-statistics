@@ -80,6 +80,15 @@ export const MenuIcon = () => (
     <path d="M4 8.5h16M4 15.5h16" />
   </Icon>
 );
+/** Two sliders: what is counted can be set. */
+export const SlidersIcon = () => (
+  <Icon>
+    <path d="M3 7h9M18 7h3M3 17h3M12 17h9" />
+    <circle cx="15" cy="7" r="3" />
+    <circle cx="9" cy="17" r="3" />
+  </Icon>
+);
+
 export const MoreIcon = () => (
   <Icon>
     {[5, 12, 19].map((x) => (

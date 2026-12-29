@@ -30,7 +30,7 @@ const SCREENS = [
 ];
 
 // Nothing in the header is cut by the screen's edge, and nothing covers anything else.
-async function headerFits(page, where) {
+export async function headerFits(page, where) {
   const wrong = await page.evaluate(() => {
     const parts = [...document.querySelectorAll('#root > header :is(a, button)')]
       .map((el) => ({ name: el.textContent.trim(), el, box: el.getBoundingClientRect() }))

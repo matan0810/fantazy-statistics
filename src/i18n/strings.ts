@@ -44,9 +44,9 @@ const he = {
         text: 'ארון הגביעים של כל אחד. יש שם גם ראש בראש, גרף לאורך השנים וחידון.',
       },
       records: { title: 'שיאים', text: 'הקפיצות, הקרבות, הסיפורים והרצפים של הליגה.' },
-      menu: {
-        title: 'תפריט',
-        text: 'כאן בוחרים אילו תחרויות נספרות באגדות ובשיאים. ליגת העל נספרת רק אם מוסיפים אותה. מכאן מגיעים גם להגדרות: שפה, מראה וצבע.',
+      counted: {
+        title: 'תחרויות בחישוב',
+        text: 'כאן בוחרים אילו תחרויות נספרות באגדות ובשיאים. ליגת העל נספרת רק אם מוסיפים אותה.',
       },
     },
   },
@@ -712,9 +712,9 @@ const en: Strings = {
         title: 'Records',
         text: 'The league’s leaps, close fights, stories and streaks.',
       },
-      menu: {
-        title: 'Menu',
-        text: 'Choose here which competitions the legends and the records count. The Israeli league counts only if you add it. The settings are here too: language, look and colour.',
+      counted: {
+        title: 'Competitions counted',
+        text: 'Choose here which competitions the legends and the records count. The Israeli league counts only if you add it.',
       },
     },
   },

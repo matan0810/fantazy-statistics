@@ -93,13 +93,15 @@ sharp corners and a great deal of space.
   the cup. The room the reader is in has its sign filled, in gold. A wide screen keeps the words alone, in
   the header.
 - **Menu.** The end of the header is about the person. A visitor finds "Sign in" there, and a menu:
-  the competitions counted, the guide, Settings and About. Whoever is signed in finds their own name and
+  the guide, Settings and About. Whoever is signed in finds their own name and
   medal instead of both, one button, and it opens the same menu with My medal first, the admin area after About
   for an admin (`src/admin/role.ts`), and signing out last and apart. It is a small list under its button, on a
   phone too. What it shows is only a hint; the server asks who it is at every request.
+- **Competitions counted.** Beside the menu, on every page and with no name of its own to read: two sliders, with
+  how many are counted at their corner. It opens their window (the owner, 2026-12-29).
 - **The guide** (`#/how-to-use`, in the menu just above the settings; the owner, 2026-12-29): a tour over the home page itself,
-  in five steps: who holds the trophy, the seasons, the players, the records and the menu. Each lights one real control and
-  says in a sentence what it is for; the last opens the window of the competitions counted. It opens by itself once on a device, the
+  in five steps: who holds the trophy, the seasons, the players, the records and the competitions counted. Each lights one real control and
+  says in a sentence what it is for; the last opens their window. It opens by itself once on a device, the
   first time it is at home, and can be left at any step.
 - **Settings** (`#/settings`) is what each person sets for themselves: _Display_, the language, each by its own name, the look and the
   colour; _Account_, which player it is, that an account unused for 8 years is deleted, and last of all deleting it. The account is there only
@@ -210,11 +212,11 @@ Across competitions the site uses titles, podiums and per-competition averages.
 - Seasons whose points were lost keep their order, medals and appearances, and are left out
   of everything based on points.
 - **Which competitions count.** The records page and the home page's legends share one
-  choice, made once in the menu at the head of the site and remembered on the device (the owner, 2026-12-29); the pages themselves
+  choice, made once at the head of the site and remembered on the device (the owner, 2026-12-29); the pages themselves
   have no filter. By default the Israeli league is left out (a full-year season). A player's own page and
   the Players room count all four, and say so. Every competition may be turned off, and then the
   page shows only a button that opens their window. That window
-  is apart from the menu, so that no press meant for a competition lands on a page (the owner, 2026-12-29): a whole line for each, with its trophy, a switch and a word
+  has a whole line for each, with its trophy, a switch and a word
   that says if it counts, and a way back to the default.
 - **Records of the rest of the league**, so the page tells more than the leader's story:
   - _Eternal runner-up_: most second places (fewer seasons first on a tie).
