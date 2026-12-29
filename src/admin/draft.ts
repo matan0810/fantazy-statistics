@@ -167,3 +167,16 @@ export function parseDraft(raw: unknown, league: League): Draft | undefined {
     proofs: proofs.filter(isText),
   };
 }
+
+/** A draft as the device keeps it: with the season it was begun from, null for a new one. */
+export interface KeptDraft {
+  draft: Draft;
+  base: SeasonDoc | null;
+}
+
+/** What the device kept, or undefined when it is no draft of a season. */
+export function parseKept(raw: unknown, league: League): KeptDraft | undefined {
+  const draft = isObject(raw) ? parseDraft(raw.draft, league) : undefined;
+  if (!isObject(raw) || !draft) return undefined;
+  return { draft, base: raw.base === null ? null : parseSeasonDoc(raw.base) };
+}

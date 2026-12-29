@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useState, type MouseEvent } from 'react';
 import type { League } from '../../shared/types';
 import { parseRoute, routeHash, type Route } from '../domain/routes';
+import { signal } from '../signal';
 import {
   entryOf,
   nextOrigin,
@@ -10,6 +11,7 @@ import {
   withOrigin,
   type Origin,
 } from './historyEntry';
+import { wantsStill } from './stillness';
 
 /** Where the reader was on each page of this tab's history, by entry. */
 const positions = new Map<string, number>();
@@ -33,13 +35,13 @@ export function replaceAddress(hash: string) {
   window.history.replaceState(window.history.state, '', hash);
 }
 
-const REPLACED = 'hall:replaced';
-const MOVED = 'hall:moved';
+const replaced = signal();
+const moved = signal();
 
 /** Opens a page in place of this entry: from a window over the page, whose entry it takes. */
 export function moveInPlace(hash: string) {
   window.history.replaceState(null, '', hash);
-  window.dispatchEvent(new Event(MOVED));
+  moved.tell();
 }
 
 interface Place {
@@ -56,7 +58,7 @@ const placeNow = (): Place => ({
 /** Shows another tab of the same screen: its address takes this entry's, and the place is kept. */
 export function replaceRoute(route: Route) {
   replaceAddress(routeHash(route));
-  window.dispatchEvent(new Event(REPLACED));
+  replaced.tell();
 }
 
 /**
@@ -106,19 +108,17 @@ export function useRoute(league: League): { route: Route; origin: Origin } {
     const onReplace = () =>
       setPlace((place) => (place.hash === window.location.hash ? place : placeNow()));
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener(REPLACED, onReplace);
     window.addEventListener('hashchange', onMove);
     window.addEventListener('popstate', onMove);
-    window.addEventListener(MOVED, onMove);
+    const unheard = [replaced.subscribe(onReplace), moved.subscribe(onMove)];
     // A move made between the first drawing and this moment was heard by no one.
     address = window.location.hash;
-    window.dispatchEvent(new Event(REPLACED));
+    onReplace();
     return () => {
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener(REPLACED, onReplace);
       window.removeEventListener('hashchange', onMove);
       window.removeEventListener('popstate', onMove);
-      window.removeEventListener(MOVED, onMove);
+      unheard.forEach((stop) => stop());
     };
   }, [league]);
 
@@ -161,8 +161,7 @@ export const opensElsewhere = (e: MouseEvent) => e.ctrlKey || e.metaKey || e.shi
 export function toTop(e: MouseEvent<HTMLAnchorElement>) {
   if (e.currentTarget.hash !== window.location.hash || opensElsewhere(e)) return;
   e.preventDefault();
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+  window.scrollTo({ top: 0, behavior: wantsStill() ? 'auto' : 'smooth' });
 }
 
 /** Moves to an address in the site (a `#/...` hash). */

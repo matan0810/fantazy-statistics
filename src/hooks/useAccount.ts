@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Me } from '../../shared/account';
-import { forgetToken, readToken } from '../admin/token';
-import { forgetRole, rememberRole, useWho } from '../admin/role';
+import { forgetAccount, rememberRole, useWho } from '../admin/role';
+import { readToken } from '../admin/token';
 import { ApiError, askMe } from '../admin/api';
 
 type State =
@@ -28,10 +28,7 @@ export function useAccount() {
       .catch((error: unknown) => {
         // The session ended: signing in again is all there is to do.
         const ended = error instanceof ApiError && error.status === 401;
-        if (ended) {
-          forgetToken();
-          forgetRole();
-        }
+        if (ended) forgetAccount();
         show({ is: ended ? 'out' : 'unreachable' });
       });
     return () => {
@@ -44,8 +41,7 @@ export function useAccount() {
     setAttempt((n) => n + 1);
   }, []);
   const leave = useCallback(() => {
-    forgetToken();
-    forgetRole();
+    forgetAccount();
     setState({ is: 'out' });
   }, []);
   // Signing out is in the header's menu, over any screen.

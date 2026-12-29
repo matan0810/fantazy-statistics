@@ -1,4 +1,5 @@
 import { useSyncExternalStore, type MouseEvent } from 'react';
+import { signal } from '../signal';
 import { peekOf, withPeek } from './historyEntry';
 import { moveInPlace, opensElsewhere } from './useRoute';
 
@@ -6,14 +7,14 @@ import { moveInPlace, opensElsewhere } from './useRoute';
  * A look at a player or a season in a window over the page, without leaving it. The window is a
  * history entry of its own at the same address, so the phone's back closes it and stays.
  */
-const PEEKED = 'hall:peeked';
+const peeked = signal();
 /** Going back takes the browser a moment, and a second press must not go back twice. */
 let closing = false;
 
 function openPeek(hash: string) {
   if (peekOf(window.history.state)) return;
   window.history.pushState(withPeek(window.history.state, hash), '');
-  window.dispatchEvent(new Event(PEEKED));
+  peeked.tell();
 }
 
 export function closePeek() {
@@ -39,7 +40,7 @@ export function followPeek(e: MouseEvent<HTMLAnchorElement>) {
   if (opensElsewhere(e)) return;
   e.preventDefault();
   moveInPlace(e.currentTarget.hash);
-  window.dispatchEvent(new Event(PEEKED));
+  peeked.tell();
 }
 
 function subscribe(changed: () => void) {
@@ -49,11 +50,11 @@ function subscribe(changed: () => void) {
   };
   window.addEventListener('popstate', onMove);
   window.addEventListener('hashchange', onMove);
-  window.addEventListener(PEEKED, onMove);
+  const unheard = peeked.subscribe(onMove);
   return () => {
     window.removeEventListener('popstate', onMove);
     window.removeEventListener('hashchange', onMove);
-    window.removeEventListener(PEEKED, onMove);
+    unheard();
   };
 }
 

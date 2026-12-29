@@ -1,6 +1,7 @@
 import { parseLeagueDoc, type LeagueDoc } from '../../shared/leagueDoc';
 import type { League } from '../../shared/types';
-import { readStored } from '../hooks/storage';
+import { signal } from '../signal';
+import { readStored } from '../storage';
 
 interface Parts {
   builtIn: LeagueDoc;
@@ -30,7 +31,7 @@ export function createLeagueStore({ builtIn, load, read, write }: Parts) {
   /** What is shown, as text; null for the built-in league, known by its revision alone. */
   let shown = useKept ? saved : null;
   let asking: Promise<void> | undefined;
-  const listeners = new Set<() => void>();
+  const changed = signal();
 
   const take = (raw: unknown) => {
     const next = parseLeagueDoc(raw);
@@ -39,7 +40,7 @@ export function createLeagueStore({ builtIn, load, read, write }: Parts) {
       if (shown === null) return;
       shown = null;
       doc = builtIn;
-      listeners.forEach((tell) => tell());
+      changed.tell();
       return;
     }
     const text = JSON.stringify(raw);
@@ -53,7 +54,7 @@ export function createLeagueStore({ builtIn, load, read, write }: Parts) {
     }
     if (same) return;
     doc = next;
-    listeners.forEach((tell) => tell());
+    changed.tell();
   };
 
   /** Resolves when the server answered or could not; what is shown stays when it could not. */
@@ -66,10 +67,7 @@ export function createLeagueStore({ builtIn, load, read, write }: Parts) {
   return {
     league: (): League => doc.league,
     revision: () => doc.revision,
-    subscribe: (listener: () => void) => {
-      listeners.add(listener);
-      return () => void listeners.delete(listener);
-    },
+    subscribe: changed.subscribe,
     refresh,
     /** After a change of our own: asks again if an answer on its way was from before it. */
     reach: async (revision: number): Promise<void> => {

@@ -1,5 +1,5 @@
 import { SAVED } from '../saved';
-import { save, saved, tell } from './device';
+import { keep, load } from '../storage';
 import {
   errorKey,
   errorReport,
@@ -7,8 +7,12 @@ import {
   parseSent,
   type SentErrors,
 } from './errorReport';
+import { tell } from './tell';
 
-/** Sends an error the site met, if it is the site's, once per version from this device. */
+/**
+ * Sends an error the site met, if it is the site's, once per version from this device: one that
+ * cannot keep what it sent would send it at every visit, and sends nothing.
+ */
 export async function reportError(error: unknown, crash: boolean): Promise<void> {
   if (!navigator.onLine) return;
   const version = __APP_VERSION__;
@@ -21,8 +25,8 @@ export async function reportError(error: unknown, crash: boolean): Promise<void>
   });
   if (!report) return;
   const none: SentErrors = { version, sent: [] };
-  const { sent } = saved(SAVED.errorsSent, none, (raw) => parseSent(raw, version));
+  const { sent } = load(SAVED.errorsSent, none, (raw) => parseSent(raw, version));
   const key = errorKey(report);
   if (sent.includes(key) || sent.length >= ERRORS_PER_DEVICE) return;
-  if (save(SAVED.errorsSent, { version, sent: [...sent, key] })) await tell('/errors', report);
+  if (keep(SAVED.errorsSent, { version, sent: [...sent, key] })) await tell('/errors', report);
 }

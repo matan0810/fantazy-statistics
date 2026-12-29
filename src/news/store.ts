@@ -1,21 +1,19 @@
 import { isObject } from '../../shared/parse';
 import { parseMessage, type SiteMessage } from '../../shared/site';
+import { signal } from '../signal';
 
 /** What an admin tells everyone, as the server last said. With no answer, what is known stays. */
 export function createNews(load: () => Promise<unknown>) {
   let message: SiteMessage | null = null;
-  const listeners = new Set<() => void>();
+  const changed = signal();
   const show = (next: SiteMessage | null) => {
     if (JSON.stringify(next) === JSON.stringify(message)) return;
     message = next;
-    listeners.forEach((tell) => tell());
+    changed.tell();
   };
   return {
     message: () => message,
-    subscribe: (listener: () => void) => {
-      listeners.add(listener);
-      return () => void listeners.delete(listener);
-    },
+    subscribe: changed.subscribe,
     /** For the admin who has just changed it. */
     show,
     refresh: async (): Promise<void> => {

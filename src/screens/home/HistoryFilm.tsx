@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef } from 'react';
 import { MedalTable } from '../../components/MedalTable';
 import { seasonLabel } from '../../domain/competitions';
 import type { MedalFrame } from '../../domain/medalHistory';
@@ -7,6 +7,7 @@ import { useI18n } from '../../i18n/context';
 import { Button } from '../../ui/Button';
 import { CloseIcon, PauseIcon, PlayIcon } from '../../ui/icons';
 import styles from './HistoryFilm.module.css';
+import { cssVars } from '../../ui/cssVars';
 
 /**
  * The medal table from the first season to today, over the whole screen: it plays at once, and
@@ -57,7 +58,7 @@ export function HistoryFilm({ frames, onClose }: { frames: MedalFrame[]; onClose
           value={index}
           aria-label={t.historySeek}
           aria-valuetext={`${year}, ${line}`}
-          style={{ '--done': last ? index / last : 1 } as CSSProperties}
+          style={cssVars({ '--done': last ? index / last : 1 })}
           onChange={(e) => seek(Number(e.target.value))}
         />
       </div>

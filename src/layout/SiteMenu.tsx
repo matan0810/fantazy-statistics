@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { forgetRole, rememberRole, useWho } from '../admin/role';
-import { forgetToken, readToken } from '../admin/token';
+import { forgetAccount, rememberRole, useWho } from '../admin/role';
+import { readToken } from '../admin/token';
 import { routeHash, type Route } from '../domain/routes';
 import { playerById } from '../domain/stats';
 import { useModal } from '../hooks/useModal';
@@ -47,8 +47,7 @@ export function SiteMenu() {
   // Signed out here at once, also when the server cannot be told.
   const signOut = () => {
     const token = readToken();
-    forgetToken();
-    forgetRole();
+    forgetAccount();
     close();
     if (token)
       void import('../admin/api')

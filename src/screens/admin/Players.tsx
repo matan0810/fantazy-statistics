@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Player } from '../../../shared/types';
 import {
+  askPeople,
   closeGroup,
   disconnectPlayer,
   inviteGroup,
@@ -9,7 +10,7 @@ import {
   removePlayer,
 } from '../../admin/api';
 import { routeHash } from '../../domain/routes';
-import { usePeople } from '../../hooks/usePeople';
+import { useAnswer } from '../../hooks/useAnswer';
 import { useI18n } from '../../i18n/context';
 import { leagueStore, useLeague } from '../../league';
 import { Button } from '../../ui/Button';
@@ -40,7 +41,7 @@ interface Props {
 export function Players({ token, admin }: Props) {
   const { t } = useI18n();
   const league = useLeague();
-  const { people, error, load } = usePeople(token);
+  const { answer: people, error, load } = useAnswer(askPeople, token);
   const [asked, setAsked] = useState<Asked>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const close = () => setAsked(null);

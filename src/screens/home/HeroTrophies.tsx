@@ -1,9 +1,9 @@
-import type { CSSProperties } from 'react';
 import { HERO_TROPHIES, type HeroTrophy as Id } from '../../domain/heroSpots';
 import { useI18n } from '../../i18n/context';
 import { useArt } from '../../ui/art';
 import styles from './HeroTrophies.module.css';
 import { HeroTrophy } from './HeroTrophy';
+import { cssVars } from '../../ui/cssVars';
 
 interface Props {
   picked: Id | null;
@@ -19,12 +19,14 @@ interface Props {
 export function HeroTrophies({ picked, onPick, seasons }: Props) {
   const { t } = useI18n();
   const { hero } = useArt();
-  const masks = Object.fromEntries(
-    HERO_TROPHIES.flatMap((id) => [
-      [`--${id}-wide`, `url("${hero.mask[id].wide}")`],
-      [`--${id}-phone`, `url("${hero.mask[id].phone}")`],
-    ]),
-  ) as CSSProperties;
+  const masks = cssVars(
+    Object.fromEntries(
+      HERO_TROPHIES.flatMap((id) => [
+        [`--${id}-wide`, `url("${hero.mask[id].wide}")`],
+        [`--${id}-phone`, `url("${hero.mask[id].phone}")`],
+      ]),
+    ),
+  );
   return (
     <div className={styles.scene} style={masks}>
       <div className={styles.frame}>

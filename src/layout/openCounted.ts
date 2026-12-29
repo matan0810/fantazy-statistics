@@ -1,9 +1,7 @@
-const OPEN = 'hall:open-counted';
+import { signal } from '../signal';
+
+const asked = signal();
 
 /** Opens the window of the competitions counted, from anywhere on the page. */
-export const openCounted = () => window.dispatchEvent(new Event(OPEN));
-
-export function onOpenCounted(act: () => void) {
-  window.addEventListener(OPEN, act);
-  return () => window.removeEventListener(OPEN, act);
-}
+export const openCounted = asked.tell;
+export const onOpenCounted = asked.subscribe;

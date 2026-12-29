@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { SAVED } from '../saved';
+import { signal } from '../signal';
+import { keep } from '../storage';
 
 /** How the site looks: marble in daylight, or the dark gallery. */
 export type Look = 'light' | 'dark';
@@ -8,7 +10,7 @@ export type Look = 'light' | 'dark';
 export const COLOURS = ['gold', 'blue', 'green', 'wine'] as const;
 export type Colour = (typeof COLOURS)[number];
 
-const listeners = new Set<() => void>();
+const changed = signal();
 const root = () => document.documentElement;
 
 export const currentLook = (): Look => (root().dataset.look === 'dark' ? 'dark' : 'light');
@@ -25,29 +27,24 @@ export const currentColour = (): Colour =>
 export function setLook(look: Look) {
   if (look === 'dark') root().dataset.look = 'dark';
   else delete root().dataset.look;
-  keep(SAVED.look, look);
+  remember(SAVED.look, look);
 }
 
 export function setColour(colour: Colour) {
   if (colour === 'gold') delete root().dataset.colour;
   else root().dataset.colour = colour;
-  keep(SAVED.colour, colour);
+  remember(SAVED.colour, colour);
 }
 
-function keep(key: string, value: string) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Remembering is best-effort; the page still changes.
-  }
+function remember(key: string, value: string) {
+  keep(key, value);
   colourBars();
-  listeners.forEach((changed) => changed());
+  changed.tell();
 }
 
-function subscribe(changed: () => void) {
+function subscribe(listener: () => void) {
   colourBars();
-  listeners.add(changed);
-  return () => listeners.delete(changed);
+  return changed.subscribe(listener);
 }
 
 export const useLook = () => useSyncExternalStore(subscribe, currentLook);

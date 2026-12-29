@@ -1,8 +1,8 @@
-import type { CSSProperties } from 'react';
 import type { RankLine, RankPoint } from '../domain/stats';
 import { useTint } from '../look/tint';
 import { linePaths, xOf, yOf, type Frame } from './geometry';
 import styles from './RankLines.module.css';
+import { cssVars } from '../ui/cssVars';
 
 interface Props {
   line: RankLine;
@@ -18,7 +18,7 @@ interface Props {
   onPress: (point: RankPoint) => void;
 }
 
-const delay = (ms: number) => ({ '--delay': `${ms}ms` }) as CSSProperties;
+const delay = (ms: number) => cssVars({ '--delay': `${ms}ms` });
 
 /** One player's line through the seasons, with a dot on each and a gold one on a title. */
 export function Series({ line, frame, turn, active, dim, onHover, onPoint, onPress }: Props) {

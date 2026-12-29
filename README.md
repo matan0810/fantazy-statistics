@@ -121,6 +121,8 @@ public/                      icons, manifest, service worker (sw.js), proofs/ sc
 brand.json                   the site's name and tagline, in both languages
 src/data/                    players, seasons, results, proofs (JSON)
 src/domain/                  pure logic, no React: statistics, records, routes
+src/storage.ts, saved.ts     what the site keeps on the device, and its names
+src/server.ts, signal.ts     asking the server what is open to all, and telling the screens of a change
 src/hooks/                   what the screens share: the address, saved choices, windows, swipes
 src/layout/                  the header, the bar of rooms, the person's menu, the foot
 src/look/                    light or dark, and the site's colour

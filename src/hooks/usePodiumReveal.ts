@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { openedBefore, readOpened } from '../domain/opened';
 import { useLeague } from '../league';
 import { useLocalStorage } from './useLocalStorage';
-import { useMediaQuery } from './useMediaQuery';
 import { SAVED } from '../saved';
+import { useStill } from './stillness';
 
 /** The whole ceremony; its parts are timed in Podium.module.css. */
 const CEREMONY_MS = 6400;
@@ -14,7 +14,7 @@ const CEREMONY_MS = 6400;
  */
 export function usePodiumReveal(season: number, places: number) {
   const league = useLeague();
-  const still = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const still = useStill();
   const [stored, setStored] = useLocalStorage<number[] | null>(SAVED.opened, null, readOpened);
   const [again, setAgain] = useState<number | null>(null);
   const opened = stored ?? openedBefore(league);

@@ -1,10 +1,10 @@
-import type { CSSProperties } from 'react';
 import type { Player } from '../../../shared/types';
 import type { DuelSide } from '../../domain/duel';
 import { useI18n } from '../../i18n/context';
 import { useTint } from '../../look/tint';
 import styles from './DuelHead.module.css';
 import { PlayerPick } from './PlayerPick';
+import { cssVars } from '../../ui/cssVars';
 
 interface Props {
   players: [Player, Player];
@@ -18,11 +18,11 @@ export function DuelHead({ players: [a, b], sides, onPick }: Props) {
   const tint = useTint();
   const [wins, losses] = [sides[0].wins, sides[1].wins];
   const total = wins + losses;
-  const colours = {
+  const colours = cssVars({
     '--a': tint(a.color),
     '--b': tint(b.color),
     '--share': total ? wins / total : 0.5,
-  } as CSSProperties;
+  });
   return (
     <header className={styles.head} style={colours}>
       <h1 className="visually-hidden">{t.duelOpen(name(a), name(b))}</h1>

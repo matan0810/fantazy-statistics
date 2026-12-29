@@ -4,7 +4,8 @@ import { routeHash } from '../../domain/routes';
 import { seasonsOf } from '../../domain/stats';
 import { downloadBlob, fileName } from '../../export/download';
 import { hasDraft } from '../../hooks/useDraft';
-import { useOverview } from '../../hooks/useOverview';
+import { askOverview } from '../../admin/api';
+import { useAnswer } from '../../hooks/useAnswer';
 import { goTo } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
 import { leagueStore, useLeague } from '../../league';
@@ -25,7 +26,7 @@ import styles from '../Admin.module.css';
 export function AdminHome({ token }: { token: string }) {
   const { t } = useI18n();
   const league = useLeague();
-  const { overview, error, load } = useOverview(token);
+  const { answer: overview, error, load } = useAnswer(askOverview, token);
   const site = useSite(token);
   // Whatever is done to the site has its line in the log.
   const run: typeof site.run = async (call) => {

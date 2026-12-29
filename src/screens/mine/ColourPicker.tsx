@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import { freeColours, type Colour, type MedalName } from '../../../shared/medals';
 import type { Player } from '../../../shared/types';
 import { byHue } from '../../domain/colours';
@@ -7,6 +6,7 @@ import { useLeague } from '../../league';
 import { useTint } from '../../look/tint';
 import { Medal } from '../../ui/Medal';
 import styles from './ColourPicker.module.css';
+import { cssVars } from '../../ui/cssVars';
 
 interface Props {
   player: Player;
@@ -28,7 +28,7 @@ export function ColourPicker({ player, medal, chosen, onChoose }: Props) {
           <button
             type="button"
             aria-pressed={colour === chosen}
-            style={{ '--color': tint(colour) } as CSSProperties}
+            style={cssVars({ '--color': tint(colour) })}
             onClick={() => onChoose(colour)}
           >
             <Medal player={{ ...player, medal, color: colour }} size={58} lazy />

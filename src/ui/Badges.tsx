@@ -1,10 +1,8 @@
-import type { CSSProperties } from 'react';
 import type { Player } from '../../shared/types';
 import { useI18n } from '../i18n/context';
 import { useTint } from '../look/tint';
 import styles from './Badges.module.css';
-
-const vars = (v: Record<string, string | number>) => v as CSSProperties;
+import { cssVars } from './cssVars';
 
 /** Finishing position, as a quiet figure beside the player it belongs to. */
 export function RankBadge({ rank }: { rank: number | null }) {
@@ -24,7 +22,7 @@ export function PlayerDot({ player }: { player: Player }) {
   return (
     <span
       className={styles.dot}
-      style={vars({ '--color': tint(player.color) })}
+      style={cssVars({ '--color': tint(player.color) })}
       aria-hidden="true"
     />
   );
@@ -60,7 +58,7 @@ export function MetalDot({ rank, size = 10 }: { rank: 1 | 2 | 3; size?: number }
     <span
       className={styles.metal}
       data-rank={rank}
-      style={vars({ '--size': `${size}px` })}
+      style={cssVars({ '--size': `${size}px` })}
       aria-hidden="true"
     />
   );

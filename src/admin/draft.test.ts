@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { seasonDoc } from '../../shared/seasonDoc';
 import { league } from '../domain/league';
-import { check, draftOf, newDraft, parseDraft, placed, type Draft } from './draft';
+import { readStored } from '../storage';
+import { check, draftOf, newDraft, parseDraft, parseKept, placed, type Draft } from './draft';
 
 /** A new season with these points, by player. */
 function draft(points: Record<number, string>, over: Partial<Draft> = {}): Draft {
@@ -82,5 +83,16 @@ describe('a season being typed', () => {
     expect(parseDraft({ ...d, rows: [{ player: 1, rank: {} }, 7] }, league)?.rows[0]?.points).toBe(
       '',
     );
+  });
+
+  it('is kept with the season it was begun from, and is none without it', () => {
+    const d = draft({ 1: '3' });
+    const kept = (value: object) =>
+      readStored(JSON.stringify(value), null, (raw) => parseKept(raw, league) ?? null);
+    const base = seasonDoc(league, 1);
+    expect(kept({ draft: d, base })).toEqual({ draft: d, base });
+    expect(kept({ draft: d, base: null })).toEqual({ draft: d, base: null });
+    for (const broken of [{ draft: d }, { draft: d, base: { year: 1 } }, { base: null }])
+      expect(kept(broken)).toBeNull();
   });
 });

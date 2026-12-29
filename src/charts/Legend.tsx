@@ -1,9 +1,9 @@
-import type { CSSProperties } from 'react';
 import type { RankLine } from '../domain/stats';
 import { useI18n } from '../i18n/context';
 import { useTint } from '../look/tint';
 import { PlayerDot } from '../ui/Badges';
 import styles from './Legend.module.css';
+import { cssVars } from '../ui/cssVars';
 
 interface Props {
   lines: RankLine[];
@@ -34,7 +34,7 @@ export function Legend({ lines, picked, onPick, onHover }: Props) {
           key={player.id}
           type="button"
           className={styles.chip}
-          style={{ '--color': tint(player.color) } as CSSProperties}
+          style={cssVars({ '--color': tint(player.color) })}
           aria-pressed={picked.includes(player.id)}
           onClick={() => {
             onPick(toggled(player.id));

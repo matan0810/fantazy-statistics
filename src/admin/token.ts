@@ -1,23 +1,9 @@
 import { TOKEN } from '../../shared/account';
-import { readStored } from '../hooks/storage';
 import { SAVED } from '../saved';
+import { load } from '../storage';
 
-export const read = (key: string, form: RegExp): string | null => {
-  try {
-    return readStored<string | null>(localStorage.getItem(key), null, (v) =>
-      typeof v === 'string' && form.test(v) ? v : undefined,
-    );
-  } catch {
-    return null;
-  }
-};
+/** A text kept on the device, or null when there is none of this form. */
+export const readText = (key: string, form: RegExp) =>
+  load<string | null>(key, null, (v) => (typeof v === 'string' && form.test(v) ? v : undefined));
 
-export const readToken = () => read(SAVED.account, TOKEN);
-
-export function forgetToken() {
-  try {
-    localStorage.removeItem(SAVED.account);
-  } catch {
-    // Nothing could be stored, so there is nothing to forget.
-  }
-}
+export const readToken = () => readText(SAVED.account, TOKEN);

@@ -1,9 +1,9 @@
-import type { CSSProperties } from 'react';
 import type { Player } from '../../shared/types';
 import { useI18n } from '../i18n/context';
 import { useTint } from '../look/tint';
 import { enamel, medalOf } from './enamel';
 import styles from './Badges.module.css';
+import { cssVars } from './cssVars';
 
 interface Props {
   player: Player;
@@ -17,11 +17,11 @@ export function Medal({ player, size = 44, lazy = false }: Props) {
   const { name } = useI18n();
   const tint = useTint();
   const src = medalOf(player);
-  const vars = {
+  const vars = cssVars({
     '--size': `${size}px`,
     '--color': tint(player.color),
     '--enamel': enamel(player.color),
-  } as CSSProperties;
+  });
   return src ? (
     <img
       className={styles.medal}

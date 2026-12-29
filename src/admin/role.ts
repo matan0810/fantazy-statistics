@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from 'react';
 import type { Me } from '../../shared/account';
-import { read, readToken } from './token';
 import { SAVED } from '../saved';
+import { signal } from '../signal';
+import { drop, keep } from '../storage';
+import { readText, readToken } from './token';
 
 /**
  * Who the last sign-in on this device was, so the header shows each person their own medal and
@@ -36,35 +38,25 @@ export function whoFrom(saved: string | null, signedIn: boolean): Who {
   };
 }
 
-const listeners = new Set<() => void>();
-const changed = () => listeners.forEach((listener) => listener());
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-  return () => void listeners.delete(listener);
-};
+const changed = signal();
 const OUT = 'out';
-const snapshot = () => (readToken() ? (read(SAVED.role, ROLE) ?? '') : OUT);
+const snapshot = () => (readToken() ? (readText(SAVED.role, ROLE) ?? '') : OUT);
 
 /** Who is signed in on this device; follows signing in and out. */
 export function useWho(): Who {
-  const saved = useSyncExternalStore(subscribe, snapshot, () => OUT);
+  const saved = useSyncExternalStore(changed.subscribe, snapshot, () => OUT);
   return whoFrom(saved, saved !== OUT);
 }
 
 export function rememberRole(me: Me) {
-  try {
-    localStorage.setItem(SAVED.role, JSON.stringify(`${roleOf(me)}:${me.player ?? ''}`));
-  } catch {
-    // Not kept: the pages still open by their addresses.
-  }
-  changed();
+  // Where it cannot be kept, the pages still open by their addresses.
+  keep(SAVED.role, `${roleOf(me)}:${me.player ?? ''}`);
+  changed.tell();
 }
 
-export function forgetRole() {
-  try {
-    localStorage.removeItem(SAVED.role);
-  } catch {
-    // Nothing could be stored, so there is nothing to forget.
-  }
-  changed();
+/** Nobody is signed in on this device any more. */
+export function forgetAccount() {
+  drop(SAVED.account);
+  drop(SAVED.role);
+  changed.tell();
 }

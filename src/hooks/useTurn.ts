@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
 import { pictureAt, restNear, showing, within, type Spin } from '../domain/spin';
+import { wantsStill } from './stillness';
 
 /** Pixels of a finger's way for each picture of the turn. */
 const STEP_PX = 8;
@@ -7,8 +8,6 @@ const STEP_PX = 8;
 const SLACK_PX = 6;
 const SHOW_MS = 2200;
 const SETTLE_MS = 700;
-
-const wantsStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 interface Turning {
   /** The address of the pictures of the turn. */
