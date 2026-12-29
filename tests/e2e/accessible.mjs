@@ -39,7 +39,9 @@ export async function headerFits(page, where) {
       ({ el, box }) =>
         box.left < 0 ||
         box.right > innerWidth ||
-        [el, ...el.querySelectorAll('span')].some((e) => e.scrollWidth > e.clientWidth + 1),
+        [el, ...el.querySelectorAll('span')].some((e) => e.scrollWidth > e.clientWidth + 1) ||
+        // A medal that is squeezed is no longer round.
+        [...el.querySelectorAll('img')].some((e) => e.offsetWidth < e.offsetHeight - 6),
     );
     const covered = parts.filter(({ box: a }, i) =>
       parts
@@ -108,7 +110,7 @@ export async function accessible({ url, open, step, noOverflow }) {
     await context.close();
     assert.deepEqual(found, [], `${tag}: accessibility`);
   };
-  // Whoever is signed in has their name in the header too, the longest one here.
+  // Whoever is signed in has their medal in the header, and on a wide screen their name too.
   const signedIn = async (locale) => {
     const { context, page } = await open({ locale }, `signed in ${locale}`);
     await context.addInitScript(() => {
@@ -117,7 +119,7 @@ export async function accessible({ url, open, step, noOverflow }) {
     });
     await page.goto(url);
     await page.getByRole('button', { name: /^(רותם|Rotem)/ }).waitFor();
-    for (const width of [320, 360, 381, 390, 481]) {
+    for (const width of [320, 360, 381, 390, 481, 761, 1001]) {
       await page.setViewportSize({ width, height: 700 });
       await headerFits(page, `signed in ${width}px ${locale}`);
     }

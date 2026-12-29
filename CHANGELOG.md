@@ -17,8 +17,8 @@ old `gh-pages` branch), dated by that deploy.
 
 ### Changed
 
-- The competitions counted in the legends table and in the records are chosen once, from a sign at the head of every page that says how many count, and no longer on each page. What was chosen before is kept.
-- The way to sign in is a sign at the head of the site, an arrow into a doorway, and no longer a word.
+- The competitions counted in the legends table and in the records are chosen once, from the head of every page, where it says how many count, and no longer on each page. What was chosen before is kept.
+- The end of the header is in order: the competitions counted, and the person. For a visitor the person opens the menu, with signing in first in it. Whoever is signed in has their medal in the same place; on a phone it stands without their name.
 
 ## [3.18.1] - 2026-12-28
 

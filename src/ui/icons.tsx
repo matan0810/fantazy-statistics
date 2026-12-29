@@ -75,11 +75,14 @@ export const ChevronIcon = ({ back = false }: { back?: boolean }) => (
   </Icon>
 );
 
-export const MenuIcon = () => (
-  <Icon strokeWidth={1.6}>
-    <path d="M4 8.5h16M4 15.5h16" />
+/** Whoever is here: their medal's place until they sign in. */
+export const PersonIcon = () => (
+  <Icon>
+    <circle cx="12" cy="8.2" r="3.9" />
+    <path d="M4.8 20.3c.6-4.4 3.2-6.6 7.2-6.6s6.6 2.2 7.2 6.6" />
   </Icon>
 );
+
 /** An arrow into a doorway, toward the inline end: the way in. */
 export const SignInIcon = () => (
   <Icon className="chevron" strokeWidth={1.6}>

@@ -5,16 +5,16 @@ import { routeHash, type Route } from '../domain/routes';
 import { playerById } from '../domain/stats';
 import { useI18n } from '../i18n/context';
 import { useLeague } from '../league';
-import { Button } from '../ui/Button';
-import { MenuIcon, SignInIcon } from '../ui/icons';
+import { Button, ButtonLink } from '../ui/Button';
+import { PersonIcon, SignInIcon } from '../ui/icons';
 import { Medal } from '../ui/Medal';
 import { Counted } from './Counted';
 import styles from './SiteMenu.module.css';
 
 /**
- * The end of the header. A visitor finds the way in, and a menu of the pages that are not the
- * league itself; whoever is signed in finds their own medal, which opens the same menu with
- * their own pages in it. The order is the one of all the owner's sites, signing out last and apart.
+ * The end of the header: the competitions counted, and the person. A visitor finds the sign of
+ * one, and whoever is signed in their own medal in the same place. It opens a menu of the pages
+ * that are not the league itself, with the way in first for a visitor. The order is the one of all the owner's sites, signing out last and apart.
  */
 export function SiteMenu() {
   const { t, name } = useI18n();
@@ -61,16 +61,11 @@ export function SiteMenu() {
   };
   return (
     <>
-      {!signedIn && (
-        <a className={styles.signIn} href={routeHash(mine)} aria-label={t.signIn} title={t.signIn}>
-          <SignInIcon />
-        </a>
-      )}
       <Counted />
+      <span className={styles.rule} aria-hidden="true" />
       <Button
-        icon={!player}
         variant="quiet"
-        className={player ? styles.me : undefined}
+        className={player ? styles.me : styles.visitor}
         aria-haspopup="dialog"
         aria-label={player ? `${name(player)}, ${t.menu}` : t.menu}
         title={t.menu}
@@ -79,10 +74,10 @@ export function SiteMenu() {
         {player ? (
           <>
             <span className={styles.name}>{name(player)}</span>
-            <Medal player={player} size={38} />
+            <Medal player={player} size={42} />
           </>
         ) : (
-          <MenuIcon />
+          <PersonIcon />
         )}
       </Button>
       <dialog
@@ -92,7 +87,19 @@ export function SiteMenu() {
         onClose={close}
         onClick={(e) => e.target === ref.current && close()}
       >
-        {signedIn && page(mine, t.mine.title)}
+        {signedIn ? (
+          page(mine, t.mine.title)
+        ) : (
+          <ButtonLink
+            variant="primary"
+            className={styles.signIn}
+            href={routeHash(mine)}
+            onClick={close}
+          >
+            <SignInIcon />
+            {t.signIn}
+          </ButtonLink>
+        )}
         {page({ name: 'how-to-use' }, t.tour.title)}
         {page({ name: 'settings' }, t.settings.title)}
         {page({ name: 'about' }, t.about)}

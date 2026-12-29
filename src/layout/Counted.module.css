@@ -1,25 +1,25 @@
-/* The sign in the header, with how many count at its corner. */
-.sign {
-  position: relative;
+/* The sign in the header and how many count, with its name where there is room. */
+button.sign {
+  flex: none;
+  gap: 7px;
+  min-width: var(--tap);
+  padding: 0;
+  font-size: 1.05rem;
 }
 
 button.sign > svg {
-  width: 23px;
-  height: 23px;
-  margin-inline-end: 9px;
+  width: 22px;
+  height: 22px;
 }
 
 .many {
-  position: absolute;
-  inset-block-start: 3px;
-  inset-inline-end: 0;
-  min-width: 16px;
-  border-radius: var(--radius-pill);
-  background: var(--fill);
-  color: var(--ink);
-  font-size: 0.75rem;
-  line-height: 16px;
-  text-align: center;
+  color: var(--gold-text);
+}
+
+@media (max-width: 1000px) {
+  .word {
+    display: none;
+  }
 }
 
 .counted {

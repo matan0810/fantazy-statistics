@@ -1,28 +1,32 @@
-/* A round place at the head of the site: where the medal of whoever signs in will be. */
-.signIn {
-  display: inline-flex;
+/* Between what is counted and the person. */
+.rule {
   flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--gold);
-  border-radius: 50%;
-  color: var(--gold-text);
+  width: 1px;
+  height: 26px;
+  background: var(--line-strong);
 }
 
-.signIn svg {
-  width: 21px;
-  height: 21px;
+/* The sign stands at the edge of the page, not its empty frame. */
+button.visitor {
+  flex: none;
+  width: var(--tap);
+  margin-inline: -8px -13px;
+  padding: 0;
+  color: var(--text);
+}
+
+button.visitor > svg {
+  width: 25px;
+  height: 25px;
 }
 
 /* Whoever is signed in: their name beside their medal, one button. */
-.me {
+button.me {
   gap: 10px;
   min-width: 0;
   padding: 0;
   color: var(--text);
-  font-size: 1.15rem;
+  font-size: 1.1rem;
 }
 
 .name {
@@ -31,23 +35,20 @@
   text-overflow: ellipsis;
 }
 
-/* On a phone it leaves room for the site's own. */
-@media (max-width: 480px) {
-  .me {
-    margin-inline-start: 4px;
+/* Where there is less room the medal says it alone. */
+@media (max-width: 1000px) {
+  button.me {
+    flex: none;
   }
 
   .name {
-    max-width: 4em;
+    display: none;
   }
 }
 
-/* The narrowest: the whole name, with some room to spare where letters come out wider. */
-@media (max-width: 380px) {
-  .me {
-    gap: 6px;
-    font-size: 1.05rem;
-  }
+/* The way in, first in a visitor's menu. */
+.menu a.signIn {
+  margin: 4px 4px 8px;
 }
 
 /* A small list under its button, no wider than its longest line needs. */
@@ -99,11 +100,6 @@ button.out {
 }
 
 @media (hover: hover) {
-  .signIn:hover {
-    background: var(--gold-soft);
-    color: var(--text);
-  }
-
   .page:hover,
   button.page:hover {
     background: var(--surface-hover);

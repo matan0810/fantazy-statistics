@@ -119,11 +119,10 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
   await title(guest, 'המסך הזה פתוח רק לאדמין');
   const corner = guest.page.getByRole('banner');
   await corner.getByRole('button', { name: 'תפריט' }).locator('img').waitFor();
-  assert.equal(await corner.getByRole('link', { name: 'כניסה' }).count(), 0, 'already in');
-  // The site's name and a long name of theirs stand side by side on every phone.
+  // The site's name and theirs, a long one too, stand side by side on every screen.
   const own = corner.getByRole('button', { name: 'תפריט' });
   await own.locator('span').evaluate((span) => (span.textContent = 'אלכסנדרה-מרים'));
-  for (const width of [320, 360, 390]) {
+  for (const width of [320, 360, 390, 768, 1024]) {
     await guest.page.setViewportSize({ width, height: 700 });
     const site = await corner.locator('a[href="#/"] > span').boundingBox();
     const me = await own.boundingBox();
@@ -131,6 +130,7 @@ export async function players({ url, open, step, noOverflow, noBrokenPictures, s
     if (width === 320) await shot?.(guest.page, 'long name');
   }
   await guest.page.getByRole('button', { name: 'תפריט' }).click();
+  assert.equal(await guest.page.getByRole('link', { name: 'התחברות' }).count(), 0, 'already in');
   await guest.page.getByRole('dialog').getByRole('link', { name: 'המדליה שלי' }).click();
   await title(guest, 'המדליה שלי');
   await guest.page.getByRole('button', { name: 'תפריט' }).click();

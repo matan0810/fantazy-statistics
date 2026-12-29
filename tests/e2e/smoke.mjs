@@ -490,7 +490,7 @@ async function main() {
     const chosen = () => page.getByRole('switch', { checked: true }).count();
     // Chosen at the head of the site, over the page that follows it at once.
     const openCounted = async () => {
-      await page.getByRole('button', { name: 'תחרויות בחישוב' }).click();
+      await page.getByRole('button', { name: /^תחרויות \d/ }).click();
       await counts('ליגת העל').waitFor();
     };
     await openCounted();
@@ -504,7 +504,7 @@ async function main() {
     assert.ok(!(await counts('ליגת העל').isChecked()), 'and back to the default');
     await counts('ליגת העל').check();
     await page.getByRole('button', { name: 'סיום' }).click();
-    await page.getByRole('button', { name: 'תחרויות בחישוב: 4 מתוך 4' }).waitFor();
+    await page.getByRole('button', { name: 'תחרויות 4 מתוך 4 בחישוב' }).waitFor();
     assert.equal(await figure(), '11');
     await page.reload();
     assert.equal(await figure(), '11', 'the choice is kept');
@@ -874,12 +874,12 @@ async function main() {
     });
     step(`phone ${locale}: the years are a strip, and the one shown is in sight`);
 
-    // On every phone the name and the way in do not meet.
+    // On every phone the name and what is at the other end do not meet.
     for (const width of [320, 360, 381, 390]) {
       await phone.setViewportSize({ width, height: 700 });
       const [brand, way] = await phone
         .getByRole('banner')
-        .locator('a[href="#/"] > span, a[href="#/my-medal"]')
+        .locator('a[href="#/"] > span, [data-tour="counted"]')
         .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
       const room = Math.max(way.left - brand.right, brand.left - way.right);
       assert.ok(room >= 6, `${width}px: the header has room for both, ${room}px apart`);
@@ -918,14 +918,14 @@ async function main() {
     assert.equal(await opens('h1'), true, 'text can still be copied');
     step(`phone ${locale}: the name leads to the top, and a resting finger opens nothing`);
 
-    // The way in is in the header, and the menu is a small list inside the screen.
-    await phone
-      .getByRole('banner')
-      .getByRole('link', { name: /^(כניסה|Sign in)$/ })
-      .waitFor();
+    // The menu is a small list inside the screen, and the way in is first in it.
     await phone.getByRole('button', { name: /תפריט|Menu/ }).click();
     const sheet = phone.getByRole('dialog', { name: /תפריט|Menu/ });
-    await sheet.getByRole('link').last().waitFor();
+    await sheet
+      .getByRole('link')
+      .first()
+      .and(sheet.getByRole('link', { name: /^(התחברות|Sign in)$/ }))
+      .waitFor();
     await phone.waitForFunction(() => {
       const box = document.querySelector('dialog[open]')?.getBoundingClientRect();
       return box && box.left >= 0 && box.right <= innerWidth && box.width < innerWidth * 0.7;

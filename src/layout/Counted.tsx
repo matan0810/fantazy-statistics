@@ -10,7 +10,7 @@ import styles from './Counted.module.css';
 import { onOpenCounted } from './openCounted';
 
 /**
- * Which competitions the legends and the records count: a sign in the header with how many, on
+ * Which competitions the legends and the records count: a sign in the header and how many, on
  * every page, and its window, where each is a whole line and says if it counts.
  */
 export function Counted() {
@@ -24,16 +24,16 @@ export function Counted() {
   return (
     <>
       <Button
-        icon
         variant="quiet"
         className={styles.sign}
         aria-haspopup="dialog"
-        aria-label={`${t.filterLabel}: ${t.tour.count(active.length, COMPETITIONS.length)}`}
+        aria-label={t.filterSign(active.length, COMPETITIONS.length)}
         title={t.filterLabel}
         data-tour="counted"
         onClick={() => setOpen(true)}
       >
         <SlidersIcon />
+        <span className={styles.word}>{t.filterWord}</span>{' '}
         <span className={`${styles.many} num`}>{active.length}</span>
       </Button>
       <Dialog open={open} title={t.filterLabel} onClose={onClose}>

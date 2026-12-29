@@ -87,10 +87,15 @@
   margin-inline-start: auto;
 }
 
-/* The menu's button, a little larger than a page's icons: it is the only one here. */
-.end button[aria-haspopup] > svg:only-child {
-  width: 26px;
-  height: 26px;
+/* A tablet has all of it in one line, closer together. */
+@media (max-width: 1000px) {
+  .nav {
+    gap: 20px;
+  }
+
+  .end {
+    gap: 12px;
+  }
 }
 
 /* Phone: the four rooms are a bar at the bottom, by the thumb, each under its sign. */
@@ -103,10 +108,6 @@
 
   .bar {
     gap: 12px;
-  }
-
-  .end {
-    gap: 6px;
   }
 
   .nav {
@@ -147,24 +148,9 @@
   .name {
     font-size: 1.2rem;
   }
-
-  /* The menu's lines stand at the edge of the page, not its empty frame. */
-  .end {
-    gap: 0;
-    margin-inline-end: -10px;
-  }
-
-  .end > button[aria-haspopup] {
-    width: auto;
-    min-width: 36px;
-  }
-
-  .end > a {
-    margin-inline-end: 4px;
-  }
 }
 
-/* The narrowest phones: the name, the way in and the menu still stand side by side. */
+/* The narrowest phones: it all still stands side by side. */
 @media (max-width: 380px) {
   .bar {
     gap: 4px;
