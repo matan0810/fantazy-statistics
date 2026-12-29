@@ -121,11 +121,16 @@ public/                      icons, manifest, service worker (sw.js), proofs/ sc
 brand.json                   the site's name and tagline, in both languages
 src/data/                    players, seasons, results, proofs (JSON)
 src/domain/                  pure logic, no React: statistics, records, routes
+src/hooks/                   what the screens share: the address, saved choices, windows, swipes
+src/layout/                  the header, the bar of rooms, the person's menu, the foot
+src/look/                    light or dark, and the site's colour
 src/league/                  which copy of the league is shown, and asking the server
 src/report/                  a device's errors and visits, told to the server
 src/news/                    the admin's message to everyone
+src/tour/                    the guide over the home page
+src/admin/                   the session, and asking the server as whoever is signed in
 src/i18n/                    Hebrew and English strings, language provider
-src/charts/                  the rank lines chart (SVG) and its geometry
+src/charts/                  the rank lines chart (SVG), its geometry, zoom and gestures
 src/screens/                 one file per screen, its parts in a folder of its name
 src/peek/                    the card of a player or a season, over the page
 src/components/              podium, medal table, champion's trophy, competition filter, share menu
@@ -139,10 +144,11 @@ shared/                      what the site and the server both use: the league's
 hosting/                     the site on Cloudflare: its config, and the page left at the old address
 worker/                      the server: src/, migrations/ (append-only), test/
 art/                         how those pictures are made, and how to add a medal to the gallery
-scripts/                     version bump, release plan, check after a deploy, app icons and link card (brand.ts), the server's
-                             database, first data and the way back (ensure-d1.ts, seed-league.ts,
-                             pull-league.ts), the daily and weekly checks (failures.ts, usage.ts, uptime.ts)
-tests/                       service worker tests; e2e/ browser smoke test, on the real server code
+scripts/                     version bump, release plan, check after a deploy, app icons and link
+                             card (brand.ts), the server's database, first data and the way back
+                             (ensure-d1.ts, seed-league.ts, pull-league.ts), the daily and weekly checks (failures.ts, usage.ts, uptime.ts)
+tests/                       service worker tests; e2e/ browser test on the real server code, a file
+                             for each flow in steps/
 .github/workflows/           checks.yml (shared), ci.yml, deploy.yml, deploy-worker.yml, daily.yml, uptime.yml
 ```
 

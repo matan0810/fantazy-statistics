@@ -87,8 +87,8 @@ If `master` has commits that `dev` lacks, stop and tell the owner; that should n
    - `npm run check` passes (types, ESLint, Prettier, unit tests).
    - New logic gets a unit test next to it (`*.test.ts`). Statistics are checked against the
      real data in `src/domain/stats.test.ts`.
-   - Any UI change is checked in a real browser: `npm run build && npm run e2e` (extend
-     `tests/e2e/smoke.mjs` for new screens or flows, and add a new screen to `accessible.mjs`), and look at screenshots: desktop
+   - Any UI change is checked in a real browser: `npm run build && npm run e2e` (a new flow
+     is a file in `tests/e2e/steps/`, and a new screen is added to `screens.mjs` there), and look at screenshots: desktop
      1280×800 and a 390px phone, Hebrew and English, no page errors and no sideways scroll.
    - A bug fix starts with a test that fails without the fix.
    - The smallest phones too, 320px and 360px wide (the owner, 2026-12-26): no sideways scroll, and in the

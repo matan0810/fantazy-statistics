@@ -24,6 +24,15 @@ old `gh-pages` branch), dated by that deploy.
 
 - When signing in is refused or the server fails, one comes back to the site, which says so, and no longer stays on a page of code.
 - Undoing a change can no longer write over a change that another admin made at that very moment.
+- The lines chart: a zoom made with two fingers stays when one of them is lifted before the other, a season that arrives while the chart is open has its place in it, and a player picked from another competition no longer dims all the lines.
+- The settings no longer fail for whoever is signed in when the connection is lost, or in a page left open over a release: the part of the account says so, and the rest works.
+- A name in a table, pressed with Ctrl or ⌘, opens in another tab alone, and no card opens over the page.
+- A trophy that was turned by hand still opens with the keyboard.
+- A window closes by a press outside it only when the press began there, so choosing text inside loses nothing that was typed.
+- The share menu and a player's menu work with the arrow keys, and the focus goes back to their button.
+- Naming a manager is asked like every other question, with Cancel in focus.
+- On a slow connection a new version is always saved for the next visit.
+- The longest wait for a title counts the seasons of one year in the order they are in everywhere else. The figure changes, from 5 to 4, only when both the Champions League and the Israeli league are counted.
 
 ## [3.18.1] - 2026-12-28
 

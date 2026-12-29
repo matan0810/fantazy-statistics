@@ -17,7 +17,7 @@ them everything is quiet: one ground, one gold used sparingly, hairlines instead
 sharp corners and a great deal of space.
 
 - **Two looks.** _Light_, ivory marble in daylight, is what everyone sees first; _dark_, the
-  gallery of warm black, is a choice in the menu, remembered on the device (`src/look/`). The
+  gallery of warm black, is a choice in the settings, remembered on the device (`src/look/`). The
   choice is read before the page is drawn (`public/look.js`), so nobody sees the other look
   flash by. The light look is not the dark one inverted: its trophies, medals and podiums are
   rendered again in daylight, with white marble and shadows of their own. The app icons
@@ -153,7 +153,7 @@ sharp corners and a great deal of space.
 - **On a phone.** Whatever is pressed answers at once: a line is washed in gold, a trophy sinks
   and shines, everything else dims, and all of it ends with the press, so every `:hover` is only for
   screens with a pointer (a test checks). What can be pressed is at least 44px high. Windows are
-  sheets from the bottom, and the page behind them does not scroll. Nothing is said
+  sheets from the bottom, and the page behind them does not scroll; a press outside closes one if it began there. Nothing is said
   only in a tooltip. A finger that rests on a trophy, a line or a button opens nothing of the phone's
   own (`src/hooks/useLongPress.ts`); a proof can still be saved that way, and text copied.
 - **To the top.** The site's name and the room one is in lead to the top of the page when pressed
@@ -189,7 +189,7 @@ time:
   trackpad or two-finger pinch, and a double click. The view keeps the point under the
   pointer (or between the fingers) in place, never shows fewer than three seasons, and pans
   by dragging once zoomed. Vertical swipes still scroll the page. A drag never counts as a
-  click on a dot. The logic is in `src/charts/zoom.ts`, tested on its own.
+  click on a dot. The logic is in `src/charts/zoom.ts` and `gesture.ts`, tested on its own.
 - Hovering a line or a name picks out that line and fades the rest. Names can be chosen
   together to compare several lines; each stays lit until chosen again, and "All" clears
   them. On
@@ -305,7 +305,7 @@ Across competitions the site uses titles, podiums and per-competition averages.
   one competition (`#/player/4/ucl`); `#/duel/<id>/<id>`, `#/lines` or `#/lines/<competition>`,
   `#/quiz`.
 - Records: `#/records`, or `#/records/<chapter>`. `#/stats` (the old statistics address) opens it.
-- From the menu: `#/about` (which `#/privacy`, an old address, opens), `#/my-medal`, `#/settings`, `#/admin` (with `/new`, `/players` or a
+- From the menu: `#/about` (which `#/privacy`, an old address, opens), `#/how-to-use`, `#/my-medal`, `#/settings`, `#/admin` (with `/new`, `/players` or a
   season's id to edit it). `#/signed-in/<code>` is where a sign-in comes back to, and
   `#/join/<id>/<code>` a personal link, `#/join/group/<code>` the one for everyone.
 
