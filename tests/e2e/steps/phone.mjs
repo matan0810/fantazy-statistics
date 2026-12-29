@@ -205,21 +205,21 @@ async function phone({ url, open, step }, locale) {
   await phone.waitForFunction((y) => Math.abs(window.scrollY - y) < 3, place);
   step(`phone ${locale}: back returns to the same place on the page`);
 
-  // A finger turns the seasons as pages: to the later one, which is on the right.
+  // A finger on the podium turns the seasons as pages: to the later one, which is on the right.
   const swipe = async () => {
-    await touch('touchStart', [{ x: 260, y: 300 }]);
-    await touch('touchMove', [{ x: 120, y: 300 }]);
+    await touch('touchStart', [{ x: 260, y: 430 }]);
+    await touch('touchMove', [{ x: 120, y: 430 }]);
     await touch('touchEnd');
   };
   await phone.goto(`${url}#/season/4`);
-  await phone.getByRole('heading', { level: 1, name: /15\/16/ }).waitFor();
+  await phone.getByRole('heading', { level: 2, name: /15\/16/ }).waitFor();
   await swipe();
-  await phone.getByRole('heading', { level: 1, name: /16\/17/ }).waitFor();
+  await phone.getByRole('heading', { level: 2, name: /16\/17/ }).waitFor();
   await phone.goto(`${url}#/seasons/ucl/4`);
   const chosen = phone.locator('main ul [aria-pressed="true"]');
   await chosen.filter({ hasText: '15/16' }).waitFor();
   await swipe();
   await chosen.filter({ hasText: '16/17' }).waitFor();
-  step(`phone ${locale}: a swipe turns to the next season, on its page and in the room`);
+  step(`phone ${locale}: a swipe turns to the next season, whichever way one came to it`);
   await context.close();
 }

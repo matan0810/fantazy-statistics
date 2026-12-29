@@ -43,18 +43,25 @@ export async function run({ url, open, step }) {
   await page.getByRole('button', { name: 'עונה קודמת: 24/25' }).waitFor();
   assert.match(await year.innerText(), /25\/26/);
   assert.ok(await page.getByRole('button', { name: 'עונה הבאה', exact: true }).isDisabled());
-  await page.getByRole('link', { name: 'לעונה המלאה' }).click();
-  await page.getByRole('heading', { level: 1, name: /ליגת האלופות\s*25\/26/ }).waitFor();
-  assert.match(page.url(), /#\/season\/22$/);
+  // The whole season is under its podium, with no other press.
+  await page.getByRole('table').getByText('שקשוקה FC').waitFor();
+  await page.getByRole('heading', { level: 2, name: /ליגת האלופות\s*25\/26/ }).waitFor();
+  assert.match(page.url(), /#\/seasons\/ucl\/22$/);
   await page.keyboard.press('ArrowLeft'); // the way the arrow beside the earlier season points
-  await page.getByRole('heading', { level: 1, name: /24\/25/ }).waitFor();
-  await page.getByRole('link', { name: 'עונה קודמת: 23/24' }).click();
-  await page.getByRole('heading', { level: 1, name: /23\/24/ }).waitFor();
+  await page.getByRole('heading', { level: 2, name: /24\/25/ }).waitFor();
+  await page.getByRole('button', { name: 'עונה קודמת: 23/24' }).click();
+  await page.getByRole('heading', { level: 2, name: /23\/24/ }).waitFor();
   await page.keyboard.press('ArrowRight');
-  await page.getByRole('heading', { level: 1, name: /24\/25/ }).waitFor();
+  await page.getByRole('heading', { level: 2, name: /24\/25/ }).waitFor();
   const wayBack = page.getByRole('navigation', { name: 'הדרך חזרה' }).getByRole('link');
-  assert.equal(await wayBack.innerText(), 'חזרה לעונות');
-  step('desktop: the years beside their podium, a season, and the ones on either side of its year');
+  assert.equal(
+    await wayBack.count(),
+    0,
+    'in the room of the seasons there is nowhere to go back to',
+  );
+  step(
+    'desktop: the years beside their podium, the whole season, and the ones on either side of its year',
+  );
 
   // Old seasons with only a champion, or only the first two, on record.
   for (const [id, people] of [
@@ -149,7 +156,7 @@ export async function run({ url, open, step }) {
   assert.match(page.url(), /#\/player\/4$/);
   assert.equal(await wayBack.innerText(), 'חזרה לליגת האלופות 25/26');
   await wayBack.click();
-  await page.getByRole('heading', { level: 1, name: /25\/26/ }).waitFor();
+  await page.getByRole('heading', { level: 2, name: /25\/26/ }).waitFor();
   await page.waitForFunction((y) => Math.abs(window.scrollY - y) < 3, place);
   assert.equal(await page.getByRole('dialog').count(), 0, 'the card is not open again');
   await row.click();

@@ -1,4 +1,4 @@
-import { parseRoute, routeHash, type Route } from '../domain/routes';
+import { parseRoute, routeHash, seasonShown, type Route } from '../domain/routes';
 import { playerById, seasonById } from '../domain/stats';
 import { closePeek, followPeek, usePeek } from '../hooks/usePeek';
 import { useI18n } from '../i18n/context';
@@ -31,12 +31,7 @@ export function Peek({ under }: { under: Route }) {
     >
       {route && open && (
         <div className={styles.peek}>
-          {player && (
-            <PlayerPeek
-              player={player}
-              season={under.name === 'season' ? seasonById(league, under.id) : undefined}
-            />
-          )}
+          {player && <PlayerPeek player={player} season={seasonShown(under, league)} />}
           {season && (
             <SeasonPeek season={season} players={under.name === 'player' ? [under.id] : []} />
           )}

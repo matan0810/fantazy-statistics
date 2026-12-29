@@ -21,7 +21,6 @@ import { PlayersScreen } from './screens/PlayersScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { QuizScreen } from './screens/QuizScreen';
 import { RecordsScreen } from './screens/RecordsScreen';
-import { SeasonScreen } from './screens/SeasonScreen';
 import { SeasonsScreen } from './screens/SeasonsScreen';
 import { Tour } from './tour/Tour';
 
@@ -51,8 +50,7 @@ export function App() {
       <SiteMessage />
       <BackLink route={route} origin={origin} />
       {(route.name === 'home' || route.name === 'how-to-use') && <Home />}
-      {route.name === 'seasons' && <SeasonsScreen {...route} />}
-      {route.name === 'season' && <SeasonScreen id={route.id} />}
+      {(route.name === 'seasons' || route.name === 'season') && <SeasonsScreen route={route} />}
       {route.name === 'players' && <PlayersScreen />}
       {route.name === 'player' && <PlayerScreen key={route.id} {...route} />}
       {route.name === 'lines' && <LinesScreen {...route} />}

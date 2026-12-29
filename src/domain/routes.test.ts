@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { league } from './league';
-import { isMissing, parseRoute, roomOf, routeHash, type Route } from './routes';
+import { isMissing, parseRoute, roomOf, routeHash, seasonShown, type Route } from './routes';
 
 describe('routes', () => {
   it.each<[string, Route]>([
@@ -82,6 +82,15 @@ describe('routes', () => {
       ],
     ])
       expect(isMissing(hash, league)).toBe(false);
+  });
+
+  it('shows the season an address says, or the newest of the competition', () => {
+    const shown = (hash: string) => seasonShown(parseRoute(hash, league), league)?.id;
+    expect(shown('#/season/12')).toBe(12);
+    expect(shown('#/seasons/ucl/21')).toBe(21);
+    expect(shown('#/seasons/ucl')).toBe(22);
+    expect(shown('#/seasons')).toBe(22);
+    expect(shown('#/player/4')).toBeUndefined();
   });
 
   it('round-trips every route', () => {

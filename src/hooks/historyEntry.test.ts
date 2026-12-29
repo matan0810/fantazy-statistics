@@ -1,14 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  entryOf,
-  nextOrigin,
-  NO_ORIGIN,
-  originOf,
-  peekOf,
-  withEntry,
-  withOrigin,
-  withPeek,
-} from './historyEntry';
+import { entryOf, originOf, peekOf, withEntry, withOrigin, withPeek } from './historyEntry';
 
 describe('history entry', () => {
   it('reads only a string id', () => {
@@ -37,13 +28,5 @@ describe('history entry', () => {
     for (const bad of [null, {}, { origin: 1 }, { origin: { hash: 1, steps: 1 } }])
       expect(originOf(bad)).toBeNull();
     expect(originOf({ origin: { hash: '#/', steps: 0.5 } })).toBeNull();
-  });
-
-  it('remembers the page before, and through a walk along the seasons where it began', () => {
-    const first = nextOrigin({ hash: '#/player/4', origin: NO_ORIGIN }, false);
-    expect(first).toEqual({ hash: '#/player/4', steps: 1 });
-    const second = nextOrigin({ hash: '#/season/22', origin: first }, true);
-    expect(second).toEqual({ hash: '#/player/4', steps: 2 });
-    expect(nextOrigin({ hash: '#/season/22', origin: NO_ORIGIN }, true)).toEqual(NO_ORIGIN);
   });
 });

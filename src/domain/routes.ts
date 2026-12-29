@@ -1,6 +1,8 @@
 import { isSignInError, TOKEN } from '../../shared/account';
 import { isCompetition } from '../../shared/parse';
-import type { CompetitionId, League } from '../../shared/types';
+import type { CompetitionId, League, Season } from '../../shared/types';
+import { MAIN_COMPETITION } from './competitions';
+import { latestSeason, seasonById } from './stats';
 
 /** The records page shows one chapter at a time; the first is the page's own address. */
 export const RECORD_CHAPTERS = ['progress', 'margins', 'stories', 'leaders'] as const;
@@ -30,8 +32,9 @@ type PlainRoute = { [Name in PlainScreen]: { name: Name } }[PlainScreen];
 export type Route =
   | { name: 'home' }
   | PlainRoute
-  /** The podiums of one competition, a season at a time: the newest, unless one is said. */
+  /** The seasons of one competition, one at a time: the newest, unless one is said. */
   | { name: 'seasons'; competition?: CompetitionId; id?: number }
+  /** The same screen on a season opened from elsewhere, with the way back there. */
   | { name: 'season'; id: number }
   | { name: 'player'; id: number; view?: PlayerView }
   | { name: 'lines'; competition?: CompetitionId }
@@ -45,6 +48,17 @@ export type Route =
   | { name: 'join-group'; code: string }
   /** Where a sign-in comes back to: a one-time code, or why there is none. */
   | { name: 'signed-in'; end: string };
+
+export type SeasonsRoute = Extract<Route, { name: 'season' | 'seasons' }>;
+
+/** The season a screen shows, if it is the screen of the seasons. */
+export function seasonShown(route: Route, league: League): Season | undefined {
+  if (route.name === 'season') return seasonById(league, route.id);
+  if (route.name !== 'seasons') return undefined;
+  return route.id === undefined
+    ? latestSeason(league, route.competition ?? MAIN_COMPETITION)
+    : seasonById(league, route.id);
+}
 
 const isView = (v: unknown): v is PlayerView =>
   v === 'trophies' || v === 'seasons' || v === 'rivals' || isCompetition(v);

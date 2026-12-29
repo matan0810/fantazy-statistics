@@ -22,10 +22,10 @@ export async function run({ url, open, step }) {
   assert.equal(await teams.count(), 23, 'every team name once');
   await teams.filter({ hasText: 'FC Omelette' }).click();
   await page.getByRole('link', { name: 'לעונה המלאה' }).click();
-  await page.getByRole('heading', { level: 1, name: /25\/26/ }).waitFor();
+  await page.getByRole('heading', { level: 2, name: /25\/26/ }).waitFor();
   // A walk along the seasons does not lose where it began.
   await page.keyboard.press('ArrowLeft');
-  await page.getByRole('heading', { level: 1, name: /24\/25/ }).waitFor();
+  await page.getByRole('heading', { level: 2, name: /24\/25/ }).waitFor();
   const wayBack = page.getByRole('navigation', { name: 'הדרך חזרה' }).getByRole('link');
   assert.equal(await wayBack.innerText(), 'חזרה למתן');
   await wayBack.click();

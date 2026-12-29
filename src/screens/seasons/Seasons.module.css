@@ -21,6 +21,8 @@
   align-items: center;
   gap: 18px;
   order: -1;
+  /* a finger moving sideways turns to the next season, not to the browser's last page */
+  touch-action: pan-y pinch-zoom;
 }
 
 .show > div {
@@ -29,18 +31,33 @@
 
 .steps {
   display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 10px;
 }
 
-.steps a {
-  min-width: 200px;
+.now {
+  min-width: 128px;
+  font-family: var(--title);
+  font-size: 1.9rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.leagueName {
+  margin-block-start: 10px;
+  color: var(--muted);
+  text-align: center;
 }
 
 .steps button:disabled {
   opacity: 0.3;
 }
 
+/* It stays while the table is read, so another year is always a press away. */
 .years {
+  position: sticky;
+  inset-block-start: calc(var(--header) + 16px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -70,6 +87,15 @@
   font-family: var(--title);
   font-size: 1.3rem;
   line-height: 1.2;
+}
+
+.champion {
+  transition: opacity 900ms ease;
+}
+
+.champion[data-hidden] {
+  opacity: 0;
+  transition: none;
 }
 
 @media (hover: hover) {
@@ -109,6 +135,7 @@
 
   /* The newest comes first in the list and is the last of the years: at the right, in sight. */
   .years {
+    position: static;
     direction: rtl;
     display: flex;
     overflow-x: auto;

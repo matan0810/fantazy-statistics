@@ -13,6 +13,7 @@ old `gh-pages` branch), dated by that deploy.
 
 ### Changed
 
+- The seasons are one screen: the final table, the sharing, the proof and the reveal of the podium are right under the podium, with no button to press first. Links to a season open there as before, and going back after a walk along the seasons leads at once to where it began.
 - The head of the page says “3 competitions”, the number before the word.
 
 ## [3.19.0] - 2026-12-29

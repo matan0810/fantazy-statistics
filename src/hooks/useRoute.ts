@@ -2,15 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useState, type MouseEvent } from '
 import type { League } from '../../shared/types';
 import { parseRoute, routeHash, type Route } from '../domain/routes';
 import { signal } from '../signal';
-import {
-  entryOf,
-  nextOrigin,
-  NO_ORIGIN,
-  originOf,
-  withEntry,
-  withOrigin,
-  type Origin,
-} from './historyEntry';
+import { entryOf, NO_ORIGIN, originOf, withEntry, withOrigin, type Origin } from './historyEntry';
 import { wantsStill } from './stillness';
 
 /** Where the reader was on each page of this tab's history, by entry. */
@@ -65,7 +57,7 @@ export function replaceRoute(route: Route) {
  * The current screen, from the address hash. Links are plain `<a href="#/...">`.
  *
  * Going back or forward returns to the place on the page where the reader left it; a new
- * page starts at the top, except a step from season to season, which keeps the place.
+ * page starts at the top.
  */
 export function useRoute(league: League): { route: Route; origin: Origin } {
   const [{ hash, origin }, setPlace] = useState(placeNow);
@@ -81,7 +73,6 @@ export function useRoute(league: League): { route: Route; origin: Origin } {
   useEffect(() => {
     window.history.scrollRestoration = 'manual';
     let entry = currentEntry();
-    let shown = parseRoute(window.location.hash, league).name;
     let origin = placeNow().origin;
     // Said even when there is none, so that an entry with nothing said is a new one.
     window.history.replaceState(withOrigin(window.history.state, origin), '');
@@ -94,16 +85,11 @@ export function useRoute(league: League): { route: Route; origin: Origin } {
       const next = currentEntry();
       if (next === entry) return;
       entry = next;
-      const route = parseRoute(window.location.hash, league);
-      const saved = positions.get(entry);
-      const walk = shown === 'season' && route.name === 'season';
-      origin = originOf(window.history.state) ?? nextOrigin({ hash: address, origin }, walk);
+      origin = originOf(window.history.state) ?? { hash: address, steps: 1 };
       window.history.replaceState(withOrigin(window.history.state, origin), '');
       address = window.location.hash;
-      shown = route.name;
       setPlace(placeNow());
-      if (saved !== undefined) setTarget({ top: saved });
-      else if (!walk) setTarget({ top: 0 });
+      setTarget({ top: positions.get(entry) ?? 0 });
     };
     const onReplace = () =>
       setPlace((place) => (place.hash === window.location.hash ? place : placeNow()));

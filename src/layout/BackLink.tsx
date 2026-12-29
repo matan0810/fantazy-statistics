@@ -1,6 +1,4 @@
-import type { League } from '../../shared/types';
 import { parseRoute, routeHash, type Route } from '../domain/routes';
-import { seasonById } from '../domain/stats';
 import { opensElsewhere } from '../hooks/useRoute';
 import type { Origin } from '../hooks/historyEntry';
 import { useI18n } from '../i18n/context';
@@ -12,6 +10,7 @@ import styles from './BackLink.module.css';
 /** The pages that lead to a player, a season or a duel from the middle of something else. */
 const LEFT_IN_THE_MIDDLE = new Set<Route['name']>([
   'home',
+  'seasons',
   'season',
   'player',
   'records',
@@ -19,23 +18,18 @@ const LEFT_IN_THE_MIDDLE = new Set<Route['name']>([
   'lines',
 ]);
 
-/** The list a page belongs to: the way back when it was not reached from the middle of another. */
-function listOf(route: Route, league: League): Route | null {
-  if (route.name === 'player') return { name: 'players' };
-  if (route.name !== 'season') return null;
-  const season = seasonById(league, route.id);
-  return season ? { name: 'seasons', competition: season.competition, id: season.id } : null;
-}
+const PLAYERS: Route = { name: 'players' };
 
 /**
- * The way out of a player, a season or a duel: back to the very place the reader came from, or to
- * the list when they came from it, or straight to this address.
+ * The way out of a player, a season or a duel: back to the very place the reader came from. A
+ * player reached from the list, or straight by the address, has the way to the list; a season is
+ * shown in its list already.
  */
 export function BackLink({ route, origin }: { route: Route; origin: Origin }) {
   const { t, name } = useI18n();
   const league = useLeague();
-  const list = listOf(route, league);
-  if (!list && route.name !== 'duel') return null;
+  if (route.name !== 'player' && route.name !== 'season' && route.name !== 'duel') return null;
+  const list = route.name === 'player' ? PLAYERS : null;
   const from = parseRoute(origin.hash, league);
   const returns =
     origin.steps > 0 && (LEFT_IN_THE_MIDDLE.has(from.name) || from.name === list?.name);

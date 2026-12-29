@@ -137,7 +137,6 @@ const he = {
   // season
   pickCompetition: 'תחרות',
   pickSeason: 'בחירת עונה',
-  besideSeasons: 'עונות סמוכות',
   wayBack: 'הדרך חזרה',
   backTo: (page: string) => `חזרה ל${page}`,
   toPlayer: (name: string) => `לעמוד של ${name}`,
@@ -807,7 +806,6 @@ const en: Strings = {
 
   pickCompetition: 'Competition',
   pickSeason: 'Choose a season',
-  besideSeasons: 'Seasons beside this one',
   wayBack: 'The way back',
   backTo: (page) => `Back to ${page}`,
   toPlayer: (name) => `Go to ${name}'s page`,

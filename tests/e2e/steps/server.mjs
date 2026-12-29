@@ -38,7 +38,7 @@ export async function run({ url, open, problems, step }) {
   );
   const { context: old, page: late } = await open({ locale: 'he-IL' }, 'server, new season', api);
   await late.goto(`${url}#/season/77`);
-  await late.getByRole('heading', { level: 1, name: /2028/ }).waitFor();
+  await late.getByRole('heading', { level: 2, name: /2028/ }).waitFor();
   assert.match(late.url(), /#\/season\/77$/);
   await noBrokenPictures(late, 'a season from the server');
   await old.close();

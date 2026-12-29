@@ -142,7 +142,7 @@ export async function run({ url, open, step }) {
   await fits('the preview');
   await button('פרסום').click();
   await page.waitForURL(/#\/season\/24$/);
-  await title(/26\/27/);
+  await page.getByRole('heading', { level: 2, name: /26\/27/ }).waitFor();
   step('admin: a new season is typed, kept through a reload, previewed and published');
 
   // ---- everyone sees it, screenshot and all
@@ -202,7 +202,7 @@ export async function run({ url, open, step }) {
   await page.getByText(/^נתי, נקודות: /).waitFor();
   await fits('the correction');
   await button('תיקון הערך הזה').click();
-  await title('ליגת האלופות 25/26');
+  await page.getByRole('heading', { level: 2, name: 'ליגת האלופות 25/26' }).waitFor();
   await page.goto(`${url}#/admin/22`);
   await title('העונה נעולה');
   assert.equal(await page.getByLabel('של מי הטעות?').count(), 0, 'one confirmation, one value');

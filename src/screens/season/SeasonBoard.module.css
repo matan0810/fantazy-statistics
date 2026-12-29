@@ -1,21 +1,9 @@
-.page {
-  overflow-x: clip;
-  /* a finger moving sideways turns to the next season, not to the browser's last page */
-  touch-action: pan-y pinch-zoom;
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  max-width: var(--page);
-  margin-inline: auto;
-  padding: 32px var(--gutter) 110px;
-}
-
-/* The table's own bar: its name, and the one button that sends it on. */
 .board {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  margin-top: 40px;
+  width: 100%;
+  margin-block-start: 26px;
   transition: opacity 900ms ease;
 }
 
@@ -25,14 +13,15 @@
   transition: none;
 }
 
-.boardBar {
+/* The table's own bar: its name, and the one button that sends it on. */
+.bar {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
 }
 
-.boardTitle {
+.title {
   font-family: var(--label);
   font-size: 1.75rem;
 }
@@ -63,13 +52,8 @@
 }
 
 @media (max-width: 800px) {
-  .page {
-    gap: 24px;
-    padding-top: 16px;
-  }
-
   .board {
-    margin-top: 20px;
+    margin-block-start: 8px;
   }
 
   .hint {

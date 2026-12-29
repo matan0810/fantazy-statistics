@@ -78,7 +78,7 @@ export async function run({ url, open, step }) {
   await battle.click();
   await page.getByRole('link', { name: 'לעונה המלאה' }).click();
   await page.waitForURL(/#\/season\/\d+$/);
-  await page.getByRole('heading', { level: 1, name: /יורו/ }).waitFor();
+  await page.getByRole('heading', { level: 2, name: /יורו/ }).waitFor();
   assert.ok((await page.evaluate(() => window.scrollY)) < 5, 'a new page starts at the top');
   await page.goBack();
   await page.getByRole('heading', { level: 1, name: 'שיאים' }).waitFor();

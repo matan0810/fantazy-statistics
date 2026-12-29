@@ -83,7 +83,7 @@ sharp corners and a great deal of space.
   drawings are committed; a unit test fails when one no longer matches what it was drawn from.
 - **Four rooms.** The header leads to four rooms, each with one question. _Home_: who holds the
   trophies now, and everyone who ever did. _Seasons_: what happened, the champions of one
-  competition as a list. _Players_: who is who, every medal, and under them the ways to set
+  competition and how each season ended. _Players_: who is who, every medal, and under them the ways to set
   players against each other (head to head, the rank lines, the quiz). _Records_: what the league is proud of.
   A season's page keeps Seasons lit; a player's, a duel's, the rank lines' and the quiz's keep
   Players lit (`roomOf` in `src/domain/routes.ts`). Nothing is shown in two rooms.
@@ -120,15 +120,15 @@ sharp corners and a great deal of space.
   back closes it. The rooms' own lists, Seasons and Players, open the page at once, since that is
   what one came to them for. So do the ways to set players against each other.
 - **The way back.** A page reached from the middle of another one says so in a line above it, "Back
-  to Champions League 25/26", and returns to the very place. A player or a season
-  reached from its list, or by its address, has the way to that list there: "Back to Players".
-- **The Seasons room.** The years of a competition, each with its champion, beside the podium of the
-  one that is chosen, all on one screen of a computer; the button under it opens the whole season, between arrows to the years beside it; the arrow keys and a swipe on the podium do the same.
-  The years are a column at the side where reading ends, so in Hebrew at the left (the owner, 2026-12-25).
+  to Champions League 25/26", and returns to the very place, also after a walk along the seasons. A player
+  reached from the list, or by the address, has the way to the list there: "Back to Players".
+- **The Seasons room.** The years of a competition, each with its champion, beside the one that is
+  chosen: its podium, the year between arrows to the ones beside it, and the final table with all that stands
+  behind it, with no other page to open (the owner, 2026-12-29). The arrow keys and a swipe on the season do what the arrows do.
+  The years are a column at the side where reading ends, so in Hebrew at the left (the owner, 2026-12-25), and stay in sight while the table is read.
   Under 1000px they are a strip over the podium that a finger moves, the newest at the right and in sight.
-- **A season's head.** The competition, and under it the year between two buttons, the years beside
-  it. Time runs from left to right in both languages, as in the lines of the seasons and as the
-  digits of a year do: the earlier one is on the left. The arrow keys and a finger's swipe follow it.
+  Time runs from left to right in both languages, as in the lines of the seasons and as the
+  digits of a year do: the earlier one is on the left.
 - **The opening picture.** A mouse over a trophy turns it once round and the lines beside it name
   its holder; a press opens the season. A finger does the first with one tap and the second with
   another. Dragged aside, it turns. Nothing dims. A light passes over the trophies once as the page
@@ -288,8 +288,8 @@ Across competitions the site uses titles, podiums and per-competition averages.
   film over the whole screen, with the season's year and champion over the table. It plays at once,
   stops at any season along its line, and nothing in it is a link.
 - **The ceremony** (`src/hooks/usePodiumReveal.ts`). The first time a device opens a season that
-  is new to it, the podium is uncovered third, second and, after a pause, first; the table waits
-  until it ends. For a device with nothing saved only the season entered last is new. A press or
+  is new to it, the podium is uncovered third, second and, after a pause, first; the table and
+  the champion's name in the list of years wait until it ends. For a device with nothing saved only the season entered last is new. A press or
   a key ends it, reduced motion skips it, and seasons with fewer than three on record have none.
 - **Bragging card** (`src/export/bragCard.ts`). 1080 x 1350: the medal, the name, every trophy
   (place medals for whoever has no title), the places won, and the best record held over all
@@ -299,7 +299,8 @@ Across competitions the site uses titles, podiums and per-competition averages.
 ## 5. Addresses
 
 - Home: `#/`.
-- Seasons: `#/seasons`, `#/seasons/<competition>`, or `#/seasons/<competition>/<id>` open on that year; a season is `#/season/<id>`.
+- Seasons: `#/seasons`, `#/seasons/<competition>`, or `#/seasons/<competition>/<id>` open on that year. `#/season/<id>` is the same
+  screen for a season opened from elsewhere, with the way back there.
 - Players: `#/players`; a player is `#/player/<id>`, open on `/trophies` (the seasons while there is
   no podium yet), `/seasons`, `/rivals` or the seasons of
   one competition (`#/player/4/ucl`); `#/duel/<id>/<id>`, `#/lines` or `#/lines/<competition>`,
@@ -318,9 +319,8 @@ takes that entry's place, so back returns to the page and not to the card.
 
 Back and forward return to the place on the page where the reader left it: each history
 entry gets an id in its state, and the scroll position is kept per id for the tab. A new page
-opens at the top, except a step from one season to another, which keeps the place. The entry also
-holds the page the reader came from and how many steps back it is, for the way back; a walk along
-the seasons keeps where it began.
+opens at the top. The entry also
+holds the page the reader came from, for the way back; a walk along the seasons is a change of tab, and stays one entry.
 
 ## 6. Downloads
 

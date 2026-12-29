@@ -118,6 +118,12 @@ async function desktop({ url, open, step }) {
   assert.equal(await revealing.count(), 0, 'an old season just opens');
   await page.goto(`${url}#/season/23`);
   await revealing.waitFor();
+  const told = page.locator('main ul [aria-pressed="true"] > span').last();
+  assert.equal(
+    await told.evaluate((el) => getComputedStyle(el).opacity),
+    '0',
+    'not told beside it',
+  );
   await page.keyboard.press('Shift');
   await revealing.waitFor({ state: 'detached' });
   await page.reload();

@@ -1,13 +1,17 @@
 import { useEffect, useRef } from 'react';
+import type { Season } from '../../../shared/types';
 import { seasonLabel } from '../../domain/competitions';
-import type { ChampionEntry } from '../../domain/stats';
+import { summarize } from '../../domain/stats';
 import { useI18n } from '../../i18n/context';
+import { useLeague } from '../../league';
 import styles from './Seasons.module.css';
 
 interface Props {
-  entries: ChampionEntry[];
+  seasons: Season[];
   /** The season that is shown. */
   shown: number;
+  /** Its champion is about to be revealed, and is not told here first. */
+  secret: boolean;
   onPick: (id: number) => void;
 }
 
@@ -15,8 +19,9 @@ interface Props {
  * The years of a competition, each with its champion: a column beside the podium, or on a phone a
  * strip over it that a finger moves, where time runs from left to right as everywhere.
  */
-export function YearList({ entries, shown, onPick }: Props) {
+export function YearList({ seasons, shown, secret, onPick }: Props) {
   const { t, name } = useI18n();
+  const league = useLeague();
   const strip = useRef<HTMLUListElement>(null);
   // On a phone the year may be out of sight, when the address names an old one.
   useEffect(() => {
@@ -28,20 +33,28 @@ export function YearList({ entries, shown, onPick }: Props) {
   }, [shown]);
   return (
     <ul ref={strip} className={styles.years} aria-label={t.seasons}>
-      {entries.map(({ season, champion }) => (
-        <li key={season.id}>
-          <button
-            type="button"
-            aria-pressed={season.id === shown}
-            onClick={() => onPick(season.id)}
-          >
-            <span className={`${styles.year} num`}>
-              {seasonLabel(season.year, season.competition)}
-            </span>{' '}
-            <span>{name(champion.player)}</span>
-          </button>
-        </li>
-      ))}
+      {seasons.map((season) => {
+        const { champion } = summarize(league, season);
+        return (
+          <li key={season.id}>
+            <button
+              type="button"
+              aria-pressed={season.id === shown}
+              onClick={() => onPick(season.id)}
+            >
+              <span className={`${styles.year} num`}>
+                {seasonLabel(season.year, season.competition)}
+              </span>{' '}
+              <span
+                className={styles.champion}
+                data-hidden={secret && season.id === shown ? '' : undefined}
+              >
+                {champion && name(champion.player)}
+              </span>
+            </button>
+          </li>
+        );
+      })}
     </ul>
   );
 }

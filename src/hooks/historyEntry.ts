@@ -42,13 +42,3 @@ export function originOf(state: unknown): Origin | null {
 }
 
 export const withOrigin = (state: unknown, origin: Origin) => withField(state, 'origin', origin);
-
-/**
- * Where a page just opened was reached from: the page before it. A step from season to season
- * is a walk along one page, so it keeps where the walk began.
- */
-export function nextOrigin(before: { hash: string; origin: Origin }, walk: boolean): Origin {
-  if (!walk) return { hash: before.hash, steps: 1 };
-  const { hash, steps } = before.origin;
-  return steps ? { hash, steps: steps + 1 } : NO_ORIGIN;
-}
