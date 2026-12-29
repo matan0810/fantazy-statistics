@@ -6,7 +6,7 @@ import { playerById } from '../domain/stats';
 import { useI18n } from '../i18n/context';
 import { useLeague } from '../league';
 import { Button } from '../ui/Button';
-import { MenuIcon } from '../ui/icons';
+import { MenuIcon, SignInIcon } from '../ui/icons';
 import { Medal } from '../ui/Medal';
 import { Counted } from './Counted';
 import styles from './SiteMenu.module.css';
@@ -62,8 +62,8 @@ export function SiteMenu() {
   return (
     <>
       {!signedIn && (
-        <a className={styles.signIn} href={routeHash(mine)}>
-          {t.signIn}
+        <a className={styles.signIn} href={routeHash(mine)} aria-label={t.signIn} title={t.signIn}>
+          <SignInIcon />
         </a>
       )}
       <Counted />

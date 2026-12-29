@@ -80,6 +80,13 @@ export const MenuIcon = () => (
     <path d="M4 8.5h16M4 15.5h16" />
   </Icon>
 );
+/** An arrow into a doorway, toward the inline end: the way in. */
+export const SignInIcon = () => (
+  <Icon className="chevron" strokeWidth={1.6}>
+    <path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14M3.5 12H14M10 8l4 4-4 4" />
+  </Icon>
+);
+
 /** Two sliders: what is counted can be set. */
 export const SlidersIcon = () => (
   <Icon>

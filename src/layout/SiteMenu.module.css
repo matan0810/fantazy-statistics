@@ -1,13 +1,19 @@
+/* A round place at the head of the site: where the medal of whoever signs in will be. */
 .signIn {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  min-height: var(--tap);
-  padding-inline: 16px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  font-family: var(--label);
-  font-size: 1.05rem;
-  white-space: nowrap;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  color: var(--gold-text);
+}
+
+.signIn svg {
+  width: 21px;
+  height: 21px;
 }
 
 /* Whoever is signed in: their name beside their medal, one button. */
@@ -86,8 +92,8 @@ button.out {
 
 @media (hover: hover) {
   .signIn:hover {
-    border-color: var(--gold);
-    color: var(--gold-text);
+    background: var(--gold-soft);
+    color: var(--text);
   }
 
   .page:hover,

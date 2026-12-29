@@ -92,7 +92,7 @@ sharp corners and a great deal of space.
   the site's own world: a home, a calendar with the final marked, a person on a medal,
   the cup. The room the reader is in has its sign filled, in gold. A wide screen keeps the words alone, in
   the header.
-- **Menu.** The end of the header is about the person. A visitor finds "Sign in" there, and a menu:
+- **Menu.** The end of the header is about the person. A visitor finds the way in there, an arrow into a doorway in a gold ring where their medal will be (the owner, 2026-12-29), and a menu:
   the guide, Settings and About. Whoever is signed in finds their own name and
   medal instead of both, one button, and it opens the same menu with My medal first, the admin area after About
   for an admin (`src/admin/role.ts`), and signing out last and apart. It is a small list under its button, on a

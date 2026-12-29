@@ -161,7 +161,6 @@
 
   .end > a {
     margin-inline-end: 4px;
-    padding-inline: 12px;
   }
 }
 
@@ -178,13 +177,6 @@
 
   .wordmark {
     gap: 8px;
-  }
-
-  .end > a {
-    margin-inline-end: 0;
-    padding-inline: 5px;
-    border-color: transparent;
-    color: var(--gold-text);
   }
 }
 
