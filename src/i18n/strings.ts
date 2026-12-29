@@ -650,6 +650,7 @@ const he = {
     publishing: 'מפרסם…',
     back: 'חזרה לעריכה',
     startOver: 'להתחיל מחדש',
+    startOverText: 'כל מה שהוקלד כאן ועוד לא פורסם יימחק. הפעולה סופית.',
     outdated: 'העונה הזו השתנתה מאז שהתחלתם. חזרו לעריכה ובחרו "להתחיל מחדש".',
     retry: 'לנסות שוב',
     problems: {
@@ -1320,6 +1321,8 @@ const en: Strings = {
     publishing: 'Publishing…',
     back: 'Back to editing',
     startOver: 'Start over',
+    startOverText:
+      'Everything typed here and not published yet will be deleted. This cannot be undone.',
     outdated: 'This season was changed since you began. Go back and choose "Start over".',
     retry: 'Try again',
     problems: {

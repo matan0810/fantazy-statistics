@@ -9,6 +9,7 @@ import { useSending } from '../../hooks/useSending';
 import { useI18n } from '../../i18n/context';
 import { leagueStore, useLeague } from '../../league';
 import { Button } from '../../ui/Button';
+import { Ask } from './Ask';
 import { errorText } from './errorText';
 import { momentOf } from './moment';
 import { Preview } from './Preview';
@@ -28,6 +29,7 @@ export function SeasonEditor({ token, id, until }: Props) {
   const league = useLeague();
   const { draft, touched, outdated, change, startOver, forget } = useDraft(league, id);
   const [previewing, setPreviewing] = useState(false);
+  const [asking, setAsking] = useState(false);
   /** What is missing or wrong in what was typed. */
   const [wrong, setWrong] = useState<string | null>(null);
   const { busy, error, clear, send } = useSending();
@@ -38,6 +40,10 @@ export function SeasonEditor({ token, id, until }: Props) {
     top.current?.scrollIntoView({ block: 'center' });
   }, [previewing]);
 
+  const forgive = () => {
+    setWrong(null);
+    clear();
+  };
   const look = () => {
     if ('season' in checked) {
       setWrong(null);
@@ -72,8 +78,7 @@ export function SeasonEditor({ token, id, until }: Props) {
           league={league}
           draft={draft}
           onChange={(step) => {
-            setWrong(null);
-            clear();
+            forgive();
             change(step);
           }}
         />
@@ -99,13 +104,28 @@ export function SeasonEditor({ token, id, until }: Props) {
               {t.admin.toPreview}
             </Button>
             {touched && (
-              <Button variant="quiet" onClick={startOver}>
+              <Button variant="quiet" onClick={() => setAsking(true)}>
                 {t.admin.startOver}
               </Button>
             )}
           </>
         )}
       </div>
+      {asking && (
+        <Ask
+          danger
+          title={t.admin.startOver}
+          yes={t.admin.startOver}
+          onYes={() => {
+            forgive();
+            startOver();
+            setAsking(false);
+          }}
+          onClose={() => setAsking(false)}
+        >
+          <p>{t.admin.startOverText}</p>
+        </Ask>
+      )}
     </>
   );
 }

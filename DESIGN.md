@@ -358,7 +358,8 @@ A medal this copy of the site does not have yet shows as the player's initial.
   were lost only the places are asked for.
 - **What is typed is kept on the device** at every key, one draft per season, since a phone may
   close the page while its owner looks up a result. A draft of a season that was changed
-  meanwhile cannot be published, only started over.
+  meanwhile cannot be published, only started over. Starting over deletes what was typed, so it
+  asks first (the owner, 2026-12-29).
 - **A preview** with the site's own podium and table comes before every publish.
 - **Publishing** checks the season with the whole league on the server, by the rules of
   `shared/parse.ts`, and only over the revision it was made on: two admins at once get one change
