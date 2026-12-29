@@ -1,5 +1,5 @@
 import { seasonLabel } from '../domain/competitions';
-import type { RankChart } from '../domain/stats';
+import type { RankChart } from '../domain/rankChart';
 import { inView, labelStep, xOf, yOf, type Frame } from './geometry';
 import styles from './RankLines.module.css';
 

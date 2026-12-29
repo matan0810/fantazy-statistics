@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { seasonLabel } from '../../domain/competitions';
+import { MAIN_COMPETITION, seasonLabel } from '../../domain/competitions';
 import { routeHash } from '../../domain/routes';
 import { HERO_TROPHIES, type HeroTrophy } from '../../domain/heroSpots';
 import { champions } from '../../domain/stats';
@@ -23,7 +23,7 @@ export function Hero() {
         .map(({ season }) => [id, routeHash({ name: 'season', id: season.id })]),
     ),
   );
-  const holder = champions(league, picked ?? 'ucl')[0];
+  const holder = champions(league, picked ?? MAIN_COMPETITION)[0];
   const { team = null, points = null } = holder?.champion.result ?? {};
   return (
     <section className={`${styles.hero} shine`}>

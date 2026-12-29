@@ -1,4 +1,4 @@
-import type { RankLine } from '../domain/stats';
+import type { RankLine } from '../domain/rankChart';
 import { useI18n } from '../i18n/context';
 import { useTint } from '../look/tint';
 import { PlayerDot } from '../ui/Badges';

@@ -1,5 +1,5 @@
 import type { Player } from '../../../shared/types';
-import type { HistoryEntry } from '../../domain/stats';
+import type { HistoryEntry } from '../../domain/career';
 import { useI18n } from '../../i18n/context';
 import { Milestones } from './Milestones';
 import { Shelf } from './Shelf';

@@ -1,6 +1,6 @@
 import { seasonLabel } from '../../domain/competitions';
 import { routeHash } from '../../domain/routes';
-import type { HistoryEntry } from '../../domain/stats';
+import type { HistoryEntry } from '../../domain/career';
 import { teamNames } from '../../domain/teamNames';
 import { useI18n } from '../../i18n/context';
 import styles from './TeamNames.module.css';

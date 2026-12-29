@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { league } from './league';
-import { career } from './stats';
+import { career } from './career';
 import { teamNames } from './teamNames';
 
 const namesOf = (he: string) => {

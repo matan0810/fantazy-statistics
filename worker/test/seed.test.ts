@@ -6,16 +6,10 @@ import { COMPETITIONS } from '../../src/domain/competitions';
 import { feats } from '../../src/domain/feats';
 import { headToHead } from '../../src/domain/headToHead';
 import { builtIn } from '../../src/domain/league';
-import {
-  ALL_COMPETITIONS,
-  career,
-  champions,
-  medalTable,
-  rankChart,
-  records,
-  standings,
-  summarize,
-} from '../../src/domain/stats';
+import { career, medalTable } from '../../src/domain/career';
+import { rankChart } from '../../src/domain/rankChart';
+import { records } from '../../src/domain/records';
+import { ALL_COMPETITIONS, champions, standings, summarize } from '../../src/domain/stats';
 import { stories } from '../../src/domain/stories';
 import { readLeague } from '../src/league';
 import { env } from './client';

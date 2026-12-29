@@ -1,6 +1,6 @@
 import type { CompetitionId } from '../../../shared/types';
 import { ShareMenu } from '../../components/ShareMenu';
-import type { Career } from '../../domain/stats';
+import type { Career } from '../../domain/career';
 import { medalSheet } from '../../export/tables';
 import { useI18n } from '../../i18n/context';
 import { countedText } from '../../i18n/counted';

@@ -1,6 +1,6 @@
 import { Totals } from '../../components/Totals';
 import { seasonLabel } from '../../domain/competitions';
-import type { Career } from '../../domain/stats';
+import type { Career } from '../../domain/career';
 import { useI18n } from '../../i18n/context';
 import { Medal } from '../../ui/Medal';
 import styles from '../Player.module.css';

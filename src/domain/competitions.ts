@@ -16,6 +16,9 @@ export const COMPETITIONS: readonly Competition[] = [
   { id: 'ligat-haal', color: '#6fb38a', spansTwoYears: true },
 ];
 
+/** The one a screen opens on, until another is asked for. */
+export const MAIN_COMPETITION: CompetitionId = 'ucl';
+
 export function competition(id: CompetitionId): Competition {
   const found = COMPETITIONS.find((c) => c.id === id);
   if (!found) throw new Error(`Unknown competition ${id}`);

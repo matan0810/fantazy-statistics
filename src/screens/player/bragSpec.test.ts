@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { league } from '../../domain/league';
-import { career } from '../../domain/stats';
+import { career } from '../../domain/career';
 import { STRINGS } from '../../i18n/strings';
 import { bragSpec } from './bragSpec';
 

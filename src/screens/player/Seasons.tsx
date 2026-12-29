@@ -1,7 +1,7 @@
 import type { CompetitionId } from '../../../shared/types';
 import { FilterLine } from '../../components/FilterLine';
 import type { PlayerView } from '../../domain/routes';
-import type { Career } from '../../domain/stats';
+import type { Career } from '../../domain/career';
 import { replaceRoute } from '../../hooks/useRoute';
 import { useI18n } from '../../i18n/context';
 import styles from '../Player.module.css';

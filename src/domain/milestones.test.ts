@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { League, Result } from '../../shared/types';
 import { league } from './league';
-import { milestones, milestonesOfSeason, progress } from './milestones';
+import { milestones, milestonesOfSeason } from './milestones';
+import { progress } from './progress';
 import { timeline } from './timeline';
 
 const all = milestones(league);

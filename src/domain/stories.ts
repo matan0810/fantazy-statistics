@@ -1,11 +1,13 @@
-import { ranked } from './feats';
+import { medalTable, mostPlaced } from './career';
+import { mean, round1 } from './numbers';
 import {
   ALL_COMPETITIONS,
-  medalTable,
+  ranked,
   type CompetitionFilter,
   type Placing,
   type PlayerValue,
 } from './stats';
+import { teamKey } from './teamNames';
 import { timeline } from './timeline';
 import type { League, Player } from '../../shared/types';
 
@@ -62,7 +64,6 @@ export interface Stories {
 export const FORM_SEASONS = 4;
 export const STEADY_MIN_SEASONS = 5;
 
-const round1 = (n: number) => Math.round(n * 10) / 10;
 const rankOf = (p: Placing) => p.result.rank ?? 0;
 /** 0 for first, 1 for last: places compare across fields of any size. */
 const relative = (p: Placing, field: number) => (field > 1 ? (rankOf(p) - 1) / (field - 1) : 0);
@@ -76,7 +77,7 @@ const chronological = (league: League, filter: CompetitionFilter): Placing[][] =
 export function stories(league: League, filter: CompetitionFilter = ALL_COMPETITIONS): Stories {
   const tables = chronological(league, filter);
   return {
-    mostThirds: mostThirds(league, filter),
+    mostThirds: mostPlaced(medalTable(league, filter), 'thirds'),
     heartbreak: heartbreak(tables),
     bestWithoutTitle: bestWithoutTitle(tables),
     steadiest: steadiest(tables),
@@ -85,13 +86,6 @@ export function stories(league: League, filter: CompetitionFilter = ALL_COMPETIT
     longestWait: longestWait(tables),
     loyalName: loyalName(tables),
   };
-}
-
-function mostThirds(league: League, filter: CompetitionFilter): PlayerValue | undefined {
-  const best = [...medalTable(league, filter)].sort(
-    (a, b) => b.thirds - a.thirds || a.appearances - b.appearances,
-  )[0];
-  return best && best.thirds > 0 ? { player: best.player, value: best.thirds } : undefined;
 }
 
 function heartbreak(tables: Placing[][]): Heartbreak | undefined {
@@ -108,9 +102,9 @@ function heartbreak(tables: Placing[][]): Heartbreak | undefined {
 function bestWithoutTitle(tables: Placing[][]): SeasonFeat | undefined {
   let best: SeasonFeat | undefined;
   for (const table of tables) {
-    const points = table.map((p) => p.result.points).filter((p): p is number => p !== null);
+    const points = table.map((p) => p.result.points).filter((p) => p !== null);
     if (points.length < 3) continue;
-    const average = points.reduce((a, b) => a + b, 0) / points.length;
+    const average = mean(points);
     for (const p of table) {
       if (rankOf(p) === 1 || p.result.points === null) continue;
       const value = round1((p.result.points / average - 1) * 100);
@@ -120,8 +114,14 @@ function bestWithoutTitle(tables: Placing[][]): SeasonFeat | undefined {
   return best;
 }
 
-function byPlayer(tables: Placing[][]) {
-  const seasons = new Map<number, { player: Player; places: { p: Placing; field: number }[] }>();
+/** A player's places in the order of the seasons, each with how many it was among. */
+interface Places {
+  player: Player;
+  places: { p: Placing; field: number }[];
+}
+
+function byPlayer(tables: Placing[][]): Places[] {
+  const seasons = new Map<number, Places>();
   for (const table of tables)
     for (const p of table) {
       const entry = seasons.get(p.player.id) ?? { player: p.player, places: [] };
@@ -131,25 +131,26 @@ function byPlayer(tables: Placing[][]) {
   return [...seasons.values()];
 }
 
-const spread = (values: number[]) => {
-  const mean = values.reduce((a, b) => a + b, 0) / values.length;
-  return Math.sqrt(values.reduce((a, v) => a + (v - mean) ** 2, 0) / values.length);
-};
+const spread = (values: number[]) =>
+  Math.sqrt(mean(values.map((value) => (value - mean(values)) ** 2)));
+
+/** Whose places score the lowest, of those with enough seasons; on a tie, of more seasons. */
+function lowest(tables: Placing[][], need: number, score: (relative: number[]) => number) {
+  return byPlayer(tables)
+    .filter(({ places }) => places.length >= need)
+    .map((own) => ({ ...own, score: score(own.places.map(({ p, field }) => relative(p, field))) }))
+    .sort((a, b) => a.score - b.score || b.places.length - a.places.length)[0];
+}
 
 function steadiest(tables: Placing[][]): Steadiest | undefined {
-  const best = byPlayer(tables)
-    .filter((e) => e.places.length >= STEADY_MIN_SEASONS)
-    .map((e) => ({
-      e,
-      score: spread(e.places.map(({ p, field }) => relative(p, field))),
-    }))
-    .sort((a, b) => a.score - b.score || b.e.places.length - a.e.places.length)[0];
-  if (!best) return undefined;
-  return {
-    player: best.e.player,
-    value: round1(spread(best.e.places.map(({ p }) => rankOf(p)))),
-    seasons: best.e.places.length,
-  };
+  const best = lowest(tables, STEADY_MIN_SEASONS, spread);
+  return (
+    best && {
+      player: best.player,
+      value: round1(spread(best.places.map(({ p }) => rankOf(p)))),
+      seasons: best.places.length,
+    }
+  );
 }
 
 function aboveChampion(tables: Placing[][]): PlayerValue | undefined {
@@ -176,22 +177,15 @@ function aboveChampion(tables: Placing[][]): PlayerValue | undefined {
 
 function form(tables: Placing[][]): Form | undefined {
   const recent = tables.slice(-FORM_SEASONS);
-  const need = Math.min(3, recent.length);
-  const best = byPlayer(recent)
-    .filter((e) => e.places.length >= need && need > 0)
-    .map((e) => ({
-      e,
-      score: e.places.reduce((a, { p, field }) => a + relative(p, field), 0) / e.places.length,
-    }))
-    .sort((a, b) => a.score - b.score || b.e.places.length - a.e.places.length)[0];
-  if (!best) return undefined;
-  const ranks = best.e.places.map(({ p }) => rankOf(p));
-  return {
-    player: best.e.player,
-    value: round1(ranks.reduce((a, b) => a + b, 0) / ranks.length),
-    played: ranks.length,
-    of: recent.length,
-  };
+  const best = lowest(recent, Math.min(3, recent.length), mean);
+  return (
+    best && {
+      player: best.player,
+      value: round1(mean(best.places.map(({ p }) => rankOf(p)))),
+      played: best.places.length,
+      of: recent.length,
+    }
+  );
 }
 
 function longestWait(tables: Placing[][]): SeasonFeat | undefined {
@@ -212,7 +206,7 @@ function loyalName(tables: Placing[][]): LoyalName | undefined {
     for (const p of table) {
       const team = p.result.team;
       if (!team) continue;
-      const key = `${p.player.id}:${team.trim().toLowerCase()}`;
+      const key = `${p.player.id}:${teamKey(team)}`;
       const entry = count.get(key) ?? { player: p.player, team, value: 0, last: 0 };
       entry.value++;
       entry.last = i;

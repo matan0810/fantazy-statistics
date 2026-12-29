@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import { NoneCounted } from '../components/NoneCounted';
 import { feats } from '../domain/feats';
-import { progress } from '../domain/milestones';
+import { progress } from '../domain/progress';
 import type { RecordChapterId } from '../domain/routes';
-import { records } from '../domain/stats';
+import { records } from '../domain/records';
 import { stories } from '../domain/stories';
 import { useCompetitionFilter } from '../hooks/useCompetitionFilter';
 import { replaceRoute } from '../hooks/useRoute';

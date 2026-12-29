@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { league } from './league';
 import { medalHistory } from './medalHistory';
-import { medalTable } from './stats';
+import { medalTable } from './career';
 
 const FILTER = new Set(['ucl', 'world-cup', 'euro'] as const);
 const line = (row: ReturnType<typeof medalTable>[number]) =>

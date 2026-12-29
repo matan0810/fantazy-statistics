@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { PlayerView } from '../domain/routes';
-import { career as careerOf, playerById } from '../domain/stats';
+import { career as careerOf } from '../domain/career';
+import { playerById } from '../domain/stats';
 import { replaceRoute } from '../hooks/useRoute';
 import { useI18n } from '../i18n/context';
 import { useLeague } from '../league';

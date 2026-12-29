@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { sameSeason, seasonDoc } from '../../shared/seasonDoc';
 import type { League } from '../../shared/types';
 import { draftOf, newDraft, parseKept, type Draft, type KeptDraft } from '../admin/draft';
+import { MAIN_COMPETITION } from '../domain/competitions';
 import { latestSeason } from '../domain/stats';
 import { SAVED } from '../saved';
 import { drop, keep, load } from '../storage';
@@ -23,7 +24,11 @@ export function useDraft(league: League, id: number | null) {
   const fresh = (): KeptDraft => ({
     draft: now
       ? draftOf(league, now)
-      : newDraft(league, 'ucl', (latestSeason(league, 'ucl')?.year ?? 2025) + 1),
+      : newDraft(
+          league,
+          MAIN_COMPETITION,
+          (latestSeason(league, MAIN_COMPETITION)?.year ?? 2025) + 1,
+        ),
     base: now,
   });
   const [kept] = useState(() => read(id, league));

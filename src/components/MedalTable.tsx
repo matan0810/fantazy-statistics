@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { routeHash } from '../domain/routes';
-import type { Career } from '../domain/stats';
+import { MEDAL_KINDS, type Career } from '../domain/career';
 import { peekFrom } from '../hooks/usePeek';
 import { useRowMoves } from '../hooks/useRowMoves';
 import { useI18n } from '../i18n/context';
@@ -9,12 +9,6 @@ import { Go } from '../ui/Go';
 import { Medal } from '../ui/Medal';
 import styles from './MedalTable.module.css';
 import { PeekLink } from '../peek/PeekLink';
-
-const MEDALS = [
-  { key: 'titles', rank: 1 },
-  { key: 'seconds', rank: 2 },
-  { key: 'thirds', rank: 3 },
-] as const;
 
 interface Props {
   rows: Career[];
@@ -40,7 +34,7 @@ export function MedalTable({ rows, champion, still = false }: Props) {
             <span className="visually-hidden">{t.rank}</span>
           </th>
           <th scope="col">{t.player}</th>
-          {MEDALS.map((m) => (
+          {MEDAL_KINDS.map((m) => (
             <th key={m.key} scope="col" title={t[m.key]}>
               <MetalDot rank={m.rank} size={12} />
               <span className="visually-hidden">{t[m.key]}</span>
@@ -87,7 +81,7 @@ export function MedalTable({ rows, champion, still = false }: Props) {
                   </PeekLink>
                 )}
               </td>
-              {MEDALS.map((m) => (
+              {MEDAL_KINDS.map((m) => (
                 <td key={m.key} className={`${styles.count} num`}>
                   {row[m.key] || <span className={styles.none}>–</span>}
                 </td>

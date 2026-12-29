@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { seasonLabel } from '../../domain/competitions';
 import { routeHash } from '../../domain/routes';
-import type { HistoryEntry } from '../../domain/stats';
+import type { HistoryEntry } from '../../domain/career';
 import { useMilestones } from '../../hooks/useMilestones';
 import { useI18n } from '../../i18n/context';
 import { isolate } from '../../i18n/isolate';

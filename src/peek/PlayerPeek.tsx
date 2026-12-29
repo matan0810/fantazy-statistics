@@ -1,6 +1,6 @@
 import type { Player, Season } from '../../shared/types';
 import { seasonLabel } from '../domain/competitions';
-import { career as careerOf } from '../domain/stats';
+import { career as careerOf, MEDAL_KINDS } from '../domain/career';
 import { useI18n } from '../i18n/context';
 import { isolate } from '../i18n/isolate';
 import { useLeague } from '../league';
@@ -22,11 +22,7 @@ export function PlayerPeek({ player, season }: { player: Player; season?: Season
   // Whoever has no medal yet is told by their best place, not by three noughts.
   const figures =
     career.podiums > 0
-      ? ([
-          { rank: 1, value: career.titles, label: t.titles },
-          { rank: 2, value: career.seconds, label: t.seconds },
-          { rank: 3, value: career.thirds, label: t.thirds },
-        ] as const)
+      ? MEDAL_KINDS.map(({ key, rank }) => ({ rank, value: career[key], label: t[key] }))
       : [
           { value: career.appearances, label: t.seasons },
           { value: career.bestRank ?? '–', label: t.bestPlace },

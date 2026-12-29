@@ -1,5 +1,5 @@
 import { routeHash } from '../../domain/routes';
-import type { Career } from '../../domain/stats';
+import type { Career } from '../../domain/career';
 import { useI18n } from '../../i18n/context';
 import { Medal } from '../../ui/Medal';
 import styles from './PlayerGrid.module.css';

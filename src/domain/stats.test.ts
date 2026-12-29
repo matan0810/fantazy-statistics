@@ -1,16 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { league } from './league';
-import {
-  career,
-  champions,
-  medalTable,
-  playerById,
-  rankChart,
-  records,
-  seasonById,
-  standings,
-  summarize,
-} from './stats';
+import { career, medalTable } from './career';
+import { rankChart } from './rankChart';
+import { records } from './records';
+import { champions, playerById, seasonById, standings, summarize } from './stats';
 import type { CompetitionId } from '../../shared/types';
 
 const season = (id: number) => {

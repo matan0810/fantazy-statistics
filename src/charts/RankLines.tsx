@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import type { RankChart, RankLine, RankPoint } from '../domain/stats';
+import type { RankChart, RankLine, RankPoint } from '../domain/rankChart';
 import { useElementWidth } from '../hooks/useElementWidth';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useReveal } from '../hooks/useReveal';

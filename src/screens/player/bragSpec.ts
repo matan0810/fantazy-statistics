@@ -1,4 +1,6 @@
-import { career, records, ALL_COMPETITIONS } from '../../domain/stats';
+import { career, MEDAL_KINDS } from '../../domain/career';
+import { records } from '../../domain/records';
+import { ALL_COMPETITIONS } from '../../domain/stats';
 import { feats } from '../../domain/feats';
 import { teamNames } from '../../domain/teamNames';
 import { stories } from '../../domain/stories';
@@ -69,11 +71,7 @@ export function bragSpec(
     waiting: t.noTrophies,
     // Nobody shows off three zeros: before a first podium the card tells what there is.
     counts: c.podiums
-      ? [
-          { place: 1, value: c.titles, label: t.titles },
-          { place: 2, value: c.seconds, label: t.seconds },
-          { place: 3, value: c.thirds, label: t.thirds },
-        ]
+      ? MEDAL_KINDS.map(({ key, rank }) => ({ place: rank, value: c[key], label: t[key] }))
       : [
           { place: null, value: c.appearances, label: t.seasons },
           { place: null, value: c.bestRank ?? 0, label: t.bestPlace },

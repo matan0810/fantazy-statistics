@@ -1,14 +1,14 @@
 import { COMPETITIONS } from './competitions';
+import { medalTable, mostPlaced } from './career';
 import {
   ALL_COMPETITIONS,
-  medalTable,
+  ranked,
   seasonsOf,
-  standings,
   type CompetitionFilter,
   type Placing,
   type PlayerValue,
 } from './stats';
-import type { League, Player, Season } from '../../shared/types';
+import type { League, Player } from '../../shared/types';
 
 /**
  * Records beyond the leaders: the runner-up, the leap and the rivalry.
@@ -50,24 +50,13 @@ export function rankedTables(league: League, filter: CompetitionFilter): Placing
   );
 }
 
-/** Who took a place that is on record, first to last. */
-export const ranked = (league: League, season: Season): Placing[] =>
-  standings(league, season).filter((p) => p.result.rank !== null);
-
 export function feats(league: League, filter: CompetitionFilter = ALL_COMPETITIONS): Feats {
   const tables = rankedTables(league, filter);
   return {
-    mostSeconds: mostSeconds(league, filter),
+    mostSeconds: mostPlaced(medalTable(league, filter), 'seconds'),
     biggestLeap: biggestLeap(tables),
     rivalry: rivalry(tables),
   };
-}
-
-function mostSeconds(league: League, filter: CompetitionFilter): PlayerValue | undefined {
-  const best = [...medalTable(league, filter)].sort(
-    (a, b) => b.seconds - a.seconds || a.appearances - b.appearances,
-  )[0];
-  return best && best.seconds > 0 ? { player: best.player, value: best.seconds } : undefined;
 }
 
 function biggestLeap(tables: Placing[][]): Leap | undefined {

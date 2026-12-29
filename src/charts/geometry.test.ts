@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { RankPoint } from '../domain/stats';
+import type { RankPoint } from '../domain/rankChart';
 import { indexAt, labelStep, linePaths, nearestPoint, xOf, yOf, type Frame } from './geometry';
 
 const frame: Frame = {

@@ -1,5 +1,5 @@
 import { useId, type SVGProps } from 'react';
-import type { RankChart, RankLine, RankPoint } from '../domain/stats';
+import type { RankChart, RankLine, RankPoint } from '../domain/rankChart';
 import { useI18n } from '../i18n/context';
 import { useTint } from '../look/tint';
 import { Axes } from './Axes';

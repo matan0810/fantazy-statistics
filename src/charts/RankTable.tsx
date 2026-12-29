@@ -1,5 +1,5 @@
 import { seasonLabel } from '../domain/competitions';
-import type { RankChart } from '../domain/stats';
+import type { RankChart } from '../domain/rankChart';
 import { useI18n } from '../i18n/context';
 
 /**

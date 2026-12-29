@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { RankLines } from '../../charts/RankLines';
-import { rankChart, type CompetitionCareer as Career } from '../../domain/stats';
+import type { CompetitionCareer as Career } from '../../domain/career';
+import { rankChart } from '../../domain/rankChart';
 import { useI18n } from '../../i18n/context';
 import { useLeague } from '../../league';
 import styles from '../Player.module.css';

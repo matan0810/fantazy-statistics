@@ -1,5 +1,6 @@
-import type { League, Player, Season } from '../../shared/types';
-import { ALL_COMPETITIONS, standings, type CompetitionFilter, type Placing } from './stats';
+import type { League, Season } from '../../shared/types';
+import { mean, top } from './numbers';
+import { standings, type Placing } from './stats';
 import { timeline } from './timeline';
 
 /**
@@ -30,8 +31,6 @@ export const BEST_AFTER = 2;
 export const COMEBACK_YEARS = 3;
 const ROUND = new Set([5, 10, 20, 30, 40, 50]);
 
-const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
-
 /** Everyone's points as percent above the season's average; null when the season cannot tell. */
 function levels(table: Placing[]): Map<number, number> | null {
   const points = table.map((p) => p.result.points).filter((p) => p !== null);
@@ -42,111 +41,58 @@ function levels(table: Placing[]): Map<number, number> | null {
   );
 }
 
-/** Every milestone of every player, in the order the seasons ended. */
+/** What a player had behind them before a season. */
+interface Past {
+  levels: number[];
+  seasons: number;
+  year: number;
+}
+
+/** How well a season was played, against the player's own seasons before it. */
+function praise(placing: Placing, level: number, before: number[]): Milestone[] {
+  const found: Milestone[] = [];
+  // The champion has the trophy already.
+  if (before.length > 0 && placing.result.rank !== 1) {
+    const [from, to] = [Math.round(mean(before)), Math.round(level)];
+    if (to - from >= JUMP_MIN) found.push({ kind: 'jump', placing, from, to, value: to - from });
+  }
+  if (before.length >= BEST_AFTER && level > Math.max(...before))
+    found.push({ kind: 'best', placing, value: Math.round(level) });
+  return found;
+}
+
+/** Every milestone of every player, in the order the seasons ended. A season has one jump at most. */
 export function milestones(league: League): Milestone[] {
-  const past = new Map<number, { levels: number[]; seasons: number; year: number }>();
-  const all: Milestone[] = [];
-  for (const season of timeline(league)) {
+  const past = new Map<number, Past>();
+  return timeline(league).flatMap((season) => {
     const table = standings(league, season);
     const now = levels(table);
     const last = Math.max(...table.map((p) => p.result.rank ?? 0));
-    let jump: (Milestone & { kind: 'jump' }) | undefined;
-    const rest: Milestone[] = [];
-    for (const placing of table) {
+    const found = table.flatMap((placing) => {
       const { player, result } = placing;
-      const own = past.get(player.id) ?? { levels: [], seasons: 0, year: season.year };
+      const before = past.get(player.id) ?? { levels: [], seasons: 0, year: season.year };
       const level = now?.get(player.id);
-      // Praise for the last place would read as mockery.
-      if (level !== undefined && result.rank !== last) {
-        if (own.levels.length >= BEST_AFTER && level > Math.max(...own.levels))
-          rest.push({ kind: 'best', placing, value: Math.round(level) });
-        // The champion has the trophy already.
-        if (own.levels.length > 0 && result.rank !== 1) {
-          const [from, to] = [Math.round(mean(own.levels)), Math.round(level)];
-          const value = to - from;
-          if (value >= JUMP_MIN && value > (jump?.value ?? 0))
-            jump = { kind: 'jump', placing, from, to, value };
-        }
-      }
-      const away = season.year - own.year;
-      if (away >= COMEBACK_YEARS) rest.push({ kind: 'comeback', placing, value: away });
-      const seasons = own.seasons + 1;
-      if (ROUND.has(seasons)) rest.push({ kind: 'seasons', placing, value: seasons });
+      const seasons = before.seasons + 1;
+      const away = season.year - before.year;
       past.set(player.id, {
-        levels: level === undefined ? own.levels : [...own.levels, level],
+        levels: level === undefined ? before.levels : [...before.levels, level],
         seasons,
         year: season.year,
       });
-    }
-    if (jump) all.push(jump);
-    all.push(...rest);
-  }
-  return all;
+      const own: Milestone[] =
+        // Praise for the last place would read as mockery.
+        level === undefined || result.rank === last ? [] : praise(placing, level, before.levels);
+      if (away >= COMEBACK_YEARS) own.push({ kind: 'comeback', placing, value: away });
+      if (ROUND.has(seasons)) own.push({ kind: 'seasons', placing, value: seasons });
+      return own;
+    });
+    const jump = top(
+      found.filter((m) => m.kind === 'jump'),
+      (m) => m.value,
+    );
+    return [...(jump ? [jump] : []), ...found.filter((m) => m.kind !== 'jump')];
+  });
 }
 
 export const milestonesOfSeason = (league: League, season: Season) =>
   milestones(league).filter((m) => m.placing.season.id === season.id);
-
-/** A figure and everyone who holds it: a tie hides no one. */
-export interface Shared {
-  players: Player[];
-  value: number;
-}
-
-/** Whoever has the most, or undefined when nobody has any. */
-export function most(players: Player[]): Shared | undefined {
-  const count = new Map<Player, number>();
-  for (const player of players) count.set(player, (count.get(player) ?? 0) + 1);
-  const value = Math.max(0, ...count.values());
-  return value > 0
-    ? { value, players: [...count].filter(([, n]) => n === value).map(([player]) => player) }
-    : undefined;
-}
-
-export interface Battle {
-  ahead: Placing;
-  behind: Placing;
-  value: number;
-}
-
-export interface Progress {
-  /** The jump of the latest season that had one. */
-  latestJump: (Milestone & { kind: 'jump' }) | undefined;
-  biggestJump: (Milestone & { kind: 'jump' }) | undefined;
-  mostJumps: Shared | undefined;
-  mostBests: Shared | undefined;
-  /** The longest time away before playing again. */
-  comeback: (Milestone & { kind: 'comeback' }) | undefined;
-  /** The fewest points between two neighbours in a table, the race for the title aside. */
-  battle: Battle | undefined;
-}
-
-export function progress(league: League, filter: CompetitionFilter = ALL_COMPETITIONS): Progress {
-  const all = milestones(league).filter((m) => filter.has(m.placing.season.competition));
-  const jumps = all.filter((m) => m.kind === 'jump');
-  // On a tie, the later one.
-  const greatest = <T extends { value: number }>(items: T[]) =>
-    items.reduce<T | undefined>((a, b) => (a && a.value > b.value ? a : b), undefined);
-  return {
-    latestJump: jumps.at(-1),
-    biggestJump: greatest(jumps),
-    mostJumps: most(jumps.map((m) => m.placing.player)),
-    mostBests: most(all.filter((m) => m.kind === 'best').map((m) => m.placing.player)),
-    comeback: greatest(all.filter((m) => m.kind === 'comeback')),
-    battle: battle(league, filter),
-  };
-}
-
-function battle(league: League, filter: CompetitionFilter): Battle | undefined {
-  let best: Battle | undefined;
-  for (const season of timeline(league, filter)) {
-    const table = standings(league, season).slice(1);
-    table.forEach((ahead, i) => {
-      const behind = table[i + 1];
-      if (!behind || ahead.result.points === null || behind.result.points === null) return;
-      const value = ahead.result.points - behind.result.points;
-      if (!best || value <= best.value) best = { ahead, behind, value };
-    });
-  }
-  return best;
-}

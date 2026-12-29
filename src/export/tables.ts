@@ -1,5 +1,6 @@
 import { seasonLabel } from '../domain/competitions';
-import { medalTable, standings, type Career, type Placing } from '../domain/stats';
+import { medalTable, type Career } from '../domain/career';
+import { standings, type Placing } from '../domain/stats';
 import type { League, Player } from '../../shared/types';
 import type { Strings } from '../i18n/strings';
 import type { Sheet } from './xlsx';

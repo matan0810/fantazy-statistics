@@ -1,4 +1,4 @@
-import type { RankPoint } from '../domain/stats';
+import type { RankPoint } from '../domain/rankChart';
 import type { View } from './zoom';
 
 /**

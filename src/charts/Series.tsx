@@ -1,4 +1,4 @@
-import type { RankLine, RankPoint } from '../domain/stats';
+import type { RankLine, RankPoint } from '../domain/rankChart';
 import { useTint } from '../look/tint';
 import { linePaths, xOf, yOf, type Frame } from './geometry';
 import styles from './RankLines.module.css';

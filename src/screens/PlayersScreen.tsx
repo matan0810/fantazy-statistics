@@ -1,5 +1,5 @@
 import { routeHash } from '../domain/routes';
-import { medalTable } from '../domain/stats';
+import { medalTable } from '../domain/career';
 import { useI18n } from '../i18n/context';
 import { useLeague } from '../league';
 import { Row, Rows } from '../ui/Row';

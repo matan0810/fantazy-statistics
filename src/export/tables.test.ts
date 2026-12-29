@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { league } from '../domain/league';
-import { medalTable, seasonById, standings } from '../domain/stats';
+import { medalTable } from '../domain/career';
+import { seasonById, standings } from '../domain/stats';
 import { STRINGS } from '../i18n/strings';
 import { leagueData, leagueSheets, medalSheet, standingsSheet } from './tables';
 

@@ -1,6 +1,6 @@
 import { seasonLabel } from '../domain/competitions';
 import { routeHash } from '../domain/routes';
-import type { RankLine, RankPoint } from '../domain/stats';
+import type { RankLine, RankPoint } from '../domain/rankChart';
 import { useI18n } from '../i18n/context';
 import { PlayerDot } from '../ui/Badges';
 import { Go } from '../ui/Go';

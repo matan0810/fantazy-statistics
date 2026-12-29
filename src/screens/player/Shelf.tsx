@@ -1,6 +1,6 @@
 import { seasonLabel } from '../../domain/competitions';
 import { routeHash } from '../../domain/routes';
-import type { HistoryEntry } from '../../domain/stats';
+import type { HistoryEntry } from '../../domain/career';
 import { useI18n } from '../../i18n/context';
 import { useArt } from '../../ui/art';
 import styles from './TrophyCase.module.css';

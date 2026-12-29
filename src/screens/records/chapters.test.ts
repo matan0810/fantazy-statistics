@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { feats } from '../../domain/feats';
 import { league } from '../../domain/league';
-import { progress } from '../../domain/milestones';
-import { records } from '../../domain/stats';
+import { progress } from '../../domain/progress';
+import { records } from '../../domain/records';
 import { stories } from '../../domain/stories';
 import type { CompetitionId } from '../../../shared/types';
 import { STRINGS } from '../../i18n/strings';

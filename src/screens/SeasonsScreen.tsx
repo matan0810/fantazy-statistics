@@ -1,5 +1,5 @@
 import type { CompetitionId } from '../../shared/types';
-import { COMPETITIONS } from '../domain/competitions';
+import { COMPETITIONS, MAIN_COMPETITION } from '../domain/competitions';
 import { routeHash } from '../domain/routes';
 import { champions, standings } from '../domain/stats';
 import { replaceRoute } from '../hooks/useRoute';
@@ -16,7 +16,7 @@ import { YearSteps } from './seasons/YearSteps';
 
 /** The seasons of one competition: the years with their champions, and the podium of one. */
 export function SeasonsScreen({
-  competition = 'ucl',
+  competition = MAIN_COMPETITION,
   id,
 }: {
   competition?: CompetitionId;

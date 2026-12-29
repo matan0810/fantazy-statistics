@@ -1,14 +1,6 @@
 import type { League, Season } from '../../shared/types';
-import {
-  ALL_COMPETITIONS,
-  byMedals,
-  career,
-  medalTable,
-  summarize,
-  type Career,
-  type CompetitionFilter,
-  type Placing,
-} from './stats';
+import { byMedals, career, medalTable, type Career } from './career';
+import { ALL_COMPETITIONS, summarize, type CompetitionFilter, type Placing } from './stats';
 import { timeline } from './timeline';
 
 export interface MedalFrame {

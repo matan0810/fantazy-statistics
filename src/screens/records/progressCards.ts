@@ -1,6 +1,7 @@
 import type { Player, Season } from '../../../shared/types';
 import { seasonLabel } from '../../domain/competitions';
-import type { Milestone, Progress, Shared } from '../../domain/milestones';
+import type { Milestone } from '../../domain/milestones';
+import type { Progress, Shared } from '../../domain/progress';
 import { routeHash } from '../../domain/routes';
 import type { Strings } from '../../i18n/strings';
 import type { RecordId } from './chapters';

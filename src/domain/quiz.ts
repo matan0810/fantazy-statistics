@@ -1,6 +1,6 @@
 import type { League, Player } from '../../shared/types';
-import { career } from './stats';
-import { teamNames, type NamedEntry } from './teamNames';
+import { career } from './career';
+import { teamKey, teamNames, type NamedEntry } from './teamNames';
 
 export interface Question {
   /** The team name asked about, in the season it did best. */
@@ -31,11 +31,11 @@ export function askable(league: League): { entry: NamedEntry; answer: Player }[]
   );
   const owners = new Map<string, number>();
   for (const { entry } of all) {
-    const key = entry.team.toLowerCase();
+    const key = teamKey(entry.team);
     owners.set(key, (owners.get(key) ?? 0) + 1);
   }
   return all.filter(({ entry, answer }) => {
-    const team = entry.team.toLowerCase();
+    const team = teamKey(entry.team);
     return (
       owners.get(team) === 1 &&
       !Object.values(answer.name).some((name) => team.includes(name.toLowerCase()))
