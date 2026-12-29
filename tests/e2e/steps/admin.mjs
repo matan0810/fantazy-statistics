@@ -38,11 +38,7 @@ export async function run({ url, open, step }) {
   await visitor.goto(url);
   await visitor.getByRole('button', { name: 'Menu' }).click();
   const theirs = visitor.getByRole('dialog').getByRole('link');
-  assert.deepEqual(
-    await theirs.allInnerTexts(),
-    ['Sign in', 'Guide', 'Settings', 'About'],
-    'no admin for a visitor',
-  );
+  assert.deepEqual(await theirs.allInnerTexts(), ['Sign in', 'Settings'], 'no admin for a visitor');
   await theirs.last().click();
   assert.equal(
     await visitor
@@ -298,9 +294,11 @@ export async function run({ url, open, step }) {
   await fits('the settings, signed in');
   await page.getByText('חשבון שלא היה בשימוש 8 שנים נמחק אוטומטית.').waitFor();
   await page.getByRole('button', { name: 'תפריט' }).click();
-  // The order of all the owner's sites: signing out is last.
+  // Who it is first, and signing out last.
   const lines = await page.getByRole('dialog').locator('a, button').allInnerTexts();
-  assert.deepEqual(lines, ['המדליה שלי', 'מדריך', 'הגדרות', 'אודות', 'מסך אדמין', 'יציאה מהחשבון']);
+  assert.match(lines[0], /המדליה שלי$/);
+  assert.deepEqual(lines.slice(1), ['הגדרות', 'מסך אדמין', 'יציאה מהחשבון']);
+  await shot(page, 'the menu');
   await fits('the menu, signed in');
   const [ended] = await Promise.all([
     page.waitForRequest((r) => r.method() === 'DELETE' && r.url().endsWith('/auth/session')),

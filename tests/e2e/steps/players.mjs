@@ -131,6 +131,7 @@ export async function run({ url, open, step }) {
   }
   await guest.page.getByRole('button', { name: 'תפריט' }).click();
   assert.equal(await guest.page.getByRole('link', { name: 'התחברות' }).count(), 0, 'already in');
+  await shot(guest.page, 'menu');
   await guest.page.getByRole('dialog').getByRole('link', { name: 'המדליה שלי' }).click();
   await title(guest, 'המדליה שלי');
   await guest.page.getByRole('button', { name: 'תפריט' }).click();

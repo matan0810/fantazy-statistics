@@ -11,6 +11,10 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Changed
+
+- The person's menu is short and in order: who it is, with their medal, at its head, then the settings, the admin's page and signing out, each with its sign. The guide, About and privacy are together in the settings.
+
 ## [3.19.1] - 2026-12-29
 
 ### Changed

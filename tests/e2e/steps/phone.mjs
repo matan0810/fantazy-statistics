@@ -120,7 +120,7 @@ async function phone({ url, open, step }, locale) {
     return box && box.left >= 0 && box.right <= innerWidth && box.width < innerWidth * 0.7;
   });
   await sheet.getByRole('link').last().click();
-  await phone.waitForURL(/#\/about$/);
+  await phone.waitForURL(/#\/settings$/);
   await sheet.waitFor({ state: 'hidden' });
   step(`phone ${locale}: the menu is small, and closes on the way to a page`);
 

@@ -50,15 +50,28 @@ export async function run({ url, open, step }) {
   step('desktop: the site in another colour, remembered');
 
   await page.getByRole('button', { name: 'תפריט' }).click();
-  assert.equal(await menu.getByText('English').count(), 0, 'the language is in the settings alone');
-  await menu.getByRole('link', { name: 'מדריך' }).click();
+  assert.deepEqual(
+    await menu.locator('a, button').allInnerTexts(),
+    ['התחברות', 'הגדרות'],
+    'what is about the site is in the settings alone',
+  );
+  await page.keyboard.press('Escape');
+  const main = page.getByRole('main');
+  assert.equal(
+    await main.getByRole('link', { name: 'פרטיות' }).getAttribute('href'),
+    'https://matan0810.github.io/privacy.html',
+  );
+  await main.getByRole('link', { name: 'אודות' }).click();
+  await page.getByRole('heading', { level: 1, name: 'אודות' }).waitFor();
+  await settings();
+  await main.getByRole('link', { name: 'מדריך' }).click();
   const tour = page.getByRole('dialog', { name: 'מדריך' });
   await tour.getByRole('heading', { name: 'מי מחזיק בגביע' }).waitFor();
   await page.keyboard.press('Escape');
   await page.waitForURL(/#\/$/);
   await tour.waitFor({ state: 'detached' });
   await settings();
-  step('desktop: the guide opens from the menu, and Esc leaves it');
+  step('desktop: the guide, About and privacy are in the settings, and Esc leaves it');
   await page.getByRole('group', { name: 'שפה' }).getByRole('button', { name: 'English' }).click();
   assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');
   await page.getByRole('heading', { level: 1, name: 'Settings' }).waitFor();

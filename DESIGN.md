@@ -93,23 +93,23 @@ sharp corners and a great deal of space.
   the cup. The room the reader is in has its sign filled, in gold. A wide screen keeps the words alone, in
   the header.
 - **Menu.** The end of the header holds two things, with a thin line between them: the competitions counted, and the
-  person (the owner, 2026-12-29). A visitor finds the sign of a person, and it opens a menu: signing in first, as a button, then
-  the guide, Settings and About. Whoever is signed in finds their own medal in the same place, with their name
-  beside it on a wide screen, and it opens the same menu with My medal first, the admin area after About
-  for an admin (`src/admin/role.ts`), and signing out last and apart. It is a small list under its button, on a
-  phone too. What it shows is only a hint; the server asks who it is at every request.
+  person (the owner, 2026-12-29). A visitor finds the sign of a person, and whoever is signed in their own medal
+  in the same place, with their name beside it on a wide screen. It opens a short menu of what is the person's own, each line
+  with its sign (the owner, 2026-12-29): at its head who they are, their medal and name, which leads to My medal, or for a visitor
+  signing in, as a button; then Settings; the admin area for an admin (`src/admin/role.ts`); and signing out last and apart.
+  It is a small list under its button, on a phone too. What it shows is only a hint; the server asks who it is at every request.
 - **Competitions counted.** On every page: two sliders and how many are counted, and where there is room
   the word after the number (“3 competitions”). It opens their window (the owner, 2026-12-29).
-- **The guide** (`#/how-to-use`, in the menu just above the settings; the owner, 2026-12-29): a tour over the home page itself,
+- **The guide** (`#/how-to-use`, led to from the settings; the owner, 2026-12-29): a tour over the home page itself,
   in five steps: who holds the trophy, the seasons, the players, the records and the competitions counted. Each lights one real control and
   says in a sentence what it is for; the last opens their window. It opens by itself once on a device, the
   first time it is at home, and can be left at any step.
 - **Settings** (`#/settings`) is what each person sets for themselves: _Display_, the language, each by its own name, the look and the
-  colour; _Account_, which player it is, that an account unused for 8 years is deleted, and last of all deleting it. The account is there only
+  colour; _The site_, the ways to the guide, About and privacy (the owner, 2026-12-29); _Account_, which player it is, that an account unused for 8 years is deleted, and last of all deleting it. The account is there only
   for whoever is signed in. **About** is about the site alone: what it holds, all the data as
   a file, the credits the fonts and drawings require, with their full texts in
   `public/licenses.txt`, and its version. The foot of every page has the
-  version, which leads there, and a link to the privacy page. That page is one for all the owner's sites (`src/ui/PrivacyLink.tsx`); the site has no text of its own on
+  version, which leads there, and a link to the privacy page. That page is one for all the owner's sites (`src/ui/privacyPage.ts`); the site has no text of its own on
   privacy, so the two cannot disagree. The same link is beside every sign-in.
 - **A card first, then the page.** Pressing a player or a season in the middle of something else
   (a table, a podium, a record, a trophy on the shelf) opens a card over the page, not another
@@ -306,7 +306,7 @@ Across competitions the site uses titles, podiums and per-competition averages.
   one competition (`#/player/4/ucl`); `#/duel/<id>/<id>`, `#/lines` or `#/lines/<competition>`,
   `#/quiz`.
 - Records: `#/records`, or `#/records/<chapter>`. `#/stats` (the old statistics address) opens it.
-- From the menu: `#/about` (which `#/privacy`, an old address, opens), `#/how-to-use`, `#/my-medal`, `#/settings`, `#/admin` (with `/new`, `/players` or a
+- From the menu and the settings: `#/about` (which `#/privacy`, an old address, opens), `#/how-to-use`, `#/my-medal`, `#/settings`, `#/admin` (with `/new`, `/players` or a
   season's id to edit it). `#/signed-in/<code>` is where a sign-in comes back to, and
   `#/join/<id>/<code>` a personal link, `#/join/group/<code>` the one for everyone.
 

@@ -333,5 +333,7 @@ gaps are in the open issues.
   their results stay in the archive, and a request that comes by email is handled by hand (the owner, 2026-12-26).
 - **The admins' log** keeps, beside a change of results alone, the code of the account that made it: such a change can
   be undone, and it helps to know whose it was (the owner, 2026-12-28).
+- **The person's menu** holds only what is the person's own: who they are, the settings, the admin's page and
+  signing out. The guide and About are in the settings, beside privacy (the owner, 2026-12-29).
 - **Report a problem:** the site has none. It is one family's, and whoever meets a problem writes to the owner (the
   owner, 2026-12-28).

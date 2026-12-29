@@ -90,6 +90,29 @@ export const SignInIcon = () => (
   </Icon>
 );
 
+/** An arrow out of a doorway, toward the inline end. */
+export const SignOutIcon = () => (
+  <Icon className="chevron" strokeWidth={1.6}>
+    <path d="M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10M9.5 12H20M16 8l4 4-4 4" />
+  </Icon>
+);
+
+/** A cog wheel. */
+export const SettingsIcon = () => (
+  <Icon strokeWidth={1.6}>
+    <circle cx="12" cy="12" r="6.4" />
+    <circle cx="12" cy="12" r="2.4" />
+    <path d="M12 2.8v2.8M12 18.4v2.8M2.8 12h2.8M18.4 12h2.8M5.5 5.5l2 2M16.5 16.5l2 2M18.5 5.5l-2 2M7.5 16.5l-2 2" />
+  </Icon>
+);
+
+/** A shield: the pages of whoever looks after the site. */
+export const AdminIcon = () => (
+  <Icon strokeWidth={1.6}>
+    <path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6L12 3Z" />
+  </Icon>
+);
+
 /** Two sliders: what is counted can be set. */
 export const SlidersIcon = () => (
   <Icon>

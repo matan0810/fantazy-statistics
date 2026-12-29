@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { forgetAccount, rememberRole, useWho } from '../admin/role';
 import { readToken } from '../admin/token';
 import { routeHash, type Route } from '../domain/routes';
@@ -8,16 +8,17 @@ import { useI18n } from '../i18n/context';
 import { useLeague } from '../league';
 import { Button } from '../ui/Button';
 import { ButtonLink } from '../ui/ButtonLink';
-import { PersonIcon, SignInIcon } from '../ui/icons';
+import { AdminIcon, PersonIcon, SettingsIcon, SignInIcon, SignOutIcon } from '../ui/icons';
 import { Medal } from '../ui/Medal';
 import { Counted } from './Counted';
+import { MenuPerson } from './MenuPerson';
 import styles from './SiteMenu.module.css';
 
 /**
  * The end of the header: the competitions counted, and the person. A visitor finds the sign of
- * one, and whoever is signed in their own medal in the same place. It opens a menu of the pages
- * that are not the league itself, with the way in first for a visitor. The order is the one of all
- * the owner's sites, signing out last and apart.
+ * one, and whoever is signed in their own medal in the same place. It opens a menu of what is the
+ * person's own: at its head who they are, or the way in, and signing out last and apart. What is about
+ * the site itself is in the settings.
  */
 export function SiteMenu() {
   const { t, name } = useI18n();
@@ -39,9 +40,9 @@ export function SiteMenu() {
       .catch(() => undefined);
   }, [unknown]);
 
-  const mine: Route = { name: 'my-medal' };
-  const page = (route: Route, label: string) => (
+  const page = (route: Route, icon: ReactNode, label: string) => (
     <a className={styles.page} href={routeHash(route)} onClick={close}>
+      {icon}
       {label}
     </a>
   );
@@ -78,25 +79,25 @@ export function SiteMenu() {
       </Button>
       <dialog {...modal} className={styles.menu} aria-label={t.menu}>
         {signedIn ? (
-          page(mine, t.mine.title)
+          <MenuPerson player={player} onOpen={close} />
         ) : (
           <ButtonLink
             variant="primary"
             className={styles.signIn}
-            href={routeHash(mine)}
+            href={routeHash({ name: 'my-medal' })}
             onClick={close}
           >
             <SignInIcon />
             {t.signIn}
           </ButtonLink>
         )}
-        {page({ name: 'how-to-use' }, t.tour.title)}
-        {page({ name: 'settings' }, t.settings.title)}
-        {page({ name: 'about' }, t.about)}
-        {role === 'admin' && page({ name: 'admin' }, t.admin.title)}
-        {role === 'manager' && page({ name: 'admin', edit: 'players' }, t.admin.players)}
+        {page({ name: 'settings' }, <SettingsIcon />, t.settings.title)}
+        {role === 'admin' && page({ name: 'admin' }, <AdminIcon />, t.admin.title)}
+        {role === 'manager' &&
+          page({ name: 'admin', edit: 'players' }, <AdminIcon />, t.admin.players)}
         {signedIn && (
           <button type="button" className={`${styles.page} ${styles.out}`} onClick={signOut}>
+            <SignOutIcon />
             {t.settings.signOut}
           </button>
         )}

@@ -12,6 +12,7 @@ import {
   type Look,
 } from '../look/look';
 import { Choice } from '../ui/Choice';
+import { SiteLinks } from './settings/SiteLinks';
 import { Unreachable } from './settings/Unreachable';
 import styles from './Settings.module.css';
 
@@ -19,7 +20,7 @@ import styles from './Settings.module.css';
 // release, it does not come: that part says so, and the rest of the settings go on.
 const Account = lazy(() => import('./settings/Account').catch(() => ({ default: Unreachable })));
 
-/** What is each person's own to set on this device, and the account they signed in with. */
+/** What is each person's own to set on this device, what is about the site, and the account they signed in with. */
 export function SettingsScreen() {
   const { t, language, setLanguage } = useI18n();
   const look = useLook();
@@ -56,6 +57,10 @@ export function SettingsScreen() {
           }))}
           onChange={setColour}
         />
+      </section>
+      <section>
+        <h2>{t.settings.site}</h2>
+        <SiteLinks />
       </section>
       {signedIn && (
         <section>

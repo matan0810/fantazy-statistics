@@ -53,6 +53,7 @@ const he = {
   settings: {
     title: 'הגדרות',
     display: 'תצוגה',
+    site: 'האתר',
     account: 'חשבון',
     connected: 'השחקן שלי',
     noPlayer: 'עוד לא נבחר',
@@ -725,6 +726,7 @@ const en: Strings = {
   settings: {
     title: 'Settings',
     display: 'Display',
+    site: 'The site',
     account: 'Account',
     connected: 'My player',
     noPlayer: 'Not chosen yet',
