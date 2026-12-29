@@ -1,4 +1,4 @@
-/* The sign in the header and how many count, with its name where there is room. */
+/* The sign in the header and how many count, and of what where there is room. */
 button.sign {
   flex: none;
   gap: 7px;

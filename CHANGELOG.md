@@ -11,6 +11,10 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Changed
+
+- The head of the page says “3 competitions”, the number before the word.
+
 ## [3.19.0] - 2026-12-29
 
 ### Added

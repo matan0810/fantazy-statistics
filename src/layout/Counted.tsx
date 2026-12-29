@@ -20,6 +20,7 @@ export function Counted() {
   const { t } = useI18n();
   const { trophy } = useArt();
   const { active, toggle, reset } = useCompetitionFilter();
+  const word = t.filterWord(active.length);
   const asAtFirst = active.join() === DEFAULT_COMPETITIONS.join();
   return (
     <>
@@ -27,14 +28,14 @@ export function Counted() {
         variant="quiet"
         className={styles.sign}
         aria-haspopup="dialog"
-        aria-label={t.filterSign(active.length, COMPETITIONS.length)}
+        aria-label={`${active.length} ${word} ${t.filterOf(COMPETITIONS.length)}`}
         title={t.filterLabel}
         data-tour="counted"
         onClick={() => setOpen(true)}
       >
         <SlidersIcon />
-        <span className={styles.word}>{t.filterWord}</span>{' '}
-        <span className={`${styles.many} num`}>{active.length}</span>
+        <span className={`${styles.many} num`}>{active.length}</span>{' '}
+        <span className={styles.word}>{word}</span>
       </Button>
       <Dialog open={open} title={t.filterLabel} onClose={onClose}>
         <div className={styles.counted}>

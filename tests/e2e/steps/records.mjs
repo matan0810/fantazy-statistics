@@ -25,7 +25,7 @@ export async function run({ url, open, step }) {
   const chosen = () => page.getByRole('switch', { checked: true }).count();
   // Chosen at the head of the site, over the page that follows it at once.
   const openCounted = async () => {
-    await page.getByRole('button', { name: /^תחרויות \d/ }).click();
+    await page.getByRole('button', { name: /^\d תחרויות/ }).click();
     await counts('ליגת העל').waitFor();
   };
   await openCounted();
@@ -48,7 +48,7 @@ export async function run({ url, open, step }) {
   await counts('ליגת העל').waitFor({ state: 'hidden' });
   await openCounted();
   await page.getByRole('button', { name: 'סיום' }).click();
-  await page.getByRole('button', { name: 'תחרויות 4 מתוך 4 בחישוב' }).waitFor();
+  await page.getByRole('button', { name: '4 תחרויות מתוך 4 בחישוב' }).waitFor();
   assert.equal(await figure(), '11');
   await page.reload();
   assert.equal(await figure(), '11', 'the choice is kept');

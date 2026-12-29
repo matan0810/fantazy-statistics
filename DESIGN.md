@@ -98,8 +98,8 @@ sharp corners and a great deal of space.
   beside it on a wide screen, and it opens the same menu with My medal first, the admin area after About
   for an admin (`src/admin/role.ts`), and signing out last and apart. It is a small list under its button, on a
   phone too. What it shows is only a hint; the server asks who it is at every request.
-- **Competitions counted.** On every page: two sliders and how many are counted, with the word beside them
-  where there is room. It opens their window (the owner, 2026-12-29).
+- **Competitions counted.** On every page: two sliders and how many are counted, and where there is room
+  the word after the number (“3 competitions”). It opens their window (the owner, 2026-12-29).
 - **The guide** (`#/how-to-use`, in the menu just above the settings; the owner, 2026-12-29): a tour over the home page itself,
   in five steps: who holds the trophy, the seasons, the players, the records and the competitions counted. Each lights one real control and
   says in a sentence what it is for; the last opens their window. It opens by itself once on a device, the
