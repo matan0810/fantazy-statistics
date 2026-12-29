@@ -13,10 +13,9 @@ import { usePeople } from '../../hooks/usePeople';
 import { useI18n } from '../../i18n/context';
 import { leagueStore, useLeague } from '../../league';
 import { Button } from '../../ui/Button';
-import { AskPlayer } from './AskPlayer';
+import { AskPlayer, type PlayerAct } from './AskPlayer';
 import { errorText } from './errorText';
 import { GiveMedal } from './GiveMedal';
-import { NameManager } from './NameManager';
 import { NewPlayer } from './NewPlayer';
 import { PlayerRow } from './PlayerRow';
 import { SendLink } from './SendLink';
@@ -25,8 +24,8 @@ import styles from '../Admin.module.css';
 /** What is open over the list. */
 type Asked =
   | { is: 'new' }
-  | { is: 'medal' | 'manager'; player: Player }
-  | { is: 'disconnect' | 'delete'; player: Player }
+  | { is: 'medal'; player: Player }
+  | { is: PlayerAct; player: Player }
   /** A link just made: one player's, or the group's. */
   | { is: 'link'; player: Player | null; code: string }
   | null;
@@ -58,10 +57,11 @@ export function Players({ token, admin }: Props) {
         setAsked({ is: 'link', player, code }),
       ),
     );
-  const leave = (act: 'disconnect' | 'delete', id: number) =>
-    act === 'disconnect'
-      ? disconnectPlayer(token, id)
-      : removePlayer(token, id).then((s) => leagueStore.reach(s.revision));
+  const acts: Record<PlayerAct, (id: number) => Promise<unknown>> = {
+    manager: (id) => nameManager(token, id, true),
+    disconnect: (id) => disconnectPlayer(token, id),
+    delete: (id) => removePlayer(token, id).then((s) => leagueStore.reach(s.revision)),
+  };
   const failed = problem ?? (error === null ? null : errorText(t, error));
   return (
     <>
@@ -112,18 +112,11 @@ export function Players({ token, admin }: Props) {
       {asked?.is === 'new' && <NewPlayer token={token} onClose={close} />}
       {asked?.is === 'medal' && <GiveMedal token={token} player={asked.player} onClose={close} />}
       {asked?.is === 'link' && <SendLink {...asked} onClose={close} />}
-      {(asked?.is === 'disconnect' || asked?.is === 'delete') && (
+      {(asked?.is === 'manager' || asked?.is === 'disconnect' || asked?.is === 'delete') && (
         <AskPlayer
           act={asked.is}
           player={asked.player}
-          onYes={() => run(leave(asked.is, asked.player.id))}
-          onClose={close}
-        />
-      )}
-      {asked?.is === 'manager' && (
-        <NameManager
-          player={asked.player}
-          onName={() => run(nameManager(token, asked.player.id, true))}
+          onYes={() => run(acts[asked.is](asked.player.id))}
           onClose={close}
         />
       )}
