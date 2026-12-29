@@ -167,6 +167,15 @@
 
 /* The narrowest phones: the name, the way in and the menu still stand side by side. */
 @media (max-width: 380px) {
+  .bar {
+    gap: 4px;
+  }
+
+  .mark {
+    width: 52px;
+    height: 52px;
+  }
+
   .wordmark {
     gap: 8px;
   }
@@ -180,10 +189,6 @@
 }
 
 @media (max-width: 340px) {
-  .bar {
-    gap: 4px;
-  }
-
   .mark {
     width: 44px;
     height: 44px;

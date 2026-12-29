@@ -37,7 +37,9 @@ export async function headerFits(page, where) {
       .filter(({ box }) => box.width > 0);
     const cut = parts.filter(
       ({ el, box }) =>
-        box.left < 0 || box.right > innerWidth || el.scrollWidth > el.clientWidth + 1,
+        box.left < 0 ||
+        box.right > innerWidth ||
+        [el, ...el.querySelectorAll('span')].some((e) => e.scrollWidth > e.clientWidth + 1),
     );
     const covered = parts.filter(({ box: a }, i) =>
       parts
@@ -106,7 +108,24 @@ export async function accessible({ url, open, step, noOverflow }) {
     await context.close();
     assert.deepEqual(found, [], `${tag}: accessibility`);
   };
+  // Whoever is signed in has their name in the header too, the longest one here.
+  const signedIn = async (locale) => {
+    const { context, page } = await open({ locale }, `signed in ${locale}`);
+    await context.addInitScript(() => {
+      localStorage.setItem('fantazy-statistics:account', JSON.stringify('a'.repeat(43)));
+      localStorage.setItem('fantazy-statistics:role', '"player:8"');
+    });
+    await page.goto(url);
+    await page.getByRole('button', { name: /^(רותם|Rotem)/ }).waitFor();
+    for (const width of [320, 360, 381, 390, 481]) {
+      await page.setViewportSize({ width, height: 700 });
+      await headerFits(page, `signed in ${width}px ${locale}`);
+    }
+    await context.close();
+  };
   await Promise.all([
+    signedIn('he-IL'),
+    signedIn('en-US'),
     check(1280, 'light', 'he-IL'),
     check(1280, 'dark', 'en-US'),
     check(390, 'dark', 'he-IL'),

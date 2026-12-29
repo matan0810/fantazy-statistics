@@ -984,9 +984,15 @@ async function main() {
       await phone.keyboard.press('Escape');
       // With the button at the end of the screen, over the bar of the rooms, it opens upwards.
       const share = phone.getByRole('button', { name: /^(שיתוף|Share)$/ });
-      await share.evaluate((el) => {
-        const { bottom } = el.getBoundingClientRect();
-        window.scrollBy({ top: bottom - (innerHeight - 90), behavior: 'instant' });
+      // Its part of the page may still be arriving, and a click on what moves scrolls the page.
+      await share.evaluate(async (el) => {
+        for (let still = 0; still < 10;) {
+          const off = el.getBoundingClientRect().bottom - (innerHeight - 90);
+          const arriving = document.getAnimations().some((a) => a.effect?.target?.contains(el));
+          still = !arriving && Math.abs(off) < 2 ? still + 1 : 0;
+          window.scrollBy({ top: off, behavior: 'instant' });
+          await new Promise(requestAnimationFrame);
+        }
       });
       await share.click();
       const up = await phone.getByRole('menu').boundingBox();
