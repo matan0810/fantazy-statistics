@@ -47,6 +47,14 @@ describe('stories, on the real data', () => {
     });
   });
 
+  it('counts the seasons of one year in the order of the timeline: the Israeli league first', () => {
+    const both = stories(league, new Set(['ucl', 'ligat-haal']));
+    expect(both.longestWait).toMatchObject({
+      value: 4,
+      placing: { player: { id: 2 }, season: { competition: 'ligat-haal', year: 2018 } },
+    });
+  });
+
   it('finds the team name kept longest', () => {
     expect(s.loyalName).toMatchObject({ player: { id: 6 }, team: 'ריאל קוסקוס', value: 3 });
   });
