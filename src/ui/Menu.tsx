@@ -1,5 +1,14 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { opensUp, shiftIntoView } from './menuPlacement';
+import { menuStep } from './menuStep';
 import styles from './Menu.module.css';
 
 export interface MenuItem {
@@ -22,12 +31,19 @@ interface Props {
   label: string;
 }
 
-/** A button that opens a short list of actions. Esc, a click outside or a choice closes it. */
+/**
+ * A button that opens a short list of actions. The arrows, Home and End walk in it. A choice, Esc, Tab
+ * or a press outside closes it, and the keyboard goes on from the button.
+ */
 export function Menu({ trigger, items, label }: Props) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const id = useId();
+  const close = useCallback(() => {
+    wrap.current?.querySelector<HTMLElement>('[aria-haspopup="menu"]')?.focus();
+    setOpen(false);
+  }, []);
 
   // Wherever the button sits, the open menu is on screen: moved sideways, or above the button.
   useLayoutEffect(() => {
@@ -48,23 +64,31 @@ export function Menu({ trigger, items, label }: Props) {
 
   useEffect(() => {
     if (!open) return;
+    const buttons = [...(menu.current?.querySelectorAll('button') ?? [])];
     const onPointer = (e: PointerEvent) => {
-      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+      if (e.target instanceof Node && !wrap.current?.contains(e.target)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        setOpen(false);
-      }
+      if (e.key === 'Escape') e.stopPropagation();
+      // Tab goes on from the button to whatever is after it.
+      if (e.key === 'Escape' || e.key === 'Tab') return close();
+      const to = menuStep(
+        e.key,
+        buttons.findIndex((b) => b === document.activeElement),
+        buttons.length,
+      );
+      if (to === null) return;
+      e.preventDefault();
+      buttons[to]?.focus();
     };
-    wrap.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus();
+    buttons[0]?.focus();
     document.addEventListener('pointerdown', onPointer);
     document.addEventListener('keydown', onKey, true);
     return () => {
       document.removeEventListener('pointerdown', onPointer);
       document.removeEventListener('keydown', onKey, true);
     };
-  }, [open]);
+  }, [open, close]);
 
   return (
     <div className={styles.wrap} ref={wrap}>
@@ -82,8 +106,9 @@ export function Menu({ trigger, items, label }: Props) {
                 type="button"
                 role="menuitem"
                 className={styles.item}
+                tabIndex={-1}
                 onClick={() => {
-                  setOpen(false);
+                  close();
                   item.onSelect();
                 }}
               >
