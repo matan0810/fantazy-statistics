@@ -2,7 +2,7 @@
 // cache, so its choices can be checked without a browser.
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 const ORIGIN = 'https://site.test';
 const SCOPE = '/';
@@ -29,8 +29,10 @@ function sandbox(names = ['hall-of-fame-v2']) {
   const handlers: Record<string, Handler> = {};
   const abs = (r: Req) => new URL(typeof r === 'string' ? r : r.url, ORIGIN).href;
   const fetched: string[] = [];
+  let network = Promise.resolve();
   const fetch = async (r: Req) => {
     fetched.push(new URL(abs(r)).pathname);
+    await network;
     const body = routes.get(new URL(abs(r)).pathname);
     if (body === undefined) throw new TypeError('network down');
     return new Response(body, { status: 200 });
@@ -63,19 +65,27 @@ function sandbox(names = ['hall-of-fame-v2']) {
 
   const respond = async (path: string, mode: string) => {
     let answer: Promise<Response> | undefined;
+    const background: Promise<unknown>[] = [];
     handlers.fetch?.({
       request: { method: 'GET', url: path.startsWith('http') ? path : ORIGIN + path, mode },
       respondWith: (p: Promise<Response>) => (answer = p),
+      waitUntil: (p: Promise<unknown>) => background.push(p),
     });
     if (!answer) return undefined;
     const res = await answer;
-    await new Promise((r) => setTimeout(r, 10)); // let background saves finish
+    await Promise.all(background);
     return res.text();
   };
 
   return {
     routes,
     fetched,
+    /** Holds every answer of the network back, until what it returns is called. */
+    slow() {
+      let arrive = (): void => undefined;
+      network = new Promise((resolve) => (arrive = resolve));
+      return () => arrive();
+    },
     stored: () => [...store.keys()].map((u) => new URL(u).pathname).sort(),
     install() {
       let done: Promise<unknown> = Promise.resolve();
@@ -165,6 +175,26 @@ describe('service worker', () => {
     expect(await sw.open()).toBe(sitePage('two'));
     expect(sw.stored()).toContain(`${SCOPE}assets/two.js`);
     expect(sw.stored()).not.toContain(`${SCOPE}assets/one.js`);
+  });
+
+  it('on a slow network opens the saved copy, and saves the release that comes after it', async () => {
+    vi.useFakeTimers();
+    try {
+      const sw = sandbox();
+      sw.routes.set(SCOPE, sitePage('one'));
+      sw.routes.set(`${SCOPE}assets/one.js`, 'old');
+      await sw.install();
+      sw.routes.set(SCOPE, sitePage('two'));
+      sw.routes.set(`${SCOPE}assets/two.js`, 'new');
+      const arrive = sw.slow();
+      const opened = sw.open();
+      await vi.advanceTimersByTimeAsync(2500);
+      arrive();
+      expect(await opened).toBe(sitePage('one'));
+      expect(sw.stored()).toContain(`${SCOPE}assets/two.js`);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('with no network at all, the saved site opens', async () => {

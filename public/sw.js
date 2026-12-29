@@ -84,12 +84,13 @@ function fetchPage() {
 
 const savedCopy = async (request) => (await caches.open(CACHE)).match(request, MATCH);
 
-// The fresh page if it comes in time, the saved one otherwise.
-async function page() {
+// The fresh page if it comes in time, the saved one otherwise. A fresh one that comes later is still
+// saved, for the next visit: the browser is asked to keep the worker running until then.
+async function page(event) {
   const { network, saved: fresh } = fetchPage();
+  event.waitUntil(fresh.catch(() => undefined));
   const saved = await savedCopy(PAGE);
   if (!saved) return fresh.catch(() => network);
-  fresh.catch(() => undefined);
   const late = new Promise((resolve) => setTimeout(() => resolve(saved), PAGE_WAIT_MS));
   return Promise.race([fresh.catch(() => saved), late]);
 }
@@ -123,7 +124,7 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
-  if (url.pathname === PAGE) event.respondWith(page());
+  if (url.pathname === PAGE) event.respondWith(page(event));
   else if (url.pathname.startsWith(`${SCOPE}assets/`) || EXTRAS.includes(url.pathname))
     event.respondWith(savedFirst(request, false));
   else if (KEPT.some((folder) => url.pathname.startsWith(SCOPE + folder)))
