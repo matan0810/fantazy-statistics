@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { openedBefore, readOpened } from '../domain/opened';
 import { useLeague } from '../league';
 import { useLocalStorage } from './useLocalStorage';
@@ -17,7 +17,8 @@ export function usePodiumReveal(season: number, places: number) {
   const still = useStill();
   const [stored, setStored] = useLocalStorage<number[] | null>(SAVED.opened, null, readOpened);
   const [again, setAgain] = useState<number | null>(null);
-  const opened = stored ?? openedBefore(league);
+  // One list for as long as nothing changes: a new one each time would begin the ceremony's time anew.
+  const opened = useMemo(() => stored ?? openedBefore(league), [stored, league]);
   // Fewer than three on record is no ceremony.
   const canReveal = places === 3 && !still;
   const revealing = canReveal && (again === season || !opened.includes(season));

@@ -12,38 +12,50 @@ export type RecordChapterId = (typeof RECORD_CHAPTERS)[number];
  */
 export type PlayerView = 'trophies' | 'seasons' | 'rivals' | CompetitionId;
 
+/** The screens that take nothing: an address is only the screen's name. */
+const PLAIN_SCREENS = [
+  'players',
+  'quiz',
+  'about',
+  // The tour of the site, over the home page.
+  'how-to-use',
+  // Where a player chooses their medal and colour.
+  'my-medal',
+  // The look, the language and the account.
+  'settings',
+] as const;
+type PlainScreen = (typeof PLAIN_SCREENS)[number];
+type PlainRoute = { [Name in PlainScreen]: { name: Name } }[PlainScreen];
+
 export type Route =
   | { name: 'home' }
+  | PlainRoute
   /** The podiums of one competition, a season at a time: the newest, unless one is said. */
   | { name: 'seasons'; competition?: CompetitionId; id?: number }
   | { name: 'season'; id: number }
-  | { name: 'players' }
   | { name: 'player'; id: number; view?: PlayerView }
   | { name: 'lines'; competition?: CompetitionId }
   | { name: 'records'; chapter?: RecordChapterId }
   | { name: 'duel'; ids: [number, number] }
-  | { name: 'quiz' }
-  | { name: 'about' }
-  /** The tour of the site, over the home page. */
-  | { name: 'how-to-use' }
   /** The owner's area: its home, the players, a new season, or one being corrected. */
   | { name: 'admin'; edit?: number | 'new' | 'players' }
   /** A player's personal link, which connects whoever opens it to them, once. */
   | { name: 'join'; id: number; code: string }
   /** The group's link: whoever opens it says which player they are. */
   | { name: 'join-group'; code: string }
-  /** Where a player chooses their medal and colour. */
-  | { name: 'my-medal' }
-  /** The look, the language and the account. */
-  | { name: 'settings' }
   /** Where a sign-in comes back to: a one-time code, or why there is none. */
   | { name: 'signed-in'; end: string };
 
 const isView = (v: unknown): v is PlayerView =>
   v === 'trophies' || v === 'seasons' || v === 'rivals' || isCompetition(v);
 
+const isPlain = (v: unknown): v is PlainScreen => PLAIN_SCREENS.some((name) => name === v);
+
 /** Digits only: Number() would also read '1e1', ' 4' or '0x4'. */
 const readId = (raw = '') => (/^\d{1,6}$/.test(raw) ? Number(raw) : NaN);
+
+/** The screen's name and the two things an address may say after it. */
+const partsOf = (hash: string) => hash.replace(/^#\/?/, '').split(/[/?]/);
 
 /**
  * Every screen has its own address in the hash, so it can be shared and survives a
@@ -51,7 +63,7 @@ const readId = (raw = '') => (/^\d{1,6}$/.test(raw) ? Number(raw) : NaN);
  * Unknown addresses fall back to home. `#/stats` is the old address of records.
  */
 export function parseRoute(hash: string, league: League): Route {
-  const [name, rawId, rawMore] = hash.replace(/^#\/?/, '').split(/[/?]/);
+  const [name, rawId, rawMore] = partsOf(hash);
   const id = readId(rawId);
   const isPlayer = (player: number) => league.players.some((p) => p.id === player);
   if (name === 'season' && league.seasons.some((s) => s.id === id)) return { name, id };
@@ -66,15 +78,7 @@ export function parseRoute(hash: string, league: League): Route {
     return isCompetition(rawId) ? { name, competition: rawId } : { name };
   if (name === 'duel' && id !== rival && isPlayer(id) && isPlayer(rival))
     return { name, ids: [id, rival] };
-  if (
-    name === 'players' ||
-    name === 'quiz' ||
-    name === 'about' ||
-    name === 'how-to-use' ||
-    name === 'my-medal' ||
-    name === 'settings'
-  )
-    return { name };
+  if (isPlain(name)) return { name };
   // The site's own privacy page, until the owner's sites shared one: About leads there.
   if (name === 'privacy') return { name: 'about' };
   if (name === 'admin') {
@@ -96,45 +100,56 @@ export function parseRoute(hash: string, league: League): Route {
 
 /** The address names a season or a player this league does not have (yet). */
 export function isMissing(hash: string, league: League): boolean {
-  return (
-    /^#\/(?:season|player|duel|join)\/\d{1,6}(?:\/|$)/.test(hash) &&
-    parseRoute(hash, league).name === 'home'
-  );
+  const [name, first, second] = partsOf(hash);
+  const lacks = (known: { id: number }[], raw: string | undefined) => {
+    const id = readId(raw);
+    return !Number.isNaN(id) && !known.some((one) => one.id === id);
+  };
+  switch (name) {
+    case 'season':
+    case 'admin':
+      return lacks(league.seasons, first);
+    case 'seasons':
+      return isCompetition(first) && lacks(league.seasons, second);
+    case 'player':
+    case 'join':
+      return lacks(league.players, first);
+    case 'duel':
+      return lacks(league.players, first) || lacks(league.players, second);
+    default:
+      return false;
+  }
 }
+
+const address = (...parts: (string | number | undefined)[]) =>
+  `#/${parts.filter((part) => part !== undefined).join('/')}`;
 
 export function routeHash(route: Route): string {
   switch (route.name) {
     case 'home':
-      return '#/';
+      return address();
     case 'records':
-      return route.chapter ? `#/records/${route.chapter}` : '#/records';
+      return address(route.name, route.chapter);
     case 'seasons':
-      return ['#/seasons', route.competition, route.competition && route.id]
-        .filter((part) => part !== undefined)
-        .join('/');
+      return address(route.name, route.competition, route.competition && route.id);
     case 'lines':
-      return route.competition ? `#/${route.name}/${route.competition}` : `#/${route.name}`;
-    case 'players':
-    case 'quiz':
-    case 'about':
-    case 'how-to-use':
-    case 'my-medal':
-    case 'settings':
-      return `#/${route.name}`;
-    case 'admin':
-      return route.edit === undefined ? '#/admin' : `#/admin/${route.edit}`;
-    case 'join':
-      return `#/join/${route.id}/${route.code}`;
-    case 'join-group':
-      return `#/join/group/${route.code}`;
-    case 'signed-in':
-      return `#/signed-in/${route.end}`;
-    case 'duel':
-      return `#/duel/${route.ids.join('/')}`;
+      return address(route.name, route.competition);
     case 'season':
-      return `#/season/${route.id}`;
+      return address(route.name, route.id);
     case 'player':
-      return route.view ? `#/player/${route.id}/${route.view}` : `#/player/${route.id}`;
+      return address(route.name, route.id, route.view);
+    case 'duel':
+      return address(route.name, ...route.ids);
+    case 'admin':
+      return address(route.name, route.edit);
+    case 'join':
+      return address(route.name, route.id, route.code);
+    case 'join-group':
+      return address('join', 'group', route.code);
+    case 'signed-in':
+      return address(route.name, route.end);
+    default:
+      return address(route.name);
   }
 }
 

@@ -68,7 +68,19 @@ describe('routes', () => {
     expect(isMissing('#/player/999/euro', league)).toBe(true);
     expect(isMissing('#/duel/4/999', league)).toBe(true);
     expect(isMissing(`#/join/999/${'a'.repeat(43)}`, league)).toBe(true);
-    for (const hash of ['', '#/', '#/season/12', '#/season/abc', '#/nowhere', '#/season/1e9'])
+    // The competition is there and its season is not: the address is half of what it says.
+    expect(isMissing('#/seasons/ucl/999', league)).toBe(true);
+    expect(isMissing('#/admin/999', league)).toBe(true);
+    for (const hash of [
+      ...['', '#/', '#/season/12', '#/season/abc', '#/nowhere', '#/season/1e9', '#/duel/4/4'],
+      ...[
+        '#/seasons/ucl/21',
+        '#/seasons/ucl/21?x',
+        '#/seasons/nba/999',
+        '#/player/4/x',
+        '#/admin/12',
+      ],
+    ])
       expect(isMissing(hash, league)).toBe(false);
   });
 

@@ -33,6 +33,8 @@ old `gh-pages` branch), dated by that deploy.
 - Naming a manager is asked like every other question, with Cancel in focus.
 - Naming a manager who is one already adds no line to the admins' log.
 - On a slow connection a new version is always saved for the next visit.
+- A link to the podium of a season that was just added opens on it also on a device that has yet to hear of that season, and no longer on the season before it.
+- A season that was begun on the device and saved only in part no longer keeps the season editor from opening.
 - The longest wait for a title counts the seasons of one year in the order they are in everywhere else. The figure changes, from 5 to 4, only when both the Champions League and the Israeli league are counted.
 
 ## [3.18.1] - 2026-12-28
