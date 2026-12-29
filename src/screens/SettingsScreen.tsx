@@ -12,10 +12,12 @@ import {
   type Look,
 } from '../look/look';
 import { Choice } from '../ui/Choice';
+import { Unreachable } from './settings/Unreachable';
 import styles from './Settings.module.css';
 
-// Only whoever is signed in needs its code.
-const Account = lazy(() => import('./settings/Account'));
+// Only whoever is signed in needs its code. With no connection, or in a page left open over a
+// release, it does not come: that part says so, and the rest of the settings go on.
+const Account = lazy(() => import('./settings/Account').catch(() => ({ default: Unreachable })));
 
 /** What is each person's own to set on this device, and the account they signed in with. */
 export function SettingsScreen() {

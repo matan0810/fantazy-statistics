@@ -5,6 +5,7 @@ import { useI18n } from '../../i18n/context';
 import { useLeague } from '../../league';
 import { Medal } from '../../ui/Medal';
 import { DeleteAccount } from './DeleteAccount';
+import { Unreachable } from './Unreachable';
 import lines from '../../ui/Lines.module.css';
 
 /** Who is signed in on this device, and last of all deleting the account. */
@@ -15,7 +16,7 @@ export default function Account({ onDeleted }: { onDeleted: () => void }) {
   // Inside another page's frame a click could be stolen.
   if (window.self !== window.top) return null;
   if (state.is === 'asking') return <p role="status">{t.loading}</p>;
-  if (state.is === 'unreachable') return <p role="alert">{t.admin.errors.offline}</p>;
+  if (state.is === 'unreachable') return <Unreachable />;
   if (state.is === 'out') return null;
   const { token, me } = state;
   const player = me.player === null ? undefined : playerById(league, me.player);
