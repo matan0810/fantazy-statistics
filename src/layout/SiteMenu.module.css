@@ -42,6 +42,14 @@
   }
 }
 
+/* The narrowest: the whole name, with some room to spare where letters come out wider. */
+@media (max-width: 380px) {
+  .me {
+    gap: 6px;
+    font-size: 1.05rem;
+  }
+}
+
 /* A small list under its button, no wider than its longest line needs. */
 .menu {
   width: max-content;
