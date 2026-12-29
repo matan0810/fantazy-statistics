@@ -148,7 +148,9 @@ worker/                      the server: src/, migrations/ (append-only), test/
 art/                         how those pictures are made, and how to add a medal to the gallery
 scripts/                     version bump, release plan, check after a deploy, app icons and link
                              card (brand.ts), the server's database, first data and the way back
-                             (ensure-d1.ts, seed-league.ts, pull-league.ts), the daily and weekly checks (failures.ts, usage.ts, uptime.ts)
+                             (ensure-d1.ts, seed-league.ts, pull-league.ts), the daily and weekly checks
+                             (failures.ts, usage.ts, uptime.ts), and reading the project's own files
+                             (project.ts)
 tests/                       service worker tests; e2e/ browser test on the real server code, a file
                              for each flow in steps/
 .github/workflows/           checks.yml (shared), ci.yml, deploy.yml, deploy-worker.yml, daily.yml, uptime.yml
