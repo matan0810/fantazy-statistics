@@ -24,21 +24,3 @@
   padding-block: 18px;
   font-size: 1.1rem;
 }
-
-.check {
-  cursor: pointer;
-}
-
-.check input {
-  width: 22px;
-  height: 22px;
-  margin: 0;
-  accent-color: var(--gold);
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .check:hover {
-    color: var(--gold-text);
-  }
-}

@@ -23,7 +23,7 @@ export type Route =
   | { name: 'duel'; ids: [number, number] }
   | { name: 'quiz' }
   | { name: 'about' }
-  /** The guide: the rooms in five steps, and questions. */
+  /** The tour of the site, over the home page. */
   | { name: 'how-to-use' }
   /** The owner's area: its home, the players, a new season, or one being corrected. */
   | { name: 'admin'; edit?: number | 'new' | 'players' }
@@ -144,8 +144,10 @@ export type Room = 'home' | 'seasons' | 'players' | 'records';
 export function roomOf(route: Route): Room | undefined {
   switch (route.name) {
     case 'home':
+    case 'how-to-use':
+      return 'home';
     case 'records':
-      return route.name;
+      return 'records';
     case 'seasons':
     case 'season':
       return 'seasons';

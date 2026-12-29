@@ -13,11 +13,11 @@ old `gh-pages` branch), dated by that deploy.
 
 ### Added
 
-- A short guide to the site, in the menu: what is in each room, and answers to common questions.
+- A guide to the site: five short steps that light the real buttons and say what each is for. It opens by itself once, and again from the menu.
 
 ### Changed
 
-- The competitions counted in the legends table and in the records are chosen once, in the settings, and no longer on each page. What was chosen before is kept.
+- The competitions counted in the legends table and in the records are chosen once, in the menu at the head of the site, and no longer on each page. What was chosen before is kept.
 
 ## [3.18.1] - 2026-12-28
 

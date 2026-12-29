@@ -276,7 +276,15 @@ export async function admin({ url, open, step, noOverflow, readDownload }) {
   await page.getByRole('button', { name: 'תפריט' }).click();
   // The order of all the owner's sites: signing out is last.
   const lines = await page.getByRole('dialog').locator('a, button').allInnerTexts();
-  assert.deepEqual(lines, ['המדליה שלי', 'מדריך', 'הגדרות', 'אודות', 'מסך אדמין', 'יציאה מהחשבון']);
+  assert.deepEqual(lines, [
+    'המדליה שלי',
+    'תחרויות בחישוב',
+    'מדריך',
+    'הגדרות',
+    'אודות',
+    'מסך אדמין',
+    'יציאה מהחשבון',
+  ]);
   await fits('the menu, signed in');
   const [ended] = await Promise.all([
     page.waitForRequest((r) => r.method() === 'DELETE' && r.url().endsWith('/auth/session')),

@@ -13,7 +13,6 @@ import { SiteMessage } from './layout/SiteMessage';
 import { Peek } from './peek/Peek';
 import { AboutScreen } from './screens/AboutScreen';
 import { DuelScreen } from './screens/DuelScreen';
-import { GuideScreen } from './screens/GuideScreen';
 import { Home } from './screens/Home';
 import { LinesScreen } from './screens/LinesScreen';
 import { NoConnection } from './screens/NoConnection';
@@ -24,6 +23,7 @@ import { QuizScreen } from './screens/QuizScreen';
 import { RecordsScreen } from './screens/RecordsScreen';
 import { SeasonScreen } from './screens/SeasonScreen';
 import { SeasonsScreen } from './screens/SeasonsScreen';
+import { Tour } from './tour/Tour';
 
 // A file of its own, so visitors do not load the screens of those who sign in. It is not kept offline, and a
 // page left open over a release asks for one that is gone: both say so instead of breaking.
@@ -50,7 +50,7 @@ export function App() {
       <Header route={route} />
       <SiteMessage />
       <BackLink route={route} origin={origin} />
-      {route.name === 'home' && <Home />}
+      {(route.name === 'home' || route.name === 'how-to-use') && <Home />}
       {route.name === 'seasons' && <SeasonsScreen {...route} />}
       {route.name === 'season' && <SeasonScreen id={route.id} />}
       {route.name === 'players' && <PlayersScreen />}
@@ -60,7 +60,6 @@ export function App() {
       {route.name === 'duel' && <DuelScreen key={route.ids.join()} ids={route.ids} />}
       {route.name === 'quiz' && <QuizScreen />}
       {route.name === 'settings' && <SettingsScreen />}
-      {route.name === 'how-to-use' && <GuideScreen />}
       {route.name === 'about' && <AboutScreen />}
       {(route.name === 'admin' ||
         route.name === 'signed-in' ||
@@ -73,6 +72,7 @@ export function App() {
       )}
       <Footer />
       <Peek under={route} />
+      <Tour route={route} />
     </>
   );
 }

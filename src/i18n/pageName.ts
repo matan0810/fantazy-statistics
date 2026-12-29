@@ -36,7 +36,7 @@ export function pageName(
     case 'about':
       return t.about;
     case 'how-to-use':
-      return t.guide.title;
+      return t.tour.title;
     case 'settings':
       return t.settings.title;
     case 'my-medal':

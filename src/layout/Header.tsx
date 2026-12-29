@@ -24,8 +24,11 @@ export function Header({ route }: { route: Route }) {
               key={name}
               className={styles.link}
               href={routeHash({ name })}
+              data-tour={name}
               onClick={toTop}
-              aria-current={name !== room ? undefined : route.name === name ? 'page' : 'true'}
+              aria-current={
+                name !== room ? undefined : route.name === name || name === 'home' ? 'page' : 'true'
+              }
             >
               <RoomIcon room={name} />
               {t.nav[name]}

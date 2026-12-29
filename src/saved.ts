@@ -13,6 +13,8 @@ export const SAVED = {
   /** The seasons already opened, so a new podium is revealed once. */
   opened: saved('opened'),
   quizBest: saved('quiz-best'),
+  /** The tour of the site was seen, so it opens by itself once. */
+  tour: saved('tour'),
   /** The latest league from the server. */
   league: saved('league'),
   /** The session of whoever signed in, and who they are, so the header shows their medal. */

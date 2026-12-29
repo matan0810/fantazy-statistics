@@ -8,6 +8,8 @@ import { useLeague } from '../league';
 import { Button } from '../ui/Button';
 import { MenuIcon } from '../ui/icons';
 import { Medal } from '../ui/Medal';
+import { Counted } from './Counted';
+import { onOpenCounted } from './openCounted';
 import styles from './SiteMenu.module.css';
 
 /**
@@ -21,7 +23,11 @@ export function SiteMenu() {
   const { signedIn, role, player: id } = useWho();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
-  const close = () => setOpen(false);
+  const [counting, setCounting] = useState(false);
+  const close = () => {
+    setOpen(false);
+    setCounting(false);
+  };
   const player = id == null ? undefined : playerById(league, id);
 
   useEffect(() => {
@@ -29,6 +35,15 @@ export function SiteMenu() {
     if (open && !dialog?.open) dialog?.showModal();
     if (!open && dialog?.open) dialog.close();
   }, [open]);
+
+  useEffect(
+    () =>
+      onOpenCounted(() => {
+        setCounting(true);
+        setOpen(true);
+      }),
+    [],
+  );
 
   // Whoever signed in before their player was kept on the device: asked once, and kept.
   const unknown = signedIn && id === undefined;
@@ -70,6 +85,7 @@ export function SiteMenu() {
         variant="quiet"
         className={player ? styles.me : undefined}
         aria-haspopup="dialog"
+        data-tour="menu"
         aria-label={player ? `${name(player)}, ${t.menu}` : t.menu}
         title={t.menu}
         onClick={() => setOpen(true)}
@@ -91,7 +107,8 @@ export function SiteMenu() {
         onClick={(e) => e.target === ref.current && close()}
       >
         {signedIn && page(mine, t.mine.title)}
-        {page({ name: 'how-to-use' }, t.guide.title)}
+        <Counted open={counting} onToggle={setCounting} />
+        {page({ name: 'how-to-use' }, t.tour.title)}
         {page({ name: 'settings' }, t.settings.title)}
         {page({ name: 'about' }, t.about)}
         {role === 'admin' && page({ name: 'admin' }, t.admin.title)}

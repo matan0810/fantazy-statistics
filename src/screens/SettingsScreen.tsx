@@ -12,7 +12,6 @@ import {
   type Look,
 } from '../look/look';
 import { Choice } from '../ui/Choice';
-import { Counted } from './settings/Counted';
 import styles from './Settings.module.css';
 
 // Only whoever is signed in needs its code.
@@ -56,7 +55,6 @@ export function SettingsScreen() {
           onChange={setColour}
         />
       </section>
-      <Counted />
       {signedIn && (
         <section>
           <h2>{t.settings.account}</h2>

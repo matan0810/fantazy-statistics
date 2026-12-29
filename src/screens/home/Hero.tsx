@@ -36,6 +36,7 @@ export function Hero() {
             <PeekLink
               key={holder.season.id}
               className={styles.holder}
+              data-tour="holder"
               href={routeHash({ name: 'season', id: holder.season.id })}
             >
               <span className={styles.season}>

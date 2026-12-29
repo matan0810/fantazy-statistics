@@ -93,15 +93,16 @@ sharp corners and a great deal of space.
   the cup. The room the reader is in has its sign filled, in gold. A wide screen keeps the words alone, in
   the header.
 - **Menu.** The end of the header is about the person. A visitor finds "Sign in" there, and a menu:
-  the guide, Settings and About. Whoever is signed in finds their own name and
+  the competitions counted, which unfold in place, the guide, Settings and About. Whoever is signed in finds their own name and
   medal instead of both, one button, and it opens the same menu with My medal first, the admin area after About
   for an admin (`src/admin/role.ts`), and signing out last and apart. It is a small list under its button, on a
   phone too. What it shows is only a hint; the server asks who it is at every request.
-- **The guide** (`#/how-to-use`, in the menu just above the settings; the owner, 2026-12-28): the four rooms and the
-  settings in five steps, each leading to its screen, then questions that open on a tap. It says what the
-  screens do not: which competitions count at first, and where to change it.
+- **The guide** (`#/how-to-use`, in the menu just above the settings; the owner, 2026-12-29): a tour over the home page itself,
+  in five steps: who holds the trophy, the seasons, the players, the records and the menu. Each lights one real control and
+  says in a sentence what it is for; the last opens the menu on the competitions counted. It opens by itself once on a device, the
+  first time it is at home, and can be left at any step.
 - **Settings** (`#/settings`) is what each person sets for themselves: _Display_, the language, each by its own name, the look and the
-  colour; _Competitions counted_, for the legends and the records; _Account_, which player it is, that an account unused for 8 years is deleted, and last of all deleting it. The account is there only
+  colour; _Account_, which player it is, that an account unused for 8 years is deleted, and last of all deleting it. The account is there only
   for whoever is signed in. **About** is about the site alone: what it holds, all the data as
   a file, the credits the fonts and drawings require, with their full texts in
   `public/licenses.txt`, and its version. The foot of every page has the
@@ -209,10 +210,10 @@ Across competitions the site uses titles, podiums and per-competition averages.
 - Seasons whose points were lost keep their order, medals and appearances, and are left out
   of everything based on points.
 - **Which competitions count.** The records page and the home page's legends share one
-  choice, made once in the settings and remembered on the device (the owner, 2026-12-28); the pages themselves
+  choice, made once in the menu at the head of the site and remembered on the device (the owner, 2026-12-29); the pages themselves
   have no filter. By default the Israeli league is left out (a full-year season). A player's own page and
   the Players room count all four, and say so. Every competition may be turned off, and then the
-  page shows only a link to the settings.
+  page shows only a button that opens the menu on them.
 - **Records of the rest of the league**, so the page tells more than the leader's story:
   - _Eternal runner-up_: most second places (fewer seasons first on a tie).
   - _Biggest leap_: most places gained between a player's two consecutive seasons of one

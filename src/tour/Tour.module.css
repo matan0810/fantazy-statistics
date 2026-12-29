@@ -1,0 +1,74 @@
+/* The whole screen, so that nothing under it is pressed by mistake. */
+.tour {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  overflow: hidden;
+}
+
+.tour::backdrop {
+  background: transparent;
+}
+
+/* Placed from the corner of the screen by numbers, in either direction of writing. */
+.light,
+.card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition:
+    translate 320ms var(--ease),
+    width 320ms var(--ease),
+    height 320ms var(--ease);
+}
+
+/* Its shadow is the veil over everything else. */
+.light {
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 200vmax var(--veil);
+  pointer-events: none;
+}
+
+.card {
+  width: min(350px, calc(100vw - 24px));
+  padding: 18px 20px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  text-align: start;
+}
+
+.card h2 {
+  font-family: var(--label);
+  font-size: 1.35rem;
+}
+
+.count {
+  color: var(--gold-text);
+  font-size: 0.95rem;
+}
+
+.text {
+  margin-block: 6px 16px;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.actions > button {
+  padding-inline: 14px;
+}
+
+.actions > .skip {
+  margin-inline-start: auto;
+  padding-inline: 6px;
+}

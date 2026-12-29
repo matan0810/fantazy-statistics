@@ -14,6 +14,7 @@ import { accessible } from './accessible.mjs';
 import { admin } from './admin.mjs';
 import { startApi } from './api.mjs';
 import { counted } from './counted.mjs';
+import { tour } from './tour.mjs';
 import { crash } from './crash.mjs';
 import { interactive } from './interactive.mjs';
 import { moved } from './moved.mjs';
@@ -58,6 +59,8 @@ async function main() {
         window.__cspViolation(`${e.violatedDirective} ${e.blockedURI} ${e.sourceFile ?? ''}`),
       ),
     );
+    // The tour opens over a first visit; it has a step of its own.
+    await context.addInitScript(() => localStorage.setItem('fantazy-statistics:tour', 'true'));
     const page = await context.newPage();
     page.on('pageerror', (error) => problems.push(`${tag}: ${error.message}`));
     page.on(
@@ -485,20 +488,24 @@ async function main() {
     const counts = (name) =>
       page.getByRole('group', { name: 'תחרויות בחישוב' }).getByRole('checkbox', { name });
     const chosen = () => page.getByRole('checkbox', { checked: true }).count();
-    await page.goto(`${url}#/settings`);
-    await counts('ליגת העל').waitFor();
+    // Chosen in the menu, over the page that follows it at once.
+    const openCounted = async () => {
+      await page.getByRole('button', { name: 'תפריט' }).click();
+      await page.getByRole('button', { name: 'תחרויות בחישוב' }).click();
+      await counts('ליגת העל').waitFor();
+    };
+    await openCounted();
     assert.equal(await chosen(), 3);
     assert.ok(
       !(await counts('ליגת העל').isChecked()),
       'the Israeli league is not counted at first',
     );
     await counts('ליגת העל').check();
-    await page.goto(`${url}#/records/leaders`);
-    await page.getByRole('heading', { level: 1, name: 'שיאים' }).waitFor();
+    await page.keyboard.press('Escape');
     assert.equal(await figure(), '11');
     await page.reload();
     assert.equal(await figure(), '11', 'the choice is kept');
-    step('desktop: the old #/stats address opens records, which count what the settings say');
+    step('desktop: the old #/stats address opens records, which count what the menu says');
 
     // A move made the moment the first screen is drawn, before the site listens for one.
     const hasty = await page.context().newPage();
@@ -552,15 +559,17 @@ async function main() {
     await page.getByRole('link', { name: 'לעונה המלאה' }).click();
     await page.waitForURL(/#\/season\/4$/);
     await page.goBack();
-    await page.goto(`${url}#/settings`);
+    await openCounted();
     for (const name of ['ליגת האלופות', 'מונדיאל', 'יורו', 'ליגת העל'])
       await counts(name).uncheck();
+    await page.keyboard.press('Escape');
     for (const hash of ['#/records', '#/']) {
       await page.goto(url + hash);
       await page.getByText('לא נבחרו תחרויות.').waitFor();
     }
-    await page.getByRole('link', { name: 'לבחירה בהגדרות' }).click();
+    await page.getByRole('button', { name: 'בחירת תחרויות' }).click();
     await counts('ליגת האלופות').check();
+    await page.keyboard.press('Escape');
     await page.goto(`${url}#/records`);
     await page.locator('main li').first().waitFor();
     step(
@@ -624,19 +633,13 @@ async function main() {
       'the language is in the settings alone',
     );
     await menu.getByRole('link', { name: 'מדריך' }).click();
-    await page.getByRole('heading', { level: 1, name: 'מדריך' }).waitFor();
-    const answer = page.getByText('בהגדרות אפשר להוסיף את ליגת העל');
-    assert.equal(await answer.isVisible(), false);
-    await page.getByText('למה ליגת העל לא נספרת').click();
-    await answer.waitFor();
-    const links = page.locator('main li').getByRole('link');
-    for (const [i, room] of ['#/', '#/seasons', '#/players', '#/records', '#/settings'].entries()) {
-      await page.goto(`${url}#/how-to-use`);
-      await links.nth(i).click();
-      await page.waitForURL(url + room);
-    }
-    await page.getByRole('heading', { level: 1, name: 'הגדרות' }).waitFor();
-    step('desktop: the guide opens from the menu, answers, and leads to every room');
+    const tour = page.getByRole('dialog', { name: 'מדריך' });
+    await tour.getByRole('heading', { name: 'מי מחזיק בגביע' }).waitFor();
+    await page.keyboard.press('Escape');
+    await page.waitForURL(/#\/$/);
+    await tour.waitFor({ state: 'detached' });
+    await settings();
+    step('desktop: the guide opens from the menu, and Esc leaves it');
     await page.getByRole('group', { name: 'שפה' }).getByRole('button', { name: 'English' }).click();
     assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');
     await page.getByRole('heading', { level: 1, name: 'Settings' }).waitFor();
@@ -742,6 +745,7 @@ async function main() {
     // A context of its own: these steps provoke the errors the others treat as failures.
     const hostile = await browser.newContext({ locale: 'he-IL' });
     hostile.setDefaultTimeout(15_000);
+    await hostile.addInitScript(() => localStorage.setItem('fantazy-statistics:tour', 'true'));
     const evil = await hostile.newPage();
     const dialogs = [];
     evil.on('dialog', (d) => {
@@ -1047,7 +1051,7 @@ async function main() {
   };
   await Promise.all([desktop(), phoneIn('he-IL'), phoneIn('en-US'), withoutNetwork()]);
   await Promise.all([interactive(play), security(), admin(play), players(play)]);
-  await Promise.all([accessible(play), crash(play), counted(play)]);
+  await Promise.all([accessible(play), crash(play), counted(play), tour(play)]);
   await moved({ browser, step });
   await theServer();
 

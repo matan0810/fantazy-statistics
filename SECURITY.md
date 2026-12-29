@@ -20,6 +20,7 @@ In `localStorage`, all optional (the site works without storage). The names are 
 | `fantazy-statistics:records-filter` | The competitions counted on Records and at home                                                                                                            |
 | `fantazy-statistics:opened`         | The seasons already opened, so a new podium is revealed once                                                                                               |
 | `fantazy-statistics:quiz-best`      | The best score in the quiz                                                                                                                                 |
+| `fantazy-statistics:tour`           | That the guide was seen, so it opens by itself once                                                                                                        |
 | `fantazy-statistics:league`         | The latest league from the server, to open at once and offline                                                                                             |
 | `fantazy-statistics:account`        | Whoever signed in: the session's token                                                                                                                     |
 | `fantazy-statistics:role`           | What whoever signed in is (admin, manager, player, neither) and which player, so the header shows their medal and pages                                    |

@@ -4,9 +4,10 @@
   text-align: center;
 }
 
-.none a {
-  display: inline-flex;
-  align-items: center;
+.none button {
   min-height: var(--tap);
+  border: 0;
+  background: transparent;
   color: var(--gold-text);
+  cursor: pointer;
 }
