@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clampView, fullView, isZoomed, panView, zoomView } from './zoom';
+import { clampView, fullView, isZoomed, panView, refit, zoomView } from './zoom';
 
 describe('zoom', () => {
   it('starts on the whole axis', () => {
@@ -22,6 +22,12 @@ describe('zoom', () => {
     expect(panView({ from: 2, to: 5 }, 3, 11)).toEqual({ from: 5, to: 8 });
     expect(panView({ from: 2, to: 5 }, 30, 11)).toEqual({ from: 7, to: 10 });
     expect(panView({ from: 2, to: 5 }, -30, 11)).toEqual({ from: 0, to: 3 });
+  });
+
+  it('makes room for a season that was added, and leaves a zoomed view where it is', () => {
+    expect(refit(fullView(11), 11, 12)).toEqual(fullView(12));
+    expect(refit({ from: 2, to: 6 }, 11, 12)).toEqual({ from: 2, to: 6 });
+    expect(refit({ from: 6, to: 10 }, 11, 4)).toEqual({ from: 0, to: 3 });
   });
 
   it('copes with very short competitions', () => {

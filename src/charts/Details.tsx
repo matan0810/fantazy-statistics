@@ -4,7 +4,7 @@ import type { RankLine, RankPoint } from '../domain/stats';
 import { useI18n } from '../i18n/context';
 import { PlayerDot } from '../ui/Badges';
 import { Go } from '../ui/Go';
-import styles from './RankLines.module.css';
+import styles from './Details.module.css';
 
 interface Props {
   line: RankLine;

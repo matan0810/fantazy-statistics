@@ -35,6 +35,10 @@ export function yOf(f: Frame, rank: number): number {
   return f.padTop + (f.maxRank <= 1 ? 0 : ((rank - 1) * h) / (f.maxRank - 1));
 }
 
+/** Whether a season is in the stretch that is seen now. */
+export const inView = ({ view }: Frame, index: number): boolean =>
+  index >= view.from - 0.01 && index <= view.to + 0.01;
+
 /**
  * Splits a player's points into runs of consecutive seasons, each drawn as a smooth
  * curve (level tangents at every point, the usual bump-chart shape). Seasons the player
@@ -90,7 +94,7 @@ export function nearestPoint<L extends { points: readonly RankPoint[] }>(
   let best: { line: L; point: RankPoint; distance: number; across: number } | null = null;
   for (const line of lines)
     for (const point of line.points) {
-      if (point.index < f.view.from - 0.01 || point.index > f.view.to + 0.01) continue;
+      if (!inView(f, point.index)) continue;
       const across = Math.abs(xOf(f, point.index) - x);
       const distance = Math.hypot(across, yOf(f, point.rank) - y);
       const closer =

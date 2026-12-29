@@ -1,0 +1,67 @@
+.tip {
+  position: absolute;
+  z-index: 5;
+  min-width: 170px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  box-shadow: 0 16px 40px var(--shade);
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 14px));
+  animation: rise 140ms var(--ease);
+}
+
+.tip[data-pinned] {
+  pointer-events: auto;
+}
+
+.tipName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--label);
+  font-size: 1.2rem;
+}
+
+.tipLine {
+  color: var(--muted);
+}
+
+.tipLink {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  margin-block-end: -8px;
+  color: var(--gold-text);
+}
+
+/* Always as high as it gets, so that nothing under it moves while a finger slides. */
+.strip {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  align-items: center;
+  gap: 2px 16px;
+  min-height: 84px;
+  margin-block-start: 10px;
+  padding-block: 8px;
+  border-block: 1px solid var(--line);
+}
+
+.hint {
+  color: var(--faint);
+  font-size: 1rem;
+}
+
+.strip .hint {
+  grid-column: 1 / -1;
+}
+
+.strip .tipLine {
+  text-align: end;
+}
+
+.strip .tipLink {
+  margin: 0;
+}

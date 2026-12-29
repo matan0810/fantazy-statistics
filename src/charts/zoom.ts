@@ -14,6 +14,11 @@ export function fullView(columns: number): View {
   return { from: 0, to: Math.max(0, columns - 1) };
 }
 
+/** The view once the axis has other seasons than it had: whoever saw all of them still does. */
+export function refit(view: View, before: number, columns: number): View {
+  return isZoomed(view, before) ? clampView(view, columns) : fullView(columns);
+}
+
 /** Keeps a view inside the axis and no narrower than MIN_SPAN. */
 export function clampView(view: View, columns: number): View {
   const last = Math.max(0, columns - 1);

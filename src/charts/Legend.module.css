@@ -1,0 +1,39 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 18px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding-inline: 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--label);
+  font-size: 1.05rem;
+  transition:
+    border-color var(--fast),
+    color var(--fast);
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    color: var(--text);
+  }
+}
+
+.chip[aria-pressed='true'] {
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+
+.count {
+  color: var(--gold-text);
+}
