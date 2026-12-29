@@ -20,12 +20,14 @@ import { all, first, int, intOrNull, textOrNull, type Row, type Statement } from
 /** As many as the admin screen lists. */
 const LISTED = 50;
 
+/**
+ * The league now. Its revision is read first: a change that lands in between then makes the write
+ * fall, where the other way round it would be written over.
+ */
 async function current(env: Env) {
-  const [state, league] = await Promise.all([
-    first(env.DB.prepare('SELECT revision, last_season FROM state WHERE id = 1')),
-    readLeague(env.DB).then(parseLeague),
-  ]);
+  const state = await first(env.DB.prepare('SELECT revision, last_season FROM state WHERE id = 1'));
   if (!state || int(state, 'revision') === 0) throw new HttpError(503, 'No data yet');
+  const league = parseLeague(await readLeague(env.DB));
   return { league, revision: int(state, 'revision'), lastSeason: int(state, 'last_season') };
 }
 

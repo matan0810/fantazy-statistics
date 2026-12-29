@@ -26,7 +26,7 @@ const redirect = (to: string) =>
   });
 
 /** Back to the site, always to the one screen that finishes a sign-in: no caller names a place. */
-const toSite = (env: Env, end: string | { error: SignInError }) =>
+export const toSite = (env: Env, end: string | { error: SignInError }) =>
   redirect(`${env.SITE_URL}#/signed-in/${typeof end === 'string' ? end : end.error}`);
 
 const callbackUrl = (request: Request) => `${new URL(request.url).origin}/auth/google/callback`;

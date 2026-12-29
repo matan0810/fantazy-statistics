@@ -123,12 +123,25 @@ describe('signing in', () => {
     expect((await call('/league')).status).toBe(200);
   });
 
+  it('leads back to the site when the server itself fails, and counts the failure', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const to = new URL(locationOf(await begin()));
+    env.DB.raw.exec('DROP TABLE sign_ins');
+    expect(endOf(await begin())).toBe('failed');
+    const state = to.searchParams.get('state');
+    expect(endOf(await call(`/auth/google/callback?code=a&state=${state}`))).toBe('failed');
+    expect(env.DB.raw.prepare('SELECT path FROM server_errors ORDER BY path').all()).toEqual([
+      { path: 'GET /auth/google' },
+      { path: 'GET /auth/google/callback' },
+    ]);
+  });
+
   it('allows ten starts a minute from one address, and keeps nothing of it', async () => {
     for (let i = 0; i < 10; i++) expect(endOf(await call('/auth/google?device=x'))).toBe('failed');
     for (let i = 0; i < 10; i++) expect((await begin()).status).toBe(302);
-    const refused = await begin();
-    expect(refused.status).toBe(429);
-    expect(refused.headers.get('Retry-After')).toBe('60');
+    // Refused before a state is kept, and still sent back to the site: it is a person's own tab.
+    expect(endOf(await begin())).toBe('failed');
+    expect(count('sign_ins')).toBe(10);
     expect(env.DB.raw.prepare('SELECT * FROM counters').all()).toEqual([]);
     // Counted by the day alone, with nothing of who was refused.
     await begin();

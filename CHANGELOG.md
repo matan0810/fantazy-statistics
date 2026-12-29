@@ -20,6 +20,11 @@ old `gh-pages` branch), dated by that deploy.
 - The competitions counted in the legends table and in the records are chosen once, from the head of every page, where it says how many count, and no longer on each page. What was chosen before is kept.
 - The end of the header is in order: the competitions counted, and the person. For a visitor the person opens the menu, with signing in first in it. Whoever is signed in has their medal in the same place; on a phone it stands without their name.
 
+### Fixed
+
+- When signing in is refused or the server fails, one comes back to the site, which says so, and no longer stays on a page of code.
+- Undoing a change can no longer write over a change that another admin made at that very moment.
+
 ## [3.18.1] - 2026-12-28
 
 ### Changed

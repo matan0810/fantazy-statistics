@@ -2,7 +2,7 @@ import type { Env } from './env';
 import { corsHeaders, guard, HttpError, json } from './http';
 import { recordError } from './errors';
 import { addDeviceError, countUses } from './devices';
-import { finishSignIn, startSignIn } from './auth';
+import { finishSignIn, startSignIn, toSite } from './auth';
 import { correct, overview, saveSeason, undo } from './changes';
 import { getLeague } from './league';
 import { addPicture, getPicture } from './pictures';
@@ -68,6 +68,9 @@ const ROUTES: [method: string, path: string, run: Handler][] = [
   ['POST', '/admin/disconnect', disconnect],
 ];
 
+/** Where a person's own tab goes, and not the site's code: a failure there leads back to the site. */
+const VISITED = ['/auth/google', '/auth/google/callback'];
+
 const matches = (path: string, pathname: string) =>
   path.endsWith('*') ? pathname.startsWith(path.slice(0, -1)) : path === pathname;
 
@@ -87,15 +90,17 @@ async function route(request: Request, env: Env): Promise<Response> {
 export async function handle(request: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(request.url);
   const known = ROUTES.find(([, path]) => matches(path, pathname))?.[1] ?? '(unknown)';
-  const answer =
+  const found =
     request.method === 'OPTIONS'
       ? new Response(null, { status: 204 })
       : await guard(
           () => route(request, env),
           (kind) => recordError(env.DB, `${request.method} ${known}`, kind),
         );
+  const lost = request.method === 'GET' && VISITED.includes(known) && found.status >= 400;
+  const answer = lost ? toSite(env, { error: 'failed' }) : found;
   for (const [name, value] of Object.entries(corsHeaders(request, env)))
     answer.headers.set(name, value);
-  console.log(request.method, known, answer.status);
+  console.log(request.method, known, found.status);
   return answer;
 }

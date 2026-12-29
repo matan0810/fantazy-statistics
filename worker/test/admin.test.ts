@@ -224,6 +224,33 @@ describe('undo', () => {
     for (const wrong of ['1', null, 1.5]) expect((await undo(token, wrong)).status).toBe(400);
   });
 
+  it('never writes over a change made while it was reading the league', async () => {
+    const token = await admin();
+    openNow(22);
+    await save(token, { ...(await season(22)), name: 'א' }, 22);
+    // Another admin's change lands once the seasons were read, and the revision is slow to come.
+    const { prepare } = env.DB;
+    const soon = () => new Promise((done) => setImmediate(done));
+    env.DB.prepare = (sql) => {
+      const statement = prepare(sql);
+      const first = statement.first.bind(statement);
+      const all = statement.all.bind(statement);
+      if (sql.startsWith('SELECT revision, last_season'))
+        statement.first = () => soon().then(first);
+      if (sql.startsWith('SELECT * FROM proofs'))
+        statement.all = async () => {
+          const found = await all();
+          env.DB.raw.exec(`UPDATE seasons SET name = 'ב' WHERE id = 22;
+            UPDATE state SET revision = revision + 1`);
+          env.DB.prepare = prepare;
+          return found;
+        };
+      return statement;
+    };
+    expect((await undo(token, 1)).status).toBe(409);
+    expect((await seasonNow(22))?.name).toBe('ב');
+  });
+
   it('is refused when the season would no longer fit', async () => {
     const token = await admin();
     openNow(23);
