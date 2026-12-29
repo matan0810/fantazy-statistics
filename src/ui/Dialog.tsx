@@ -1,4 +1,5 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { useModal } from '../hooks/useModal';
 import { useI18n } from '../i18n/context';
 import { Button } from './Button';
 import styles from './Dialog.module.css';
@@ -15,30 +16,15 @@ interface Props {
   children: ReactNode;
 }
 
-/**
- * The browser's own modal <dialog>: focus is trapped, Esc closes it and focus returns
- * to the opener, with no code of ours. A click on the backdrop closes it too.
- */
+/** A window over the page, with its title and a way to close it. */
 export function Dialog({ open, title, onClose, card = false, actions, children }: Props) {
-  const ref = useRef<HTMLDialogElement>(null);
   const { t } = useI18n();
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
-
+  const modal = useModal(open, onClose);
   return (
     <dialog
-      ref={ref}
+      {...modal}
       className={card ? `${styles.dialog} ${styles.card}` : styles.dialog}
       aria-label={title}
-      onClose={onClose}
-      onClick={(e) => {
-        if (e.target === ref.current) onClose();
-      }}
     >
       {open && (
         <>

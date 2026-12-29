@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { forgetRole, rememberRole, useWho } from '../admin/role';
 import { forgetToken, readToken } from '../admin/token';
 import { routeHash, type Route } from '../domain/routes';
 import { playerById } from '../domain/stats';
+import { useModal } from '../hooks/useModal';
 import { useI18n } from '../i18n/context';
 import { useLeague } from '../league';
 import { Button, ButtonLink } from '../ui/Button';
@@ -14,22 +15,17 @@ import styles from './SiteMenu.module.css';
 /**
  * The end of the header: the competitions counted, and the person. A visitor finds the sign of
  * one, and whoever is signed in their own medal in the same place. It opens a menu of the pages
- * that are not the league itself, with the way in first for a visitor. The order is the one of all the owner's sites, signing out last and apart.
+ * that are not the league itself, with the way in first for a visitor. The order is the one of all
+ * the owner's sites, signing out last and apart.
  */
 export function SiteMenu() {
   const { t, name } = useI18n();
   const league = useLeague();
   const { signedIn, role, player: id } = useWho();
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDialogElement>(null);
   const close = () => setOpen(false);
+  const modal = useModal(open, close);
   const player = id == null ? undefined : playerById(league, id);
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (open && !dialog?.open) dialog?.showModal();
-    if (!open && dialog?.open) dialog.close();
-  }, [open]);
 
   // Whoever signed in before their player was kept on the device: asked once, and kept.
   const unknown = signedIn && id === undefined;
@@ -80,13 +76,7 @@ export function SiteMenu() {
           <PersonIcon />
         )}
       </Button>
-      <dialog
-        ref={ref}
-        className={styles.menu}
-        aria-label={t.menu}
-        onClose={close}
-        onClick={(e) => e.target === ref.current && close()}
-      >
+      <dialog {...modal} className={styles.menu} aria-label={t.menu}>
         {signedIn ? (
           page(mine, t.mine.title)
         ) : (
