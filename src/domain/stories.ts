@@ -1,4 +1,4 @@
-import { rankedTables } from './feats';
+import { ranked } from './feats';
 import {
   ALL_COMPETITIONS,
   medalTable,
@@ -6,7 +6,8 @@ import {
   type Placing,
   type PlayerValue,
 } from './stats';
-import type { CompetitionId, League, Player } from '../../shared/types';
+import { timeline } from './timeline';
+import type { League, Player } from '../../shared/types';
 
 /**
  * More of the league's stories: the near misses, the steady and the patient. Each is
@@ -61,23 +62,16 @@ export interface Stories {
 export const FORM_SEASONS = 4;
 export const STEADY_MIN_SEASONS = 5;
 
-/** Within a year, club seasons end in May and the summer tournaments after them. */
-const ENDS: Record<CompetitionId, number> = { ucl: 0, 'ligat-haal': 0, euro: 1, 'world-cup': 1 };
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const rankOf = (p: Placing) => p.result.rank ?? 0;
 /** 0 for first, 1 for last: places compare across fields of any size. */
 const relative = (p: Placing, field: number) => (field > 1 ? (rankOf(p) - 1) / (field - 1) : 0);
 
-/** Every ranked season, oldest first. */
-function chronological(league: League, filter: CompetitionFilter): Placing[][] {
-  return rankedTables(league, filter)
-    .filter((t) => t.length > 0)
-    .sort((a, b) => {
-      const [x, y] = [a[0]?.season, b[0]?.season];
-      if (!x || !y) return 0;
-      return x.year - y.year || ENDS[x.competition] - ENDS[y.competition];
-    });
-}
+/** Every ranked season, in the order they ended. */
+const chronological = (league: League, filter: CompetitionFilter): Placing[][] =>
+  timeline(league, filter)
+    .map((season) => ranked(league, season))
+    .filter((table) => table.length > 0);
 
 export function stories(league: League, filter: CompetitionFilter = ALL_COMPETITIONS): Stories {
   const tables = chronological(league, filter);

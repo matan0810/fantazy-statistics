@@ -8,7 +8,7 @@ import {
   type Placing,
   type PlayerValue,
 } from './stats';
-import type { League, Player } from '../../shared/types';
+import type { League, Player, Season } from '../../shared/types';
 
 /**
  * Records beyond the leaders: the runner-up, the leap and the rivalry.
@@ -46,9 +46,13 @@ export function rankedTables(league: League, filter: CompetitionFilter): Placing
   return COMPETITIONS.filter((c) => filter.has(c.id)).flatMap((c) =>
     seasonsOf(league, c.id)
       .reverse()
-      .map((s) => standings(league, s).filter((p) => p.result.rank !== null)),
+      .map((s) => ranked(league, s)),
   );
 }
+
+/** Who took a place that is on record, first to last. */
+export const ranked = (league: League, season: Season): Placing[] =>
+  standings(league, season).filter((p) => p.result.rank !== null);
 
 export function feats(league: League, filter: CompetitionFilter = ALL_COMPETITIONS): Feats {
   const tables = rankedTables(league, filter);
