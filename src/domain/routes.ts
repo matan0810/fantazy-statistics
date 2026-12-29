@@ -1,5 +1,6 @@
 import { isSignInError, TOKEN } from '../../shared/account';
-import { COMPETITION_IDS, type CompetitionId, type League } from '../../shared/types';
+import { isCompetition } from '../../shared/parse';
+import type { CompetitionId, League } from '../../shared/types';
 
 /** The records page shows one chapter at a time; the first is the page's own address. */
 export const RECORD_CHAPTERS = ['progress', 'margins', 'stories', 'leaders'] as const;
@@ -38,7 +39,6 @@ export type Route =
   /** Where a sign-in comes back to: a one-time code, or why there is none. */
   | { name: 'signed-in'; end: string };
 
-const isCompetition = (v: unknown): v is CompetitionId => COMPETITION_IDS.some((id) => id === v);
 const isView = (v: unknown): v is PlayerView =>
   v === 'trophies' || v === 'seasons' || v === 'rivals' || isCompetition(v);
 

@@ -3,9 +3,10 @@ import { FREE } from '../shared/site.ts';
 import { isJson, numberAt, numbersOnly, setUp, type Alert, type Told } from './watch.ts';
 
 /**
- * How close is the site to what is free, and was it asked for more than it allows? Run by .github/workflows/daily.yml: each line crossed
- * opens one issue, which GitHub tells the owner of on the phone. The day's numbers are of the
- * whole Cloudflare account, since that is what the free plan counts.
+ * How close is the site to what is free, and was it asked for more than it allows? Run by
+ * .github/workflows/daily.yml: each line crossed opens one issue, which GitHub tells the owner of on
+ * the phone. The day's numbers are of the whole Cloudflare account, since that is what the free plan
+ * counts.
  *
  *   CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… node scripts/usage.ts <database>
  */

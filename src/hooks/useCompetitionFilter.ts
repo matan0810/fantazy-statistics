@@ -3,7 +3,6 @@ import { COMPETITION_IDS, type CompetitionId } from '../../shared/types';
 import { SAVED } from '../saved';
 import { readStored } from './storage';
 
-// Keys keep the site's first name, so visitors' saved choices survive the rename.
 const KEY = SAVED.recordsFilter;
 /** The Israeli league is a full-year season, so it is not counted unless chosen. */
 export const DEFAULT_COMPETITIONS: readonly CompetitionId[] = ['ucl', 'world-cup', 'euro'];
@@ -44,7 +43,7 @@ function subscribe(changed: () => void) {
 }
 
 /**
- * The competitions counted in the medal table and the records, chosen in the menu and
+ * The competitions counted in the medal table and the records, chosen in the header and
  * remembered. It may be empty: then nothing is counted.
  */
 export function useCompetitionFilter() {

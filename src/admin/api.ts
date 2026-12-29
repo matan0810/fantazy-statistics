@@ -174,7 +174,7 @@ export interface Change {
   undoes: number | null;
   /** A line of the time when a locked season could be opened: nothing changed in it. */
   opening: boolean;
-  /** Something done to the site itself or to a player, and to no season: the act alone, with nothing of who. */
+  /** Something done to the site itself or to a player, and to no season: the act, not by whom. */
   site: Act | null;
   /** The code of the account that changed the results; null once that account is deleted. */
   by: string | null;

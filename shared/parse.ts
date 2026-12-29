@@ -25,7 +25,7 @@ export const isCompetition = (v: unknown): v is CompetitionId =>
 /** A screenshot kept by the server, as its own address (worker/src/pictures.ts). */
 export const PICTURE_PATH = /^\/proof\/[0-9a-f]{32}\.jpg$/;
 
-/** A screenshot of a season: the server's, or an image in public/proofs/ by a plain path that cannot climb out. */
+/** A season's screenshot: the server's, or an image in public/proofs/ by a path that cannot climb. */
 const isProofPath = (p: unknown): p is string =>
   typeof p === 'string' && (PICTURE_PATH.test(p) || isSiteProof(p));
 const isSiteProof = (p: string) =>

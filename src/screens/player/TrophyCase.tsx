@@ -5,7 +5,10 @@ import { Milestones } from './Milestones';
 import { Shelf } from './Shelf';
 import styles from './TrophyCase.module.css';
 
-/** The trophy of every title, then a silver or bronze medal for every second and third place, and under them the milestones. */
+/**
+ * The trophy of every title, then a silver or bronze medal for every second and third place, and
+ * under them the milestones.
+ */
 export function TrophyCase({ player, history }: { player: Player; history: HistoryEntry[] }) {
   const { t } = useI18n();
   const finished = (rank: number) => history.filter((h) => h.result.rank === rank);

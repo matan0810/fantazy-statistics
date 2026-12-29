@@ -8,7 +8,6 @@ import { QuizResult } from './quiz/QuizResult';
 import styles from './Quiz.module.css';
 import { SAVED } from '../saved';
 
-// Keys keep the site's first name, like every other saved choice.
 const readBest = (v: unknown) =>
   typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 100 ? v : undefined;
 

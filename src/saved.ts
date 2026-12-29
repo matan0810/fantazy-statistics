@@ -20,7 +20,7 @@ export const SAVED = {
   /** The session of whoever signed in, and who they are, so the header shows their medal. */
   account: saved('account'),
   role: saved('role'),
-  /** Only while signing in: proof that this browser is the one that began, and the page to come back to. */
+  /** Only while signing in: proof that this browser is the one that began, and where to go after. */
   signIn: saved('sign-in'),
   signInFor: saved('sign-in-for'),
   /** The errors this device already told the server, so each is counted once. */

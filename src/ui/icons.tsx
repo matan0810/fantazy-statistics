@@ -62,13 +62,13 @@ export const CloseIcon = () => (
     <path d="M6 6l12 12M18 6 6 18" />
   </Icon>
 );
-/** Points toward the inline end: flips with the page direction. */
 export const DownIcon = () => (
   <Icon>
     <path d="m6 9 6 6 6-6" />
   </Icon>
 );
 
+/** Points toward the inline end: flips with the page direction. */
 export const ChevronIcon = ({ back = false }: { back?: boolean }) => (
   <Icon className={back ? 'chevron back' : 'chevron'}>
     <path d="m9 6 6 6-6 6" />

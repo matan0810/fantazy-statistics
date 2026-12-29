@@ -14,7 +14,7 @@ interface Props {
   run: Run;
 }
 
-/** What runs and since when, how full the database is, and what failed, on the server and on devices. */
+/** What runs and since when, how full the database is, and what failed, there and on devices. */
 export function Health({ token, site, busy, run }: Props) {
   const { t, language } = useI18n();
   const { version, deployedAt, bytes, errors, deviceErrors } = site;

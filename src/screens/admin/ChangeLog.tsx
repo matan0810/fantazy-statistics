@@ -20,8 +20,8 @@ interface Props {
 }
 
 /**
- * Opened by a button: what was changed and when, each with a way back while its season is open and nothing changed
- * it since.
+ * Opened by a button: what was changed and when, each with a way back while its season is open and
+ * nothing changed it since.
  */
 export function ChangeLog({ token, overview, error, onUndone }: Props) {
   const { t, language } = useI18n();

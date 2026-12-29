@@ -5,8 +5,6 @@ import { useLocalStorage } from './useLocalStorage';
 import { useMediaQuery } from './useMediaQuery';
 import { SAVED } from '../saved';
 
-// Keys keep the site's first name, like every other saved choice.
-const KEY = SAVED.opened;
 /** The whole ceremony; its parts are timed in Podium.module.css. */
 const CEREMONY_MS = 6400;
 
@@ -17,7 +15,7 @@ const CEREMONY_MS = 6400;
 export function usePodiumReveal(season: number, places: number) {
   const league = useLeague();
   const still = useMediaQuery('(prefers-reduced-motion: reduce)');
-  const [stored, setStored] = useLocalStorage<number[] | null>(KEY, null, readOpened);
+  const [stored, setStored] = useLocalStorage<number[] | null>(SAVED.opened, null, readOpened);
   const [again, setAgain] = useState<number | null>(null);
   const opened = stored ?? openedBefore(league);
   // Fewer than three on record is no ceremony.

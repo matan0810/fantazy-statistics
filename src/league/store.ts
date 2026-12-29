@@ -2,8 +2,6 @@ import { parseLeagueDoc, type LeagueDoc } from '../../shared/leagueDoc';
 import type { League } from '../../shared/types';
 import { readStored } from '../hooks/storage';
 
-/** The latest league this device got from the server. The prefix is the site's first name. */
-
 interface Parts {
   builtIn: LeagueDoc;
   /** Asks the server; rejects when it cannot be reached. */

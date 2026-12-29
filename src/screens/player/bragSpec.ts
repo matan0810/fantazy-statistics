@@ -7,21 +7,19 @@ import type { BragSpec } from '../../export/bragCard';
 import type { Language, Strings } from '../../i18n/strings';
 import { ART } from '../../ui/art';
 import { medalOf } from '../../ui/enamel';
+import type { RecordId } from '../records/chapters';
 import { recordCards, type RecordCardData } from '../records/recordCards';
 import { storyCards } from '../records/storyCards';
 
 /** Records in the order they are worth showing off; the sad ones are nobody's business. */
-const WORTH = [
+const WORTH: readonly RecordId[] = [
   'titles',
   'streak',
-  'average',
   'form',
   'biggest',
-  'closest',
   'leap',
   'above-champion',
   'without-title',
-  'podiums',
   'rivalry',
   'steadiest',
   'seasons',
@@ -31,7 +29,7 @@ const WORTH = [
 ];
 
 /** Records whose figure says it all. */
-const PLAIN = new Set(['titles', 'podiums', 'seasons', 'seconds', 'thirds']);
+const PLAIN = new Set<RecordId>(['titles', 'seasons', 'seconds', 'thirds']);
 
 /** The best record a player holds, over every competition. */
 export function bestRecord(

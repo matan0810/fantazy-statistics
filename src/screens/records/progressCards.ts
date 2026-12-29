@@ -3,6 +3,7 @@ import { seasonLabel } from '../../domain/competitions';
 import type { Milestone, Progress, Shared } from '../../domain/milestones';
 import { routeHash } from '../../domain/routes';
 import type { Strings } from '../../i18n/strings';
+import type { RecordId } from './chapters';
 import type { RecordCardData } from './recordCards';
 
 /** The cards of whoever got better, came back, or fought for one point far from the title. */
@@ -10,7 +11,7 @@ export function progressCards(p: Progress, t: Strings, name: (p: Player) => stri
   const label = (s: Season) =>
     `${t.competition[s.competition]} ${seasonLabel(s.year, s.competition)}`;
   const cards: RecordCardData[] = [];
-  const jump = (id: string, title: string, m: (Milestone & { kind: 'jump' }) | undefined) => {
+  const jump = (id: RecordId, title: string, m: (Milestone & { kind: 'jump' }) | undefined) => {
     if (m)
       cards.push({
         id,
@@ -22,7 +23,7 @@ export function progressCards(p: Progress, t: Strings, name: (p: Player) => stri
         href: routeHash({ name: 'season', id: m.placing.season.id }),
       });
   };
-  const count = (id: string, title: string, shared: Shared | undefined, sub: string) => {
+  const count = (id: RecordId, title: string, shared: Shared | undefined, sub: string) => {
     const [player, ...others] = shared?.players ?? [];
     if (shared && player)
       cards.push({

@@ -9,7 +9,7 @@ import { useLeague } from '../league';
 import { ButtonLink } from '../ui/Button';
 import { Segmented } from '../ui/Segmented';
 import room from './Room.module.css';
-import { SeasonPodium } from './season/Podium';
+import { SeasonPodium } from './season/SeasonPodium';
 import styles from './seasons/Seasons.module.css';
 import { YearList } from './seasons/YearList';
 import { YearSteps } from './seasons/YearSteps';

@@ -9,7 +9,7 @@ import { useLeague } from '../league';
 import { proofUrl } from '../league/proofUrl';
 import { Button } from '../ui/Button';
 import { PlayIcon, ProofIcon } from '../ui/icons';
-import { SeasonPodium } from './season/Podium';
+import { SeasonPodium } from './season/SeasonPodium';
 import { ProofDialog } from './season/ProofDialog';
 import { SeasonHead } from './season/SeasonHead';
 import { ShareSeason } from './season/ShareSeason';

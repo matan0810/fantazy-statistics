@@ -241,8 +241,6 @@ export interface Records {
   longestStreak: (PlayerValue & { competition: CompetitionId }) | undefined;
   /** Largest gap between first and second, relative to second (percent). */
   biggestWin: SeasonRecord | undefined;
-  /** Highest season score per competition. */
-  highScores: SeasonRecord[];
 }
 
 const top = <T>(items: T[], score: (item: T) => number): T | undefined =>
@@ -275,15 +273,6 @@ export function records(league: League, filter: CompetitionFilter = ALL_COMPETIT
     (c): c is ChampionEntry & { margin: number } => c.margin !== null,
   );
 
-  const highScores = comps.flatMap((id) => {
-    const placings = seasonsOf(league, id).flatMap((s) => standings(league, s));
-    const best = top(
-      placings.filter((p) => p.result.points !== null),
-      (p) => p.result.points ?? 0,
-    );
-    return best ? [{ placing: best, value: best.result.points ?? 0 }] : [];
-  });
-
   const played = Math.max(0, ...table.map((c) => c.appearances));
   const biggest = top(withMargin, (c) => relativeMargin(league, c));
 
@@ -305,7 +294,6 @@ export function records(league: League, filter: CompetitionFilter = ALL_COMPETIT
       value: Math.round(relativeMargin(league, biggest) * 10) / 10,
       runnerUp: standings(league, biggest.season)[1],
     },
-    highScores,
   };
 }
 

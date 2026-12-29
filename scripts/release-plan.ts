@@ -21,7 +21,7 @@ if (!currentCommit || !notesDir) {
 const root = new URL('../', import.meta.url);
 const read = (file: string) => readFile(new URL(file, root), 'utf8');
 
-const { version: currentVersion } = JSON.parse(await read('package.json'));
+const { version: currentVersion }: { version: string } = JSON.parse(await read('package.json'));
 const history: { version: string; commit: string }[] = JSON.parse(
   await read('scripts/release-history.json'),
 );
@@ -29,7 +29,7 @@ const sections = new Map(
   releasedSections(await read('CHANGELOG.md')).map((section) => [section.version, section]),
 );
 
-const releases = [...history, { version: currentVersion as string, commit: currentCommit }];
+const releases = [...history, { version: currentVersion, commit: currentCommit }];
 await mkdir(notesDir, { recursive: true });
 
 for (const { version, commit } of releases) {

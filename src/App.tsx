@@ -25,8 +25,8 @@ import { SeasonScreen } from './screens/SeasonScreen';
 import { SeasonsScreen } from './screens/SeasonsScreen';
 import { Tour } from './tour/Tour';
 
-// A file of its own, so visitors do not load the screens of those who sign in. It is not kept offline, and a
-// page left open over a release asks for one that is gone: both say so instead of breaking.
+// A file of its own, so visitors do not load the screens of those who sign in. It is not kept offline,
+// and a page left open over a release asks for one that is gone: both say so instead of breaking.
 const AdminScreen = lazy(() =>
   import('./screens/AdminScreen').catch(() => ({ default: NoConnection })),
 );

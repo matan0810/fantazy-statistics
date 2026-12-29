@@ -61,14 +61,12 @@ export function AdminHome({ token }: { token: string }) {
             </option>
             {COMPETITIONS.map((c) => (
               <optgroup key={c.id} label={t.competition[c.id]}>
-                {[...seasonsOf(league, c.id)]
-                  .sort((a, b) => b.year - a.year)
-                  .map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {t.competition[c.id]} {seasonLabel(s.year, c.id)}
-                      {overview && ` · ${isOpen(s.id) ? t.admin.open : t.admin.locked}`}
-                    </option>
-                  ))}
+                {seasonsOf(league, c.id).map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {t.competition[c.id]} {seasonLabel(s.year, c.id)}
+                    {overview && ` · ${isOpen(s.id) ? t.admin.open : t.admin.locked}`}
+                  </option>
+                ))}
               </optgroup>
             ))}
           </select>

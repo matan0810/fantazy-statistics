@@ -13,7 +13,7 @@ import { ShareMedals } from './ShareMedals';
 
 /**
  * The legends: the medal table as it is today, and under it the film of how it came to
- * be. It counts the competitions chosen in the settings, like the records page.
+ * be. It counts the competitions chosen in the header, like the records page.
  */
 export function Legends() {
   const { t } = useI18n();

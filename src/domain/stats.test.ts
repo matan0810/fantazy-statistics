@@ -99,17 +99,6 @@ describe('records', () => {
     expect(r.biggestWin?.runnerUp?.result.rank).toBe(2);
     expect(r.biggestWin).toMatchObject({ value: 15.5, placing: { season: { id: 20 } } });
   });
-
-  it('keeps one high score per competition', () => {
-    const r = records(league);
-    expect(r.highScores.map((h) => h.placing.season.competition)).toEqual([
-      'ucl',
-      'world-cup',
-      'euro',
-      'ligat-haal',
-    ]);
-    expect(r.highScores[0]?.value).toBe(928);
-  });
 });
 
 describe('champions and rank chart', () => {

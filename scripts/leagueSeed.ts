@@ -1,6 +1,7 @@
 /**
  * The site's data files as SQL that fills the server's empty database, once. The revision
- * comes along, so a database made again goes on from it. Pure: the league in, SQL out, so a test can run it against the real migrations (worker/test/seed.test.ts).
+ * comes along, so a database made again goes on from it. Pure: the league in, SQL out, so a test can
+ * run it against the real migrations (worker/test/seed.test.ts).
  */
 import type { LeagueDoc } from '../shared/leagueDoc.ts';
 

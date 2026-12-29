@@ -5,7 +5,7 @@ import { seasonLabel } from '../../domain/competitions';
 import { summarize } from '../../domain/stats';
 import { useI18n } from '../../i18n/context';
 import { isolate } from '../../i18n/isolate';
-import { SeasonPodium } from '../season/Podium';
+import { SeasonPodium } from '../season/SeasonPodium';
 import { Standings } from '../season/Standings';
 import styles from '../Admin.module.css';
 

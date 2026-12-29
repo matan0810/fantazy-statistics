@@ -4,9 +4,10 @@ import type { Feats } from '../../domain/feats';
 import type { Records } from '../../domain/stats';
 import type { CompetitionId, Player } from '../../../shared/types';
 import type { Strings } from '../../i18n/strings';
+import type { RecordId } from './chapters';
 
 export interface RecordCardData {
-  id: string;
+  id: RecordId;
   label: string;
   player: Player;
   /** Whoever shares it, on a tie. */
