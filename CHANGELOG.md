@@ -11,6 +11,8 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+## [3.19.3] - 2026-12-30
+
 ### Changed
 
 - About has a line to privacy, and on it and on the settings the foot of the page no longer repeats it.
