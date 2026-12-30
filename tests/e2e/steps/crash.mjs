@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { startApi } from '../api.mjs';
 
-export const run = (site) => Promise.all([screen(site), part(site)]);
+export const run = (site) => Promise.all([screen(site), part(site), dropped(site)]);
 
 // A screen that fails leads home. The server is told of it, and of nothing about who met it.
 async function screen({ url, open, step }) {
@@ -58,11 +58,50 @@ async function part({ url, open, step }) {
   await context.addInitScript(() =>
     localStorage.setItem('fantazy-statistics:account', JSON.stringify('a'.repeat(43))),
   );
-  await context.route('**/assets/Account-*.js', (route) => route.abort());
+  await context.route(/\/assets\/Account-[^/]*\.js/, (route) => route.abort());
   await page.goto(`${url}#/settings`);
   await page.getByText(/^אין חיבור לשרת/).waitFor();
   await page.getByRole('button', { name: 'English' }).click();
   await page.getByRole('heading', { level: 1, name: 'Settings' }).waitFor();
   await context.close();
   step('the settings go on when the account in them cannot be loaded');
+}
+
+// The network drops while a screen's code is on its way. The browser gives up on that address, so
+// the screen is asked for at a fresh one; with no network at all it says so, and opens on the next
+// visit to it, with no refresh.
+async function dropped({ url, open, step }) {
+  const { context, page } = await open(
+    { locale: 'he-IL', serviceWorkers: 'block' },
+    'a screen that is dropped',
+    undefined,
+    /ERR_FAILED/,
+  );
+  let asked = [];
+  let drops = (again) => !again;
+  await context.route(/\/assets\/AdminScreen-[^/]*\.js/, (route) => {
+    const again = new URL(route.request().url()).search;
+    asked.push(again);
+    return drops(again) ? route.abort() : route.continue();
+  });
+  const main = page.getByRole('main');
+  const opened = main.getByRole('link', { name: 'פרטיות' });
+  await page.goto(`${url}#/my-medal`);
+  await opened.waitFor();
+  assert.equal(asked.at(-1), '?again=1');
+
+  await page.goto(url);
+  await page.reload();
+  asked = [];
+  drops = () => true;
+  await page.evaluate(() => (window.location.hash = '#/my-medal'));
+  await page.getByText(/^אין חיבור לשרת/).waitFor();
+  drops = (again) => again !== '?again=2';
+  await page.evaluate(() => (window.location.hash = '#/about'));
+  await page.getByRole('heading', { level: 1, name: 'אודות' }).waitFor();
+  await page.evaluate(() => (window.location.hash = '#/my-medal'));
+  await opened.waitFor();
+  assert.equal(asked.at(-1), '?again=2');
+  await context.close();
+  step('a screen whose code did not come is asked for again, with no refresh');
 }

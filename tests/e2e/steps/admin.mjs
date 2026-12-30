@@ -40,13 +40,14 @@ export async function run({ url, open, step }) {
   const theirs = visitor.getByRole('dialog').getByRole('link');
   assert.deepEqual(await theirs.allInnerTexts(), ['Sign in', 'Settings'], 'no admin for a visitor');
   await theirs.last().click();
+  await visitor.goto(`${url}#/players`);
   assert.equal(
     await visitor
       .getByRole('contentinfo')
       .getByRole('link', { name: 'Privacy' })
       .getAttribute('href'),
     'https://matan0810.github.io/privacy.html#en',
-    'the foot of every page leads to the shared privacy page, in the language of the site',
+    'the foot of the page leads to the shared privacy page, in the language of the site',
   );
   assert.ok(!loaded.some((file) => /AdminScreen/.test(file)), 'visitors load nothing of the admin');
 

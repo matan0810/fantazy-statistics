@@ -100,7 +100,7 @@ sharp corners and a great deal of space.
   It is a small list under its button, on a phone too. What it shows is only a hint; the server asks who it is at every request.
 - **Competitions counted.** On every page: two sliders and how many are counted, and where there is room
   the word after the number (“3 competitions”). It opens their window (the owner, 2026-12-29).
-- **The guide** (`#/how-to-use`, led to from the settings; the owner, 2026-12-29): a tour over the home page itself,
+- **The guide** (`#/how-to-use`, led to from the settings; the owner, 2026-12-29), and no written page beside it: a tour over the home page itself,
   in five steps: who holds the trophy, the seasons, the players, the records and the competitions counted. Each lights one real control and
   says in a sentence what it is for; the last opens their window. It opens by itself once on a device, the
   first time it is at home, and can be left at any step.
@@ -109,7 +109,7 @@ sharp corners and a great deal of space.
   for whoever is signed in. **About** is about the site alone: what it holds, all the data as
   a file, the credits the fonts and drawings require, with their full texts in
   `public/licenses.txt`, and its version. The foot of every page has the
-  version, which leads there, and a link to the privacy page. That page is one for all the owner's sites (`src/ui/privacyPage.ts`); the site has no text of its own on
+  version, which leads there, and a link to the privacy page; the settings and About have a line to it instead, so it is on a page once. That page is one for all the owner's sites (`src/ui/privacyPage.ts`); the site has no text of its own on
   privacy, so the two cannot disagree. The same link is beside every sign-in.
 - **A card first, then the page.** Pressing a player or a season in the middle of something else
   (a table, a podium, a record, a trophy on the shelf) opens a card over the page, not another

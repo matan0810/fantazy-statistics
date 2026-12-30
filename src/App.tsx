@@ -1,8 +1,9 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useCounted } from './hooks/useCounted';
 import { useLongPress } from './hooks/useLongPress';
 import { usePointerLight } from './hooks/usePointerLight';
 import { useRoute } from './hooks/useRoute';
+import { later } from './later/later';
 import { useLeague } from './league';
 import { useI18n } from './i18n/context';
 import { pageName } from './i18n/pageName';
@@ -26,9 +27,7 @@ import { Tour } from './tour/Tour';
 
 // A file of its own, so visitors do not load the screens of those who sign in. It is not kept offline,
 // and a page left open over a release asks for one that is gone: both say so instead of breaking.
-const AdminScreen = lazy(() =>
-  import('./screens/AdminScreen').catch(() => ({ default: NoConnection })),
-);
+const AdminScreen = later(() => import('./screens/AdminScreen'), NoConnection);
 
 export function App() {
   usePointerLight();
@@ -63,12 +62,8 @@ export function App() {
         route.name === 'signed-in' ||
         route.name === 'join' ||
         route.name === 'join-group' ||
-        route.name === 'my-medal') && (
-        <Suspense fallback={null}>
-          <AdminScreen route={route} />
-        </Suspense>
-      )}
-      <Footer />
+        route.name === 'my-medal') && <AdminScreen route={route} />}
+      <Footer route={route} />
       <Peek under={route} />
       <Tour route={route} />
     </>

@@ -6,11 +6,14 @@ import { useI18n } from '../i18n/context';
 import { useLeague } from '../league';
 import { Button } from '../ui/Button';
 import { DownloadIcon } from '../ui/icons';
+import { privacyPage } from '../ui/privacyPage';
+import { Row } from '../ui/Row';
+import { Rows } from '../ui/Rows';
 import styles from './Admin.module.css';
 
-/** What the site holds, all of it as a file and whose drawings it uses. */
+/** What the site holds, all of it as a file, whose drawings it uses, privacy and its version. */
 export function AboutScreen() {
-  const { t, name } = useI18n();
+  const { t, name, language } = useI18n();
   const league = useLeague();
   const save = (kind: 'xlsx' | 'json') => {
     const now = new Date();
@@ -58,6 +61,9 @@ export function AboutScreen() {
           </a>
         </p>
       </section>
+      <Rows>
+        <Row href={privacyPage(language)} title={t.privacy} />
+      </Rows>
       <p className="num">{t.version(__APP_VERSION__)}</p>
     </main>
   );

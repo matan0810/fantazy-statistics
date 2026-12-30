@@ -1,7 +1,8 @@
-import { lazy, Suspense, useState } from 'react';
+import { useState } from 'react';
 import { useWho } from '../admin/role';
 import { useI18n } from '../i18n/context';
 import { LANGUAGES, type Language } from '../i18n/strings';
+import { later } from '../later/later';
 import {
   COLOURS,
   setColour,
@@ -18,7 +19,7 @@ import styles from './Settings.module.css';
 
 // Only whoever is signed in needs its code. With no connection, or in a page left open over a
 // release, it does not come: that part says so, and the rest of the settings go on.
-const Account = lazy(() => import('./settings/Account').catch(() => ({ default: Unreachable })));
+const Account = later(() => import('./settings/Account'), Unreachable);
 
 /** What is each person's own to set on this device, what is about the site, and the account they signed in with. */
 export function SettingsScreen() {
@@ -65,9 +66,7 @@ export function SettingsScreen() {
       {signedIn && (
         <section>
           <h2>{t.settings.account}</h2>
-          <Suspense>
-            <Account onDeleted={() => setDeleted(true)} />
-          </Suspense>
+          <Account onDeleted={() => setDeleted(true)} />
         </section>
       )}
       {deleted && !signedIn && (

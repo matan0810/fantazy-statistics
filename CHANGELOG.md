@@ -11,6 +11,18 @@ old `gh-pages` branch), dated by that deploy.
 
 ## [Unreleased]
 
+### Changed
+
+- About has a line to privacy, and on it and on the settings the foot of the page no longer repeats it.
+
+### Fixed
+
+- A screen whose code did not come because the connection dropped is asked for again by itself, and opens on the next visit to it with no refresh.
+
+### Security
+
+- A tool of the build is updated past a known advisory (`minimatch`). It is not part of the site.
+
 ## [3.19.2] - 2026-12-29
 
 ### Changed

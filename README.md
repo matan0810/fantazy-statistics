@@ -129,6 +129,7 @@ src/look/                    light or dark, and the site's colour
 src/league/                  which copy of the league is shown, and asking the server
 src/report/                  a device's errors and visits, told to the server
 src/news/                    the admin's message to everyone
+src/later/                   a part downloaded when it is opened, and asked for again when it does not come
 src/tour/                    the guide over the home page
 src/admin/                   the session, and asking the server as whoever is signed in
 src/i18n/                    Hebrew and English strings, language provider

@@ -61,8 +61,11 @@ export async function run({ url, open, step }) {
     await main.getByRole('link', { name: 'פרטיות' }).getAttribute('href'),
     'https://matan0810.github.io/privacy.html',
   );
+  const privacy = page.getByRole('link', { name: 'פרטיות' });
+  assert.equal(await privacy.count(), 1, 'privacy is on a page once');
   await main.getByRole('link', { name: 'אודות' }).click();
   await page.getByRole('heading', { level: 1, name: 'אודות' }).waitFor();
+  assert.equal(await privacy.count(), 1, 'in About too');
   await settings();
   await main.getByRole('link', { name: 'מדריך' }).click();
   const tour = page.getByRole('dialog', { name: 'מדריך' });
